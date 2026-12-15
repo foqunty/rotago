@@ -205,6 +205,8 @@ function findMeal(ctx: Ctx, pos: { lat: number; lng: number }, day: DayKey, t: n
   return cheapest ? { p: cheapest.p, tr: cheapest.tr, start: cheapest.v.start, flag: tx("Seçtiğin fiyat seviyesinde yakın bir yer yok; en uygun fiyatlı seçenek kondu.", "Nothing nearby at your price level; the cheapest option was used.") } : null;
 }
 
+const EVENING_FROM = 19 * 60; // an "evening" stop never lands in the morning when the day ran short
+
 function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng: number }): PlanDay {
   const { a } = ctx;
   const date = addDays(a.startDate, index);
@@ -275,12 +277,12 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
       .map((p) => ({ p, d: haversineKm(pos, p) }))
       .sort((x, y) => x.d - y.d)
       .find(({ p }) => {
-        const v = canVisit(p, day, t + travel(pos, p, a, ctx.fares, noWalk()).minutes, Math.min(p.visitMinutes, 90));
+        const v = canVisit(p, day, Math.max(EVENING_FROM, t + travel(pos, p, a, ctx.fares, noWalk()).minutes), Math.min(p.visitMinutes, 90));
         return v.ok && v.start + Math.min(p.visitMinutes, 90) <= DAY_END;
       });
     if (ev) {
       const tr = travel(pos, ev.p, a, ctx.fares, noWalk());
-      const v = canVisit(ev.p, day, t + tr.minutes, Math.min(ev.p.visitMinutes, 90));
+      const v = canVisit(ev.p, day, Math.max(EVENING_FROM, t + tr.minutes), Math.min(ev.p.visitMinutes, 90));
       if (v.ok) {
         items.push(makeItem("evening", ev.p, v.start, tr, a, [], tx("Akşam programı istedin.", "You asked for an evening plan."), Math.min(ev.p.visitMinutes, 90)));
         ctx.used.add(ev.p.id); if (tr.mode === "walk") walked += tr.km;
@@ -345,6 +347,14 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares, keepZones?: Z
   }
   if (r.totals.overBudget) {
     adjustments.push(tx("Bu bütçe seçtiğin yerler ve yemek tahminleriyle yetmiyor; fiyatları düşürmedik, bütçeyi ya da tempoyu değiştirmeni öneririz.", "This budget doesn’t cover your places and meal estimates. We didn’t lower any prices; consider changing the budget or the pace."));
+  }
+
+  // A must-see that didn't make it (other zone, closed, no time) is said out loud, never dropped silently.
+  const placed = new Set(r.days.flatMap((d) => d.items.map((it) => it.placeId)));
+  for (const id of a.mustSee) {
+    if (placed.has(id) || excluded.has(id)) continue;
+    const p = places.find((x) => x.id === id);
+    if (p) adjustments.push(tx(`${p.name} plana sığmadı (gün ya da saat yetmedi). Bir gün ekle ya da başka bir yeri değiştir.`, `${p.name} didn’t fit in the plan (not enough days or hours). Add a day or swap another stop.`));
   }
 
   let museumCardNote: string | null = null;

@@ -39,7 +39,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
-  }, [id]);
+  }, [id, lang]); // the API answers in the cookie language, so a language switch refetches the plan text
   const tripId = trip?.id, unlocked = trip?.unlocked;
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).

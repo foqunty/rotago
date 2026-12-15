@@ -151,3 +151,18 @@ describe("language", () => {
     expect(generatePlan(places, base, fares).days[0].items[0].reason).toBe(tr.days[0].items[0].reason); // language doesn't leak
   });
 });
+
+describe("Codex findings", () => {
+  it("a must-see from another zone that doesn't fit in 1 day is reported, not dropped silently", () => {
+    const plan = generatePlan(places, { ...base, days: 1, mustSee: ["m1", "k1"] }, fares);
+    const placed = plan.days.flatMap((d) => d.items.map((i) => i.placeId));
+    const missing = ["m1", "k1"].filter((id) => !placed.includes(id));
+    for (const id of missing) expect(plan.adjustments.some((x) => x.includes(id))).toBe(true);
+  });
+  it("an evening stop never starts before 19:00", () => {
+    for (let d = 1; d <= 6; d++) {
+      const plan = generatePlan(places, { ...base, days: d, evening: true, pace: "relaxed" }, fares);
+      for (const it of plan.days.flatMap((x) => x.items).filter((i) => i.kind === "evening")) expect(it.start >= "19:00").toBe(true);
+    }
+  });
+});
