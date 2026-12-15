@@ -1,0 +1,40 @@
+import "server-only";
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
+
+const COOKIE = "rg_owner";
+
+function secret() {
+  const s = process.env.APP_SECRET;
+  if (!s || s.length < 32) throw new Error("APP_SECRET is missing or too short");
+  return s;
+}
+
+/** The guest owner token lives only in an httpOnly cookie; the database stores its HMAC. */
+export const hashOwner = (token: string) => crypto.createHmac("sha256", secret()).update(token).digest("hex");
+
+export async function getOwnerHash(): Promise<string | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token && /^[a-f0-9]{64}$/.test(token) ? hashOwner(token) : null;
+}
+
+export async function getOrCreateOwnerHash(): Promise<string> {
+  const jar = await cookies();
+  let token = jar.get(COOKIE)?.value;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+    token = crypto.randomBytes(32).toString("hex");
+    jar.set(COOKIE, token, {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90,
+    });
+  }
+  return hashOwner(token);
+}
+
+export async function clearOwner() {
+  (await cookies()).delete(COOKIE);
+}
+
+export const safeEqual = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};

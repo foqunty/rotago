@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { generatePlan, openWindow, priceFor, weekdayOf } from "./engine";
+import type { Answers, Fares, Place } from "./types";
+
+// Test fixture only — invented values, never shipped to users.
+const H = (o: string, c: string, closed: string[] = []) => {
+  const d = Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((k) => [k, closed.includes(k) ? null : [o, c]]));
+  return { ...d, lastEntryMinutesBeforeClose: 60, source: "test", checkedAt: "2026-12-15" } as Place["hours"];
+};
+const P = (id: string, zone: Place["zone"], lat: number, lng: number, extra: Partial<Place> = {}): Place => ({
+  id, name: id, category: "museum", zone, district: "x", address: null, lat, lng, description: "", interests: ["tarih"],
+  indoor: true, familyFriendly: true, visitMinutes: 90, hours: H("09:00", "18:00"), website: null, phone: null,
+  price: { free: false, adultLocalTRY: 500, adultForeignTRY: 1500, studentTRY: 100, museumCardValid: true, source: "test", checkedAt: "2026-12-15" },
+  ...extra,
+});
+const places: Place[] = [
+  P("m1", "tarihi-yarimada", 41.008, 28.978),
+  P("m2", "tarihi-yarimada", 41.011, 28.983, { hours: H("09:00", "18:00", ["tue"]) }),
+  P("m3", "tarihi-yarimada", 41.016, 28.970, { interests: ["alisveris"], price: { free: true, adultLocalTRY: null, adultForeignTRY: null, studentTRY: null, museumCardValid: null, source: "t", checkedAt: "t" } }),
+  P("m4", "tarihi-yarimada", 41.013, 28.981, { category: "park", interests: ["doga"], price: { free: true, adultLocalTRY: null, adultForeignTRY: null, studentTRY: null, museumCardValid: null, source: "t", checkedAt: "t" } }),
+  P("b1", "beyoglu", 41.025, 28.974, { category: "viewpoint", interests: ["manzara", "fotograf"], hours: H("09:00", "23:00") }),
+  P("b2", "beyoglu", 41.031, 28.976, { category: "street", interests: ["alisveris", "eglence"], hours: null, price: null }),
+  P("b3", "beyoglu", 41.034, 28.982, { interests: ["sanat"], price: { free: false, adultLocalTRY: 700, adultForeignTRY: 700, studentTRY: null, museumCardValid: false, source: "t", checkedAt: "t" } }),
+  P("k1", "kadikoy-uskudar", 40.987, 29.025, { category: "park", interests: ["doga", "manzara"], familyFriendly: true, price: { free: true, adultLocalTRY: null, adultForeignTRY: null, studentTRY: null, museumCardValid: null, source: "t", checkedAt: "t" } }),
+  P("k2", "kadikoy-uskudar", 41.021, 29.004, { category: "entertainment", interests: ["eglence"], familyFriendly: false, hours: H("12:00", "23:59") }),
+  P("f1", "tarihi-yarimada", 41.010, 28.975, { category: "food", priceLevel: 1, vegetarian: true, interests: ["yemek"], price: null, hours: H("08:00", "22:00") }),
+  P("f2", "beyoglu", 41.028, 28.975, { category: "food", priceLevel: 2, vegetarian: false, interests: ["yemek"], price: null, hours: H("11:00", "23:00") }),
+  P("f3", "kadikoy-uskudar", 40.990, 29.026, { category: "food", priceLevel: 1, vegetarian: true, interests: ["yemek"], price: null, hours: H("10:00", "23:00") }),
+  P("f4", "tarihi-yarimada", 41.012, 28.979, { category: "food", priceLevel: 3, vegetarian: true, interests: ["yemek"], price: null, hours: H("12:00", "23:00") }),
+];
+const fares: Fares = {
+  istanbulkartFullTRY: 30, istanbulkartStudentTRY: 15, fareSource: "t",
+  taxi: { openingTRY: 50, perKmTRY: 40, minimumTRY: 200, source: "t" },
+  museumCard: { priceTRY: 1000, studentPriceTRY: 200, source: "t" },
+};
+const base: Answers = {
+  startDate: "2026-12-21", days: 2, people: 2, group: "friends", budgetTRY: 20000, stay: "tarihi-yarimada",
+  transport: "public", visitor: "local", student: false, museumCard: false, interests: ["tarih"], foodLevel: 2,
+  vegetarian: false, evening: false, walking: "medium", startTime: "09:00", pace: "normal", mustSee: [],
+};
+
+const sig = (a: Answers) => { const p = generatePlan(places, a, fares); return JSON.stringify([p.days.map((d) => d.items.map((i) => `${i.placeId}@${i.start}`)), p.totals]); };
+
+describe("engine", () => {
+  it("never schedules a place on its closed weekday", () => {
+    const tue = "2026-12-22";
+    expect(weekdayOf(tue)).toBe("tue");
+    expect(openWindow(places[1], "tue")).toBeNull();
+    const plan = generatePlan(places, { ...base, startDate: tue, days: 1, mustSee: ["m2"] }, fares);
+    expect(plan.days[0].items.map((i) => i.placeId)).not.toContain("m2");
+    expect(plan.days[0].warnings.join(" ")).toMatch(/kapalı/);
+  });
+
+  it("student, museum card and visitor type change prices from data only", () => {
+    expect(priceFor(places[0], base).total).toBe(1000);
+    expect(priceFor(places[0], { ...base, student: true }).total).toBe(200);
+    expect(priceFor(places[0], { ...base, student: true }).savingsTotal).toBe(800);
+    expect(priceFor(places[0], { ...base, museumCard: true }).total).toBe(0);
+    expect(priceFor(places[0], { ...base, visitor: "foreign" }).total).toBe(3000);
+    expect(priceFor(places[5], base).status).toBe("bilinmiyor");
+    expect(priceFor(places[9], base).status).toBe("tahmin");
+  });
+
+  it("respects start time, opening hours and keeps items in order", () => {
+    const plan = generatePlan(places, { ...base, startTime: "08:00" }, fares);
+    for (const d of plan.days) {
+      let prev = "00:00";
+      for (const it of d.items) {
+        expect(it.start >= prev).toBe(true);
+        prev = it.end;
+      }
+      const firstVisit = d.items.find((i) => i.kind === "visit" && i.hoursVerified);
+      if (firstVisit) expect(firstVisit.start >= "09:00").toBe(true);
+    }
+  });
+
+  it("must-see places are included", () => {
+    const plan = generatePlan(places, { ...base, interests: ["doga"], mustSee: ["b3"] }, fares);
+    expect(plan.days.flatMap((d) => d.items).map((i) => i.placeId)).toContain("b3");
+  });
+
+  it("vegetarian filter only picks vegetarian restaurants", () => {
+    const plan = generatePlan(places, { ...base, vegetarian: true, foodLevel: 3 }, fares);
+    const meals = plan.days.flatMap((d) => d.items).filter((i) => i.kind === "meal");
+    expect(meals.length).toBeGreaterThan(0);
+    for (const m of meals) expect(places.find((p) => p.id === m.placeId)!.vegetarian).toBe(true);
+  });
+
+  it("budget cut removes paid places, never invents lower prices", () => {
+    const rich = generatePlan(places, base, fares);
+    const poor = generatePlan(places, { ...base, budgetTRY: 1500 }, fares);
+    expect(poor.adjustments.length).toBeGreaterThan(0);
+    for (const it of poor.days.flatMap((d) => d.items)) {
+      const p = places.find((x) => x.id === it.placeId)!;
+      if (it.cost.status === "dogrulandi" && it.kind !== "meal") expect(it.cost.total).toBe(priceFor(p, base).total);
+    }
+    expect(poor.totals.verifiedTRY).toBeLessThanOrEqual(rich.totals.verifiedTRY);
+  });
+
+  it("10 personas give 10 different plans", () => {
+    const personas: Answers[] = [
+      { ...base, group: "solo", people: 1, student: true },
+      { ...base, group: "friends", people: 4, student: true, interests: ["eglence", "yemek"], evening: true },
+      { ...base, group: "couple", interests: ["manzara", "fotograf"], evening: true },
+      { ...base, group: "family", people: 4, interests: ["doga"], pace: "relaxed" },
+      { ...base, visitor: "foreign", interests: ["tarih", "kultur"] },
+      { ...base, budgetTRY: 1200, interests: ["tarih", "doga"] },
+      { ...base, budgetTRY: 100000, transport: "taxi", foodLevel: 3, pace: "packed" },
+      { ...base, walking: "low", transport: "taxi", pace: "relaxed" },
+      { ...base, interests: ["yemek"], foodLevel: 3, vegetarian: true },
+      { ...base, interests: ["eglence"], evening: true, stay: "kadikoy-uskudar", startTime: "11:00" },
+    ];
+    const sigs = new Set(personas.map(sig));
+    expect(sigs.size).toBe(10);
+  });
+
+  it("stay zone changes the first day and the start point", () => {
+    const a = generatePlan(places, { ...base, stay: "beyoglu", days: 2, interests: ["tarih", "manzara"] }, fares);
+    expect(a.days[0].zone).toBe("beyoglu");
+    expect(a.base.zone).toBe("beyoglu");
+    const u = generatePlan(places, { ...base, stay: "unknown" }, fares);
+    expect(u.base.recommended).toBe(true);
+  });
+});

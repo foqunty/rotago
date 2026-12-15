@@ -1,0 +1,22 @@
+import { NextResponse } from "next/server";
+import { store } from "@/lib/store";
+
+const ALLOWED = new Set([
+  "landing_viewed", "personal_note_added", "explore_opened", "search_performed", "location_viewed", "location_saved", "onboarding_started",
+  "onboarding_step_completed", "onboarding_completed", "itinerary_generated", "preview_viewed", "paywall_viewed",
+  "package_selected", "checkout_started", "payment_completed", "payment_failed", "itinerary_unlocked",
+  "external_navigation_launched", "calendar_downloaded", "print_opened", "feedback_submitted",
+]);
+
+export async function POST(req: Request) {
+  const b = await req.json().catch(() => null);
+  if (!b || !ALLOWED.has(b.name) || typeof b.sid !== "string" || b.sid.length > 64) return NextResponse.json({ ok: false }, { status: 400 });
+  // Only flat, short, non-location props are stored (no coordinates, no free text).
+  const props: Record<string, string | number | boolean> = {};
+  for (const [k, v] of Object.entries(b.props ?? {}).slice(0, 8)) {
+    if (/lat|lng|coord|email|name/i.test(k)) continue;
+    if (typeof v === "number" || typeof v === "boolean" || (typeof v === "string" && v.length <= 60)) props[k] = v;
+  }
+  store.addEvent({ name: b.name, sid: b.sid, at: new Date().toISOString(), props });
+  return NextResponse.json({ ok: true });
+}

@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-forest: #173f35;
+  --color-forest-2: #24584b;
+  --color-paper: #f8f7f2;
+  --color-coral: #f47b50;
+  --color-coral-ink: #b8481f; /* coral darkened for text on paper (AA) */
+  --color-mint: #e4efe8;
+  --color-ink: #202724;
+  --color-muted: #5b6661;
+  --color-line: #dcdcd2;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--color-coral); outline-offset: 2px; border-radius: 6px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font-weight: 700; font-size: .95rem;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.btn-primary { background: var(--color-forest); color: #fff; }
+.btn-primary:hover { background: var(--color-forest-2); }
+.btn-accent { background: var(--color-coral); color: #1d1410; }
+.btn-accent:hover { background: #f26a3a; }
+.btn-ghost { border: 1.5px solid var(--color-forest); color: var(--color-forest); }
+.btn-ghost:hover { background: var(--color-mint); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 999px;
+  border: 1.5px solid var(--color-line); background: #fff; font-weight: 600; font-size: .9rem;
+}
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-forest); border-color: var(--color-forest); color: #fff; }
+
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 6px; }
+.tag-ok { background: var(--color-mint); color: var(--color-forest); }
+.tag-est { background: #fdeee6; color: var(--color-coral-ink); }
+.tag-unk { background: #ecebe5; color: var(--color-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Leaflet needs its CSS; numbered markers */
+.rg-marker {
+  width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+  color: #fff; font: 700 13px/1 var(--font-sans); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+
+@media print {
+  header, nav, footer, .no-print { display: none !important; }
+  body { background: #fff; }
 }

@@ -1,0 +1,30 @@
+import { store } from "@/lib/store";
+import { getOwnerHash, safeEqual } from "@/lib/session";
+import { hasCalendar } from "@/lib/packages";
+
+const esc = (s: string) => s.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+const stamp = (date: string, hhmm: string) => `${date.replace(/-/g, "")}T${hhmm.replace(":", "")}00`;
+
+export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/calendar">) {
+  const { id } = await ctx.params;
+  const owner = await getOwnerHash();
+  const trip = store.getTrip(id);
+  if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response("Bulunamadı", { status: 404 });
+  if (!hasCalendar(trip.packageId)) return new Response("Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const events = trip.plan.days.flatMap((d) => d.items.map((it, i) => [
+    "BEGIN:VEVENT",
+    `UID:${trip.id}-${d.index}-${i}@rotago`,
+    `DTSTAMP:${now}`,
+    `DTSTART;TZID=Europe/Istanbul:${stamp(d.date, it.start)}`,
+    `DTEND;TZID=Europe/Istanbul:${stamp(d.date, it.end)}`,
+    `SUMMARY:${esc(it.name)}`,
+    `GEO:${it.lat};${it.lng}`,
+    `DESCRIPTION:${esc(`Yol tarifi: https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`)}`,
+    "END:VEVENT",
+  ].join("\r\n")));
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RotaGo//TR", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+  return new Response(ics, {
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `attachment; filename="rotago-${trip.id.slice(0, 8)}.ics"`, "Cache-Control": "private, no-store" },
+  });
+}

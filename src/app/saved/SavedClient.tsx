@@ -1,0 +1,48 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getSaved, setSaved, Saved, track } from "@/lib/client";
+import { DirectionsLinks } from "@/components/DirectionsLinks";
+
+type P = { id: string; name: string; district: string; lat: number; lng: number };
+
+export function SavedClient({ places }: { places: P[] }) {
+  const [list, setList] = useState<Saved[] | null>(null);
+  useEffect(() => { setList(getSaved()); }, []);
+  const update = (next: Saved[]) => { setList(next); setSaved(next); };
+  if (!list) return null;
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const rows = list.filter((s) => byId.has(s.id));
+  if (!rows.length) return (
+    <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
+      <p className="font-semibold">Henüz bir yer kaydetmedin.</p>
+      <p className="text-sm text-muted mt-1">Keşfet’te bir yerin sayfasında “Kaydet”e bas.</p>
+      <Link href="/explore" className="btn btn-primary mt-4">Keşfet’e git</Link>
+    </div>
+  );
+  return (
+    <ul className="mt-6 space-y-3">
+      {rows.map((s) => {
+        const p = byId.get(s.id)!;
+        return (
+          <li key={s.id} className="rounded-2xl bg-white border border-line p-4">
+            <div className="flex items-start justify-between gap-3">
+              <Link href={`/places/${p.id}`} className="font-display text-xl font-bold hover:underline">{p.name}</Link>
+              <button className="text-sm underline text-muted" onClick={() => update(list.filter((x) => x.id !== s.id))}>Kaldır</button>
+            </div>
+            <p className="text-sm text-muted">{p.district}</p>
+            <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>Kişisel not</label>
+            <textarea id={`n-${s.id}`} defaultValue={s.note} rows={2} maxLength={500}
+              onBlur={(e) => {
+                if (e.target.value === s.note) return;
+                update(list.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)));
+                if (e.target.value) track("personal_note_added");
+              }}
+              className="mt-1 w-full rounded-xl border border-line p-2 text-sm" placeholder="Örn. gün batımında git" />
+            <div className="mt-2 flex gap-2"><DirectionsLinks compact lat={p.lat} lng={p.lng} name={p.name} placeId={p.id} /></div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
