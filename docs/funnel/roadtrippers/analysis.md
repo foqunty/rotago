@@ -28,5 +28,8 @@
 
 ## RotaGo için
 
+- **Bunu alacağım:** Fiyatı ve süreyi açıkça yazmak ("7 gün ücretsiz" gibi).
+- **Bunu yapmayacağım:** Önceden işaretli pazarlama onay kutusu; deneme + otomatik yenileme.
+
 - Deneme + otomatik yenileme yerine tek seferlik ödeme, kullanıcı yorumlarındaki en sert şikâyeti (iptal/yenileme) baştan ortadan kaldırıyor.
 - Hiçbir onay kutusu önceden işaretli olmamalı.

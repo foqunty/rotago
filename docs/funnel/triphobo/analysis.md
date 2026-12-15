@@ -26,5 +26,8 @@
 
 ## RotaGo için
 
+- **Bunu alacağım:** Sosyal kanıt kullanılacaksa tarih ve kaynağıyla göstermek.
+- **Bunu yapmayacağım:** Mesajsız hata: alan sıfırlanıp kullanıcıya ne olduğu söylenmiyor.
+
 - Hata durumları her zaman ne olduğunu ve ne yapılacağını söylemeli.
 - Sosyal kanıt kullanılacaksa tarih ve kaynak göstermek.

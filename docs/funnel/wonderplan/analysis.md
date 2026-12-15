@@ -29,5 +29,8 @@
 
 ## RotaGo için
 
+- **Bunu alacağım:** İlk değeri hesap istemeden vermek.
+- **Bunu yapmayacağım:** Ücretsiz plan akışına affiliate/rezervasyon yönlendirmesi koymak.
+
 - İlk değeri hesap istemeden vermek doğru. Wonderplan bunu deniyor, ama giriş bozulunca hiçbir şey kalmıyor. RotaGo'da varış yeri zaten İstanbul'a sabit. Bu, bozulabilecek bir adımı ortadan kaldırıyor.
 - Ücretsiz plan akışının içine affiliate yönlendirmesi koymamak (bkz. comparison.md).

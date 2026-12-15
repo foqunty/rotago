@@ -27,5 +27,8 @@
 
 ## RotaGo için
 
+- **Bunu alacağım:** Fiyatı yerel para biriminde (TL) göstermek.
+- **Bunu yapmayacağım:** Planı göstermeden ilk istekte hesap istemek.
+
 - Planı görmeden hesap istemek RotaGo'nun tersine. RotaGo ilk günü hesapsız gösteriyor.
 - Yerel para birimiyle (TRY) fiyat göstermek iyi bir uygulama. RotaGo zaten TL kullanıyor.

@@ -32,6 +32,9 @@
 
 ## RotaGo için
 
+- **Bunu alacağım:** Şeffaf kota sayacı ("N ücretsiz mesaj kaldı" gibi kalan hakkı göstermek).
+- **Bunu yapmayacağım:** Kısa bir gezi için yıllık abonelik satmak.
+
 - Atlanabilir kayıt + hesapsız ilk değer, RotaGo'nun "e-posta/hesap adımı yok" kararıyla uyumlu.
 - Kota sayacı ("N ücretsiz mesaj kaldı") gibi şeffaf sınırlar, Free Discovery'de kullanılabilir.
 - Yıllık abonelik yerine RotaGo'nun tek seferlik gün kilidi farkı burada belirginleşiyor: kısa İstanbul gezisi için yıllık $39,99 fazla.
