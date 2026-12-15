@@ -108,6 +108,8 @@ const fileStore = {
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")
       && ((o.status === "review" && Date.now() - Date.parse(o.createdAt) < 48 * 3600_000) || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
+  /** Sum of paid orders for a trip: what the plan's size is allowed to cost after payment. */
+  paidTotal: (tripId: string) => Object.values(load().orders).filter((o) => o.tripId === tripId && o.status === "paid").reduce((s, o) => s + o.amountTRY, 0),
   failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "review")) o.status = "failed"; }),
   deleteOwner: (ownerHash: string, sid: string | null) =>
     tx((db) => {

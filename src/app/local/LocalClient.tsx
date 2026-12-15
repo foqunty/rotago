@@ -77,7 +77,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
 
   const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places]);
   const full = (id: string) => places.find((p) => p.id === id);
-  const clock = (m: number) => `${Math.floor(m / 60)} sa ${m % 60} dk`;
+  const clock = (m: number) => t(`${Math.floor(m / 60)} sa ${m % 60} dk`, `${Math.floor(m / 60)} h ${m % 60} min`);
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
@@ -111,7 +111,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
 
         <fieldset className="min-w-0 lg:col-span-2">
           <legend className="font-semibold">{t("3. Ne yapmak istersin?", "3. What do you want to do?")}</legend>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => { setGroup(g.key); setWants([]); }}>{t(g.tr, g.en)}</button>)}</div>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => setGroup(g.key)}>{t(g.tr, g.en)}</button>)}</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.group === group).map((c) => <button key={c.key} className="chip" aria-pressed={wants.includes(c.key)} onClick={() => toggle(c.key)}>{t(c.tr, c.en)}</button>)}
           </div>

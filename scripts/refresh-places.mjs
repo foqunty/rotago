@@ -13,14 +13,14 @@ const cats = CATEGORIES.filter((c) => c.group !== "stay");
 const keys = cats.map((c) => c.key);
 
 async function overpass(q) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 14; i++) { // ~1.5 h of patience per query: public servers often recover within the hour
     try {
       const r = await fetch(ENDPOINTS[i % 2], { method: "POST", body: new URLSearchParams({ data: q }), headers: { "User-Agent": "RotaGoDataFetch/1.0" }, signal: AbortSignal.timeout(200_000) });
       const j = r.ok ? await r.json().catch(() => null) : null;
       if (j?.elements && !(j.remark && !j.elements.length)) return j.elements;
       console.error("  overpass", r.status, j?.remark ?? "");
     } catch (e) { console.error("  overpass", e.message); }
-    await new Promise((res) => setTimeout(res, 15_000));
+    if (i < 13) await new Promise((res) => setTimeout(res, Math.min(15_000 * 2 ** i, 600_000))); // back off: 15 s … 10 min, not after the last try
   }
   return null;
 }

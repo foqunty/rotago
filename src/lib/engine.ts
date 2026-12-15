@@ -85,7 +85,9 @@ export function priceFor(p: Place, a: Answers): PlanItem["cost"] {
   const n = a.people;
   return {
     ...c, perPerson: c.perPerson == null ? null : c.perPerson + acc, total: c.total == null ? null : c.total + acc * n,
-    note: `${c.note} ${tx(`Ulaşım için zorunlu tekne ücreti kişi başı ${acc} TL eklendi.`, `Mandatory boat fare of ${acc} TL per person added.`)}`.trim(),
+    note: `${c.note} ${c.total == null
+      ? tx(`Ayrıca zorunlu tekne ücreti kişi başı ${acc} TL; giriş ücreti bilinmediği için toplam hesaplanamadı.`, `Plus a mandatory boat fare of ${acc} TL per person; the total can’t be worked out because admission is unknown.`)
+      : tx(`Ulaşım için zorunlu tekne ücreti kişi başı ${acc} TL eklendi.`, `Mandatory boat fare of ${acc} TL per person added.`)}`.trim(),
   };
 }
 

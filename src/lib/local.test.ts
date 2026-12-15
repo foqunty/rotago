@@ -44,6 +44,10 @@ describe("planLocal", () => {
       expect(cats.some((k) => ["museum", "historic", "gallery", "hotel"].includes(k))).toBe(false);
     }
   });
+  it("with a start point the first stop includes the trip there", () => {
+    const p = planLocal({ places, wants: ["karting"], who: "friends", budget: 3, minutes: 120, start: { lat: 37.06, lng: 37.38 } });
+    expect(p.stops[0].travelMin).toBeGreaterThan(0);
+  });
   it("walks short hops and rides long ones", () => {
     expect(travel(1).mode).toBe("walk");
     expect(travel(5).mode).toBe("ride");

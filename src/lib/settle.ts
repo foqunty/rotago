@@ -5,7 +5,7 @@ import { chargeFor } from "./packages";
 import { plannedDays } from "./view";
 
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */
-export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean }> {
+export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean; pending?: boolean }> {
   // The order is found by the token we stored at checkout, never by ids from an unverified body.
   const order = await store.getOrderByToken(token);
   if (!order) return { ok: false, reason: "sipariş bulunamadı" };
@@ -15,7 +15,8 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
     if (v.review) await store.markReview(order.id);
     else if (v.terminal) await store.failOrder(order.id);
     else await store.retireCheckout(order.id);
-    return { ok: false, tripId: order.tripId, reason: v.reason, attempted: !!v.paymentId, review: v.review };
+    // Transient (not terminal, no review): we can’t tell yet whether the card was charged, so never say "no charge".
+    return { ok: false, tripId: order.tripId, reason: v.reason, attempted: !!v.paymentId || (!v.terminal && !v.review), review: v.review, pending: !v.terminal && !v.review };
   }
   if (v.currency !== "TRY" || Math.round(v.paidPrice * 100) !== Math.round(order.amountTRY * 100) || Math.round(v.price * 100) !== Math.round(order.amountTRY * 100)) {
     await store.failOrder(order.id);
@@ -24,7 +25,7 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   // The plan may have changed since the link was opened (swap/undo): never unlock more days than were paid for.
   const trip = await store.getTrip(order.tripId);
   const alreadyGranted = !!trip && (trip.packageId === order.packageId || trip.packageId === "tam-takvim");
-  if (order.status !== "paid" && trip && !alreadyGranted && chargeFor(order.packageId, plannedDays(trip), trip.packageId) !== order.amountTRY) {
+  if (order.status !== "paid" && trip && !alreadyGranted && chargeFor(order.packageId, plannedDays(trip), trip.packageId) > order.amountTRY) {
     await store.markReview(order.id);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }

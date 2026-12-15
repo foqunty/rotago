@@ -88,6 +88,10 @@ export const supabaseStore: Store = {
       && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000)));
     return o ?? null;
   },
+  async paidTotal(tripId) {
+    const rows = must(await db().from("payment_orders").select("amount_try").eq("trip_id", tripId).eq("status", "paid")) as { amount_try: number | string }[];
+    return rows.reduce((s, r) => s + Number(r.amount_try), 0);
+  },
   async failOrder(orderId) {
     must(await db().from("payment_orders").update({ status: "failed" }).eq("id", orderId).in("status", ["pending", "review"]));
   },

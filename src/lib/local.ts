@@ -69,7 +69,8 @@ export function planLocal(i: LocalInput): LocalPlan {
       const cands = pool.filter((p) => p.category === cat && !used.has(p.id)).map((p) => ({ p, d: km(here!, p) })).sort((a, b) => a.d - b.d);
       const best = cands[0];
       const len = Math.min(c.minutes, i.minutes); // a 30-minute plan still gets one stop, shortened
-      const tr = best ? (stops.length && stops[stops.length - 1].day === day ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
+      const first = !stops.length || stops[stops.length - 1].day !== day;
+      const tr = best ? (!first || i.start ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
       if (!best || !tr || t + tr.minutes + len > i.minutes || best.d > 25) { idle++; continue; }
       idle = 0;
       used.add(best.p.id);

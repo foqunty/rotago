@@ -24,7 +24,7 @@ export async function getOrCreateOwnerHash(): Promise<string> {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) {
     token = crypto.randomBytes(32).toString("hex");
     jar.set(COOKIE, token, {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90,
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 400, // browser maximum: a bought plan must stay reachable
     });
   }
   return hashOwner(token);

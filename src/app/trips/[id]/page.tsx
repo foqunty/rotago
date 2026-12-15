@@ -116,7 +116,9 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         {trip.unlocked && (
           <div className="flex gap-2 no-print">
             <Link className="btn btn-ghost" href={`/trips/${id}/print`} onClick={() => track("print_opened")}>{t("Yazdır / PDF", "Print / PDF")}</Link>
-            {trip.calendar && <a className="btn btn-ghost" href={`/api/trips/${id}/calendar`} onClick={() => track("calendar_downloaded")}>{t("Takvime ekle", "Add to calendar")}</a>}
+            {trip.calendar ? <a className="btn btn-ghost" href={`/api/trips/${id}/calendar`} onClick={() => track("calendar_downloaded")}>{t("Takvime ekle", "Add to calendar")}</a>
+              : <button className="btn btn-ghost" disabled={!!paying} onClick={() => buy("tam-takvim")}>{paying ? t("Açılıyor…", "Opening…") : t(`Takvim paketi +${trip.prices["tam-takvim"]} TL`, `Calendar pack +${trip.prices["tam-takvim"]} TL`)}</button>}
+            {payErr && <p role="alert" className="self-center text-sm text-signal-ink">{payErr}</p>}
           </div>
         )}
       </div>

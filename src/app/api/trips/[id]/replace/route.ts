@@ -6,7 +6,7 @@ import { getFares, getPlaces } from "@/lib/data";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { plannedDays, tripView } from "@/lib/view";
-import { hasFull } from "@/lib/packages";
+import { hasFull, packagePrice } from "@/lib/packages";
 import { limited } from "@/lib/ratelimit";
 
 /** Swap a stop: the place is skipped and the whole plan is rebuilt, so times, travel and budget stay consistent. */
@@ -39,7 +39,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const zones = trip.plan.days.map((d) => d.zone);
   const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones), planEn: generatePlan(places, answers, getFares(), "en", zones) };
   // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
-  if (hasFull(trip.packageId) && plannedDays(next) > plannedDays(trip)) {
+  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });
   }
   // Conditional write: if a payment landed after we read the trip, nothing is saved and the user retries on the fresh state.
