@@ -96,3 +96,7 @@ Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekt
 Kabul edilen risk: durak değiştirme 1. günü yeniden kurduğu için, ödememiş biri tekrar tekrar değiştirerek kilitli günlerdeki bir yerin 1. güne geldiğini görebilir. Yerlerin hepsi zaten Keşfet sayfasında açık, satılan şey günlere bölünmüş plan; değişiklik 10 ile sınırlı. Bu yüzden bırakıldı.
 
 **Kaan'ın testi:** _Kaan'ın bulguları buraya, düzeltmeleriyle birlikte._
+
+## Mekân verisi (oteller, yeme-içme, eğlence)
+
+`src/data/venues.json`, Kültür ve Turizm Bakanlığı belgeli tesis listesi (resmî ad, tür, yıldız, ilçe) ile OpenStreetMap'ten (konum, web sitesi, bar/restoran) kurulur: `npm run venues:refresh`. Haftalık yenileme `scripts/weekly-venues.sh`: veriyi yeniler, veri testi geçmezse eski dosyayı geri koyar, değiştiyse yalnız bu dosyayı commit'ler. Claude uygulamasındaki "RotaGo mekân verisi haftalık yenileme" zamanlanmış görevi bunu her pazartesi 04:00 civarı çalıştırır (uygulama açık ve bilgisayar uyanıkken). Otel fiyatı tutulmaz (ücretsiz resmî kaynak yok); alkol yalnız bilinen yerlerde işaretlidir. Deploy sonrası yeni veri için yeniden build gerekir.
