@@ -1,13 +1,34 @@
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { safeEqual } from "@/lib/session";
+
+// Admin key is posted once; the browser keeps only an HMAC of it in an httpOnly cookie (never in the URL or Referer).
+const adminToken = (key: string) => crypto.createHmac("sha256", process.env.APP_SECRET!).update("admin:" + key).digest("hex");
+
+async function login(form: FormData) {
+  "use server";
+  const admin = process.env.ADMIN_KEY, key = form.get("key");
+  if (admin && typeof key === "string" && safeEqual(key, admin)) {
+    (await cookies()).set("rg_admin", adminToken(admin), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", maxAge: 8 * 3600, path: "/stats" });
+  }
+  redirect("/stats");
+}
 export const metadata = { title: "Ölçüm", robots: { index: false } };
 
 const FUNNEL = ["landing_viewed", "onboarding_started", "onboarding_completed", "preview_viewed", "paywall_viewed", "checkout_started", "payment_completed"];
 
-export default async function Stats(props: PageProps<"/stats">) {
-  const { key } = await props.searchParams;
+export default async function Stats() {
   const admin = process.env.ADMIN_KEY;
-  if (!admin || typeof key !== "string" || !safeEqual(key, admin)) return <p className="p-10">Yetkisiz.</p>;
+  const c = (await cookies()).get("rg_admin")?.value;
+  if (!admin || !c || !safeEqual(c, adminToken(admin))) return (
+    <form action={login} className="mx-auto max-w-sm px-5 pt-16 space-y-3">
+      <label className="block font-semibold" htmlFor="key">Yönetici anahtarı</label>
+      <input id="key" name="key" type="password" autoComplete="off" className="w-full rounded-xl border border-line px-3 py-2" />
+      <button className="btn btn-primary">Gir</button>
+    </form>
+  );
   const ev = store.events();
   const users = (name: string, filter?: (p: Record<string, unknown> | undefined) => boolean) =>
     new Set(ev.filter((e) => e.name === name && (!filter || filter(e.props))).map((e) => e.sid)).size;
