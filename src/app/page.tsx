@@ -17,6 +17,9 @@ const sample: Omit<Answers, "startDate"> = {
   walking: "medium", startTime: "09:00", pace: "normal", mustSee: [],
 };
 
+// The hero shows "next Saturday": rebuild hourly so the date never goes stale.
+export const revalidate = 3600;
+
 export default function Home() {
   const places = getPlaces();
   const date = nextSaturday();
