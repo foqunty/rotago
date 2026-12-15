@@ -7,8 +7,9 @@ Erişim tarihi: 15 Aralık 2026. Tablo: `docs/rakip-tablosu.csv` (10 ürün, 26 
 **Okuma notları**
 - Mağaza puanları canlı olarak App Store ve Google Play'den çekildi. Global ürünlerde ABD mağazası, Türkiye ürünlerinde TR mağazası kullanıldı. Her hücrede ülke yazıyor.
 - "Puan sayısı" yıldız veren herkesi sayar. Google Play'de ayrıca daha küçük bir "yazılı yorum" sayısı var, tabloda ikisi de yazıyor.
-- Web trafiği (Similarweb) ve Google Trends bu oturumda alınamadı. Tabloda hepsi "Bilinmiyor".
-- Onboarding adım sayısı için akışlar baştan sona geçilmedi. Sadece Wonderplan'ın formu açık sayfada sayılabildi. Diğerleri "Bilinmiyor".
+- Web trafiği: Similarweb'in ücretsiz sürümü 2 siteden sonra hesap istedi (16.12.2026). Yalnız Wanderlog (4,9M ziyaret/ay) ve TripIt (1,1M) okunabildi. Bunlar Similarweb tahmini, ölçüm değil.
+- Google Trends (16.12.2026, son 12 ay): sayılar 0–100 arası göreli puanlardır, yalnız aynı grafikteki ürünler kıyaslanabilir. Tabloda hangi grafikte ölçüldüğü yazıyor.
+- Onboarding adım sayısı: Wonderplan, Wanderlog, Layla ve TripHobo için T3 ekran görüntülerinden sayıldı. Yalnız mobil olanlar (Visit A City, Piri Guide, TripShape, GeziBilen) cihazda kurulmadığı için "Bilinmiyor".
 
 ## 1. Neden bu 10 ürün?
 
@@ -103,11 +104,11 @@ RotaGo için çıkan sonuç (yapay zekâ yorumu, yorum setine dayanıyor): asıl
 
 ## 5. Doğrulanamayanlar
 
-- Web trafiği (Similarweb): 10 ürünün hiçbiri için alınamadı.
-- Google Trends: bakılmadı, hepsi "Bilinmiyor".
-- Onboarding adım sayısı: Wonderplan dışında akış geçilmedi. Wonderplan'da sayılan "en az 7 soru" yalnızca görünen kısım.
+- Web trafiği (Similarweb): 10 üründen 8'i için alınamadı (ücretsiz arama sınırı).
+- Google Trends: "visit a city" genel bir ifade olduğu için Visit A City puanı uygulama dışı aramaları da içeriyor olabilir. Türkiye ürünleri (Piri Guide, GeziBilen, TripShape) ölçülemeyecek kadar düşük.
+- Onboarding adım sayısı: 4 mobil uygulama için akış geçilmedi. Wonderplan'da sayılan "en az 7 soru" yalnızca görünen kısım.
 - Deneme ve yenileme süreleri:
-  - TripIt'te "Start Free Trial" butonu var ama süresi sayfada yazmıyor. Paketteki "30 gün" iddiası doğrulanmadı.
+  - TripIt'te "Start Free Trial" butonu var ama süresi sayfada yazmıyor. Wayback Machine'deki 10 Aralık 2025 kopyasında "30 günlük ücretsiz deneme, sonra yılda $49" yazıyor; bugünkü sayfada süre yazmıyor.
   - Wanderlog'un deneme süresi doğrulanmadı.
 - Ülke bilgisi: Wanderlog, TripIt, Mindtrip, Visit A City, Wonderplan ve TripHobo'nun şirket ülkesi doğrulanmadı.
 - Visit A City Premium fiyatlarının ($4.99 / $49.99) hangi döneme ait olduğu belli değil.

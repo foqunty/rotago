@@ -19,6 +19,14 @@
 | **TripHobo** (zorlanan) | Android uygulaması 2016'da kaldırıldı. Yalnız web | "World's Smartest Vacation Planner" | Ücretsiz plan, tur satışına yönlendirme. T3'te İstanbul araması sonuç vermedi | Görülmedi | Mobilden çekilme, 30 günde %91,7 erişilebilirlik (SaaSHub, üçüncü taraf izleme; T2'de görüldü), 2021 sonrası güncel sosyal kanıt yok |
 | **Wonderplan** (zorlanan) | Yalnız web, mobil uygulama yok | Ücretsiz AI plan | Gelir modeli görünmüyor ("şimdilik ücretsiz"). T3'te AI üretimi hata verdi, tarih seçici rezervasyon sitesine yönlendirdi | Görülmedi | Görünür gelir modeli ve güncelleme sinyali yok (son blog 06.02.2026). Kapanış değil, durgunluk |
 
+**Reklam ve fiyat geçmişi (16.12.2026).** Meta Ad Library'de (tüm ülkeler) anahtar kelimeyle arandı:
+- **Wanderlog** yaklaşık 280 aktif reklamla açık ara önde. Reklamlar Mayıs ve Temmuz 2026'da başlamış, İspanyolca ve Arapça; App Store'daki 4,9 puanı öne çıkarıyor. Dağıtımı organik değil, ücretli sosyal reklamla da büyütüyor.
+- **TripHobo** 2 aktif reklam. **GeziBilen** şu an reklam vermiyor, ama geçmişte 5 kadar reklamı var ("GeziBilen Sanal Rehber" sayfası).
+- **TripShape** ve **Piri Guide**: reklam bulunamadı. **TripIt, Mindtrip, Layla, Visit A City, Wonderplan**: aramada çıkan reklamlar başka şirketlere ait; bu ürünlerin kendi reklamı görülmedi. Arama anahtar kelimeyle yapıldığı için sayılar yaklaşık.
+- Wayback Machine: TripIt'in fiyatı bir yılda değişmemiş (Aralık 2025'te de $49/yıl, 30 gün deneme). Wanderlog ve GeziBilen'in eski sayfaları fiyatı JavaScript ile yüklediği için arşivden okunamadı.
+
+RotaGo için anlamı: Türkiye'deki rakipler reklamla büyümüyor ve arama hacimleri ölçülemeyecek kadar düşük. İlk kullanıcılar reklamla değil, doğrudan paylaşımla (WhatsApp grubu, öğrenci toplulukları) gelecek.
+
 Ayrıca: Layla'yı Expedia satın aldı ve Layla tüketici aboneliğini bıraktı. Ayrıntılar ve bağlantılar [rakip-analizi.md](rakip-analizi.md) içinde.
 
 ## 2. Kullanıcı geri bildirimleri
@@ -61,6 +69,6 @@ Ayrıntı: [research/user-review-analysis.md](research/user-review-analysis.md),
 
 - 409 yorumun 332'si önceki yapay zekâ paketinden geliyor ve bu oturumda yeniden açılmadı. Örnek kontrol: açılabilen 5/5 kaynakta kanıt bulundu, Reddit ve Trustpilot'a erişilemedi.
 - Canlı App Store örneği sıralamalı (en eleştirel ve en olumlu) ve yalnız ABD mağazasından. Temsili değil.
-- Web trafiği, Google Trends ve indirme gelir tahmini alınamadı (T2'de "Bilinmiyor").
+- Web trafiği yalnız 2 ürün için alındı (Similarweb ücretsiz sınırı). Google Trends puanları göreli. İndirme gelir tahmini alınamadı.
 - Funnel'larda ödeme ekranı görülmedi, deneme koşulları doğrulanmadı.
 - Hedef kitle (öğrenci, ilk kez İstanbul'a gelen) varsayımları kullanıcı görüşmesiyle doğrulanmadı.
