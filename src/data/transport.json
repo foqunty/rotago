@@ -1,0 +1,118 @@
+{
+ "airport": [
+  {
+   "from": "İstanbul Havalimanı",
+   "to": "Taksim",
+   "by": "Havaist",
+   "priceTRY": 470
+  },
+  {
+   "from": "İstanbul Havalimanı",
+   "to": "Sultanahmet",
+   "by": "Havaist",
+   "priceTRY": 420
+  },
+  {
+   "from": "İstanbul Havalimanı",
+   "to": "Kadıköy",
+   "by": "Havaist",
+   "priceTRY": 515
+  },
+  {
+   "from": "Sabiha Gökçen",
+   "to": "Taksim",
+   "by": "Havaist",
+   "priceTRY": 515
+  },
+  {
+   "from": "Sabiha Gökçen",
+   "to": "Kadıköy",
+   "by": "Havaist",
+   "priceTRY": 515
+  },
+  {
+   "from": "İstanbul Havalimanı",
+   "to": "Gayrettepe",
+   "by": "M11 metro",
+   "priceTRY": null
+  }
+ ],
+ "airportSource": "https://bilet.hava.ist/buy-ticket",
+ "airportCheckedAt": "2026-12-15",
+ "airportNotes": "Havaist fiyatları resmî bilet sayfasının fiyat sorgusundan (tek yolcu). M11 mesafeye göre ücretli; metro.istanbul ücret sayfası M11'i listelemiyor, bu yüzden bilinmiyor.",
+ "electronic": {
+  "rides": [
+   [
+    1,
+    65
+   ],
+   [
+    2,
+    120
+   ],
+   [
+    3,
+    185
+   ],
+   [
+    4,
+    230
+   ],
+   [
+    5,
+    275
+   ],
+   [
+    10,
+    530
+   ]
+  ],
+  "source": "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+  "checkedAt": "2026-12-16"
+ },
+ "transfers": {
+  "full": [
+   34.4,
+   26.42,
+   17.18
+  ],
+  "student": [
+   11.21,
+   10.62,
+   9.26
+  ],
+  "source": "https://uploads.ibb.istanbul/uploads/17_TEMMUZ_2026_M_K_R_1_09b8520e8f.pdf",
+  "checkedAt": "2026-12-15"
+ },
+ "ferries": {
+  "lines": [
+   [
+    "Üsküdar – Eminönü",
+    58.52,
+    28.44
+   ],
+   [
+    "Kadıköy – Eminönü",
+    65.21,
+    31.76
+   ],
+   [
+    "Kadıköy – Karaköy",
+    65.21,
+    31.76
+   ],
+   [
+    "Kadıköy – Beşiktaş",
+    65.21,
+    31.76
+   ],
+   [
+    "Beşiktaş – Üsküdar",
+    50.15,
+    24.43
+   ]
+  ],
+  "source": "https://uploads.ibb.istanbul/uploads/17_TEMMUZ_2026_M_K_R_1_09b8520e8f.pdf",
+  "checkedAt": "2026-12-15"
+ }
+}

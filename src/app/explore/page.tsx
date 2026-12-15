@@ -5,13 +5,20 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { ZONES, type Zone } from "@/lib/types";
 import { photo } from "@/lib/photos";
+import Link from "next/link";
+import { Transport } from "./Transport";
+import { Venues } from "./Venues";
+
+const TABS = [["yerler", "Gezilecek yerler", "Places"], ["yeme", "Yeme-içme & eğlence", "Food & nightlife"], ["konaklama", "Konaklama", "Stay"], ["ulasim", "Ulaşım", "Getting around"]] as const;
 
 export async function generateMetadata(): Promise<Metadata> { return { title: pick(await getLang())("Keşfet", "Explore") }; }
 
 export default async function Explore(props: PageProps<"/explore">) {
-  const t = pick(await getLang());
+  const lang = await getLang();
+  const t = pick(lang);
   const sp = await props.searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
+  const tab = TABS.find(([k]) => k === sp.tab)?.[0] ?? "yerler";
   const zone = ZONES.find((z) => z === sp.zone) as Zone | undefined;
   const places = getPlaces().map((p) => ({
     id: p.id, name: p.name, category: p.category, zone: p.zone, district: p.district, interests: p.interests,
@@ -22,8 +29,10 @@ export default async function Explore(props: PageProps<"/explore">) {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t("İstanbul’u keşfet", "Explore Istanbul")}</h1>
-      <p className="mt-2 text-ink/80 max-w-2xl">{t("Konum izni istemiyoruz. Semt seç, kategori seç ya da ara: “uskudar” yazsan da Üsküdar’ı bulur.", "We don’t ask for your location. Pick a district or category, or search: “uskudar” finds Üsküdar too.")}</p>
-      <ExploreClient key={`${q}|${zone ?? ""}`} places={places} initialQ={q} initialZone={zone} />
+      <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
+      </nav>
+      {tab === "ulasim" ? <Transport lang={lang} /> : tab === "yeme" || tab === "konaklama" ? <Venues lang={lang} kind={tab === "yeme" ? "food" : "stay"} /> : <ExploreClient key={`${q}|${zone ?? ""}`} places={places} initialQ={q} initialZone={zone} />}
     </div>
   );
 }

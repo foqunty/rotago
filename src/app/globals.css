@@ -55,7 +55,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .chip:hover:not([aria-pressed="true"]) { border-color: var(--color-moss);
 }
-.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-pine); border-color: var(--color-pine); color: #fff; }
+.chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-current="page"] { background: var(--color-pine); border-color: var(--color-pine); color: #fff; }
 
 .tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .01em; }
 .tag-ok { background: #ddf0e6; color: #14532d; }
