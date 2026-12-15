@@ -58,15 +58,17 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
   const [swapping, setSwapping] = useState<string | null>(null);
   const [swapMsg, setSwapMsg] = useState("");
-  async function swap(placeId: string, name: string) {
+  const [lastSwap, setLastSwap] = useState<{ placeId: string; name: string } | null>(null);
+  async function swap(placeId: string, name: string, undo = false) {
     setSwapping(placeId); setSwapMsg("");
     try {
-      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ placeId }) });
+      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true } : { placeId }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
       setTrip(j); setSel(null);
-      setSwapMsg(t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
-      track("stop_swapped", { place: placeId });
+      setSwapMsg(undo ? t(`${name} geri geldi.`, `${name} is back.`) : t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
+      setLastSwap(undo ? null : { placeId, name });
+      track(undo ? "stop_swap_undone" : "stop_swapped", { place: placeId });
     } catch (e) {
       setSwapMsg(e instanceof Error ? e.message : t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
     } finally { setSwapping(null); }
@@ -134,7 +136,10 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label={t(`${day + 1}. gün planı`, `Day ${day + 1} plan`)}>
           <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
-          <p role="status" className="mt-2 text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
+            {lastSwap && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(lastSwap.placeId, lastSwap.name, true)}>{t("Geri al", "Undo")}</button>}
+          </div>
           <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
             <ul className="mt-1 space-y-1">
