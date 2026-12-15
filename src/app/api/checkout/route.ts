@@ -15,11 +15,11 @@ export async function POST(req: Request) {
   const tripId = typeof body?.tripId === "string" ? body.tripId : "";
   if (!isPackageId(body?.packageId)) return NextResponse.json({ error: t("Paket geçersiz.", "Invalid package.") }, { status: 400 });
   const owner = await getOwnerHash();
-  const trip = store.getTrip(tripId);
+  const trip = await store.getTrip(tripId);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
 
-  const open = store.openOrder(tripId, body.packageId);
+  const open = await store.openOrder(tripId, body.packageId);
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });
@@ -30,18 +30,18 @@ export async function POST(req: Request) {
     id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: body.packageId, amountTRY: pkg.priceTRY,
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
-  store.saveOrder(order);
+  await store.saveOrder(order);
   try {
     const { paymentPageUrl, token } = await initCheckout({
       orderId: order.id, amountTRY: pkg.priceTRY, itemName: `RotaGo ${pkg.name}`, lang,
       callbackUrl: `${appUrl}/api/payment/callback`,
       ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
     });
-    store.saveOrder({ ...order, token, paymentPageUrl });
+    await store.saveOrder({ ...order, token, paymentPageUrl });
     return NextResponse.json({ url: paymentPageUrl, orderId: order.id });
   } catch (e) {
     console.error("checkout init", e);
-    store.failOrder(order.id);
+    await store.failOrder(order.id);
     return NextResponse.json({ error: t("Ödeme sayfası açılamadı, tekrar dene.", "Couldn’t open the payment page, try again.") }, { status: 502 });
   }
 }

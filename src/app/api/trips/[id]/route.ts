@@ -7,7 +7,7 @@ import { tripView } from "@/lib/view";
 export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const { id } = await ctx.params;
   const owner = await getOwnerHash();
-  const trip = store.getTrip(id);
+  const trip = await store.getTrip(id);
   // Same answer for "missing" and "not yours", so ids can't be probed.
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: "Bulunamadı." }, { status: 404 });
   return NextResponse.json(tripView(trip, await getLang()), { headers: { "Cache-Control": "private, no-store" } });

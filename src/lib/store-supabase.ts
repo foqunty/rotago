@@ -1,0 +1,111 @@
+import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { EventRow, Order, Store, Trip } from "./store";
+
+// Server-only client with the secret key. Tables have RLS on and no public policies, so this is the only way in.
+export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
+let client: SupabaseClient | null = null;
+const db = () => (client ??= createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+}));
+
+const TRIP_TTL_MS = 90 * 24 * 3600_000;
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+/** Any Supabase error is thrown: callers return 500, nothing falls back to other data. */
+function must<T>(r: { data: T; error: { message: string } | null }): T {
+  if (r.error) throw new Error(`Supabase: ${r.error.message}`);
+  return r.data;
+}
+
+type TripRow = { id: string; owner_hash: string; answers: Trip["answers"]; plan: Trip["plan"]; plan_en: Trip["plan"] | null; package_id: Trip["packageId"]; consent: Trip["consent"] | null; created_at: string };
+const toTrip = (r: TripRow): Trip => ({
+  id: r.id, ownerHash: r.owner_hash, answers: r.answers, plan: r.plan, planEn: r.plan_en ?? undefined,
+  packageId: r.package_id, consent: r.consent ?? undefined, createdAt: r.created_at,
+});
+type OrderRow = { id: string; trip_id: string; owner_hash: string; package_id: Order["packageId"]; amount_try: number | string; status: Order["status"]; provider: "iyzico"; payment_id: string | null; token: string | null; payment_page_url: string | null; created_at: string; paid_at: string | null };
+const toOrder = (r: OrderRow): Order => ({
+  id: r.id, tripId: r.trip_id, ownerHash: r.owner_hash, packageId: r.package_id, amountTRY: Number(r.amount_try), status: r.status,
+  provider: r.provider, paymentId: r.payment_id ?? undefined, token: r.token ?? undefined, paymentPageUrl: r.payment_page_url ?? undefined,
+  createdAt: r.created_at, paidAt: r.paid_at ?? undefined,
+});
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const supabaseStore: Store = {
+  async getTrip(id) {
+    if (!UUID.test(id)) return null; // uuid column: a malformed id would be a query error, not "not found"
+    const r = must(await db().from("trips").select("*").eq("id", id).gte("created_at", ago(TRIP_TTL_MS)).maybeSingle());
+    return r ? toTrip(r as TripRow) : null;
+  },
+  async recentTrips(ownerHash) {
+    const r = await db().from("trips").select("id", { count: "exact", head: true }).eq("owner_hash", ownerHash).gte("created_at", ago(24 * 3600_000));
+    if (r.error) throw new Error(`Supabase: ${r.error.message}`);
+    return r.count ?? 0;
+  },
+  async saveTrip(t) {
+    must(await db().from("trips").delete().lt("created_at", ago(TRIP_TTL_MS)));
+    must(await db().from("trips").upsert({
+      id: t.id, owner_hash: t.ownerHash, answers: t.answers, plan: t.plan, plan_en: t.planEn ?? null,
+      package_id: t.packageId, consent: t.consent ?? null, created_at: t.createdAt,
+    }));
+  },
+  async getOrder(id) {
+    if (!UUID.test(id)) return null;
+    const r = must(await db().from("payment_orders").select("*").eq("id", id).maybeSingle());
+    return r ? toOrder(r as OrderRow) : null;
+  },
+  async getOrderByToken(token) {
+    const r = must(await db().from("payment_orders").select("*").eq("token", token).maybeSingle());
+    return r ? toOrder(r as OrderRow) : null;
+  },
+  async saveOrder(o) {
+    must(await db().from("payment_orders").upsert({
+      id: o.id, trip_id: o.tripId, owner_hash: o.ownerHash, package_id: o.packageId, amount_try: o.amountTRY, status: o.status,
+      provider: o.provider, payment_id: o.paymentId ?? null, token: o.token ?? null, payment_page_url: o.paymentPageUrl ?? null,
+      created_at: o.createdAt, paid_at: o.paidAt ?? null,
+    }));
+  },
+  async grant(orderId, paymentId, eventKey) {
+    // Atomic in Postgres (row lock + unique event key): safe when callback and webhook arrive together.
+    const r = must(await db().rpc("grant_order", { p_order_id: orderId, p_payment_id: paymentId, p_event_key: eventKey })) as string;
+    return r === "new" ? ("new" as const) : r === "already" ? ("already" as const) : (false as const);
+  },
+  async retireCheckout(orderId) {
+    must(await db().from("payment_orders").update({ payment_page_url: null }).eq("id", orderId));
+  },
+  async markReview(orderId) {
+    must(await db().from("payment_orders").update({ status: "review" }).eq("id", orderId).eq("status", "pending"));
+  },
+  async openOrder(tripId, packageId) {
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).in("status", ["pending", "review"])
+      .gte("created_at", ago(48 * 3600_000)).order("created_at", { ascending: false })) as OrderRow[];
+    const o = rows.map(toOrder).find((o) => (o.packageId === packageId || o.status === "review")
+      && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000)));
+    return o ?? null;
+  },
+  async failOrder(orderId) {
+    must(await db().from("payment_orders").update({ status: "failed" }).eq("id", orderId).in("status", ["pending", "review"]));
+  },
+  async deleteOwner(ownerHash, sid) {
+    return must(await db().rpc("delete_owner", { p_owner: ownerHash, p_sid: sid })) as number;
+  },
+  async addEvent(e) {
+    must(await db().from("analytics_events").insert({ name: e.name, sid: e.sid, at: e.at, props: e.props ?? null }));
+  },
+  async events() {
+    // PostgREST returns at most 1000 rows per request; page through the newest 20k for the stats page.
+    const out: EventRow[] = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const page = must(await db().from("analytics_events").select("name, sid, at, props").order("at", { ascending: false }).range(from, from + 999)) as EventRow[];
+      out.push(...page);
+      if (page.length < 1000) break;
+    }
+    return out.reverse(); // oldest first, like the file store
+  },
+  async addFeedback(message) {
+    must(await db().from("feedback").insert({ message }));
+  },
+  async feedback() {
+    return must(await db().from("feedback").select("at, message").order("at", { ascending: true }).limit(1000)) as { at: string; message: string }[];
+  },
+};

@@ -9,7 +9,7 @@ const stamp = (date: string, hhmm: string) => `${date.replace(/-/g, "")}T${hhmm.
 export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/calendar">) {
   const { id } = await ctx.params;
   const owner = await getOwnerHash();
-  const trip = store.getTrip(id);
+  const trip = await store.getTrip(id);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response("Bulunamadı", { status: 404 });
   if (!hasCalendar(trip.packageId)) return new Response("Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
   const en = (await getLang()) === "en";

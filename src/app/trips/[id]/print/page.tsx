@@ -12,7 +12,7 @@ export async function generateMetadata() { return { title: pick(await getLang())
 export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   const { id } = await props.params;
   const owner = await getOwnerHash();
-  const trip = store.getTrip(id);
+  const trip = await store.getTrip(id);
   const lang = await getLang();
   const t = pick(lang);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) notFound();

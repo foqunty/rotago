@@ -12,7 +12,7 @@ export default async function Success(props: PageProps<"/payment/success">) {
   const id = typeof trip === "string" && /^[0-9a-f-]{36}$/.test(trip) ? trip : null;
   const owner = await getOwnerHash();
   const tr = pick(await getLang());
-  const t = id ? store.getTrip(id) : null;
+  const t = id ? await store.getTrip(id) : null;
   const paid = !!(t && owner && safeEqual(t.ownerHash, owner) && hasFull(t.packageId));
   return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">

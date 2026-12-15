@@ -29,13 +29,13 @@ export default async function Stats() {
       <button className="btn btn-primary">Gir</button>
     </form>
   );
-  const ev = store.events();
+  const ev = (await store.events());
   const users = (name: string, filter?: (p: Record<string, unknown> | undefined) => boolean) =>
     new Set(ev.filter((e) => e.name === name && (!filter || filter(e.props))).map((e) => e.sid)).size;
   const steps = Array.from({ length: 19 }, (_, i) => ({ i, n: users("onboarding_step_completed", (p) => p?.step === i) }));
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
-  const fb = store.feedback().slice(-30).reverse();
+  const fb = (await store.feedback()).slice(-30).reverse();
   const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">

@@ -1,0 +1,60 @@
+// Real-database tests. Run: npm run test:db (loads .env.local). Skipped when Supabase env is missing.
+import crypto from "node:crypto";
+import { afterAll, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { supabaseConfigured, supabaseStore as s } from "./store-supabase";
+import type { Trip } from "./store";
+import { createClient } from "@supabase/supabase-js";
+
+const on = supabaseConfigured();
+const owner = `test-${crypto.randomUUID()}`;
+const other = `test-${crypto.randomUUID()}`;
+const tripId = crypto.randomUUID();
+const orderId = crypto.randomUUID();
+const plan = { days: [], totals: {}, base: {}, adjustments: [], museumCardNote: null } as unknown as Trip["plan"];
+const trip: Trip = { id: tripId, ownerHash: owner, answers: { days: 1 } as Trip["answers"], plan, planEn: plan, createdAt: new Date().toISOString(), packageId: null, consent: { at: new Date().toISOString(), version: "test" } };
+
+describe.skipIf(!on)("Supabase store (real database)", () => {
+  afterAll(async () => {
+    await s.deleteOwner(owner, `sid-${owner}`);
+    // Test order and its payment key are removed outright (real orders are only anonymised).
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+    await db.from("payment_events").delete().eq("order_id", orderId);
+    await db.from("payment_orders").delete().eq("id", orderId);
+  });
+
+  it("saves and reads a trip, counts the quota", async () => {
+    await s.saveTrip(trip);
+    const got = await s.getTrip(tripId);
+    expect(got?.ownerHash).toBe(owner);
+    expect(got?.planEn).toBeTruthy();
+    expect(await s.recentTrips(owner)).toBe(1);
+    expect(await s.recentTrips(other)).toBe(0); // another browser sees none of it
+    expect(await s.getTrip("not-a-uuid")).toBeNull();
+  });
+
+  it("finds an open order and grants it exactly once under concurrency", async () => {
+    await s.saveOrder({ id: orderId, tripId, ownerHash: owner, packageId: "tam", amountTRY: 79, status: "pending", provider: "iyzico", token: `tok-${orderId}`, paymentPageUrl: "https://example.test/pay", createdAt: new Date().toISOString() });
+    expect((await s.openOrder(tripId, "tam"))?.id).toBe(orderId);
+    expect((await s.getOrderByToken(`tok-${orderId}`))?.id).toBe(orderId);
+    const key = `payment:test-${orderId}`;
+    const results = await Promise.all([s.grant(orderId, `test-${orderId}`, key), s.grant(orderId, `test-${orderId}`, key)]);
+    expect(results.filter((r) => r === "new")).toHaveLength(1);
+    expect((await s.getTrip(tripId))?.packageId).toBe("tam");
+    expect((await s.getOrder(orderId))?.status).toBe("paid");
+  });
+
+  it("stores events and feedback", async () => {
+    await s.addEvent({ name: "test_event", sid: `sid-${owner}`, at: new Date().toISOString(), props: { a: 1 } });
+    expect((await s.events()).some((e) => e.sid === `sid-${owner}`)).toBe(true);
+  });
+
+  it("deleting the owner removes trips and events, anonymises orders", async () => {
+    expect(await s.deleteOwner(owner, `sid-${owner}`)).toBe(1);
+    expect(await s.getTrip(tripId)).toBeNull();
+    const o = await s.getOrder(orderId);
+    expect(o?.ownerHash).toBe("silindi");
+    expect(o?.token).toBeUndefined();
+    expect((await s.events()).some((e) => e.sid === `sid-${owner}`)).toBe(false);
+  });
+});

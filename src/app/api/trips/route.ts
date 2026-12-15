@@ -20,12 +20,12 @@ export async function POST(req: Request) {
   const answers = { ...parsed.data, mustSee: parsed.data.mustSee.filter((id) => known.has(id)) };
   const ownerHash = await getOrCreateOwnerHash();
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
-  if (store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Bugün bu tarayıcıyla 3 plan oluşturdun. Yeni plan için yarın tekrar dene ya da mevcut planını aç.", "You’ve created 3 plans in this browser today. Try again tomorrow or open an existing plan.") }, { status: 429 });
+  if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Bugün bu tarayıcıyla 3 plan oluşturdun. Yeni plan için yarın tekrar dene ya da mevcut planını aç.", "You’ve created 3 plans in this browser today. Try again tomorrow or open an existing plan.") }, { status: 429 });
   const trip = {
     id: crypto.randomUUID(), ownerHash, answers, plan: generatePlan(places, answers, getFares()), planEn: generatePlan(places, answers, getFares(), "en"),
     createdAt: new Date().toISOString(), packageId: null,
     consent: { at: new Date().toISOString(), version: "kvkk-2026-12-15" },
   };
-  store.saveTrip(trip);
+  await store.saveTrip(trip);
   return NextResponse.json(tripView(trip, await getLang()), { status: 201 });
 }

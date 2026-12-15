@@ -2,8 +2,9 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import type { Answers, Plan } from "./types";
+import { supabaseStore, supabaseConfigured } from "./store-supabase";
 
-// shortcut: single JSON file store; fine for local runs and one server. Move to Supabase before multi-instance deploys (Vercel).
+// Local fallback: single JSON file, for development without Supabase. Production requires Supabase (see bottom).
 const FILE = path.join(process.env.DATA_DIR ?? path.join(process.cwd(), ".data"), "db.json");
 
 export interface Trip {
@@ -65,7 +66,7 @@ function tx<T>(fn: (db: DB) => T): T {
   return out;
 }
 
-export const store = {
+const fileStore = {
   getTrip: (id: string) => {
     const t = Object.hasOwn(load().trips, id) ? load().trips[id] : null;
     return t && Date.now() - Date.parse(t.createdAt) <= TRIP_TTL_MS ? t : null; // expired = gone, even before the next cleanup
@@ -76,7 +77,7 @@ export const store = {
     for (const [id, x] of Object.entries(db.trips)) if (Date.now() - Date.parse(x.createdAt) > TRIP_TTL_MS) delete db.trips[id];
     db.trips[t.id] = t;
   }),
-  getOrder: (id: string) => load().orders[id] ?? null,
+  getOrder: (id: string): Order | null => (Object.hasOwn(load().orders, id) ? load().orders[id] : null),
   getOrderByToken: (token: string) => Object.values(load().orders).find((o) => o.token === token) ?? null,
   saveOrder: (o: Order) => tx((db) => void (db.orders[o.id] = o)),
   /** Marks the order paid and unlocks the trip exactly once. Returns false if it was already processed. */
@@ -117,3 +118,19 @@ export const store = {
   addFeedback: (message: string) => tx((db) => void db.feedback.push({ at: new Date().toISOString(), message })),
   feedback: () => load().feedback,
 };
+
+// Every method async so the Supabase backend is a drop-in. Picked once from env; in production a missing
+// Supabase config throws instead of silently writing to a file that Vercel would lose.
+type Async<T> = { [K in keyof T]: T[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never };
+export type Store = Async<typeof fileStore>;
+
+function pickStore(): Store {
+  if (supabaseConfigured()) return supabaseStore;
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_FILE_STORE !== "1") {
+    throw new Error("Supabase is not configured (NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY). Refusing to use the local file store in production.");
+  }
+  return Object.fromEntries(Object.entries(fileStore).map(([k, f]) => [k, async (...a: unknown[]) => (f as (...x: unknown[]) => unknown)(...a)])) as Store;
+}
+let current: Store | null = null; // picked on first use, so `next build` (no runtime env) can import this file
+export const store: Store = new Proxy({} as Store, { get: (_, k) => (current ??= pickStore())[k as keyof Store] });
+export const storeBackend = () => (supabaseConfigured() ? "supabase" : "file");
