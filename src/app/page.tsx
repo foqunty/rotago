@@ -3,7 +3,7 @@ import { locale, pick } from "@/lib/lang";
 import Link from "next/link";
 import { getFares, getPlaces } from "@/lib/data";
 import { addDays, generatePlan } from "@/lib/engine";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import type { Answers } from "@/lib/types";
 import { Track } from "@/components/Track";
 import TripMap from "@/components/TripMap";
@@ -62,7 +62,7 @@ export default async function Home() {
               <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
             <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Rotanı oluştur", "Plan my trip")}</Link>
-            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
+            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
               {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
             </p>
@@ -120,7 +120,7 @@ export default async function Home() {
             <div key={id} className="ticket p-6 border-t-[6px] border-t-sun">
               <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
               <p className="font-display text-5xl font-bold mt-2 tnum text-pine">{p.priceTRY} TL</p>
-              <p className="text-sm text-muted">{t("Tek seferlik ödeme, abonelik değil", "One-off payment, not a subscription")}</p>
+              <p className="text-sm text-muted">{t(`Plandaki dolu gün sayısına göre: 5 güne kadar. 6–10 gün ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. Tek seferlik ödeme, abonelik değil.`, `By days with stops in your plan: up to 5 days. 6–10 days ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. One-off payment, not a subscription.`)}</p>
               <ul className="mt-4 space-y-1.5 text-sm text-ink/85 list-disc pl-5">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
             </div>
           ))}

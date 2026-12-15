@@ -6,7 +6,7 @@ import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
 import { STEP_COUNT } from "@/lib/onboarding";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
 
@@ -252,7 +252,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <span className="text-sm">{t("Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.", "I give explicit consent for my answers to be processed to create a plan and stored linked to this browser.")}
               <Link href="/privacy" className="underline ml-1" target="_blank">{t("KVKK aydınlatma metni", "Privacy notice (KVKK)")}</Link>. {t("İstediğim zaman “Verimi sil” ile silebilirim.", "I can delete it any time with “Delete my data”.")}</span>
           </label>
-          <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL, abonelik yok.`, `Day 1 is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL, no subscription.`)}</p>
+          <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan, plandaki dolu gün sayısına göre 5 güne kadar tek seferlik ${PACKAGES.tam.priceTRY} TL (6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), abonelik yok.`, `Day 1 is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL for up to 5 days with stops (6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), no subscription.`)}</p>
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}</p>}
         </>);
     }

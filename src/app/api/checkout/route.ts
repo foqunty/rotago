@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
-import { isPackageId, PACKAGES } from "@/lib/packages";
+import { chargeFor, isPackageId, PACKAGES } from "@/lib/packages";
+import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
 
 export async function POST(req: Request) {
@@ -19,21 +20,24 @@ export async function POST(req: Request) {
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
 
-  const open = await store.openOrder(tripId, body.packageId);
+  const amountTRY = chargeFor(body.packageId, plannedDays(trip), trip.packageId);
+  let open = await store.openOrder(tripId, body.packageId);
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
+  // A link opened at another price (plan or tier changed since) is never reused.
+  if (open && open.amountTRY !== amountTRY) { await store.failOrder(open.id); open = null; }
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });
   const appUrl = process.env.APP_URL ?? new URL(req.url).origin;
   if (process.env.NODE_ENV === "production" && !appUrl.startsWith("https://")) return NextResponse.json({ error: t("Ödeme yalnız HTTPS adreste açılır.", "Payment only opens on an HTTPS address.") }, { status: 503 });
   const pkg = PACKAGES[body.packageId as keyof typeof PACKAGES];
   const order = {
-    id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: body.packageId, amountTRY: pkg.priceTRY,
+    id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: body.packageId, amountTRY,
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
   await store.saveOrder(order);
   try {
     const { paymentPageUrl, token } = await initCheckout({
-      orderId: order.id, amountTRY: pkg.priceTRY, itemName: `RotaGo ${pkg.name}`, lang,
+      orderId: order.id, amountTRY, itemName: `RotaGo ${pkg.name}`, lang,
       callbackUrl: `${appUrl}/api/payment/callback`,
       ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
     });

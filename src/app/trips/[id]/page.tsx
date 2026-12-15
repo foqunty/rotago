@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import type { TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
-import { PACKAGES } from "@/lib/packages";
+import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { locale, pick, zoneLabel } from "@/lib/lang";
 import { abVariant, directionsUrl, track } from "@/lib/client";
@@ -238,24 +238,25 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
+          <p className="mt-2 text-sm text-sage/85">{t(`Fiyat plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. Bu plan ${trip.plannedDays} gün.`, `Price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. This plan has ${trip.plannedDays}.`)}</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {Object.entries(PACKAGES).map(([pid, p]) => (
+            {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
                 {shown === "B" ? (
                   // Variant B: per-day price first. Rounded up so it never looks cheaper than it is; the total stays on the button.
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(p.priceTRY / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
-                    <span className="block font-sans text-base font-semibold text-ink">{t(`Kalan ${nPaid} gün için toplam ${p.priceTRY} TL`, `${p.priceTRY} TL in total for the remaining ${nPaid} days`)}</span></p>
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(price / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
+                    <span className="block font-sans text-base font-semibold text-ink">{t(`Kalan ${nPaid} gün için toplam ${price} TL`, `${price} TL in total for the remaining ${nPaid} days`)}</span></p>
                 ) : (
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
                 )}
                 <p className="text-xs text-muted">{t("Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total price. One-off payment; no subscription or auto-renewal.")}</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
-                  {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${p.priceTRY} TL öde ve aç`, `Pay ${p.priceTRY} TL and unlock`)}
+                  {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
                 </button>
               </div>
-            ))}
+            );})}
           </div>
           {payErr && <p role="alert" className="mt-4 font-semibold text-[#ffb4a3]">{payErr}</p>}
           <p className="mt-4 text-xs text-sage/70">{t("Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.", "Payment runs in the iyzico test environment (sandbox); no real money is charged. Test card: the sandbox cards in the iyzico docs.")}</p>

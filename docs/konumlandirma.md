@@ -18,7 +18,9 @@ Alternatif seçimi: [rakip-analizi.md](rakip-analizi.md) "asıl rakip Sheets ile
 
 ## Fiyat önerisi ve gerekçesi
 
-**İlk gün ücretsiz; tam plan tek seferlik 79 TL, takvimli paket 99 TL. Abonelik ve otomatik yenileme yok.**
+**İlk gün ücretsiz; tam plan tek seferlik, plandaki dolu gün sayısına göre: 5 güne kadar 100 TL, 6–10 gün 140 TL, 11–14 gün 180 TL (takvimli paket +20 TL). Abonelik ve otomatik yenileme yok.**
+
+- Fiyat istenen güne değil, dolu güne bağlı: katalog şu an çoğu planda 5–8 güne yetiyor, boş gün satılmıyor.
 
 | Kıyas | Fiyat | Kaynak |
 |---|---|---|
@@ -26,7 +28,7 @@ Alternatif seçimi: [rakip-analizi.md](rakip-analizi.md) "asıl rakip Sheets ile
 | TripShape (Türkiye, abonelik) | ₺79,99–149,99 / hafta, ₺799,99–1.499,99 / yıl | [rakip-analizi.md](rakip-analizi.md) |
 | Wanderlog Pro (abonelik) | $39,99 / yıl | [funnel/wanderlog](funnel/wanderlog/analysis.md) |
 
-- Kişisel plan, hazır rotadan (₺29,99) daha fazla iş; tek gezi için en ucuz TripShape haftalığına (₺79,99) eşit.
+- Kişisel plan, hazır rotadan (₺29,99) daha fazla iş. 5 günlük plan (100 TL) TripShape'in en ucuz haftalığından (₺79,99) biraz pahalı, en pahalı haftalığından (₺149,99) ucuz; abonelik yok.
 - Tek seferlik, çünkü 28 yorum fatura/iptal, Roadtrippers 1★ yorumlarının 5/10'u iptal ve yenileme şikâyeti.
 - Fiyat ödeme düğmesinin yanında ve ana sayfada yazıyor. Paywall'da A/B deneyi: toplam fiyat ya da gün başı fiyat (README, T10).
 
