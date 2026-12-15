@@ -288,9 +288,19 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
   const iso = parseDate(text);
   const past = iso != null && iso < today();
   const error = text.length === 10 && (iso == null ? t("Böyle bir tarih yok.", "That date doesn’t exist.") : past ? t("Geçmiş bir tarih seçemezsin.", "Pick a date that isn’t in the past.") : "");
+  const shift = (n: number) => new Date(Date.parse(today() + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dow = new Date(today() + "T12:00:00Z").getUTCDay();
+  const quick: [string, string, string][] = [
+    [shift(0), "Bugün", "Today"], [shift(1), "Yarın", "Tomorrow"],
+    [shift(dow === 6 ? 7 : (6 - dow + 7) % 7), "Bu hafta sonu", "This weekend"], // next Saturday (a week ahead on Saturdays)
+  ];
+  const pickDay = (iso: string) => { setText(iso.split("-").reverse().join("/")); onChange(iso); };
   return (
     <div>
-      <label htmlFor="start-date" className="block text-sm text-muted">{t("Gün / Ay / Yıl", "Day / Month / Year")}</label>
+      <div role="group" aria-label={t("Hızlı tarih", "Quick date")} className="mb-3 flex flex-wrap gap-2">
+        {quick.map(([iso, tr, en]) => <button key={tr} className="chip" aria-pressed={value === iso} onClick={() => pickDay(iso)}>{t(tr, en)}</button>)}
+      </div>
+      <label htmlFor="start-date" className="block text-sm text-muted">{t("Ya da gün / ay / yıl yaz", "Or type day / month / year")}</label>
       <input id="start-date" inputMode="numeric" autoComplete="off" value={text}
         aria-invalid={!!error} aria-describedby="start-date-hint"
         onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= today() ? ok : undefined); }}
