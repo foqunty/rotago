@@ -34,11 +34,17 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
       }
       pins.forEach((p, i) => {
         const icon = L.divIcon({ className: "", html: `<div class="rg-marker" style="background:${p.color};${p.selected ? "transform:scale(1.25)" : ""}">${p.n}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }); // 44px hit area around the 28px dot
-        L.marker([p.lat, p.lng], { icon, title: p.label, keyboard: true }).on("click", () => onSelect?.(i)).bindPopup(p.label).addTo(m);
+        const mk = L.marker([p.lat, p.lng], { icon, title: p.label, keyboard: true, zIndexOffset: p.selected ? 1000 : 0 }).on("click", () => onSelect?.(i)).addTo(m);
+        // Selected stop gets a name chip; the others keep the name in the marker title.
+        if (p.selected) mk.bindTooltip(p.label, { permanent: true, direction: "auto", offset: [14, 0], className: "rg-chip" });
         pts.push([p.lat, p.lng]);
       });
       // Straight dashed lines show order only; they are not walking or driving routes.
-      if (pins.length > 1) L.polyline(pins.map((p) => [p.lat, p.lng]), { color: "#1F3D2B", weight: 2, dashArray: "4 6", opacity: 0.7 }).addTo(m);
+      if (pins.length > 1) {
+        const line = pins.map((p) => [p.lat, p.lng] as [number, number]);
+        L.polyline(line, { color: "#fff", weight: 8, opacity: 0.9, interactive: false }).addTo(m);
+        L.polyline(line, { color: "#1F3D2B", weight: 4, dashArray: "2 9", lineCap: "round", interactive: false }).addTo(m);
+      }
       if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 15 });
     })();
     return () => { cancelled = true; };
@@ -47,7 +53,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
   useEffect(() => () => { map.current?.remove(); map.current = null; }, []);
   return (
     <div>
-      <div ref={el} className="h-60 md:h-full md:min-h-[480px] w-full rounded-2xl border border-line z-0" role="region" aria-label={t("Rota haritası", "Trip map")} />
+      <div ref={el} className="rg-map h-60 md:h-full md:min-h-[480px] w-full rounded-2xl border border-line z-0" role="region" aria-label={t("Rota haritası", "Trip map")} />
       <p className="text-xs text-muted mt-1">{t("Kesikli çizgi yalnızca sırayı gösterir, yol tarifi değildir.", "The dashed line only shows the order, not the actual route.")}</p>
     </div>
   );
