@@ -48,21 +48,23 @@ export async function initCheckout(o: { orderId: string; amountTRY: number; item
   return { token: res.token as string, paymentPageUrl: res.paymentPageUrl as string };
 }
 
-export interface VerifiedPayment { ok: boolean; orderId: string; paymentId: string; paidPrice: number; price: number; currency: string; reason?: string; review?: boolean }
+export interface VerifiedPayment { ok: boolean; orderId: string; paymentId: string; paidPrice: number; price: number; currency: string; reason?: string; review?: boolean; terminal?: boolean }
 
 /** Asks iyzico for the payment result. The callback/webhook body is never trusted on its own. */
 export async function retrievePayment(token: string, orderId: string): Promise<VerifiedPayment> {
   const res = await call<Record<string, string>>((cb) =>
     client().checkoutForm.retrieve({ locale: Iyzipay.LOCALE.TR, conversationId: orderId, token }, cb));
   const base = { orderId: String(res.basketId ?? ""), paymentId: String(res.paymentId ?? ""), paidPrice: Number(res.paidPrice), price: Number(res.price), currency: String(res.currency ?? "") };
+  // API/transport error: not terminal, a later callback or webhook may still succeed.
   if (res.status !== "success") return { ok: false, ...base, reason: `${res.errorCode ?? ""} ${res.errorMessage ?? ""}`.trim() };
-  const expected = sign([res.paymentStatus, res.paymentId, res.currency, res.basketId, res.conversationId, res.paidPrice, res.price, res.token].map(String));
+  // Missing fields join as "" (like iyzipay's own join), not "undefined".
+  const expected = sign([res.paymentStatus, res.paymentId, res.currency, res.basketId, res.conversationId, res.paidPrice, res.price, res.token].map((v) => (v == null ? "" : String(v))));
   if (!res.signature || !safeEqual(res.signature, expected)) return { ok: false, ...base, reason: "signature mismatch" };
-  if (res.paymentStatus !== "SUCCESS") return { ok: false, ...base, reason: res.paymentStatus };
+  if (res.paymentStatus !== "SUCCESS") return { ok: false, ...base, reason: res.paymentStatus, terminal: res.paymentStatus === "FAILURE" };
   if (res.basketId !== orderId || res.conversationId !== orderId || res.token !== token) return { ok: false, ...base, reason: "order mismatch" };
   // fraudStatus 0 = iyzico is still reviewing: not a failure, but no access until it turns 1 (docs.iyzico.com fraud notifications).
   if (Number(res.fraudStatus) === 0) return { ok: false, ...base, reason: "fraud review", review: true };
-  if (Number(res.fraudStatus) !== 1) return { ok: false, ...base, reason: `fraudStatus ${res.fraudStatus}` };
+  if (Number(res.fraudStatus) !== 1) return { ok: false, ...base, reason: `fraudStatus ${res.fraudStatus}`, terminal: Number(res.fraudStatus) === -1 };
   if (!base.paymentId || !Number.isFinite(base.paidPrice) || !Number.isFinite(base.price)) return { ok: false, ...base, reason: "eksik ödeme bilgisi" };
   return { ok: true, ...base };
 }

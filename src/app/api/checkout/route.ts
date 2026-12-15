@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: "Bu paket zaten açık." }, { status: 409 });
 
   const open = store.openOrder(tripId, body.packageId);
-  if (open?.status === "review") return NextResponse.json({ error: "Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz." }, { status: 409 });
+  if (open?.status === "review") // any package: no second charge while one is under review return NextResponse.json({ error: "Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz." }, { status: 409 });
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });
   const appUrl = process.env.APP_URL ?? new URL(req.url).origin;
   if (process.env.NODE_ENV === "production" && !appUrl.startsWith("https://")) return NextResponse.json({ error: "Ödeme yalnız HTTPS adreste açılır." }, { status: 503 });

@@ -64,7 +64,12 @@ function tx<T>(fn: (db: DB) => T): T {
 }
 
 export const store = {
-  getTrip: (id: string) => load().trips[id] ?? null,
+  getTrip: (id: string) => {
+    const t = Object.hasOwn(load().trips, id) ? load().trips[id] : null;
+    return t && Date.now() - Date.parse(t.createdAt) <= TRIP_TTL_MS ? t : null; // expired = gone, even before the next cleanup
+  },
+  /** Trips this browser created in the last 24h: free-preview quota so a plan can't be rebuilt day by day for free. */
+  recentTrips: (ownerHash: string) => Object.values(load().trips).filter((t) => t.ownerHash === ownerHash && Date.now() - Date.parse(t.createdAt) < 24 * 3600_000).length,
   saveTrip: (t: Trip) => tx((db) => {
     for (const [id, x] of Object.entries(db.trips)) if (Date.now() - Date.parse(x.createdAt) > TRIP_TTL_MS) delete db.trips[id];
     db.trips[t.id] = t;
@@ -76,23 +81,24 @@ export const store = {
   grant: (orderId: string, paymentId: string, eventKey: string) =>
     tx((db) => {
       const o = db.orders[orderId];
-      if (!o) return false;
-      if (db.processed[eventKey] || o.status === "paid") return o.status === "paid";
-      if (o.status === "failed") return false; // a failed order never flips to paid later
+      if (!o) return false as const;
+      if (db.processed[eventKey] || o.status === "paid") return o.status === "paid" ? ("already" as const) : (false as const);
       db.processed[eventKey] = new Date().toISOString();
       o.status = "paid";
       o.paymentId = paymentId;
       o.paidAt = new Date().toISOString();
       const t = db.trips[o.tripId];
       if (t && (t.packageId !== "tam-takvim")) t.packageId = o.packageId;
-      return !!t;
+      return t ? ("new" as const) : (false as const);
     }),
+  /** After a non-final failure the order can still be paid by a late verified success, but its payment page is not offered again. */
+  retireCheckout: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o) delete o.paymentPageUrl; }),
   markReview: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "review"; }),
   /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
   openOrder: (tripId: string, packageId: string) =>
-    Object.values(load().orders).find((o) => o.tripId === tripId && o.packageId === packageId
-      && (o.status === "review" || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
-  failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "failed"; }),
+    Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")
+      && ((o.status === "review" && Date.now() - Date.parse(o.createdAt) < 48 * 3600_000) || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
+  failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "review")) o.status = "failed"; }),
   deleteOwner: (ownerHash: string, sid: string | null) =>
     tx((db) => {
       let n = 0;

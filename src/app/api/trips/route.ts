@@ -16,6 +16,8 @@ export async function POST(req: Request) {
   const known = new Set(places.map((p) => p.id));
   const answers = { ...parsed.data, mustSee: parsed.data.mustSee.filter((id) => known.has(id)) };
   const ownerHash = await getOrCreateOwnerHash();
+  // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
+  if (store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: "Bugün bu tarayıcıyla 3 plan oluşturdun. Yeni plan için yarın tekrar dene ya da mevcut planını aç." }, { status: 429 });
   const trip = {
     id: crypto.randomUUID(), ownerHash, answers, plan: generatePlan(places, answers, getFares()),
     createdAt: new Date().toISOString(), packageId: null,

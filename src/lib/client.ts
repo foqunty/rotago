@@ -8,6 +8,7 @@ export function sid() {
 
 export function track(name: string, props?: Record<string, string | number | boolean>) {
   try {
+    if (localStorage.getItem("rg_optout") === "1") return; // set by "Verimi sil"
     const body = JSON.stringify({ name, sid: sid(), props });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "application/json" }));
     else fetch("/api/events", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });
