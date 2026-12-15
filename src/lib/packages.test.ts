@@ -19,4 +19,5 @@ it("a duplicate charge doesn't buy a bigger plan; Tam plus calendar upgrade adds
   expect(sumOnePerPackage([])).toBe(0);
   expect(sumOnePerPackage([{ packageId: "tam-takvim", amountTRY: 120 }, { packageId: "tam", amountTRY: 100 }])).toBe(120); // two tabs, both full price
   expect(sumOnePerPackage([{ packageId: "tam-takvim", amountTRY: 120 }, { packageId: "tam", amountTRY: 140 }])).toBe(140); // across tiers: not 260
+  expect(sumOnePerPackage([{ packageId: "tam", amountTRY: 140 }, { packageId: "tam-takvim", amountTRY: 20 }, { packageId: "tam-takvim", amountTRY: 120 }])).toBe(160); // late full-price success keeps the upgrade
 });

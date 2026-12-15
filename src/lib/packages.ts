@@ -37,10 +37,10 @@ export const hasCalendar = (p: PackageId | null) => p === "tam-takvim";
 
 /** What paid orders entitle a plan to: the largest payment per package (a duplicate charge doesn't buy a bigger plan). */
 export function sumOnePerPackage(orders: { packageId: string; amountTRY: number }[]) {
-  const best = new Map<string, number>();
-  for (const o of orders) best.set(o.packageId, Math.max(best.get(o.packageId) ?? 0, o.amountTRY));
-  const tam = best.get("tam") ?? 0, cal = best.get("tam-takvim") ?? 0;
   // An upgrade is exactly the calendar extra (same in every tier); a full calendar purchase already includes Tam.
   const upgrade = PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY;
-  return cal === upgrade ? tam + cal : Math.max(tam, cal);
+  const amounts = (id: string) => orders.filter((o) => o.packageId === id).map((o) => o.amountTRY);
+  const tam = Math.max(0, ...amounts("tam"));
+  const cal = amounts("tam-takvim"), fullCal = Math.max(0, ...cal.filter((a) => a !== upgrade));
+  return Math.max(fullCal, tam + (cal.includes(upgrade) ? upgrade : 0));
 }

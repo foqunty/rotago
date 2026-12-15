@@ -51,8 +51,9 @@ for (const p of todo) {
     const t = e.tags ?? {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon, cats = categorizeAll(t, keys);
     if (!t.name || lat == null || !cats.length) continue;
     const dup = `${t.name.toLocaleLowerCase("tr")}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
-    if (seen.has(dup) || (perCat.get(cats[0]) ?? 0) >= PER_CATEGORY) continue;
-    seen.add(dup); perCat.set(cats[0], (perCat.get(cats[0]) ?? 0) + 1);
+    const open = cats.filter((c) => (perCat.get(c) ?? 0) < PER_CATEGORY); // a full "restaurant" quota mustn't block "local"
+    if (seen.has(dup) || !open.length) continue;
+    seen.add(dup); for (const c of open) perCat.set(c, (perCat.get(c) ?? 0) + 1);
     const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
     const web = t.website ?? t["contact:website"] ?? "";
     rows.push({
