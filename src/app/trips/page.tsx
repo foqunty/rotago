@@ -6,7 +6,20 @@ import { useT } from "@/components/LangProvider";
 export default function Trips() {
   const t = useT();
   const [ids, setIds] = useState<string[] | null>(null);
-  useEffect(() => { try { setIds(JSON.parse(localStorage.getItem("rg_trips") ?? "[]")); } catch { setIds([]); } }, []);
+  useEffect(() => {
+    let list: string[] = [];
+    try { list = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
+    setIds(list);
+    // Expired (90 days) or no-longer-owned trips answer 404: drop them so the list never links to a dead page.
+    // Network errors keep the entry; only a definite 404 removes it.
+    Promise.all(list.map((id) => fetch(`/api/trips/${id}`, { cache: "no-store" }).then((r) => r.status !== 404, () => true)))
+      .then((alive) => {
+        const keep = list.filter((_, i) => alive[i]);
+        if (keep.length === list.length) return;
+        localStorage.setItem("rg_trips", JSON.stringify(keep));
+        setIds(keep);
+      });
+  }, []);
   if (!ids) return null;
   return (
     <div className="mx-auto max-w-3xl px-5 pt-8">
