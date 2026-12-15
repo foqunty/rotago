@@ -3,7 +3,16 @@
 İstanbul’a gelen biri için 18 soruluk bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: _henüz yok (deploy bekliyor)_
-- Pazar raporu: `docs/pazar-raporu.md` _(T2–T4, insan çalışması bekliyor)_
+- Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_
+
+## Araştırma (Hafta 7, T1–T4)
+
+Hepsi taslak, yapay zekâ destekli. Uyum durumu: [`docs/nexa-compliance.md`](docs/nexa-compliance.md) · Yol haritası: [`ROADMAP.md`](ROADMAP.md)
+
+- T1 okuma notları: [`docs/okuma/`](docs/okuma/) · sunum hazırlığı: [`docs/okuma/sunum-hazirlik.md`](docs/okuma/sunum-hazirlik.md)
+- T2 rakip analizi: [`docs/rakip-analizi.md`](docs/rakip-analizi.md) · tablo: [`docs/rakip-tablosu.csv`](docs/rakip-tablosu.csv)
+- T3 funnel incelemeleri: [`docs/funnel/README.md`](docs/funnel/README.md) · karşılaştırma: [`docs/funnel/comparison.md`](docs/funnel/comparison.md)
+- T4 yorum analizi: [`docs/research/user-review-analysis.md`](docs/research/user-review-analysis.md) · kanıt: [`docs/research/review-evidence.csv`](docs/research/review-evidence.csv) · [acı noktaları](docs/research/customer-pain-points.md) · [eğilimler](docs/research/market-trends.md) · [kaynaklar](docs/research/sources.md)
 - Soru → plan etkisi: [`docs/soru-etki-tablosu.md`](docs/soru-etki-tablosu.md)
 
 ## Çalıştırma
@@ -47,7 +56,7 @@ Resmî örnek: [`iyzico/iyzipay-node` samples](https://github.com/iyzico/iyzipay
 ## E-posta / hesap adımı yok (T6)
 
 Akışta e-posta ya da hesap adımı yok; plan tarayıcı çerezine bağlı. Ödeme e-postası iyzico'nun formunda alınır.
-Gerekçe (T3 funnel sökümünden): _doldurulacak: hangi rakip e-postayı nerede istiyor, ekran görüntüsü linki, neden almadığımız._
+Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekte hesap istiyor ([ekran](docs/funnel/layla/02-ilk-istekte-hesap-duvari.jpg)); Roadtrippers denemeden önce hesap istiyor ve pazarlama e-postası kutusu önceden işaretli ([ekran](docs/funnel/roadtrippers/06-deneme-oncesi-hesap-onceden-isaretli-pazarlama-kutusu.jpg)); Wanderlog kaydı atlatıyor ([ekran](docs/funnel/wanderlog/04-kayit-duvari-atlanabilir.jpg)). Yorumlarda 44 "erken ödeme/hesap duvarı" şikâyeti var ([analiz](docs/research/user-review-analysis.md)). Bu yüzden ilk değer e-posta istemeden veriliyor.
 
 ## Paywall deneyi (T10)
 
