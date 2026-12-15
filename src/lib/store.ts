@@ -13,7 +13,9 @@ export interface Trip {
   plan: Plan;
   createdAt: string;
   packageId: PackageId | null;
+  consent?: { at: string; version: string };
 }
+const TRIP_TTL_MS = 90 * 24 * 3600_000; // same as the owner cookie: after that nobody could delete it, so we do
 export type PackageId = "tam" | "tam-takvim";
 export interface Order {
   id: string;
@@ -21,10 +23,11 @@ export interface Order {
   ownerHash: string;
   packageId: PackageId;
   amountTRY: number;
-  status: "pending" | "paid" | "failed";
+  status: "pending" | "review" | "paid" | "failed";
   provider: "iyzico";
   paymentId?: string;
   token?: string;
+  paymentPageUrl?: string;
   createdAt: string;
   paidAt?: string;
 }
@@ -62,7 +65,10 @@ function tx<T>(fn: (db: DB) => T): T {
 
 export const store = {
   getTrip: (id: string) => load().trips[id] ?? null,
-  saveTrip: (t: Trip) => tx((db) => void (db.trips[t.id] = t)),
+  saveTrip: (t: Trip) => tx((db) => {
+    for (const [id, x] of Object.entries(db.trips)) if (Date.now() - Date.parse(x.createdAt) > TRIP_TTL_MS) delete db.trips[id];
+    db.trips[t.id] = t;
+  }),
   getOrder: (id: string) => load().orders[id] ?? null,
   getOrderByToken: (token: string) => Object.values(load().orders).find((o) => o.token === token) ?? null,
   saveOrder: (o: Order) => tx((db) => void (db.orders[o.id] = o)),
@@ -72,6 +78,7 @@ export const store = {
       const o = db.orders[orderId];
       if (!o) return false;
       if (db.processed[eventKey] || o.status === "paid") return o.status === "paid";
+      if (o.status === "failed") return false; // a failed order never flips to paid later
       db.processed[eventKey] = new Date().toISOString();
       o.status = "paid";
       o.paymentId = paymentId;
@@ -80,13 +87,21 @@ export const store = {
       if (t && (t.packageId !== "tam-takvim")) t.packageId = o.packageId;
       return !!t;
     }),
+  markReview: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "review"; }),
+  /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
+  openOrder: (tripId: string, packageId: string) =>
+    Object.values(load().orders).find((o) => o.tripId === tripId && o.packageId === packageId
+      && (o.status === "review" || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
   failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "failed"; }),
-  deleteOwner: (ownerHash: string) =>
+  deleteOwner: (ownerHash: string, sid: string | null) =>
     tx((db) => {
       let n = 0;
       for (const [id, t] of Object.entries(db.trips)) if (t.ownerHash === ownerHash) { delete db.trips[id]; n++; }
-      // Orders are kept without trip content for accounting; owner link is removed.
-      for (const o of Object.values(db.orders)) if (o.ownerHash === ownerHash) o.ownerHash = "silindi";
+      // Orders keep only package, amount, date and iyzico payment id for accounting; every link to the person or trip goes.
+      for (const o of Object.values(db.orders)) if (o.ownerHash === ownerHash) {
+        o.ownerHash = "silindi"; o.tripId = "silindi"; delete o.token; delete o.paymentPageUrl;
+      }
+      if (sid) db.events = db.events.filter((e) => e.sid !== sid);
       return n;
     }),
   addEvent: (e: EventRow) => tx((db) => { db.events.push(e); if (db.events.length > 50000) db.events.splice(0, 10000); }),

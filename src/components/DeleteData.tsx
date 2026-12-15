@@ -6,7 +6,7 @@ export function DeleteData() {
   const [n, setN] = useState(0);
   async function run() {
     try {
-      const r = await fetch("/api/me", { method: "DELETE" });
+      const r = await fetch("/api/me", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ sid: localStorage.getItem("rg_sid") }) });
       if (!r.ok) throw new Error();
       const j = await r.json();
       ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));

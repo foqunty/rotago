@@ -50,3 +50,24 @@ describe("places.json", () => {
     for (const d of plan.days) expect(d.items.filter((i) => i.kind === "visit").length).toBeGreaterThan(0);
   });
 });
+
+describe("real-data date and access rules", () => {
+  const base: Answers = {
+    startDate: "2027-01-01", days: 1, people: 2, group: "friends", budgetTRY: 20000, stay: "beyoglu", transport: "public",
+    visitor: "local", student: false, museumCard: false, interests: ["sanat", "kultur", "manzara"], foodLevel: 2, vegetarian: false,
+    evening: true, walking: "high", startTime: "09:00", pace: "packed", mustSee: ["pera-muzesi"],
+  };
+  it("skips places closed on 1 January and warns for must-see", () => {
+    const plan = generatePlan(places, base, fares);
+    const ids = plan.days.flatMap((d) => d.items.map((i) => i.placeId));
+    for (const id of ["pera-muzesi", "istanbul-modern", "salt-galata"]) expect(ids).not.toContain(id);
+    expect(plan.days[0].warnings.join(" ")).toMatch(/kapalı/);
+  });
+  it("Kız Kulesi never starts before the first boat and includes the boat fare", () => {
+    const plan = generatePlan(places, { ...base, startDate: "2026-12-19", stay: "kadikoy-uskudar", mustSee: ["kiz-kulesi"], interests: ["manzara", "tarih"] }, fares);
+    const k = plan.days.flatMap((d) => d.items).find((i) => i.placeId === "kiz-kulesi");
+    expect(k).toBeDefined();
+    expect(k!.start >= "09:30").toBe(true);
+    expect(k!.cost.note).toMatch(/tekne/);
+  });
+});

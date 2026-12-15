@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   const trip = {
     id: crypto.randomUUID(), ownerHash, answers, plan: generatePlan(places, answers, getFares()),
     createdAt: new Date().toISOString(), packageId: null,
+    consent: { at: new Date().toISOString(), version: "kvkk-2026-12-15" },
   };
   store.saveTrip(trip);
   return NextResponse.json(tripView(trip), { status: 201 });

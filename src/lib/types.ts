@@ -74,6 +74,8 @@ export interface Place {
   } & {
     lastEntryMinutesBeforeClose?: number | null;
     season?: string | null;
+    /** Fixed-date closures as MM-DD (e.g. 01-01). Movable religious holidays are only in notes. */
+    closedOn?: string[];
     source: string;
     checkedAt: string;
   });
@@ -85,6 +87,8 @@ export interface Place {
     studentTRY: number | null;
     studentCondition?: string | null;
     museumCardValid: boolean | null;
+    /** Mandatory transport to reach the place (Kız Kulesi boat), per person, TRY. */
+    accessTRY?: number | null;
     source: string;
     checkedAt: string;
   };

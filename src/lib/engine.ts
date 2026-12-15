@@ -72,7 +72,20 @@ export function travel(
   };
 }
 
+export const closedOnDate = (p: Place, isoDate: string) => !!p.hours?.closedOn?.includes(isoDate.slice(5));
+
 export function priceFor(p: Place, a: Answers): PlanItem["cost"] {
+  const c = admission(p, a);
+  const acc = p.price?.accessTRY;
+  if (!acc) return c;
+  const n = a.people;
+  return {
+    ...c, perPerson: c.perPerson == null ? null : c.perPerson + acc, total: c.total == null ? null : c.total + acc * n,
+    note: `${c.note} Ulaşım için zorunlu tekne ücreti kişi başı ${acc} TL eklendi.`.trim(),
+  };
+}
+
+function admission(p: Place, a: Answers): PlanItem["cost"] {
   const n = a.people;
   if (p.category === "food" || p.category === "cafe") {
     const lvl = (p.priceLevel ?? a.foodLevel) as 1 | 2 | 3;
@@ -194,6 +207,11 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
 
   const pool = ctx.places
     .filter((p) => isActivity(p) && p.zone === zone && !ctx.used.has(p.id) && !ctx.excluded.has(p.id))
+    .filter((p) => {
+      if (!closedOnDate(p, date)) return true;
+      if (a.mustSee.includes(p.id)) warnings.push(`${p.name} ${date} tarihinde kapalı (resmî tatil).`);
+      return false;
+    })
     .filter((p) => !(a.group === "family" && !p.familyFriendly && !a.mustSee.includes(p.id)))
     .sort((x, y) => ctx.scores.get(y.id)! - ctx.scores.get(x.id)!);
 
@@ -246,7 +264,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
 
   if (a.evening && t < 21 * 60 + 30) {
     const ev = ctx.places
-      .filter((p) => ["entertainment", "viewpoint", "street"].includes(p.category) && !ctx.used.has(p.id) && !ctx.excluded.has(p.id))
+      .filter((p) => ["entertainment", "viewpoint", "street"].includes(p.category) && !ctx.used.has(p.id) && !ctx.excluded.has(p.id) && !closedOnDate(p, date))
       .map((p) => ({ p, d: haversineKm(pos, p) }))
       .sort((x, y) => x.d - y.d)
       .find(({ p }) => {

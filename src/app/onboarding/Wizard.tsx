@@ -34,7 +34,7 @@ const STEPS: Step[] = [
   { section: "Tercihlerin", title: "Neler ilgini çeker?", effect: "Durakların puanı: her eşleşen ilgi alanı yeri öne taşır.", field: "interests", valid: (d) => !!d.interests?.length },
   { section: "Tercihlerin", title: "Yemekte nasıl bir yer?", effect: "Öğle ve akşam yemeğinde seçilen yerlerin fiyat seviyesi.", field: "foodLevel", valid: (d) => !!d.foodLevel },
   { section: "Tercihlerin", title: "Vejetaryen misin?", effect: "Evet dersen yalnız vejetaryen seçeneği olan restoranlar.", field: "vegetarian", valid: (d) => d.vegetarian != null },
-  { section: "Tercihlerin", title: "Akşam yemekten sonra da dışarıda olmak ister misin?", effect: "Evet dersen günün sonuna açık olduğu doğrulanmış bir akşam durağı eklenir.", field: "evening", valid: (d) => d.evening != null },
+  { section: "Tercihlerin", title: "Akşam yemekten sonra da dışarıda olmak ister misin?", effect: "Evet dersen günün sonuna bir akşam durağı eklenir. Saatini doğrulayamadığımız yerler (ör. İstiklal Caddesi gibi sokaklar) öyle işaretlenir.", field: "evening", valid: (d) => d.evening != null },
   { section: "Seyahat tarzın", title: "Günde ne kadar yürüyebilirsin?", effect: "Hangi mesafelerin yürünüp hangilerinin araçla gidileceğini ve günlük yürüme sınırını belirler.", field: "walking", valid: (d) => !!d.walking },
   { section: "Seyahat tarzın", title: "Güne saat kaçta başlamak istersin?", effect: "Planın ilk saati. Açılıştan önce varırsan bekleme süresi gösterilir.", field: "startTime", valid: (d) => !!d.startTime },
   { section: "Seyahat tarzın", title: "Tempon nasıl olsun?", effect: "Günde 3, 4 ya da 5 durak.", field: "pace", valid: (d) => !!d.pace },
@@ -76,7 +76,7 @@ export function Wizard({ options }: { options: Opt[] }) {
     setLoaded(true);
     track("onboarding_started");
   }, []);
-  useEffect(() => { if (loaded) localStorage.setItem(KEY, JSON.stringify(d)); }, [d, loaded]);
+  useEffect(() => { if (loaded) try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded]);
 
   // Never land on a step whose earlier steps are unanswered (e.g. a shared ?s=12 link).
   const firstInvalid = STEPS.findIndex((x) => !x.valid(d));
@@ -85,11 +85,12 @@ export function Wizard({ options }: { options: Opt[] }) {
   }, [loaded, firstInvalid, step, router]);
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => setD((x) => ({ ...x, [k]: v }));
-  const go = (n: number) => router.push(`/onboarding?s=${n}`, { scroll: true });
+  const editing = params.get("edit") === "1";
+  const go = (n: number, edit = false) => router.push(`/onboarding?s=${n}${edit ? "&edit=1" : ""}`, { scroll: true });
   const next = () => {
     if (!s.valid(d)) return;
     track("onboarding_step_completed", { step, field: String(s.field ?? "review") });
-    go(step + 1);
+    go(editing ? STEPS.length - 1 : step + 1); // after "Değiştir", straight back to the review
   };
 
   const saved = useMemo(() => (loaded ? getSaved().map((x) => x.id) : []), [loaded]);
@@ -101,8 +102,10 @@ export function Wizard({ options }: { options: Opt[] }) {
       const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers: d, consent }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Plan oluşturulamadı.");
-      const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
-      localStorage.setItem("rg_trips", JSON.stringify([j.id, ...ids.filter((x) => x !== j.id)].slice(0, 20)));
+      try {
+        const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
+        localStorage.setItem("rg_trips", JSON.stringify([j.id, ...ids.filter((x) => x !== j.id)].slice(0, 20)));
+      } catch { /* the trip exists on the server; the local list is only a shortcut */ }
       track("onboarding_completed");
       track("itinerary_generated", { days: d.days ?? 0 });
       router.push(`/trips/${j.id}`);
@@ -207,7 +210,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                   <dt className="text-sm">{x.title}</dt>
                   <dd className="text-sm font-semibold text-right flex items-center gap-3">
                     <span>{summary(x.field!, d, options)}</span>
-                    <button className="underline text-forest text-xs" onClick={() => go(i)}>Değiştir</button>
+                    <button className="underline text-forest text-xs" onClick={() => go(i, true)}>Değiştir</button>
                   </dd>
                 </div>
               ))}
@@ -236,8 +239,8 @@ export function Wizard({ options }: { options: Opt[] }) {
       {s.effect && <p className="mt-2 text-sm text-muted">Bu cevap neyi değiştirir: {s.effect}</p>}
       <div className="mt-6">{body}</div>
 
-      <div className="mt-8 flex items-center gap-3">
-        {step > 0 && <button className="btn btn-ghost" onClick={() => router.back()}>Geri</button>}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-paper/95 backdrop-blur md:bg-transparent flex items-center gap-3">
+        {step > 0 && <button className="btn btn-ghost" onClick={() => go(editing ? STEPS.length - 1 : step - 1)}>Geri</button>}
         {step < total - 1 ? (
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>
             {s.optional && !(d.mustSee?.length) ? "Atla" : "Devam"}

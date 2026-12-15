@@ -77,7 +77,10 @@
       "lastEntryMinutesBeforeClose": null,
       "season": null,
       "source": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "closedOn": [
+        "01-01"
+      ]
     },
     "price": {
       "free": false,
@@ -422,7 +425,10 @@
       "lastEntryMinutesBeforeClose": 30,
       "season": null,
       "source": "https://www.istanbulmodern.org/ziyaret/muze",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "closedOn": [
+        "01-01"
+      ]
     },
     "price": {
       "free": false,
@@ -489,7 +495,10 @@
       "lastEntryMinutesBeforeClose": null,
       "season": null,
       "source": "https://www.peramuzesi.org.tr/ziyaret",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "closedOn": [
+        "01-01"
+      ]
     },
     "price": {
       "free": false,
@@ -585,7 +594,11 @@
       "lastEntryMinutesBeforeClose": null,
       "season": null,
       "source": "https://saltonline.org/tr/ziyaret",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "closedOn": [
+        "01-01",
+        "05-01"
+      ]
     },
     "price": {
       "free": true,
@@ -653,7 +666,10 @@
       "lastEntryMinutesBeforeClose": null,
       "season": null,
       "source": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "closedOn": [
+        "01-01"
+      ]
     },
     "price": {
       "free": false,
@@ -774,32 +790,32 @@
     "visitMinutes": 90,
     "hours": {
       "mon": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "tue": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "wed": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "thu": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "fri": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "sat": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "sun": [
-        "09:00",
-        "18:00"
+        "09:30",
+        "17:45"
       ],
       "lastEntryMinutesBeforeClose": 60,
       "season": null,
@@ -815,11 +831,12 @@
       "studentCondition": null,
       "museumCardValid": true,
       "source": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "accessTRY": 110
     },
     "website": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
     "phone": null,
-    "notes": "visitMinutes tahmin. ÇELİŞKİ: muze.gov.tr EN sayfası yabancı ücretini €35, dosim.ktb.gov.tr ücret listesi €27 gösteriyor; e-bilet sitesi olan muze.gov.tr değeri yazıldı. T.C. vatandaşları için MüzeKart geçerli; TL bilet fiyatı yok. Ayrıca tekne taşıma ücreti 110 TL (price alanına dahil edilmedi). Tekneler Salacak (Harem) ve Karaköy (Ziraat Bankası önü) iskelelerinden; Salacak'tan ilk sefer 09:30, kuleden son dönüş 17:45; hava koşullarına göre değişebilir. Gişe 17:00'de kapanıyor (lastEntryMinutesBeforeClose=60). 18 yaş altı çocuklar ebeveynle gelmeli. Sayfada telefon boş. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. ÇELİŞKİ: muze.gov.tr EN sayfası yabancı ücretini €35, dosim.ktb.gov.tr ücret listesi €27 gösteriyor; e-bilet sitesi olan muze.gov.tr değeri yazıldı. T.C. vatandaşları için MüzeKart geçerli; TL bilet fiyatı yok. Ayrıca tekne taşıma ücreti 110 TL (price alanına dahil edilmedi). Tekneler Salacak (Harem) ve Karaköy (Ziraat Bankası önü) iskelelerinden; Salacak'tan ilk sefer 09:30, kuleden son dönüş 17:45; hava koşullarına göre değişebilir. Gişe 17:00'de kapanıyor (lastEntryMinutesBeforeClose=60). 18 yaş altı çocuklar ebeveynle gelmeli. Sayfada telefon boş. Koordinat: OpenStreetMap Nominatim. Planlamada saat aralığı tekne seferlerine göre 09:30 (Salacak ilk sefer) – 17:45 (kuleden son dönüş) alındı; kule 09:00–18:00 açık."
   },
   {
     "id": "moda-sahili",

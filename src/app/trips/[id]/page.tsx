@@ -24,9 +24,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [payErr, setPayErr] = useState("");
 
   useEffect(() => {
-    fetch(`/api/trips/${id}`, { cache: "no-store" })
+    const load = () => fetch(`/api/trips/${id}`, { cache: "no-store" })
       .then(async (r) => { if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else setTrip(await r.json()); })
       .catch(() => setErr("error"));
+    load();
+    // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, [id]);
   useEffect(() => { if (trip) track(trip.unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: trip.id.slice(0, 8) }); }, [trip]);
 
@@ -155,7 +160,9 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <div><dt className="text-sm text-muted">Ulaşım (tahmin)</dt><dd className="font-display text-2xl">{trip.totals.transportTRY.toLocaleString("tr-TR")} TL</dd></div>
           </dl>
           <p className="mt-3 text-sm">
-            {trip.totals.overBudget ? <span className="text-coral-ink font-semibold">Tahmini harcama bütçeni aşıyor. </span> : <span className="font-semibold">Bütçen içinde. </span>}
+            {trip.totals.overBudget ? <span className="text-coral-ink font-semibold">Tahmini harcama bütçeni aşıyor. </span>
+              : trip.totals.unknownCount > 0 ? <span className="font-semibold">Bilinen kalemler bütçen içinde; ücreti bilinmeyenler eklenince aşabilir. </span>
+              : <span className="font-semibold">Bütçen içinde. </span>}
             {trip.totals.savingsTRY > 0 && `Öğrenci indirimi ve Müzekart ile ${trip.totals.savingsTRY.toLocaleString("tr-TR")} TL tasarruf. `}
             {trip.totals.unknownCount > 0 && `${trip.totals.unknownCount} kalemin ücreti bilinmiyor ve toplama eklenmedi.`}
           </p>
@@ -170,12 +177,13 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       )}
 
       {!trip.unlocked && (
-        <section id="paywall" className="mt-10 rounded-[22px] bg-forest text-paper p-6 md:p-8" ref={(el) => {
+        <section id="paywall" className="mt-10 scroll-mt-20 rounded-[22px] bg-forest text-paper p-6 md:p-8" ref={(el) => {
           if (!el) return;
           const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll" }); io.disconnect(); } }, { threshold: 0.4 });
           io.observe(el);
+          return () => io.disconnect();
         }}>
-          <h2 className="font-display text-3xl font-bold">Kalan {trip.lockedDays.length} günü aç</h2>
+          <h2 className="font-display text-3xl font-bold">{trip.lockedDays.length ? `Kalan ${trip.lockedDays.length} günü aç` : "Tam planı aç"}</h2>
           <p className="mt-2 text-paper/85 max-w-2xl">
             {trip.lockedDays.map((x) => `${x.index + 1}. gün ${ZONE_LABEL[x.zone]} (${x.stops} durak)`).join(", ")} hazır. Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.
           </p>
