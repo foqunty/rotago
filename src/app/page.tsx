@@ -6,6 +6,10 @@ import { addDays, generatePlan } from "@/lib/engine";
 import { PACKAGES } from "@/lib/packages";
 import type { Answers } from "@/lib/types";
 import { Track } from "@/components/Track";
+import Image from "next/image";
+import { photo } from "@/lib/photos";
+import { ZONES } from "@/lib/types";
+import { zoneLabel } from "@/lib/lang";
 
 // The hero timetable is a real engine run for a fixed sample traveller.
 function nextSaturday() {
@@ -48,6 +52,12 @@ export default async function Home() {
               <Link href="/onboarding" className="btn btn-accent px-7">{t("Rotanı oluştur", "Plan my trip")}</Link>
               <Link href="/explore" className="btn border-2 border-sage/60 text-sage hover:bg-sage/10 px-7">{t("İstanbul’u keşfet", "Explore Istanbul")}</Link>
             </div>
+            <form action="/explore" role="search" className="mt-6 flex items-center gap-2 max-w-md rounded-full bg-white p-1.5 pl-5 shadow-[0_12px_32px_-12px_rgba(0,0,0,.5)]">
+              <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
+              <input id="hero-q" name="q" type="search" placeholder={t("Galata, müze, Kadıköy…", "Galata, museum, Kadıköy…")}
+                className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted h-11 !border-0 focus:outline-none" />
+              <button className="btn btn-accent !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
+            </form>
             <p className="mt-4 text-sm text-sage/75">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
           </div>
 
@@ -77,6 +87,27 @@ export default async function Home() {
             <p className="mt-3 text-xs text-sage/65">{t("Bu tablo uygulamanın kendi motoruyla, öğrenci indirimi açık bir örnek için hesaplandı.", "This board was computed by the app’s own engine for a sample with student discounts on.")}</p>
           </figure>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 mt-16">
+        <h2 className="font-display text-4xl font-bold text-pine">{t("Semt semt İstanbul", "Istanbul by district")}</h2>
+        <ul className="mt-6 grid gap-4 grid-cols-2 lg:grid-cols-4">
+          {ZONES.map((z) => {
+            const ph = photo(`zone-${z}`);
+            const n = places.filter((p) => p.zone === z).length;
+            return (
+              <li key={z}>
+                <Link href={`/explore?zone=${z}`} className="group block">
+                  <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-tint">
+                    {ph && <Image src={ph.src} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" />}
+                  </span>
+                  <span className="mt-2 block font-display text-xl font-bold text-pine leading-tight">{zoneLabel(lang, z)}</span>
+                  <span className="text-sm text-muted">{t(`${n} yer`, `${n} places`)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 mt-20 grid gap-10 md:grid-cols-3">

@@ -9,6 +9,9 @@ import { categoryLabel, interestLabel, pick, zoneLabel } from "@/lib/lang";
 import { SaveButton } from "@/components/SaveButton";
 import { DirectionsLinks } from "@/components/DirectionsLinks";
 import { Track } from "@/components/Track";
+import Image from "next/image";
+import { photo } from "@/lib/photos";
+import { PhotoCredit } from "@/components/PhotoCredit";
 
 const DAY_TR: Record<string, string> = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
 const DAY_EN: Record<string, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
@@ -29,6 +32,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
   const lang = await getLang();
   const t = pick(lang);
   const unk = t("Bilinmiyor", "Unknown");
+  const ph = photo(p.id);
 
   return (
     <article className="mx-auto max-w-4xl px-5 pt-8">
@@ -36,6 +40,14 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
       <Link href="/explore" className="text-sm font-semibold text-pine underline">{t("Keşfet’e dön", "Back to Explore")}</Link>
       <p className="mt-4 text-sm font-semibold text-muted">{categoryLabel(lang, p.category)}, {p.district}, {zoneLabel(lang, p.zone)}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold text-pine mt-1 leading-tight">{p.name}</h1>
+      {ph && (
+        <figure className="mt-5">
+          <span className="relative block aspect-[16/9] overflow-hidden rounded-2xl bg-tint">
+            <Image src={ph.src} alt={p.name} fill priority sizes="(min-width:896px) 896px, 100vw" className="object-cover" />
+          </span>
+          <figcaption className="mt-1.5 text-xs text-muted"><PhotoCredit p={ph} label={t("Fotoğraf", "Photo")} /></figcaption>
+        </figure>
+      )}
       <p lang="tr" className="mt-4 text-lg text-ink/85 max-w-2xl">{p.description}</p>
       <p className="mt-2 text-xs text-muted">{t("Bu açıklama RotaGo tarafından yazıldı.", "Written by RotaGo, in Turkish.")}</p>
 

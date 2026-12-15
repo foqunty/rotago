@@ -38,6 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <p className="flex gap-4 pt-2">
                 <Link className="underline" href="/privacy">{t("KVKK ve gizlilik", "Privacy (KVKK)")}</Link>
                 <Link className="underline" href="/privacy#sil">{t("Verimi sil", "Delete my data")}</Link>
+                <Link className="underline" href="/credits">{t("Fotoğraf kaynakları", "Photo credits")}</Link>
               </p>
             </div>
             <Feedback />

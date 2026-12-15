@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORY_LABEL, Category, DAY_KEYS, Place, Zone, ZONES, ZONE_LABEL } from "@/lib/types";
 import { categoryLabel, pick, zoneLabel } from "@/lib/lang";
 import { useLang } from "@/components/LangProvider";
+import Image from "next/image";
 import { norm, track } from "@/lib/client";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
-  free: boolean; studentPrice: boolean; priceLevel: number | null; vegetarian: boolean | null;
+  free: boolean; studentPrice: boolean; priceLevel: number | null; vegetarian: boolean | null; photo: string | null;
 };
 
 function openNow(p: Lite): boolean | null {
@@ -30,11 +31,11 @@ const QUICK = [
   { id: "veg", label: "Vejetaryen", en: "Vegetarian" },
 ] as const;
 
-export function ExploreClient({ places }: { places: Lite[] }) {
+export function ExploreClient({ places, initialQ = "", initialZone }: { places: Lite[]; initialQ?: string; initialZone?: Zone }) {
   const lang = useLang();
   const t = pick(lang);
-  const [q, setQ] = useState("");
-  const [zone, setZone] = useState<Zone | "all">("all");
+  const [q, setQ] = useState(initialQ);
+  const [zone, setZone] = useState<Zone | "all">(initialZone ?? "all");
   const [cat, setCat] = useState<Category | "all">("all");
   const [quick, setQuick] = useState<string[]>([]);
   const searched = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -96,7 +97,9 @@ export function ExploreClient({ places }: { places: Lite[] }) {
             const open = openNow(p);
             return (
               <li key={p.id}>
-                <Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-pine transition-colors">
+                <Link href={`/places/${p.id}`} className="block h-full overflow-hidden rounded-2xl bg-white border border-line hover:border-pine transition-colors">
+                  {p.photo && <span className="relative block aspect-[16/9] bg-tint"><Image src={p.photo} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" /></span>}
+                  <div className="p-5">
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                     <span>{categoryLabel(lang, p.category)}, {p.district}</span>
                     {open === true && <span className="tag tag-ok">{t("Açık", "Open")}</span>}
@@ -110,6 +113,7 @@ export function ExploreClient({ places }: { places: Lite[] }) {
                     {p.priceLevel && <span className="tag tag-est">{"₺".repeat(p.priceLevel)}</span>}
                     {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
                   </p>
+                  </div>
                 </Link>
               </li>
             );
