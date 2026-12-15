@@ -6,6 +6,7 @@ import { LangToggle, useT } from "./LangProvider";
 
 const items = [
   { href: "/explore", label: ["Keşfet", "Explore"], icon: "M11 4a7 7 0 1 0 4.9 12l4.1 4M11 8v6M8 11h6" },
+  { href: "/local", label: ["Bugün", "Today"], icon: "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8" },
   { href: "/onboarding", label: ["Planla", "Plan"], icon: "M5 19V5m0 0 6 4 8-4v14l-8 4-6-4" },
   { href: "/trips", label: ["Rotalarım", "My trips"], icon: "M4 6h16M4 12h10M4 18h7" },
   { href: "/saved", label: ["Kaydedilenler", "Saved"], icon: "M6 4h12v16l-6-4-6 4z" },
@@ -24,7 +25,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 md:hidden"><LangToggle /></div>
         <nav className="hidden md:flex items-center gap-2" aria-label={t("Ana menü", "Main menu")}>
           <ul className="flex items-center gap-1 rounded-full bg-sage/80 p-1">
-            {items.slice(0, 1).concat(items.slice(2)).map((i) => {
+            {items.filter((i) => i.href !== "/onboarding").map((i) => { // the CTA button covers planning
               const active = path.startsWith(i.href);
               return (
                 <li key={i.href}>
@@ -50,7 +51,7 @@ export function BottomNav() {
   return (
     <nav aria-label={t("Alt menü", "Bottom menu")}
       className="md:hidden fixed inset-x-3 z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <ul className={`grid grid-cols-4 gap-1 rounded-[28px] p-1.5 ${GLASS}`}>
+      <ul className={`grid grid-cols-5 gap-1 rounded-[28px] p-1.5 ${GLASS}`}>
         {items.map((i) => {
           const active = path.startsWith(i.href);
           return (

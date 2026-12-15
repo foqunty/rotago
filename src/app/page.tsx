@@ -51,7 +51,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-5 pb-10 md:pb-0 md:absolute md:inset-x-0 md:top-12 md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
-              {t("18 soru.", "18 questions.")}<br />{t("Hazır bir İstanbul rotası.", "A ready Istanbul plan.")}
+              {t("10 adım.", "10 steps.")}<br />{t("Hazır bir İstanbul rotası.", "A ready Istanbul plan.")}
             </h1>
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
@@ -145,7 +145,7 @@ export default async function Home() {
         <h2 className="font-display text-4xl font-bold text-pine">{t("Sık sorulanlar", "FAQ")}</h2>
         <div className="mt-4 divide-y divide-line border-y border-line">
           {[
-            [t("Şu an hangi şehirler var?", "Which cities are available?"), t("Yalnızca İstanbul. Diğer şehirleri doğrulanmış veri olmadan açmıyoruz.", "Only Istanbul. We don’t add other cities without verified data.")],
+            [t("Şu an hangi şehirler var?", "Which cities are available?"), t("Saatli ve fiyatlı gezi planı şimdilik yalnızca İstanbul için; o verileri resmî kaynaklardan tek tek doğruluyoruz. Yemek, eğlence ve konaklama önerileri 81 ilde var; bunlar OpenStreetMap’ten gelir, saat ve fiyatını gitmeden kontrol et.", "The timed, priced trip plan is Istanbul-only for now; we check that data one official source at a time. Food, fun and places to stay cover all 81 provinces; they come from OpenStreetMap, so check hours and prices before you go.")],
             [t("Fiyatlar güncel mi?", "Are prices up to date?"), t("Her giriş ücretinin yanında kaynağı ve kontrol tarihi yazar. Yemek tutarları menü fiyatı değil, fiyat seviyesine göre tahmindir ve öyle işaretlenir.", "Every ticket price shows its source and check date. Meal amounts are estimates by price level, not menu prices, and are marked as such.")],
             [t("Ödeme gerçek mi?", "Is the payment real?"), t("Şu an iyzico test ortamı (sandbox) kullanılıyor; gerçek kart ve gerçek para yok.", "It currently uses the iyzico test environment (sandbox): no real card, no real money.")],
             [t("Verimi nasıl silerim?", "How do I delete my data?"), t("KVKK sayfasındaki “Verimi sil” düğmesi bu tarayıcıyla oluşturduğun bütün planları siler.", "The “Delete my data” button on the privacy page deletes every plan created in this browser.")],
