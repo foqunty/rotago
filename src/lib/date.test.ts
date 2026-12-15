@@ -15,3 +15,18 @@ describe("date field", () => {
     expect(parseDate("12/2026")).toBeNull();
   });
 });
+
+import { parseDuration } from "./date";
+describe("trip length", () => {
+  it("understands numbers, days and weeks in Turkish and English", () => {
+    expect(parseDuration("14")).toBe(14);
+    expect(parseDuration("14 gün")).toBe(14);
+    expect(parseDuration("2 hafta")).toBe(14);
+    expect(parseDuration("İki Hafta")).toBe(14);
+    expect(parseDuration("bir hafta 3 gün")).toBe(10);
+    expect(parseDuration("10 days")).toBe(10);
+    expect(parseDuration("2 weeks")).toBe(14);
+    expect(parseDuration("hafta")).toBe(7);
+    expect(parseDuration("çok")).toBeNull();
+  });
+});

@@ -110,7 +110,7 @@ export interface Fares {
 export const AnswersSchema = z.object({
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
     .refine((s) => new Date(s + "T12:00:00Z").toISOString().slice(0, 10) === s, "Geçersiz tarih"),
-  days: z.number().int().min(1).max(5),
+  days: z.number().int().min(1).max(14),
   people: z.number().int().min(1).max(12),
   group: z.enum(["solo", "friends", "couple", "family"]),
   budgetTRY: z.number().int().min(0).max(1_000_000), // konaklama hariç, tüm grup için
