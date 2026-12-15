@@ -144,6 +144,8 @@ export interface PlanItem {
   travel: { mode: "walk" | "public" | "taxi"; minutes: number; km: number; costTotal: number | null };
   cost: { perPerson: number | null; total: number | null; status: CostStatus; savingsTotal: number; note: string };
   hoursVerified: boolean;
+  hoursSource?: string; // official page the hours were checked on (missing on plans made before this field)
+  hoursCheckedAt?: string;
   flags: string[];
   reason: string;
 }

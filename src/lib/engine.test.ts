@@ -74,6 +74,15 @@ describe("engine", () => {
     }
   });
 
+  it("verified stops carry their hours source and check date, unverified ones none", () => {
+    const items = generatePlan(places, base, fares).days.flatMap((d) => d.items);
+    expect(items.some((i) => i.hoursVerified)).toBe(true);
+    for (const i of items) {
+      if (i.hoursVerified) { expect(i.hoursSource).toBe("test"); expect(i.hoursCheckedAt).toBe("2026-12-15"); }
+      else expect(i.hoursSource).toBeUndefined();
+    }
+  });
+
   it("must-see places are included", () => {
     const plan = generatePlan(places, { ...base, interests: ["doga"], mustSee: ["b3"] }, fares);
     expect(plan.days.flatMap((d) => d.items).map((i) => i.placeId)).toContain("b3");

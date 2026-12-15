@@ -41,6 +41,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     return () => window.removeEventListener("pageshow", onShow);
   }, [id]);
   useEffect(() => { if (trip) track(trip.unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: trip.id.slice(0, 8) }); }, [trip]);
+  // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
+  const [now, setNow] = useState<{ date: string; time: string } | null>(null);
+  useEffect(() => {
+    const tick = () => { const n = new Date(); setNow({ date: n.toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }), time: n.toLocaleTimeString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }); };
+    tick(); const iv = setInterval(tick, 60_000); return () => clearInterval(iv);
+  }, []);
+  const todayIdx = trip && now ? trip.days.findIndex((x) => x.date === now.date) : -1;
+  useEffect(() => { if (todayIdx >= 0) setDay(todayIdx); }, [todayIdx]);
 
   const d = trip?.days[day];
   const nPaid = trip?.lockedDays.length ?? 0; // days the payment unlocks; the free day is not part of the price
@@ -76,6 +84,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const allDays = [...trip.days.map((x) => ({ index: x.index, date: x.date, zone: x.zone, locked: false })), ...trip.lockedDays.map((x) => ({ ...x, locked: true }))];
   const dayCost = d.items.reduce((s, it) => s + (it.cost.total ?? 0) + (it.travel.costTotal ?? 0), 0);
   const unverified = d.items.filter((it) => !it.hoursVerified || it.cost.status === "bilinmiyor").length;
+  const nextIdx = day === todayIdx && now ? d.items.findIndex((it) => it.end > now.time) : -1;
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6">
@@ -99,7 +108,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <button key={x.index} role="tab" aria-selected={!x.locked && day === x.index}
             onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
             className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
-            <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : ""}</span>
+            <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : !x.locked && x.index === todayIdx ? t("· bugün", "· today") : ""}</span>
             <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}</span>
           </button>
         ))}
@@ -107,7 +116,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label={t(`${day + 1}. gün planı`, `Day ${day + 1} plan`)}>
-          <h2 className="font-display text-3xl font-bold text-pine">{fmtDate(d.date)}</h2>
+          <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
           <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
             <ul className="mt-1 space-y-1">
@@ -137,7 +146,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     <span className="block text-xs text-muted tnum mt-0.5">{it.end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
-                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}</p>
+                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{t("Sıradaki", "Up next")}</span>}</p>
                     <Link href={`/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
                     <p className="text-sm mt-2">
@@ -146,6 +155,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
                     {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
+                    {it.hoursSource && <p className="text-xs text-muted mt-1">{t("Saatler", "Hours")}: <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("resmî kaynak", "official source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>}
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
                     <div className="mt-3 flex flex-wrap gap-2">
                       <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"

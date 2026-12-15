@@ -173,7 +173,8 @@ function makeItem(
   return {
     kind, placeId: p.id, name: p.name, zone: p.zone, lat: p.lat, lng: p.lng,
     start: toHHMM(start), end: toHHMM(start + minutes), travel: { ...tr, km: Math.round(tr.km * 10) / 10 },
-    cost: priceFor(p, a), hoursVerified: !!p.hours, flags: [...(p.hours ? [] : [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")]), ...extraFlags], reason,
+    cost: priceFor(p, a), hoursVerified: !!p.hours,
+    ...(p.hours ? { hoursSource: p.hours.source, hoursCheckedAt: p.hours.checkedAt } : {}), flags: [...(p.hours ? [] : [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")]), ...extraFlags], reason,
   };
 }
 
