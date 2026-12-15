@@ -12,16 +12,19 @@ export function parseDate(masked: string): string | null {
 
 const WORD_NUM: Record<string, number> = { bir: 1, iki: 2, "üç": 3, uc: 3, "dört": 4, dort: 4, "beş": 5, bes: 5, "altı": 6, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, one: 1, two: 2, three: 3, four: 4, five: 5, a: 1 };
 
-/** "14", "14 gün", "2 hafta", "bir hafta 3 gün", "10 days", "2 weeks" → days; null if it can't be read. */
+const UNIT = /^(hafta|haftalık|week|weeks|gün|gun|günlük|day|days)$/;
+/** "14", "14 gün", "on iki gün", "2 hafta", "bir hafta 3 gün", "10 days", "2 weeks" → days; null if it can't be read. */
 export function parseDuration(raw: string): number | null {
   const s = raw.toLocaleLowerCase("tr").trim();
-  if (!s) return null;
+  if (!s || /\d[.,]\d/.test(s)) return null; // "1.5 gün" is not a whole number of days
   if (/^\d+$/.test(s)) return Number(s);
-  let total = 0, hit = false;
-  for (const m of s.matchAll(/(\d+|[a-zçğıöşü]+)\s*(hafta|haftalık|week|weeks|gün|gun|günlük|day|days)/g)) {
-    const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORD_NUM[m[1]];
-    if (!n) continue;
-    total += /^(hafta|week)/.test(m[2]) ? n * 7 : n; hit = true;
+  // Walk the words: consecutive numbers add up ("on iki" = 12) until a unit word applies them.
+  let total = 0, hit = false, n = 0;
+  for (const w of s.match(/\d+|[a-zçğıöşüâî]+/g) ?? []) {
+    if (/^\d+$/.test(w)) n += Number(w);
+    else if (WORD_NUM[w] != null) n += WORD_NUM[w];
+    else if (UNIT.test(w)) { if (n) { total += /^(hafta|week)/.test(w) ? n * 7 : n; hit = true; } n = 0; }
+    else n = 0;
   }
   if (!hit && /^(hafta|bir hafta|a week|week)$/.test(s)) return 7;
   return hit ? total : null;

@@ -28,5 +28,9 @@ describe("trip length", () => {
     expect(parseDuration("2 weeks")).toBe(14);
     expect(parseDuration("hafta")).toBe(7);
     expect(parseDuration("çok")).toBeNull();
+    expect(parseDuration("on iki gün")).toBe(12);
+    expect(parseDuration("on dört gün")).toBe(14);
+    expect(parseDuration("1.5 days")).toBeNull();
+    expect(parseDuration("a week")).toBe(7);
   });
 });
