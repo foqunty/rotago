@@ -14,6 +14,8 @@ type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "inte
 function openNow(p: Lite): boolean | null {
   if (!p.hours) return null;
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
+  const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (p.hours.closedOn?.includes(mmdd)) return false;
   const w = p.hours[DAY_KEYS[now.getDay()]];
   if (w === undefined) return null;
   if (w === null) return false;
@@ -52,7 +54,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
     return places.filter((p) => {
       if (zone !== "all" && p.zone !== zone) return false;
       if (cat !== "all" && p.category !== cat) return false;
-      if (nq && !norm(`${p.name} ${p.district} ${ZONE_LABEL[p.zone]} ${CATEGORY_LABEL[p.category]}`).includes(nq)) return false;
+      if (nq && !norm(`${p.name} ${p.district} ${ZONE_LABEL[p.zone]} ${CATEGORY_LABEL[p.category]} ${zoneLabel("en", p.zone)} ${categoryLabel("en", p.category)}`).includes(nq)) return false;
       if (quick.includes("open") && openNow(p) !== true) return false;
       if (quick.includes("free") && !p.free) return false;
       if (quick.includes("student") && !p.studentPrice) return false;

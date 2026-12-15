@@ -41,9 +41,9 @@ function Choice<T extends string | number | boolean>({ value, options, onChange,
   value: T | undefined; options: { v: T; label: string }[]; onChange: (v: T) => void; cols?: number; label?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`grid gap-2 ${cols === 3 ? "grid-cols-3" : cols === 1 ? "" : "sm:grid-cols-2"}`}>
+    <div role="group" aria-label={label} className={`grid gap-2 ${cols === 3 ? "grid-cols-3" : cols === 1 ? "" : "sm:grid-cols-2"}`}>
       {options.map((o) => (
-        <button key={String(o.v)} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
+        <button key={String(o.v)} aria-pressed={value === o.v} onClick={() => onChange(o.v)}
           className={`text-left rounded-2xl border-2 px-4 py-3 min-h-12 font-semibold transition-colors ${value === o.v ? "border-pine bg-tint" : "border-line bg-white hover:border-pine/50"}`}>
           {o.label}
         </button>
@@ -73,7 +73,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
       </div>
       <label htmlFor="days-free" className="mt-3 block text-sm text-muted">{t("Ya da kendin yaz", "Or type it")}</label>
       <input id="days-free" value={text} autoComplete="off" aria-invalid={bad} aria-describedby="days-hint"
-        onChange={(e) => { setText(e.target.value); const v = parseDuration(e.target.value); onChange(v && v >= 1 && v <= 14 ? v : e.target.value.trim() ? undefined : value); }}
+        onChange={(e) => { setText(e.target.value); const v = parseDuration(e.target.value); onChange(v && v >= 1 && v <= 14 ? v : undefined); }}
         className="mt-1 h-12 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4" />
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
         {bad ? t("1 ile 14 gün arası yaz (ör. 2 hafta).", "Type 1 to 14 days (e.g. 2 weeks).") : n ? t(`${n} gün`, `${n} days`) : " "}
@@ -95,7 +95,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const step = Math.min(Math.max(Number(params.get("s") ?? 0) || 0, 0), STEP_COUNT - 1);
+  const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? 0)) || 0, 0), STEP_COUNT - 1);
   const s = STEPS[step];
 
   useEffect(() => {

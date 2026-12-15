@@ -35,6 +35,7 @@ export function SavedClient({ places }: { places: P[] }) {
             <p className="text-sm text-muted">{p.district}</p>
             <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>{t("Kişisel not", "Personal note")}</label>
             <textarea id={`n-${s.id}`} defaultValue={s.note} rows={2} maxLength={500}
+              onChange={(e) => setSaved(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)))}
               onBlur={(e) => {
                 if (e.target.value === s.note) return;
                 update(list.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)));
