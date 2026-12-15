@@ -12,7 +12,7 @@ const items = [
 ];
 
 // Frosted glass, solid where backdrop-filter is missing so text stays readable.
-const GLASS = "bg-white/95 supports-[backdrop-filter]:bg-white/70 backdrop-blur-xl backdrop-saturate-150 border border-white/70 shadow-[0_8px_30px_rgba(22,35,26,0.14)]";
+const GLASS = "glass"; // layered edges after the iOS 26 Liquid Glass kit, see globals.css
 
 export function SiteHeader() {
   const path = usePathname();
