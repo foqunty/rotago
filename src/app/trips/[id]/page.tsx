@@ -120,7 +120,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
           <ol className="mt-4 space-y-3">
             {d.items.map((it, i) => (
-              <li key={i} id={`stop-${i}`} onClick={() => setSel(i)}>
+              <li key={i} id={`stop-${i}`}>
                 {it.travel.minutes > 0 && (
                   <p className="text-sm text-muted mb-2 pl-[5.5rem] flex flex-wrap items-center gap-x-1.5">
                     <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-moss mr-1" />
@@ -141,14 +141,17 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     <Link href={`/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
                     <p className="text-sm mt-2">
-                      {it.cost.total == null ? t("Ücret bilinmiyor", "Price unknown") : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
+                      {it.cost.total == null ? t("Giriş ücreti", "Ticket price") : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
                     {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
-                    <a className="btn btn-ghost !min-h-11 !px-4 !text-sm mt-3" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
-                      onClick={(e) => { e.stopPropagation(); track("external_navigation_launched", { app: "google", place: it.placeId }); }}>{t("Yol tarifi al", "Get directions")}</a>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
+                        onClick={() => track("external_navigation_launched", { app: "google", place: it.placeId })}>{t("Yol tarifi al", "Get directions")}</a>
+                      <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} onClick={() => setSel(i)}>{t("Haritada göster", "Show on map")}</button>
+                    </div>
                   </div>
                 </div>
               </li>

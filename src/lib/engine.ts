@@ -97,7 +97,7 @@ function admission(p: Place, a: Answers): PlanItem["cost"] {
     return { perPerson: per, total: per * n, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal cost is an estimate by price level, not a menu price.") };
   }
   const pr = p.price;
-  if (!pr) return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx("Giriş ücreti doğrulanamadı.", "Ticket price could not be verified.") };
+  if (!pr) return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: "" }; // the "unknown" tag already says it
   if (pr.free) return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Ücretsiz.", "Free.") };
   const base = a.visitor === "local" ? pr.adultLocalTRY : pr.adultForeignTRY;
   // Müzekart is for T.C. citizens only (muze.gov.tr).
