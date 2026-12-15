@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
+import { limited } from "@/lib/ratelimit";
 
 const ALLOWED = new Set([
   "landing_viewed", "personal_note_added", "explore_opened", "search_performed", "location_viewed", "location_saved", "onboarding_started",
@@ -9,6 +10,8 @@ const ALLOWED = new Set([
 ]);
 
 export async function POST(req: Request) {
+  const blocked = limited(req, "events", 120, 60_000, "Too many events.");
+  if (blocked) return blocked;
   const b = await req.json().catch(() => null);
   if (!b || !ALLOWED.has(b.name) || typeof b.sid !== "string" || b.sid.length > 64) return NextResponse.json({ ok: false }, { status: 400 });
   // Only flat, short, non-location props are stored (no coordinates, no free text).

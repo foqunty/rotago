@@ -12,6 +12,7 @@ export function DeleteData() {
       if (!r.ok) throw new Error();
       const j = await r.json();
       ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));
+      if ("caches" in window) (await caches.keys()).forEach((k) => caches.delete(k)); // offline copies of deleted plans
       localStorage.setItem("rg_optout", "1"); // don't start a new analytics id right after deletion
       setN(j.deletedTrips); setState("done");
     } catch { setState("error"); }

@@ -7,10 +7,13 @@ import { getOwnerHash, safeEqual } from "@/lib/session";
 import { chargeFor, isPackageId, PACKAGES } from "@/lib/packages";
 import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
+import { limited } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
   const lang = await getLang();
   const t = pick(lang);
+  const blocked = limited(req, "checkout", 10, 10 * 60_000, t("Çok fazla ödeme denemesi. Birkaç dakika sonra tekrar dene.", "Too many payment attempts. Try again in a few minutes."));
+  if (blocked) return blocked;
   if (!paymentsEnabled()) return NextResponse.json({ error: t("Ödeme şu an kapalı.", "Payments are currently closed.") }, { status: 503 });
   const body = await req.json().catch(() => null);
   const tripId = typeof body?.tripId === "string" ? body.tripId : "";

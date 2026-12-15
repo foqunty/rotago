@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { SiteHeader, BottomNav } from "@/components/Nav";
 import { Feedback } from "@/components/Feedback";
+import { Offline } from "@/components/Offline";
 import Link from "next/link";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={`${display.variable} ${body.variable} antialiased`}>
       <body className="min-h-dvh flex flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <LangProvider lang={lang}>
+        <Offline />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line mt-16">
