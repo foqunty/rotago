@@ -17,14 +17,17 @@ const KEY = "rg_onboarding";
 const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Istanbul is UTC+3
 
 type T = (tr: string, en: string) => string;
-// Seven screens; each one asks what it needs and everything else starts on a sensible default.
+// Ten screens; each one asks what it needs and everything else starts on a sensible default.
 const steps = (t: T) => [
   { title: t("Ne zaman, kaç gün?", "When, and for how long?"), valid: (d: Draft) => !!d.startDate && d.startDate >= today() && !!d.days },
   { title: t("Kaç kişisiniz?", "How many of you?"), valid: (d: Draft) => !!d.people && (d.people === 1 || !!d.group) },
-  { title: t("Bütçe ve konaklama", "Budget and stay"), valid: (d: Draft) => d.budgetTRY != null && !!d.stay },
+  { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => d.budgetTRY != null },
+  { title: t("Nerede kalıyorsun?", "Where are you staying?"), valid: (d: Draft) => !!d.stay },
+  { title: t("Sana uyanları seç", "Pick what applies"), valid: () => true },
   { title: t("Neler ilgini çeker?", "What are you into?"), valid: (d: Draft) => !!d.interests?.length },
   { title: t("Yemek için ne kadar harcamak istersin?", "How much do you want to spend on food?"), skip: true, valid: () => true },
   { title: t("Nasıl gezmek istersin?", "How do you like to get around?"), skip: true, valid: () => true },
+  { title: t("Günün temposu", "Pace of the day"), skip: true, valid: () => true },
   { title: t("Mutlaka görmek istediğin yer var mı?", "Anywhere you must see?"), skip: true, valid: () => true },
 ];
 
@@ -168,7 +171,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         </>);
       case 2:
         return (<>
-          <Label>{t("Toplam bütçe (konaklama hariç, tüm grup)", "Total budget (excluding accommodation, whole group)")}</Label>
+          <p className="mb-2 text-sm font-semibold">{t("Konaklama hariç, tüm grup için", "Excluding accommodation, for the whole group")}</p>
           <output className="font-display text-4xl tnum text-pine" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString(locale(lang))} TL</output>
           <input type="range" min={0} max={50000} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
             aria-label={t("Bütçe", "Budget")} className="w-full mt-3 accent-[#1F3D2B] h-8" />
@@ -177,18 +180,22 @@ export function Wizard({ options }: { options: Opt[] }) {
               onChange={(e) => set("budgetTRY", Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
               className="h-11 w-36 rounded-xl border-2 border-field px-3" /> TL
           </label>
-          <Label>{t("Nerede kalıyorsun?", "Where are you staying?")}</Label>
+        </>);
+      case 3:
+        return (
           <Choice label={t("Nerede kalıyorsun?", "Where are you staying?")} value={d.stay} onChange={(v) => set("stay", v)} options={[
             ...ZONES.map((z) => ({ v: z as Answers["stay"], label: zoneLabel(lang, z) })),
             { v: "unknown" as const, label: t("Henüz bilmiyorum", "Not sure yet") }]} />
-          <Label>{t("Sana uyanları seç", "Pick what applies")}</Label>
+        );
+      case 4:
+        return (
           <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Öğrenciyim", "I’m a student")}</Toggle>
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
-        </>);
-      case 3: {
+        );
+      case 5: {
         const all = INTERESTS.every((i) => d.interests?.includes(i));
         return (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("İlgi alanları", "Interests")}>
@@ -201,7 +208,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           </div>
         );
       }
-      case 4:
+      case 6:
         return (<>
           <Choice cols={3} label={t("Yemek bütçesi", "Food budget")} value={d.foodLevel} onChange={(v) => set("foodLevel", v)} options={[
             { v: 1, label: t("Uygun", "Cheap") }, { v: 2, label: t("Orta", "Mid-range") }, { v: 3, label: t("Fark etmez", "Any") }]} />
@@ -210,7 +217,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <Toggle on={!!d.evening} onChange={(v) => set("evening", v)}>{t("Akşam yemekten sonra da gezerim", "I stay out after dinner")}</Toggle>
           </div>
         </>);
-      case 5:
+      case 7:
         return (<>
           <Label>{t("Yürüme", "Walking")}</Label>
           <Choice cols={3} label={t("Yürüme", "Walking")} value={d.walking} onChange={(v) => set("walking", v)} options={[
@@ -218,6 +225,9 @@ export function Wizard({ options }: { options: Opt[] }) {
           <Label>{t("Uzak yerlere", "Longer trips")}</Label>
           <Choice label={t("Uzak yerlere", "Longer trips")} value={d.transport} onChange={(v) => set("transport", v)} options={[
             { v: "public", label: t("Toplu taşıma", "Public transport") }, { v: "taxi", label: t("Taksi", "Taxi") }]} />
+        </>);
+      case 8:
+        return (<>
           <Label>{t("Tempo", "Pace")}</Label>
           <Choice cols={3} label={t("Tempo", "Pace")} value={d.pace} onChange={(v) => set("pace", v)} options={[
             { v: "relaxed", label: t("Sakin", "Relaxed") }, { v: "normal", label: t("Dengeli", "Balanced") }, { v: "packed", label: t("Yoğun", "Packed") }]} />
