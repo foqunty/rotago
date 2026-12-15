@@ -1,0 +1,94 @@
+import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+import { category, categorize } from "../taxonomy";
+import { isoCode, type Province } from "../provinces";
+
+// OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
+// Fair-use policy: few, cached queries. Public instances tried in order: the main one answers 502 at once when full,
+// the VK mirror is slow but was the only healthy one on 16.12.2026 (kumi.systems had a broken database).
+const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const TTL = 24 * 60 * 60_000;
+const MAX = 300;
+
+export interface Place {
+  id: string; name: string; lat: number; lng: number; category: string;
+  address: string | null; phone: string | null; website: string | null; openingHours: string | null;
+  osmUrl: string;
+}
+export type Where = { city: Province; district?: string } | { lat: number; lng: number; radius: number };
+export interface PlacesResult { places: Place[]; provider: "openstreetmap"; fetchedAt: string; cached: boolean; snapshot?: boolean }
+
+// shortcut: in-memory per server instance; a Supabase table would share the cache across instances when traffic grows.
+const cache = new Map<string, { at: number; data: Promise<Place[]> }>();
+
+const q = (s: string) => s.replace(/["\\]/g, "");
+export function buildQuery(where: Where, cats: string[]): string {
+  const sel = cats.flatMap((k) => category(k)!.osm);
+  let scope: string, head = "";
+  if ("city" in where) {
+    head = `area["ISO3166-2"="${isoCode(where.city)}"]["admin_level"="4"]->.il;`;
+    if (where.district) { head += `rel(area.il)["boundary"="administrative"]["admin_level"="6"]["name"="${q(where.district)}"];map_to_area->.a;`; scope = "(area.a)"; }
+    else scope = "(area.il)";
+  } else scope = `(around:${Math.round(where.radius)},${where.lat.toFixed(5)},${where.lng.toFixed(5)})`;
+  return `[out:json][timeout:50];${head}(${sel.map((s) => `nwr${s}["name"]${scope};`).join("")});out center tags ${MAX};`;
+}
+
+function normalize(els: { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[], cats: string[]): Place[] {
+  const seen = new Set<string>();
+  const out: Place[] = [];
+  for (const e of els) {
+    const t = e.tags ?? {};
+    const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
+    const cat = categorize(t, cats);
+    if (!t.name || lat == null || lng == null || !cat) continue;
+    const dup = `${t.name.toLocaleLowerCase("tr")}|${lat.toFixed(3)}|${lng.toFixed(3)}`; // same place mapped as node and building
+    if (seen.has(dup)) continue;
+    seen.add(dup);
+    const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
+    out.push({
+      id: `osm-${e.type}-${e.id}`, name: t.name, lat, lng, category: cat,
+      address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
+      phone: t.phone ?? t["contact:phone"] ?? null,
+      website: /^https?:\/\//.test(t.website ?? t["contact:website"] ?? "") ? (t.website ?? t["contact:website"])! : null,
+      openingHours: t.opening_hours ?? null,
+      osmUrl: `https://www.openstreetmap.org/${e.type}/${e.id}`,
+    });
+  }
+  return out;
+}
+
+async function run(query: string, cats: string[]): Promise<Place[]> {
+  let last: unknown;
+  for (const url of ENDPOINTS) {
+    try {
+      const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "RotaGo/1.0 (trip planner)" }, signal: AbortSignal.timeout(55_000), cache: "no-store" });
+      if (!r.ok) { last = new Error(`overpass ${r.status}`); continue; }
+      const j = await r.json().catch(() => null); // broken mirrors answer 200 with an HTML error page
+      // A timed-out query still answers 200, with a "remark" and no elements: that is an error, not "no places".
+      if (!j?.elements || (j.remark && !j.elements.length)) { last = new Error(`overpass: ${j?.remark ?? "bad body"}`); continue; }
+      return normalize(j.elements, cats);
+    } catch (e) { last = e; }
+  }
+  throw last ?? new Error("overpass unavailable");
+}
+
+// Weekly snapshot from scripts/refresh-places.mjs; a whole province is too slow to ask live on a busy day.
+function snapshot(city: Province, cats: string[]): PlacesResult | null {
+  try {
+    const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
+    return { places: (f.places as Place[]).filter((p) => cats.includes(p.category)), provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
+  } catch { return null; }
+}
+
+export async function findPlaces(where: Where, cats: string[]): Promise<PlacesResult> {
+  if ("city" in where && !where.district) { const s = snapshot(where.city, cats); if (s) return s; }
+  const query = buildQuery(where, cats);
+  const hit = cache.get(query);
+  if (hit && Date.now() - hit.at < TTL) return { places: await hit.data, provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };
+  const entry = { at: Date.now(), data: run(query, cats) }; // concurrent identical requests share one call
+  cache.set(query, entry);
+  if (cache.size > 500) cache.delete(cache.keys().next().value!);
+  try { return { places: await entry.data, provider: "openstreetmap", fetchedAt: new Date(entry.at).toISOString(), cached: false }; }
+  catch (e) { cache.delete(query); throw e; }
+}

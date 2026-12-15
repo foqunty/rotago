@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { planLocal, surprise, travel } from "./local";
+
+const P = (id: string, category: string, lat: number, lng: number) => ({ id, name: id, category, lat, lng });
+// Small made-up grid around Gaziantep's centre (test fixture, not real places).
+const places = [
+  P("cafe1", "cafe", 37.066, 37.383), P("cafe2", "cafe", 37.07, 37.39),
+  P("bowl1", "bowling", 37.06, 37.38), P("park1", "park", 37.065, 37.37),
+  P("mus1", "museum", 37.064, 37.381), P("kart1", "karting", 37.1, 37.4),
+];
+
+describe("planLocal", () => {
+  it("uses only the chosen categories (no museum unless asked)", () => {
+    const p = planLocal({ places, wants: ["cafe", "park"], who: "couple", budget: 2, minutes: 180 });
+    expect(p.stops.length).toBeGreaterThan(0);
+    expect(p.stops.every((s) => ["cafe", "park"].includes(s.place.category))).toBe(true);
+  });
+  it("fits the time: a 30-minute plan has one shortened stop", () => {
+    const p = planLocal({ places, wants: ["cafe", "bowling"], who: "friends", budget: 3, minutes: 30 });
+    expect(p.stops).toHaveLength(1);
+    expect(p.usedMinutes[0]).toBeLessThanOrEqual(30);
+  });
+  it("drops categories over budget and says so", () => {
+    const p = planLocal({ places, wants: ["karting", "cafe"], who: "friends", budget: 1, minutes: 240 });
+    expect(p.dropped).toEqual(["karting"]);
+    expect(p.stops.some((s) => s.place.category === "karting")).toBe(false);
+  });
+  it("company changes the order", () => {
+    const family = planLocal({ places, wants: ["cafe", "bowling"], who: "family", budget: 3, minutes: 600 });
+    const solo = planLocal({ places, wants: ["cafe", "bowling"], who: "solo", budget: 3, minutes: 600 });
+    expect(family.stops[0].place.category).toBe("bowling");
+    expect(solo.stops[0].place.category).toBe("cafe");
+  });
+  it("weekend gives two days without repeating a place", () => {
+    const p = planLocal({ places, wants: ["cafe", "park", "bowling"], who: "family", budget: 3, minutes: 200, days: 2 });
+    const ids = p.stops.map((s) => s.place.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(p.usedMinutes).toHaveLength(2);
+  });
+  it("surprise never picks culture or stays, and respects budget", () => {
+    for (let s = 1; s < 20; s++) {
+      const cats = surprise("friends", 1, s);
+      expect(cats.length).toBeGreaterThan(0);
+      expect(cats.some((k) => ["museum", "historic", "gallery", "hotel"].includes(k))).toBe(false);
+    }
+  });
+  it("walks short hops and rides long ones", () => {
+    expect(travel(1).mode).toBe("walk");
+    expect(travel(5).mode).toBe("ride");
+  });
+});

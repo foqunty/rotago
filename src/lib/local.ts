@@ -1,0 +1,83 @@
+// "Bugün ne yapsak?" planner: picks real places (from OpenStreetMap) that fit the time, budget and company.
+// Pure and deterministic for a given seed, so it runs in the browser and is easy to test.
+import { category, CATEGORIES, type Who } from "./taxonomy";
+
+export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string }
+export interface LocalInput {
+  places: LocalPlace[];
+  wants: string[];            // chosen categories; empty = surprise me
+  who: Who;
+  budget: 0 | 1 | 2 | 3;      // highest price level the user accepts (estimate)
+  minutes: number;            // time per day
+  days?: 1 | 2;               // weekend = 2
+  start?: { lat: number; lng: number } | null;
+  seed?: number;
+}
+export interface LocalStop { place: LocalPlace; day: number; startMin: number; minutes: number; travelMin: number; travel: "walk" | "ride"; km: number }
+export interface LocalPlan { stops: LocalStop[]; usedMinutes: number[]; wants: string[]; dropped: string[] }
+
+export const TIME_OPTIONS = [
+  { key: "30m", minutes: 30, tr: "30 dakika", en: "30 minutes" },
+  { key: "1h", minutes: 60, tr: "1 saat", en: "1 hour" },
+  { key: "2h", minutes: 120, tr: "2 saat", en: "2 hours" },
+  { key: "3h", minutes: 180, tr: "3 saat", en: "3 hours" },
+  { key: "5h", minutes: 300, tr: "5 saat", en: "5 hours" },
+  { key: "half", minutes: 270, tr: "Yarım gün", en: "Half a day" },
+  { key: "day", minutes: 540, tr: "Tam gün", en: "Full day" },
+  { key: "weekend", minutes: 540, days: 2, tr: "Hafta sonu", en: "Weekend" },
+] as const;
+
+export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+/** Straight line × 1.3 for streets. Walk at 4.5 km/h up to 2 km, otherwise a ride at ~20 km/h plus 8 min to get one. Both are estimates. */
+export function travel(d: number): { minutes: number; mode: "walk" | "ride" } {
+  const street = d * 1.3;
+  return street <= 2 ? { minutes: Math.round((street / 4.5) * 60), mode: "walk" } : { minutes: Math.round((street / 20) * 60) + 8, mode: "ride" };
+}
+
+const rand = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+
+/** Surprise: categories that suit the company and budget, never culture unless the person asked for it. */
+export function surprise(who: Who, budget: number, seed = 1, n = 4): string[] {
+  const r = rand(seed);
+  return CATEGORIES.filter((c) => c.group !== "stay" && c.group !== "culture" && c.cost <= budget && c.fits.includes(who))
+    .map((c) => ({ k: c.key, s: r() }))
+    .sort((a, b) => a.s - b.s).slice(0, n).map((x) => x.k);
+}
+
+export function planLocal(i: LocalInput): LocalPlan {
+  const wants = (i.wants.length ? i.wants : surprise(i.who, i.budget, i.seed)).filter((k) => category(k) && category(k)!.group !== "stay");
+  const dropped = wants.filter((k) => category(k)!.cost > i.budget); // over budget: said out loud, not silently swapped
+  const ok = wants.filter((k) => !dropped.includes(k));
+  // Only what was asked for: a person who didn't pick museums gets no museums.
+  const pool = i.places.filter((p) => ok.includes(p.category));
+  const used = new Set<string>();
+  const stops: LocalStop[] = [];
+  const usedMinutes: number[] = [];
+  const days = i.days ?? 1;
+  // Company decides the order: what suits them best comes first.
+  const order = [...ok].sort((a, b) => Number(category(b)!.fits.includes(i.who)) - Number(category(a)!.fits.includes(i.who)));
+  for (let day = 0; day < days; day++) {
+    let here = i.start ?? (pool.length ? { lat: pool.reduce((s, p) => s + p.lat, 0) / pool.length, lng: pool.reduce((s, p) => s + p.lng, 0) / pool.length } : null);
+    let t = 0, idle = 0;
+    for (let n = 0; here && idle < order.length; n++) {
+      const cat = order[n % order.length];
+      const c = category(cat)!;
+      const cands = pool.filter((p) => p.category === cat && !used.has(p.id)).map((p) => ({ p, d: km(here!, p) })).sort((a, b) => a.d - b.d);
+      const best = cands[0];
+      const len = Math.min(c.minutes, i.minutes); // a 30-minute plan still gets one stop, shortened
+      const tr = best ? (stops.length && stops[stops.length - 1].day === day ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
+      if (!best || !tr || t + tr.minutes + len > i.minutes || best.d > 25) { idle++; continue; }
+      idle = 0;
+      used.add(best.p.id);
+      stops.push({ place: best.p, day, startMin: t + tr.minutes, minutes: len, travelMin: tr.minutes, travel: tr.mode, km: Math.round(best.d * 10) / 10 });
+      t += tr.minutes + len;
+      here = best.p;
+    }
+    usedMinutes.push(t);
+  }
+  return { stops, usedMinutes, wants: ok, dropped };
+}

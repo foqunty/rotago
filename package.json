@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:db": "node --env-file=.env.local node_modules/vitest/vitest.mjs run src/lib/store-supabase.int.test.ts",
     "db:import": "node --env-file=.env.local scripts/import-db-json.mjs",
-    "venues:refresh": "node scripts/refresh-venues.mjs"
+    "venues:refresh": "node scripts/refresh-venues.mjs",
+    "places:refresh": "node --experimental-strip-types --no-warnings scripts/refresh-places.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
