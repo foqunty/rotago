@@ -5,6 +5,9 @@ import "./globals.css";
 import { SiteHeader, BottomNav } from "@/components/Nav";
 import { Feedback } from "@/components/Feedback";
 import Link from "next/link";
+import { LangProvider } from "@/components/LangProvider";
+import { getLang } from "@/lib/lang-server";
+import { pick } from "@/lib/lang";
 
 const display = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin", "latin-ext"], weight: ["600", "700"] });
 const body = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
@@ -15,26 +18,30 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#1F3D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const lang = await getLang();
+  const t = pick(lang);
   return (
-    <html lang="tr" className={`${display.variable} ${body.variable} antialiased`}>
+    <html lang={lang} className={`${display.variable} ${body.variable} antialiased`}>
       <body className="min-h-dvh flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <LangProvider lang={lang}>
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line mt-16">
           <div className="mx-auto max-w-6xl px-5 py-10 grid gap-8 md:grid-cols-[1fr_minmax(0,420px)]">
             <div className="text-sm text-muted space-y-2">
               <p className="font-display text-lg text-ink">RotaGo</p>
-              <p className="max-w-md">Saat ve fiyatlar resmî kaynaklardan, kaynak linki ve kontrol tarihiyle gösterilir. Doğrulanamayan bilgi “bilinmiyor” ya da “tahmin” diye işaretlenir.</p>
+              <p className="max-w-md">{t("Saat ve fiyatlar resmî kaynaklardan, kaynak linki ve kontrol tarihiyle gösterilir. Doğrulanamayan bilgi “bilinmiyor” ya da “tahmin” diye işaretlenir.", "Opening hours and prices come from official sources, shown with the source link and check date. Anything we couldn’t verify is marked “unknown” or “estimate”.")}</p>
               <p className="flex gap-4 pt-2">
-                <Link className="underline" href="/privacy">KVKK ve gizlilik</Link>
-                <Link className="underline" href="/privacy#sil">Verimi sil</Link>
+                <Link className="underline" href="/privacy">{t("KVKK ve gizlilik", "Privacy (KVKK)")}</Link>
+                <Link className="underline" href="/privacy#sil">{t("Verimi sil", "Delete my data")}</Link>
               </p>
             </div>
             <Feedback />
           </div>
         </footer>
         <BottomNav />
+        </LangProvider>
       </body>
     </html>
   );

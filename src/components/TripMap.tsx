@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { Map as LMap } from "leaflet";
+import { useT } from "./LangProvider";
 
 export interface Pin { lat: number; lng: number; label: string; n: number; color: string; selected?: boolean }
 
 export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: { lat: number; lng: number; label: string }; onSelect?: (i: number) => void }) {
+  const t = useT();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
 
@@ -44,7 +46,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
   return (
     <div>
       <div ref={el} className="h-60 md:h-full md:min-h-[480px] w-full rounded-2xl border border-line z-0" role="region" aria-label="Rota haritası" />
-      <p className="text-xs text-muted mt-1">Kesikli çizgi yalnızca sırayı gösterir, yol tarifi değildir.</p>
+      <p className="text-xs text-muted mt-1">{t("Kesikli çizgi yalnızca sırayı gösterir, yol tarifi değildir.", "The dashed line only shows the order, not the actual route.")}</p>
     </div>
   );
 }

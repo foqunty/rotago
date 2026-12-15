@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import { track } from "@/lib/client";
+import { useT } from "./LangProvider";
 
 export function Feedback() {
+  const t = useT();
   const [msg, setMsg] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   async function send(e: React.FormEvent) {
@@ -25,14 +27,14 @@ export function Feedback() {
   }
   return (
     <form onSubmit={send} className="space-y-2" aria-labelledby="fb-title">
-      <p id="fb-title" className="font-semibold">Anonim mesaj bırak</p>
-      <p className="text-sm text-muted">İsim ya da e-posta istemiyoruz. Ne eksik, ne bozuk, ne işine yaradı?</p>
-      <label htmlFor="fb" className="sr-only">Mesajın</label>
+      <p id="fb-title" className="font-semibold">{t("Anonim mesaj bırak", "Leave an anonymous message")}</p>
+      <p className="text-sm text-muted">{t("İsim ya da e-posta istemiyoruz. Ne eksik, ne bozuk, ne işine yaradı?", "We don’t ask for your name or e-mail. What’s missing, broken or useful?")}</p>
+      <label htmlFor="fb" className="sr-only">{t("Mesajın", "Your message")}</label>
       <textarea id="fb" value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={2000}
-        className="w-full rounded-xl border border-line bg-white p-3 text-base" placeholder="Mesajın" />
+        className="w-full rounded-xl border border-line bg-white p-3 text-base" placeholder={t("Mesajın", "Your message")} />
       <div className="flex items-center gap-3">
-        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Gönderiliyor" : "Gönder"}</button>
-        <span role="status" className="text-sm">{state === "sent" ? "Mesajın ulaştı, teşekkürler." : state === "error" ? "Gönderilemedi. Bağlantını kontrol edip tekrar dene." : ""}</span>
+        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? t("Gönderiliyor", "Sending") : t("Gönder", "Send")}</button>
+        <span role="status" className="text-sm">{state === "sent" ? t("Mesajın ulaştı, teşekkürler.", "Message received, thank you.") : state === "error" ? t("Gönderilemedi. Bağlantını kontrol edip tekrar dene.", "Couldn’t send. Check your connection and try again.") : ""}</span>
       </div>
     </form>
   );
