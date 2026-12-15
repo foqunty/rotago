@@ -7,7 +7,7 @@ import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { locale, pick, zoneLabel } from "@/lib/lang";
-import { directionsUrl, track } from "@/lib/client";
+import { abVariant, directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
 
@@ -27,6 +27,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [sel, setSel] = useState<number | null>(null);
   const [paying, setPaying] = useState<string | null>(null);
   const [payErr, setPayErr] = useState("");
+  const [ab, setAb] = useState<"A" | "B">("A");
+  useEffect(() => setAb(abVariant()), []);
 
   useEffect(() => {
     const load = () => fetch(`/api/trips/${id}`, { cache: "no-store" })
@@ -41,6 +43,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (trip) track(trip.unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: trip.id.slice(0, 8) }); }, [trip]);
 
   const d = trip?.days[day];
+  const nDays = trip ? trip.days.length + trip.lockedDays.length : 0; // locked view sends only the free day
   const pins = useMemo(() => (d ? d.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: `${i + 1}. ${it.name}`, n: i + 1, color: DAY_COLORS[day % 5], selected: sel === i })) : []), [d, day, sel]);
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
 
@@ -200,7 +203,13 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
-                <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
+                {ab === "B" && nDays > 1 ? (
+                  // Variant B: per-day price first. Rounded up so it never looks cheaper than it is; the total stays on the button.
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(p.priceTRY / nDays)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
+                    <span className="block font-sans text-base font-semibold text-ink">{t(`${nDays} gün için toplam ${p.priceTRY} TL`, `${p.priceTRY} TL in total for ${nDays} days`)}</span></p>
+                ) : (
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
+                )}
                 <p className="text-xs text-muted">{t("Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total price. One-off payment; no subscription or auto-renewal.")}</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
                   {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${p.priceTRY} TL öde ve aç`, `Pay ${p.priceTRY} TL and unlock`)}

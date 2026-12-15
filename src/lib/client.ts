@@ -6,10 +6,13 @@ export function sid() {
   return s;
 }
 
+/** T10 paywall experiment: half of browsers see price per day first, half see the total first. Fixed per browser. */
+export const abVariant = (): "A" | "B" => (parseInt(sid().charAt(0), 16) % 2 ? "B" : "A");
+
 export function track(name: string, props?: Record<string, string | number | boolean>) {
   try {
     if (localStorage.getItem("rg_optout") === "1") return; // set by "Verimi sil"
-    const body = JSON.stringify({ name, sid: sid(), props });
+    const body = JSON.stringify({ name, sid: sid(), props: { ...props, ab: abVariant() } });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "application/json" }));
     else fetch("/api/events", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });
   } catch { /* analytics must never break the page */ }

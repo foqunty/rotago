@@ -4,6 +4,7 @@ import Link from "next/link";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasFull } from "@/lib/packages";
+import { Track } from "@/components/Track";
 export async function generateMetadata() { return { title: pick(await getLang())("Ödeme sonucu", "Payment result") }; }
 
 // Shows "paid" only if the server has a verified entitlement for this browser's trip.
@@ -16,6 +17,7 @@ export default async function Success(props: PageProps<"/payment/success">) {
   const paid = !!(t && owner && safeEqual(t.ownerHash, owner) && hasFull(t.packageId));
   return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">
+      {paid && <Track name="payment_success_viewed" />}
       <h1 className="font-display text-4xl font-bold text-pine">{paid ? tr("Ödeme alındı", "Payment received") : tr("Ödeme doğrulanamadı", "Payment not verified")}</h1>
       <p className="mt-3 text-ink/80">{paid
         ? tr("Ödemeni iyzico’dan doğruladık; planın bütün günleriyle açıldı. (Test ortamı, gerçek para çekilmedi.)", "We verified your payment with iyzico; every day of your plan is unlocked. (Test environment, no real money charged.)")

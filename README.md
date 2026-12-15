@@ -44,6 +44,18 @@ Resmî örnek: [`iyzico/iyzipay-node` samples](https://github.com/iyzico/iyzipay
 | Callback | Örnekte yok | Callback gövdesine güvenilmez; token ile `checkoutForm.retrieve` yapılıp `paymentStatus`, `basketId = conversationId`, tutar ve para birimi kontrol edilir |
 | Webhook | Yalnız URL güncelleme örneği | HPP formatı V3 imzası doğrulanır, sonra yine retrieve ile teyit edilir; aynı `paymentId` ikinci kez işlenmez |
 
+## E-posta / hesap adımı yok (T6)
+
+Akışta e-posta ya da hesap adımı yok; plan tarayıcı çerezine bağlı. Ödeme e-postası iyzico'nun formunda alınır.
+Gerekçe (T3 funnel sökümünden): _doldurulacak: hangi rakip e-postayı nerede istiyor, ekran görüntüsü linki, neden almadığımız._
+
+## Paywall deneyi (T10)
+
+- **Değişen tek şey:** fiyat sunumu. A: toplam fiyat büyük. B: gün başına fiyat büyük (yukarı yuvarlanır), hemen altında ve düğmede toplam.
+- **Atama:** tarayıcı kimliğinin (`rg_sid`) ilk karakterine göre yarı yarıya, tarayıcı başına sabit (`abVariant`, `src/lib/client.ts`). Her olay `ab` etiketi taşır.
+- **Ölçüm:** `/stats` → "Paywall deneyi": paywall gören, ödemeye geçen, ödeme sonrası sayfayı gören tekil tarayıcı.
+- **Sonuç:** _doldurulacak_. Örneklem küçük, sonuç "ipucu"dur.
+
 ## Bilinen sınırlar
 
 - Veri deposu tek JSON dosyası: yerelde ve tek sunucuda çalışır. Vercel gibi çok örnekli ortama geçmeden Supabase'e taşınmalı.

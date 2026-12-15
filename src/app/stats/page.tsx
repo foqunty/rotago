@@ -54,6 +54,16 @@ export default async function Stats() {
         </section>
       ))}
       <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">Paywall deneyi (T10)</h2>
+        <p className="text-sm text-muted">A: önce toplam fiyat. B: önce gün başına fiyat, toplam altında ve düğmede. Tarayıcı başına sabit. Örneklem küçük: sonuç ipucudur.</p>
+        <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Sürüm</th><th>Paywall gördü</th><th>Ödemeye geçti</th><th>Ödedi</th><th>Gördü → ödedi</th></tr></thead>
+          <tbody>{(["A", "B"] as const).map((v) => {
+            const ab = (p: Record<string, unknown> | undefined) => p?.ab === v;
+            const seen = users("paywall_viewed", ab), paidN = users("payment_success_viewed", ab);
+            return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{users("checkout_started", ab)}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
+          })}</tbody></table>
+      </section>
+      <section className="mt-8">
         <h2 className="font-display text-xl font-bold">iyzico bildirimleri (son 20)</h2>
         {hooks.length === 0 ? <p className="text-sm text-muted mt-2">Henüz bildirim gelmedi.</p> : (
           <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Zaman</th><th>Olay</th><th>Durum</th><th>Sipariş</th><th>İmza</th></tr></thead>
