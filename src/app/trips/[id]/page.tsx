@@ -187,7 +187,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}</p>
+          <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} stop(s) with unknown prices not included`)}</p>
         </section>
 
         <div className="order-first md:order-none md:sticky md:top-20 md:self-start">
@@ -228,7 +228,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           io.observe(el);
           return () => io.disconnect();
         }}>
-          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Tam planı aç", "Unlock the full plan")}</h2>
+          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Bütçe özetini, yazdırılabilir planı ve takvimi aç", "Unlock the budget summary, printable plan and calendar")}</h2>
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
