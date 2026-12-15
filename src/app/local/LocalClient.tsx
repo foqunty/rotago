@@ -75,7 +75,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     }
   }
 
-  const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places]);
+  const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);
   const clock = (m: number) => t(`${Math.floor(m / 60)} sa ${m % 60} dk`, `${Math.floor(m / 60)} h ${m % 60} min`);
 
@@ -156,8 +156,8 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
                   <p className="text-sm mt-1">{p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {p.openingHours} <span className="tag tag-unk">{t("doğrulanmadı", "unverified")}</span></> : <span className="tag tag-unk">{t("Saat bilgisi yok", "No hours listed")}</span>}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a className="btn btn-ghost" href={directionsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi", "Directions")}</a>
-                    <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>Apple Maps</a>
-                    {p.phone && <a className="btn btn-ghost" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{t("Ara", "Call")}</a>}
+                    <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>{t("Apple Haritalar", "Apple Maps")}</a>
+                    {p.phone && <a className="btn btn-ghost" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{t("Telefonla ara", "Call")}</a>}
                     {p.website && /^https?:\/\//i.test(p.website) && <a className="btn btn-ghost" href={p.website} target="_blank" rel="noopener noreferrer nofollow">{t("Web sitesi", "Website")}</a>}
                   </div>
                   <p className="text-xs text-muted mt-2"><a className="underline" href={p.osmUrl} target="_blank" rel="noopener noreferrer">{t("Kaynak: OpenStreetMap", "Source: OpenStreetMap")}</a></p>

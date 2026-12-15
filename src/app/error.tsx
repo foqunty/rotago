@@ -13,7 +13,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       {error.digest && <p className="mt-2 text-sm text-muted">{t("Hata kodu", "Error code")}: {error.digest}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <button className="btn btn-primary" onClick={reset}>{t("Tekrar dene", "Try again")}</button>
-        <Link className="btn btn-ghost" href="/trips">{t("Planlarım", "My plans")}</Link>
+        <Link className="btn btn-ghost" href="/trips">{t("Rotalarım", "My trips")}</Link>
       </div>
     </section>
   );

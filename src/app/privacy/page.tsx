@@ -10,7 +10,7 @@ export default async function Privacy() {
       {lang === "en" && (
         <div lang="en" className="rounded-2xl bg-tint p-4 text-sm">
           <p className="font-semibold">This privacy notice is required by Turkish law (KVKK) and is written in Turkish.</p>
-          <p className="mt-1">In short: we store your trip answers only with your consent, identify your browser with a random cookie (no name, email or phone), keep plans for up to 90 days, and pass payments to iyzico (test mode). “Verimi sil” below deletes your plans and usage events right away.</p>
+          <p className="mt-1">In short: we store your trip answers only with your consent, identify your browser with a random cookie (no name, email or phone), make plans unreachable after 90 days and delete them at the next save, and pass payments to iyzico (test mode). “Verimi sil” below deletes your plans and usage events right away.</p>
         </div>
       )}
       <h1 className="font-display text-4xl font-bold text-pine">KVKK aydınlatma metni</h1>
@@ -31,7 +31,7 @@ export default async function Privacy() {
       <h2 className="font-display text-2xl font-bold">Kimlerle paylaşıyoruz?</h2>
       <p>Ödeme için iyzico (test ortamı). Harita görüntüleri OpenStreetMap sunucularından yüklenir; bu sırada tarayıcın IP adresini onlara iletir. Anonim mesajlar, açıksa Web3Forms üzerinden proje e-postasına iletilir. Başka kimseyle paylaşmayız, satmayız.</p>
       <h2 className="font-display text-2xl font-bold">Ne kadar saklıyoruz?</h2>
-      <p>Planlar en fazla 90 gün tutulur, sonra otomatik silinir (tarayıcı çerezi de son plan ya da ödemenden 90 gün sonra biter). “Verimi sil” planlarını ve bu tarayıcının kullanım olaylarını hemen siler. Ödeme kayıtlarından yalnızca paket, tutar, tarih ve iyzico ödeme numarası kalır; plana ve sana bağlantısı kaldırılır.</p>
+      <p>Planlar 90 gün sonra kimse tarafından açılamaz olur ve sistemdeki bir sonraki plan kaydında kalıcı olarak silinir (tarayıcı çerezi de son plan ya da ödemenden 90 gün sonra biter). “Verimi sil” planlarını ve bu tarayıcının kullanım olaylarını hemen siler. Ödeme kayıtlarından yalnızca paket, tutar, tarih ve iyzico ödeme numarası kalır; plana ve sana bağlantısı kaldırılır.</p>
       <h2 className="font-display text-2xl font-bold">Hakların</h2>
       <p>KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme hakkın var. Silme işlemini aşağıdaki düğmeyle hemen kendin yapabilirsin; diğer talepler için anonim mesaj kutusunu kullanabilirsin.</p>
       <section id="sil" className="rounded-2xl bg-white border border-line p-5 scroll-mt-24">

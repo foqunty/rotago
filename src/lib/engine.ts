@@ -205,6 +205,8 @@ function findMeal(ctx: Ctx, pos: { lat: number; lng: number }, day: DayKey, t: n
   return cheapest ? { p: cheapest.p, tr: cheapest.tr, start: cheapest.v.start, flag: tx("Seçtiğin fiyat seviyesinde yakın bir yer yok; en uygun fiyatlı seçenek kondu.", "Nothing nearby at your price level; the cheapest option was used.") } : null;
 }
 
+const DAY_TR: Record<DayKey, string> = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
+const DAY_EN: Record<DayKey, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 const EVENING_FROM = 19 * 60; // an "evening" stop never lands in the morning when the day ran short
 
 function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng: number }): PlanDay {
@@ -225,7 +227,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     .sort((x, y) => ctx.scores.get(y.id)! - ctx.scores.get(x.id)!);
 
   const closed = pool.filter((p) => openWindow(p, day) === null);
-  for (const p of closed) if (a.mustSee.includes(p.id)) warnings.push(tx(`${p.name} bu gün (${day}) kapalı; başka bir güne kaydırılmalı.`, `${p.name} is closed this day (${day}); move it to another day.`));
+  for (const p of closed) if (a.mustSee.includes(p.id)) warnings.push(tx(`${p.name} o gün (${DAY_TR[day]}) kapalı; başka bir güne kaydırılmalı.`, `${p.name} is closed that day (${DAY_EN[day]}); move it to another day.`));
   // Keep extra candidates so a place that doesn't fit can be replaced.
   const candidates = pool.filter((p) => openWindow(p, day) !== null).slice(0, target + 3);
 
