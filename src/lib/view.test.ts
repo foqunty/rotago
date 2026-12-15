@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { tripView } from "./view";
 import type { Trip } from "./store";
 
-const day = (index: number, stops: number) => ({ index, date: `2026-12-${17 + index}`, zone: "beyoglu", items: Array.from({ length: stops }, () => ({})), warnings: [] });
+const day = (index: number, stops: number) => ({ index, date: `2026-12-${17 + index}`, zone: "beyoglu", items: Array.from({ length: stops }, () => ({ kind: "visit" })), warnings: [] });
+const mealOnly = (index: number) => ({ ...day(index, 0), items: [{ kind: "meal" }] });
 const trip = (packageId: Trip["packageId"]) => ({
   id: "t", ownerHash: "o", answers: {}, createdAt: "2026-12-16T00:00:00Z", packageId,
-  plan: { days: [day(0, 4), day(1, 3), day(2, 0), day(3, 2), day(4, 0)], base: {}, totals: {}, adjustments: [], museumCardNote: null },
+  plan: { days: [day(0, 4), day(1, 3), day(2, 0), day(3, 2), mealOnly(4)], base: {}, totals: {}, adjustments: [], museumCardNote: null },
 }) as unknown as Trip;
 
 describe("tripView", () => {
-  it("never sells days the catalogue couldn't fill", () => {
+  it("never sells days the catalogue couldn't fill, meal-only days included", () => {
     const v = tripView(trip(null));
     expect(v.days).toHaveLength(1);
     expect(v.lockedDays.map((d) => d.index)).toEqual([1, 3]);

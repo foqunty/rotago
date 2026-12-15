@@ -44,6 +44,13 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     expect((await s.getOrder(orderId))?.status).toBe("paid");
   });
 
+  it("a plan update after payment keeps the trip unlocked", async () => {
+    await s.updatePlan(tripId, { days: 1, skip: ["x"] } as Trip["answers"], plan, plan);
+    const got = await s.getTrip(tripId);
+    expect(got?.packageId).toBe("tam");
+    expect(got?.answers.skip).toEqual(["x"]);
+  });
+
   it("stores events and feedback", async () => {
     await s.addEvent({ name: "test_event", sid: `sid-${owner}`, at: new Date().toISOString(), props: { a: 1 } });
     expect((await s.events()).some((e) => e.sid === `sid-${owner}`)).toBe(true);

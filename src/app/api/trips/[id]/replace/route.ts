@@ -34,6 +34,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const places = getPlaces();
   const zones = trip.plan.days.map((d) => d.zone);
   const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones), planEn: generatePlan(places, answers, getFares(), "en", zones) };
-  await store.saveTrip(next);
-  return NextResponse.json(tripView(next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
+  await store.updatePlan(id, answers, next.plan, next.planEn);
+  const fresh = await store.getTrip(id);
+  return NextResponse.json(tripView(fresh ?? next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -40,7 +40,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
   }, [id]);
-  useEffect(() => { if (trip) track(trip.unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: trip.id.slice(0, 8) }); }, [trip]);
+  const tripId = trip?.id, unlocked = trip?.unlocked;
+  useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
   useEffect(() => {
@@ -150,7 +151,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             </ul>
           </div>
 
-          {!d.items.length && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
+          {!d.items.some((i) => i.kind !== "meal") && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
           <ol className="mt-4 space-y-3">
             {d.items.map((it, i) => (
               <li key={i} id={`stop-${i}`}>
@@ -185,7 +186,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                       <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
                         onClick={() => track("external_navigation_launched", { app: "google", place: it.placeId })}>{t("Yol tarifi al", "Get directions")}</a>
                       <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} onClick={() => setSel(i)}>{t("Haritada göster", "Show on map")}</button>
-                      {it.kind !== "meal" && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Bunu değiştir", "Swap this stop")}</button>}
+                      {it.kind !== "meal" && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping || (trip.answers.skip?.length ?? 0) >= 10} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Bunu değiştir", "Swap this stop")}</button>}
                     </div>
                   </div>
                 </div>
@@ -226,14 +227,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      {!trip.unlocked && (
+      {!trip.unlocked && (trip.lockedDays.length > 0 || trip.days[0]?.items.some((i) => i.kind !== "meal")) && (
         <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-pine text-sage p-6 md:p-8" ref={(el) => {
           if (!el) return;
           const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll", ab: shown }); io.disconnect(); } }, { threshold: 0.15 });
           io.observe(el);
           return () => io.disconnect();
         }}>
-          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Bütçe özetini, yazdırılabilir planı ve takvimi aç", "Unlock the budget summary, printable plan and calendar")}</h2>
+          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Bütçe özetini ve yazdırılabilir planı aç", "Unlock the budget summary and printable plan")}</h2>
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
