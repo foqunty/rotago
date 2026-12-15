@@ -13,7 +13,7 @@ export default async function Success(props: PageProps<"/payment/success">) {
   const paid = !!(t && owner && safeEqual(t.ownerHash, owner) && hasFull(t.packageId));
   return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">
-      <h1 className="font-display text-4xl font-bold text-navy">{paid ? "Ödeme alındı" : "Ödeme doğrulanamadı"}</h1>
+      <h1 className="font-display text-4xl font-bold text-pine">{paid ? "Ödeme alındı" : "Ödeme doğrulanamadı"}</h1>
       <p className="mt-3 text-ink/80">{paid
         ? "Ödemeni iyzico’dan doğruladık; planın bütün günleriyle açıldı. (Test ortamı, gerçek para çekilmedi.)"
         : "Bu tarayıcıda bu plana ait doğrulanmış bir ödeme görünmüyor. Planı oluşturduğun tarayıcıdan aç ya da tekrar dene."}</p>

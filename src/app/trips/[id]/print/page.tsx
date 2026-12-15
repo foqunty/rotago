@@ -17,7 +17,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   if (!hasFull(trip.packageId)) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-16 text-center">
-        <h1 className="font-display text-3xl font-bold text-navy">Yazdırma tam planla açılır</h1>
+        <h1 className="font-display text-3xl font-bold text-pine">Yazdırma tam planla açılır</h1>
         <Link className="btn btn-primary mt-6" href={`/trips/${id}#paywall`}>Planına dön</Link>
       </div>
     );
@@ -26,11 +26,11 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-8 bg-white">
       <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}`} className="underline">Planına dön</Link><PrintButton /></div>
-      <h1 className="font-display text-3xl font-bold text-navy">RotaGo · İstanbul rotası</h1>
+      <h1 className="font-display text-3xl font-bold text-pine">RotaGo · İstanbul rotası</h1>
       <p className="text-sm mt-1">{answers.days} gün, {answers.people} kişi · başlangıç {plan.base.label} · oluşturma {trip.createdAt.slice(0, 10)}</p>
       {plan.days.map((d) => (
         <section key={d.index} className="mt-8 break-inside-avoid-page">
-          <h2 className="font-display text-xl font-bold border-b-2 border-navy pb-1">{d.index + 1}. gün · {new Date(d.date + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} · {ZONE_LABEL[d.zone]}</h2>
+          <h2 className="font-display text-xl font-bold border-b-2 border-pine pb-1">{d.index + 1}. gün · {new Date(d.date + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} · {ZONE_LABEL[d.zone]}</h2>
           <table className="w-full text-sm mt-2 tnum">
             <tbody>
               {d.items.map((it, i) => (

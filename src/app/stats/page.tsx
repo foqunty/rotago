@@ -39,7 +39,7 @@ export default async function Stats() {
   const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">
-      <h1 className="font-display text-3xl font-bold text-navy">Funnel (tekil tarayıcı)</h1>
+      <h1 className="font-display text-3xl font-bold text-pine">Funnel (tekil tarayıcı)</h1>
       <p className="text-sm text-muted">Gerçek olaylardan sayılır; örneklem küçükse sonuçlar ipucudur.</p>
       {[["Ana akış", top.map((t) => ({ label: t.name, n: t.n }))], ["Onboarding adımları", steps.map((s) => ({ label: `adım ${s.i + 1}`, n: s.n }))]].map(([title, rows]) => (
         <section key={title as string} className="mt-6">
@@ -47,7 +47,7 @@ export default async function Stats() {
           <ul className="mt-2 space-y-1">
             {(rows as { label: string; n: number }[]).map((r) => (
               <li key={r.label} className="grid grid-cols-[11rem_1fr_3rem] items-center gap-2 text-sm tnum">
-                <span>{r.label}</span><span className="h-4 rounded bg-navy" style={{ width: `${(r.n / max) * 100}%`, minWidth: 2 }} /><span className="text-right">{r.n}</span>
+                <span>{r.label}</span><span className="h-4 rounded bg-pine" style={{ width: `${(r.n / max) * 100}%`, minWidth: 2 }} /><span className="text-right">{r.n}</span>
               </li>
             ))}
           </ul>
@@ -59,7 +59,7 @@ export default async function Stats() {
           <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Zaman</th><th>Olay</th><th>Durum</th><th>Sipariş</th><th>İmza</th></tr></thead>
             <tbody>{hooks.map((h, i) => <tr key={i} className="border-t border-line">
               <td>{h.at.slice(0, 19).replace("T", " ")}</td><td>{String(h.props?.eventType ?? "—")}</td><td>{String(h.props?.status ?? "—")}</td><td>{String(h.props?.order ?? "—")}</td>
-              <td className={h.props?.valid ? "text-navy font-semibold" : "text-signal-ink font-semibold"}>{h.props?.valid ? "V3 geçerli" : h.props?.signed ? "imza hatalı" : "imza yok"}</td>
+              <td className={h.props?.valid ? "text-pine font-semibold" : "text-signal-ink font-semibold"}>{h.props?.valid ? "V3 geçerli" : h.props?.signed ? "imza hatalı" : "imza yok"}</td>
             </tr>)}</tbody></table>
         )}
       </section>

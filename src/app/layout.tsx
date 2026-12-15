@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: { default: "RotaGo — İstanbul rotanı birlikte planla", template: "%s · RotaGo" },
   description: "Bütçene, zamanına ve ilgi alanlarına göre İstanbul gezi planı. Saatleri ve fiyatları kaynaklı.",
 };
-export const viewport: Viewport = { themeColor: "#0E2A47", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#1F3D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -51,7 +51,7 @@ function Choice<T extends string | number | boolean>({ value, options, onChange,
     <div role="radiogroup" className={`grid gap-2 ${cols === 3 ? "sm:grid-cols-3" : cols === 1 ? "" : "sm:grid-cols-2"}`}>
       {options.map((o) => (
         <button key={String(o.v)} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
-          className={`text-left rounded-2xl border-2 p-4 min-h-14 transition-colors ${value === o.v ? "border-navy bg-tint" : "border-line bg-white hover:border-navy/50"}`}>
+          className={`text-left rounded-2xl border-2 p-4 min-h-14 transition-colors ${value === o.v ? "border-pine bg-tint" : "border-line bg-white hover:border-pine/50"}`}>
           <span className="block font-semibold">{o.label}</span>
           {o.sub && <span className="block text-sm text-muted mt-0.5">{o.sub}</span>}
         </button>
@@ -140,10 +140,10 @@ export function Wizard({ options }: { options: Opt[] }) {
       case "budgetTRY":
         return (
           <div>
-            <output className="font-display text-5xl tnum text-navy" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString("tr-TR")} TL</output>
+            <output className="font-display text-5xl tnum text-pine" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString("tr-TR")} TL</output>
             <p className="text-sm text-muted">Bütün grup için; yeme-içme, giriş ücretleri ve şehir içi ulaşım.</p>
             <input type="range" min={0} max={50000} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
-              aria-label="Bütçe" className="w-full mt-4 accent-[#0E2A47] h-8" />
+              aria-label="Bütçe" className="w-full mt-4 accent-[#1F3D2B] h-8" />
             <label className="mt-3 flex items-center gap-2 text-sm">Elle yaz:
               <input type="number" inputMode="numeric" min={0} max={1000000} value={d.budgetTRY ?? 0}
                 onChange={(e) => set("budgetTRY", Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
@@ -210,13 +210,13 @@ export function Wizard({ options }: { options: Opt[] }) {
                   <dt className="text-sm text-muted sm:text-ink min-w-0">{x.title}</dt>
                   <dd className="text-base sm:text-sm font-semibold sm:text-right flex items-center justify-between gap-3 min-w-0">
                     <span className="min-w-0 break-words">{summary(x.field!, d, options)}</span>
-                    <button className="shrink-0 min-h-11 px-3 rounded-lg underline text-sea text-sm cursor-pointer hover:bg-tint" onClick={() => go(i, true)}>Değiştir</button>
+                    <button className="shrink-0 min-h-11 px-3 rounded-lg underline text-moss text-sm cursor-pointer hover:bg-tint" onClick={() => go(i, true)}>Değiştir</button>
                   </dd>
                 </div>
               ))}
             </dl>
             <label className="mt-6 flex gap-3 items-start rounded-2xl bg-white border border-line p-4">
-              <input type="checkbox" className="mt-1 size-5 accent-[#0E2A47]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <input type="checkbox" className="mt-1 size-5 accent-[#1F3D2B]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span className="text-sm">Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.
                 <Link href="/privacy" className="underline ml-1" target="_blank">KVKK aydınlatma metni</Link>. İstediğim zaman “Verimi sil” ile silebilirim.</span>
             </label>
@@ -233,13 +233,13 @@ export function Wizard({ options }: { options: Opt[] }) {
         <span>{s.section}</span><span className="tnum">{step + 1} / {total}</span>
       </div>
       <div className="mt-2 h-2 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label="İlerleme">
-        <div className="h-full bg-navy transition-[width] duration-300" style={{ width: `${((step + 1) / total) * 100}%` }} />
+        <div className="h-full bg-pine transition-[width] duration-300" style={{ width: `${((step + 1) / total) * 100}%` }} />
       </div>
-      <h1 className="font-display text-3xl md:text-4xl font-bold text-navy mt-8 leading-tight">{s.title}</h1>
+      <h1 className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight">{s.title}</h1>
       {s.effect && <p className="mt-2 text-sm text-muted">Bu cevap neyi değiştirir: {s.effect}</p>}
       <div className="mt-6">{body}</div>
 
-      <div className="sticky z-30 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-foam/95 backdrop-blur md:bg-transparent flex items-center gap-3">
+      <div className="sticky z-30 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage/95 backdrop-blur md:bg-transparent flex items-center gap-3">
         {step > 0 && <button className="btn btn-ghost" onClick={() => go(editing ? STEPS.length - 1 : step - 1)}>Geri</button>}
         {step < total - 1 ? (
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>

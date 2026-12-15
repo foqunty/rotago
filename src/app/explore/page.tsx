@@ -12,7 +12,7 @@ export default function Explore() {
   }));
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
-      <h1 className="font-display text-4xl font-bold text-navy">İstanbul’u keşfet</h1>
+      <h1 className="font-display text-4xl font-bold text-pine">İstanbul’u keşfet</h1>
       <p className="mt-2 text-ink/80 max-w-2xl">Konum izni istemiyoruz. Semt seç, kategori seç ya da ara: “uskudar” yazsan da Üsküdar’ı bulur.</p>
       <ExploreClient places={places} />
     </div>

@@ -8,7 +8,7 @@ export default function Trips() {
   if (!ids) return null;
   return (
     <div className="mx-auto max-w-3xl px-5 pt-8">
-      <h1 className="font-display text-4xl font-bold text-navy">Rotalarım</h1>
+      <h1 className="font-display text-4xl font-bold text-pine">Rotalarım</h1>
       {ids.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">Bu tarayıcıda henüz rota yok.</p>
@@ -17,7 +17,7 @@ export default function Trips() {
       ) : (
         <ul className="mt-6 space-y-2">
           {ids.map((id, i) => (
-            <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 font-semibold hover:border-navy">Rota {ids.length - i}</Link></li>
+            <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 font-semibold hover:border-pine">Rota {ids.length - i}</Link></li>
           ))}
         </ul>
       )}

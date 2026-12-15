@@ -24,7 +24,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
       m.eachLayer((l) => { if (!(l instanceof L.TileLayer)) m.removeLayer(l); });
       const pts: [number, number][] = [];
       if (base) {
-        L.circleMarker([base.lat, base.lng], { radius: 7, color: "#0E2A47", fillColor: "#EEF3F6", fillOpacity: 1, weight: 3 })
+        L.circleMarker([base.lat, base.lng], { radius: 7, color: "#1F3D2B", fillColor: "#EEF2EA", fillOpacity: 1, weight: 3 })
           .bindTooltip(`Başlangıç: ${base.label}`).addTo(m);
         pts.push([base.lat, base.lng]);
       }
@@ -34,7 +34,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
         pts.push([p.lat, p.lng]);
       });
       // Straight dashed lines show order only; they are not walking or driving routes.
-      if (pins.length > 1) L.polyline(pins.map((p) => [p.lat, p.lng]), { color: "#0E2A47", weight: 2, dashArray: "4 6", opacity: 0.7 }).addTo(m);
+      if (pins.length > 1) L.polyline(pins.map((p) => [p.lat, p.lng]), { color: "#1F3D2B", weight: 2, dashArray: "4 6", opacity: 0.7 }).addTo(m);
       if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 15 });
     })();
     return () => { cancelled = true; };

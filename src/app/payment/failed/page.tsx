@@ -8,7 +8,7 @@ export default async function Failed(props: PageProps<"/payment/failed">) {
   return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">
       <Track name="payment_failed" />
-      <h1 className="font-display text-4xl font-bold text-navy">{review ? "Ödeme incelemede" : "Ödeme tamamlanmadı"}</h1>
+      <h1 className="font-display text-4xl font-bold text-pine">{review ? "Ödeme incelemede" : "Ödeme tamamlanmadı"}</h1>
       <p className="mt-3 text-ink/80">{review
         ? "iyzico bu ödemeyi güvenlik incelemesine aldı. Sonuç gelene kadar plan kilitli kalır ve tekrar ödeme alınmaz. Tekrar deneme."
         : "Plan kilidi açılmadı. Ödeme sayfasından vazgeçtiysen ya da kart reddedildiyse tekrar deneyebilirsin. İlk gün ücretsiz olarak açık kalır."}</p>

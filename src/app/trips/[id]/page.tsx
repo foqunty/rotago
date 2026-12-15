@@ -10,7 +10,7 @@ import { directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
 
-const DAY_COLORS = ["#0E2A47", "#C8321E", "#3A6EA5", "#8A5A9E", "#B8860B"];
+const DAY_COLORS = ["#1F3D2B", "#A1381C", "#3A6EA5", "#8A5A9E", "#B8860B"];
 const MODE = { walk: "Yürüyerek", public: "Toplu taşıma", taxi: "Taksi" } as const;
 const fmtDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -56,7 +56,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
   if (err === "notfound") return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">
-      <h1 className="font-display text-3xl font-bold text-navy">Bu rota bulunamadı</h1>
+      <h1 className="font-display text-3xl font-bold text-pine">Bu rota bulunamadı</h1>
       <p className="mt-2 text-ink/80">Rotalar onları oluşturan tarayıcıya bağlıdır. Başka bir cihazdaysan ya da verini sildiysen yeni bir rota oluştur.</p>
       <Link className="btn btn-primary mt-6" href="/onboarding">Yeni rota oluştur</Link>
     </div>
@@ -73,7 +73,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-muted">{trip.answers.days} gün · {trip.answers.people} kişi · {trip.base.recommended ? "Önerilen" : "Konaklama"} bölge: {ZONE_LABEL[trip.base.zone]}</p>
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-navy">İstanbul rotan</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">İstanbul rotan</h1>
         </div>
         {trip.unlocked && (
           <div className="flex gap-2 no-print">
@@ -89,17 +89,17 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         {allDays.map((x) => (
           <button key={x.index} role="tab" aria-selected={!x.locked && day === x.index}
             onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); track("paywall_viewed", { from: "tab" }); } else { setDay(x.index); setSel(null); } }}
-            className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-navy bg-navy text-foam" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-sea"}`}>
+            className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
             <span className="block text-sm font-bold">{x.index + 1}. gün {x.locked ? "· kilitli" : ""}</span>
-            <span className={`block text-xs ${!x.locked && day === x.index ? "text-foam/75" : "text-muted"}`}>{ZONE_LABEL[x.zone]}</span>
+            <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{ZONE_LABEL[x.zone]}</span>
           </button>
         ))}
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label={`${day + 1}. gün planı`}>
-          <h2 className="font-display text-3xl font-bold text-navy">{fmtDate(d.date)}</h2>
-          <div className="mt-3 rounded-xl border-l-4 border-sea bg-white p-4 text-sm">
+          <h2 className="font-display text-3xl font-bold text-pine">{fmtDate(d.date)}</h2>
+          <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">Gerçeklik kontrolü</p>
             <ul className="mt-1 space-y-1">
               <li>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.</li>
@@ -114,17 +114,17 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               <li key={i} id={`stop-${i}`} onClick={() => setSel(i)}>
                 {it.travel.minutes > 0 && (
                   <p className="text-sm text-muted mb-2 pl-[5.5rem] flex flex-wrap items-center gap-x-1.5">
-                    <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-sea mr-1" />
+                    <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-moss mr-1" />
                     {MODE[it.travel.mode]} ~{it.travel.minutes} dk · {it.travel.km} km
                     {it.travel.mode !== "walk" && (it.travel.costTotal != null ? ` · ${it.travel.costTotal} TL` : " · ücret bilinmiyor")}
                     <span className="tag tag-est">tahmin</span>
                   </p>
                 )}
                 {/* Ferry-ticket card: time stub | perforation | details */}
-                <div className={`ticket ticket-notch grid grid-cols-[5.5rem_minmax(0,1fr)] transition-shadow ${sel === i ? "ring-2 ring-navy" : ""}`}>
+                <div className={`ticket ticket-notch grid grid-cols-[5.5rem_minmax(0,1fr)] transition-shadow ${sel === i ? "ring-2 ring-pine" : ""}`}>
                   <div className="p-3 pr-2 text-center">
                     <span className="mx-auto grid size-7 place-items-center rounded-full text-white text-sm font-bold" style={{ background: DAY_COLORS[day % 5] }}>{i + 1}</span>
-                    <span className="mt-1 block font-display text-[1.7rem] font-bold leading-none tnum text-navy">{it.start}</span>
+                    <span className="mt-1 block font-display text-[1.7rem] font-bold leading-none tnum text-pine">{it.start}</span>
                     <span className="block text-xs text-muted tnum mt-0.5">{it.end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
@@ -180,14 +180,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       )}
 
       {!trip.unlocked && (
-        <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-navy text-foam p-6 md:p-8" ref={(el) => {
+        <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-pine text-sage p-6 md:p-8" ref={(el) => {
           if (!el) return;
           const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll" }); io.disconnect(); } }, { threshold: 0.15 });
           io.observe(el);
           return () => io.disconnect();
         }}>
           <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? `Kalan ${trip.lockedDays.length} günü aç` : "Tam planı aç"}</h2>
-          <p className="mt-2 text-foam/85 max-w-2xl">
+          <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.map((x) => `${x.index + 1}. gün ${ZONE_LABEL[x.zone]} (${x.stops} durak)`).join(", ")} hazır. Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -195,7 +195,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{p.name}</p>
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-                <p className="mt-4 font-display text-5xl font-bold tnum text-navy border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
+                <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
                 <p className="text-xs text-muted">Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
                   {paying === pid ? "Ödeme sayfası açılıyor" : `${p.priceTRY} TL öde ve aç`}
@@ -204,7 +204,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             ))}
           </div>
           {payErr && <p role="alert" className="mt-4 font-semibold text-[#ffb4a3]">{payErr}</p>}
-          <p className="mt-4 text-xs text-foam/70">Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.</p>
+          <p className="mt-4 text-xs text-sage/70">Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.</p>
         </section>
       )}
     </div>

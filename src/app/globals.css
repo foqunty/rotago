@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* Istanbul ferry-dock palette: Bosphorus navy, sea, lifebuoy yellow, cool foam. All text pairs checked ≥4.5:1. */
-  --color-navy: #0e2a47;
-  --color-navy-2: #17406a;
-  --color-sea: #1f5e8c;
-  --color-foam: #eef3f6;
-  --color-sun: #f5c518;
-  --color-sun-2: #e6b400;
-  --color-signal: #c8321e;
-  --color-signal-ink: #b42318;
-  --color-tint: #dbe8f2;
-  --color-ink: #0b1b2b;
-  --color-muted: #4a5a6a;
-  --color-line: #d3dde5;
+  /* Nature palette: pine, moss, sage, sunflower. All text pairs checked ≥4.5:1. */
+  --color-pine: #1f3d2b;
+  --color-pine-2: #2c5440;
+  --color-moss: #4a6b33;
+  --color-sage: #eef2ea;
+  --color-sun: #e8b33a;
+  --color-sun-2: #d9a21f;
+  --color-signal: #a1381c;
+  --color-signal-ink: #a1381c;
+  --color-tint: #dde8d4;
+  --color-ink: #16231a;
+  --color-muted: #4e5c50;
+  --color-line: #d3dccd;
   --font-display: var(--font-barlow), system-ui, sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--color-foam);
+  background: var(--color-sage);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -36,11 +36,11 @@ h1, h2, h3 { text-wrap: balance; }
   transition: background-color .15s, color .15s, border-color .15s, transform .1s;
 }
 .btn:active:not(:disabled) { transform: translateY(1px); }
-.btn-primary { background: var(--color-navy); color: #fff; }
-.btn-primary:hover { background: var(--color-navy-2); }
-.btn-accent { background: var(--color-sun); color: var(--color-navy); box-shadow: inset 0 -3px 0 rgba(14,42,71,.18); }
+.btn-primary { background: var(--color-pine); color: #fff; }
+.btn-primary:hover { background: var(--color-pine-2); }
+.btn-accent { background: var(--color-sun); color: var(--color-pine); box-shadow: inset 0 -3px 0 rgba(31,61,43,.18); }
 .btn-accent:hover { background: var(--color-sun-2); }
-.btn-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); }
+.btn-ghost { border: 2px solid var(--color-pine); color: var(--color-pine); }
 .btn-ghost:hover { background: var(--color-tint); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -48,26 +48,26 @@ h1, h2, h3 { text-wrap: balance; }
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 10px; cursor: pointer;
   border: 2px solid var(--color-line); background: #fff; font-weight: 600; font-size: .95rem; transition: border-color .15s, background-color .15s;
 }
-.chip:hover:not([aria-pressed="true"]) { border-color: var(--color-sea);
+.chip:hover:not([aria-pressed="true"]) { border-color: var(--color-moss);
 }
-.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-pine); border-color: var(--color-pine); color: #fff; }
 
 .tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .01em; }
 .tag-ok { background: #ddf0e6; color: #14532d; }
 .tag-est { background: #fdecdc; color: #8a3b12; }
-.tag-unk { background: #e4e9ee; color: var(--color-muted); }
+.tag-unk { background: #e5e9e1; color: var(--color-muted); }
 
 /* Signature: ferry-ticket card. Dashed perforation between stub and body, notches at both ends. */
 .ticket { position: relative; background: #fff; border-radius: 14px; border: 1px solid var(--color-line); }
 .ticket-perf { border-left: 2px dashed var(--color-line); }
 .ticket-notch::before, .ticket-notch::after {
-  content: ""; position: absolute; width: 18px; height: 18px; border-radius: 999px; background: var(--color-foam);
+  content: ""; position: absolute; width: 18px; height: 18px; border-radius: 999px; background: var(--color-sage);
   border: 1px solid var(--color-line); left: var(--perf, 5.5rem); transform: translateX(-50%);
 }
 .ticket-notch::before { top: -10px; clip-path: inset(50% 0 0 0); }
 .ticket-notch::after { bottom: -10px; clip-path: inset(0 0 50% 0); }
 /* Departure board */
-.board { background: var(--color-navy); color: var(--color-foam); border-radius: 16px; }
+.board { background: var(--color-pine); color: var(--color-sage); border-radius: 16px; }
 .board-time { font-family: var(--font-display); font-weight: 700; color: var(--color-sun); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
 @media (prefers-reduced-motion: reduce) {
