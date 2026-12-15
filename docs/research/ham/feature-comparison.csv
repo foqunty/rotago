@@ -1,0 +1,35 @@
+﻿No,Ozellik,Wanderlog,Mindtrip,Layla,Tripomatic,Stippl,TripIt,Tripsy,Visit_A_City,Roadtrippers,Wonderplan,Google_Maps,Tripadvisor,Piri_Guide_TR,TripShape_TR,Siniflandirma
+1,YZ rota olusturma,✅,✅,✅,✅,✅,❌,❌,❌,✅,✅,✅,✅,✅,✅,Sektor Standardi
+2,Dinamik rota duzenleme,✅,✅,🟡,✅,✅,🟡,✅,✅,✅,🟡,🟡,🟡,🟡,✅,Kullanici Beklentisi
+3,Butce optimizasyonu,🟡,🟡,🟡,🟡,🟡,❌,❌,❌,🟡,✅,❌,❌,❌,❌,Zayif Uygulanmis
+4,Gercek zamanli harcama takibi,✅,❓,❌,🟡,✅,❌,✅,❌,❌,❌,❌,❌,❌,❌,Nadir Mevcut
+5,Toplam gezi maliyet tahmini,✅,❓,✅,✅,✅,❌,🟡,❌,❌,✅,❌,❌,❌,❌,Zayif Uygulanmis
+6,Yurume mesafesi optimizasyonu,✅,❓,❓,✅,🟡,❌,❌,🟡,❌,❌,🟡,❌,🟡,🟡,Zayif Uygulanmis
+7,Toplu tasima entegrasyonu,🟡,❓,❓,✅,🟡,🟡,🟡,❌,❌,❌,✅,❌,❌,✅,Zayif Uygulanmis
+8,Acilis-kapanis saati dogrulama,🟡,🟡,🟡,🟡,❓,❌,❌,🟡,🟡,❌,✅,🟡,❓,❓,Tekrarlanan Talebe Ragmen Eksik/Bozuk
+9,Turistik yer bilet fiyatlari,🟡,🟡,✅,🟡,❓,❌,❌,✅,❓,🟡,🟡,✅,❓,❓,Zayif Uygulanmis (TR Cift Tarife Yok)
+10,Hava durumuna duyarli planlama,❓,❓,❓,✅,❓,❓,🟡,❓,❓,❓,❓,❓,❌,❌,Nadir Mevcut
+11,Kalabaliktan kacinma,❓,❓,❓,❓,❓,❌,❌,❓,❓,❓,✅,❓,❌,❌,Teknik Olarak Zor / Degerli
+12,Yerel oneriler,✅,✅,✅,✅,✅,🟡,🟡,✅,✅,🟡,✅,✅,✅,✅,Sektor Standardi
+13,Gizli kalmis yerler (Hidden gems),🟡,🟡,🟡,🟡,🟡,❌,❌,✅,✅,🟡,🟡,🟡,🟡,🟡,Zayif Uygulanmis
+14,Grup tercihi eslestirme,🟡,🟡,❌,❌,🟡,❌,❌,❌,❌,❌,❌,❌,❌,❌,Nadir Mevcut
+15,Erisilebilirlik odakli planlama,❓,❓,🟡,❓,❓,❌,❌,❓,❓,❓,🟡,❓,❌,❌,Tekrarlanan Talebe Ragmen Eksik
+16,Aile dostu planlama,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,Kullanici Beklentisi
+17,Diyet / beslenme tercihleri,❓,🟡,🟡,❓,❓,❌,❌,❓,❓,❓,🟡,🟡,❌,❌,Nadir Mevcut
+18,Otel / konaklama odakli rota,🟡,🟡,🟡,🟡,🟡,🟡,❌,✅,🟡,❌,🟡,❌,❓,❓,Zayif Uygulanmis
+19,Cevrimdisi mod,✅,❌,🟡,✅,✅,✅,✅,✅,✅,🟡,🟡,❌,✅,✅,Kullanici Beklentisi (Cogunlukla Ucretli)
+20,Ortak (isbirlikci) planlama,✅,✅,❌,✅,✅,🟡,✅,❌,✅,❌,🟡,🟡,❌,❌,Kullanici Beklentisi
+21,Interaktif haritalar,✅,✅,✅,✅,✅,🟡,✅,✅,✅,🟡,✅,✅,✅,✅,Sektor Standardi
+22,PDF disa aktarma,✅,❓,✅,✅,✅,🟡,❓,🟡,❓,✅,❌,❌,❌,❌,Kullanici Beklentisi
+23,Takvim disa aktarma,❓,🟡,❓,❓,✅,✅,✅,❌,❓,❓,❌,❌,❌,❌,MVP Icin Gereksiz
+24,Rezervasyon entegrasyonu,✅,✅,✅,🟡,✅,❌,❌,✅,🟡,🟡,🟡,✅,🟡,❌,MVP Icin Gereksiz / Teknik Olarak Zor
+25,Alternatif aktiviteler (B Plani),🟡,✅,✅,🟡,🟡,❌,❌,🟡,🟡,🟡,✅,🟡,❌,❌,Zayif Uygulanmis
+26,Dinamik yeniden planlama,🟡,✅,✅,🟡,🟡,🟡,❌,❌,🟡,❌,🟡,❌,❌,❌,Tekrarlanan Talebe Ragmen Eksik
+27,Cok sehirli planlama,✅,✅,✅,✅,✅,✅,✅,🟡,✅,❌,🟡,🟡,🟡,✅,MVP Icin Gereksiz (Istanbul MVP)
+28,Seyahat arkadasi eslestirme,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,MVP Icin Gereksiz (Yuksek Risk)
+29,Turkce dil destegi,✅,❓,❓,✅,❓,❓,✅,✅,❌,❌,✅,✅,✅,✅,Kullanici Beklentisi (TR Pazari)
+30,Turkiye'ye ozel seyahat verisi,🟡,🟡,🟡,🟡,🟡,🟡,🟡,🟡,❌,🟡,✅,✅,✅,✅,Zayif Uygulanmis (Kuresellerde)
+31,Ogrenci indirimleri,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,Tekrarlanan Talebe Ragmen Eksik (0/14)
+32,MuzeKart entegrasyonu,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,❌,Tekrarlanan Talebe Ragmen Eksik (0/14)
+33,Tek seferlik odeme (Aboneliksiz),❌,❌,❌,❌,❌,❌,✅,🟡,❌,❌,❌,❌,🟡,❌,Tekrarlanan Talebe Ragmen Eksik
+34,Veri kaynagi seffafligi,🟡,🟡,🟡,🟡,❓,🟡,🟡,🟡,🟡,❌,✅,✅,❓,❓,Tekrarlanan Talebe Ragmen Eksik

@@ -1,0 +1,43 @@
+﻿Kod,Kategori,Ozellik_Firsati,Talep_20,Ciddiyet_15,Kullanilabilirlik_10,Tutundurma_15,Farklilasma_10,Monetizasyon_10,MVP_48s_10,Veri_Maliyet_5,Demo_5,Toplam_100,Karar,Listeler
+O05,Ücretsiz Deneyim,Kayıtsız 1. Gün Tam Önizleme + Şeffaf Tek Seferlik Gezi Kilidi,19,14,9,10,8,10,10,5,4,89,48 SAAT MVP ÇEKİRDEK,"Kullanılabilirlik, Farklılaşma, 48s MVP"
+O01,Veri Doğruluğu,Doğrulanmış Gerçeklik Kalkanı (Saat/Kapalı Gün/Kaynak Rozeti),19,15,8,10,9,6,10,5,5,87,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Farklılaşma, 48s MVP"
+O03,Seyahat Modu,"Tek Elli ""Bugün Modu"" (Sıradaki Durak + Kalan Süre + Harici Nav)",18,14,10,14,7,5,9,5,4,86,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, Tutundurma, 48s MVP"
+O02,Bütçe Yönetimi,Çift Tarife & MüzeKart / İBB 1 TL Tasarruf Hesaplayıcı,17,13,7,9,10,9,10,5,5,85,48 SAAT MVP ÇEKİRDEK,"Ücretli Değer, Farklılaşma, 48s MVP"
+O04,Plan Düzenleme,Rotayı Bozmadan Tek Aktivite Değiştir + Kilitle + Geri Al (Undo),18,13,10,11,8,7,8,5,4,84,48 SAAT MVP ÇEKİRDEK,"Ücretli Değer, Kullanılabilirlik, Tutundurma, Farklılaşma, 48s MVP"
+O16,Keşif ve İçe Aktarma,Ekran Görüntüsünden (OCR) & TikTok/URL'den Mekan İçe Aktarma,18,12,8,14,8,8,5,4,5,82,V1.1 (1. AY — EN GÜÇLÜ BÜYÜME),"Ücretli Değer, Tutundurma, Farklılaşma"
+O08,Bütçe Yönetimi,Bütçe Kilidi & Gizli Maliyet Dedektörü (İstanbulkart/Vapur/Harem),17,12,7,9,9,9,8,5,5,81,48 SAAT MVP ÇEKİRDEK,"Ücretli Değer, Farklılaşma, 48s MVP"
+O12,Plan Düzenleme,"Hafif B Planı (Yağmur, Yorgunluk, 2 Saat Geç Başlama Kurtarıcı)",15,11,8,11,9,8,8,5,4,79,48 SAAT MVP (Hafif),"Ücretli Değer, Tutundurma, Farklılaşma, 48s MVP"
+O06,Harita Deneyimi,Zıplamayan Alt Çekmeceli Mobil Harita + Renkli Numaralı Günler,17,12,10,11,6,4,9,4,4,77,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, Tutundurma, Harita, 48s MVP"
+O11,Tutundurma,"Kayıtlı Mekanlar (""Neden Kaydettim?"" Notu & Semt Filtreli)",17,11,8,15,6,3,9,5,3,77,48 SAAT MVP / V1.0,"Kalıcı Ücretsiz, Tutundurma, 48s MVP"
+O15,Yerel Keşif,Hafta Sonu İstanbul / Yarım Günlük Mikro-Gezi Modu,15,10,7,15,9,5,7,5,4,77,V1.1 (1. AY),"Kalıcı Ücretsiz, Tutundurma, Farklılaşma"
+O32,Keşif,"Semt Bazlı ""Turist Tuzağı Kalkanı"" ve Yerel Esnaf/Kent Lokantası",15,10,7,11,9,7,9,5,4,77,48 SAAT MVP / V1.1,"Ücretli Değer, Tutundurma, Farklılaşma, 48s MVP"
+O14,Grup Seyahati,Kayıtsız Mobil Web Linki ile Plan Paylaşımı,17,11,9,12,5,4,10,5,3,76,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, Tutundurma, 48s MVP"
+O09,Kullanılabilirlik,12 Soruluk Akıllı/Atlanabilir Görsel Onboarding (NEXA Uyumlu),16,11,10,8,6,5,10,5,4,75,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, 48s MVP"
+O26,Grup Seyahati,Seçmeli Aktivite Etiketleme & Hafif Grup Oylaması (Kayıtsız),15,11,8,12,8,9,4,4,4,75,V1.2 (2. AY),"Ücretli Değer, Tutundurma, Farklılaşma"
+O10,Kişiselleştirme,"Şeffaf Öneri Gerekçesi (""Neden Bu Mekan?"") + Beğen/Reddet",15,10,8,10,8,5,9,5,4,74,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Farklılaşma, 48s MVP"
+O17,Çevrimdışı Kullanım,PWA Çevrimdışı Bugün Modu & Yerel Plan Önbelleği,17,13,8,11,7,4,6,5,3,74,V1.1 (1. AY),"Kalıcı Ücretsiz, Tutundurma, Harita"
+O34,Monetizasyon,Yabancı Turist İngilizce Fazı ($4.99 Tek Seferlik İstanbul Pass),16,11,7,8,8,10,5,5,4,74,V1.2 (2. AY — YÜKSEK GELİR),"Ücretli Değer, Farklılaşma"
+O07,Navigasyon,Tek Dokunuşla Çoklu Harici Navigasyon (Google/Apple/Citymapper),17,12,9,11,4,2,10,5,3,73,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, Tutundurma, Harita, 48s MVP"
+O13,Dışa Aktarma,Temiz Yazdırılabilir PDF + Tek Tıkla Takvim (.ics) Dışa Aktarma,16,10,7,7,5,9,10,5,4,73,48 SAAT MVP (NEXA),"Ücretli Değer, 48s MVP"
+O29,Veri Doğruluğu,"İstanbul Resmi Tatil, Cuma Namazı & Etkinlik Çakışma Uyarıları",14,12,7,8,9,5,9,5,4,73,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Farklılaşma, 48s MVP"
+O37,Bütçe Yönetimi,What-If Canlı Bütçe/Tempo Kaydırıcısı,13,9,8,9,8,8,7,5,5,72,V1.1 (1. AY),"Ücretli Değer, Farklılaşma"
+O19,Harita Deneyimi,OpenRouteService Yürüyüş Mesafesi & İstanbul Yokuş/Eğim Uyarısı,14,10,8,9,9,7,6,4,4,71,V1.1 (1. AY),"Ücretli Değer, Harita, Farklılaşma"
+O23,Performans,"Core Web Vitals Uyumlu Hafif Mimari (LCP <= 2.5s, INP <= 200ms)",16,13,10,10,5,3,7,5,2,71,48 SAAT MVP + SÜREKLİ,"Kalıcı Ücretsiz, Kullanılabilirlik, 48s MVP"
+O25,Plan Düzenleme,Otomatik Yemek & Dinlenme Tampon Slotları (Gerçekçi Tempo),15,11,8,9,7,4,9,5,3,71,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, 48s MVP"
+O20,Tutundurma,"Kişisel Gezi Haritası, Semt İstatistikleri & Tasarruf Kumbarası",14,8,7,14,7,5,6,5,4,70,V1.1 (1. AY),"Kalıcı Ücretsiz, Tutundurma"
+O36,Keşif ve İçe Aktarma,Google Maps Kayıtlı Liste / Link İçe Aktarma (Yasal Parse),15,10,8,11,7,7,5,4,3,70,V1.2 (2. AY),"Ücretli Değer, Tutundurma"
+O24,Plan Düzenleme,Sürükle-Bırak ve Tek Dokunuş ↑/↓ Gün İçi & Günler Arası Taşıma,16,11,10,9,4,3,8,5,3,69,48 SAAT MVP / V1.0,"Kalıcı Ücretsiz, Kullanılabilirlik, 48s MVP"
+O31,Kişiselleştirme,"Kalıcı Seyahat Profili (Tempo, Bütçe, MüzeKart, Beslenme)",14,9,9,12,5,4,8,5,2,68,V1.0 / V1.1,"Kalıcı Ücretsiz, Kullanılabilirlik, Tutundurma"
+O27,Grup Seyahati,Basit Sınırsız Grup Harcama Bölüşümü (Splitwise Alternatifi),14,10,7,10,5,7,5,5,3,66,V1.2 (2. AY),"Kalıcı Ücretsiz, Ücretli Değer"
+O30,Tutundurma,Geçen Geziden Kalanlar & Tek Tıkla Şablon Kopyalama,13,8,8,13,6,4,7,5,2,66,V1.1 (1. AY),"Kalıcı Ücretsiz, Tutundurma"
+O35,Erişilebilirlik,Tekerlekli Sandalye / Bebek Arabası / Az Yürüme Dostu Rota Modu,12,12,9,8,9,3,6,4,3,66,V1.1 (1. AY),"Kalıcı Ücretsiz, Kullanılabilirlik, Farklılaşma"
+O21,Arama,"Şehir/Semt Kısıtlı, Türkçe Karakter Duyarsız Hızlı Mekan Arama",15,11,9,9,4,2,8,5,2,65,48 SAAT MVP / V1.0,"Kalıcı Ücretsiz, Kullanılabilirlik, 48s MVP"
+O22,Güven ve Şeffaflık,"Kullanıcı Hata Bildirimi (""Kapalı/Fiyat Değişti"") & Doğrulama Akışı",14,11,7,8,7,3,8,5,2,65,V1.0 / V1.1,Kalıcı Ücretsiz
+O18,Harita Deneyimi,MapLibre GL JS + Kendi Barındırılan İstanbul PMTiles Vektör Harita,13,10,9,8,7,3,6,5,3,64,V1.1 (1. AY),"Kalıcı Ücretsiz, Kullanılabilirlik, Harita"
+O33,Kullanılabilirlik,"Boş Durumlar, Anlamlı Yükleme Ekranı ve Hata Kurtarma",13,9,9,7,5,2,10,5,4,64,48 SAAT MVP ÇEKİRDEK,"Kalıcı Ücretsiz, Kullanılabilirlik, 48s MVP"
+O28,UI Tasarımı,Dış Mekan Yüksek Kontrastlı Açık Tema + Ücretsiz Karanlık Mod,13,8,9,7,5,2,8,5,2,59,V1.0 / V1.1,"Kalıcı Ücretsiz, Kullanılabilirlik"
+O42,Kaçınılacak / Ertele,İzinsiz Instagram/Google Maps Scraping Altyapısı,12,8,5,8,3,3,2,1,2,44,ASLA YAPMA (OCR KULLAN),Kaçın/Ertele
+O39,Kaçınılacak / Ertele,Özel İstanbul Çok Modlu OTP2 Toplu Taşıma Motoru,9,7,4,6,3,2,1,1,2,35,KAÇIN / ERTELE,Kaçın/Ertele
+O40,Kaçınılacak / Ertele,Uçak / Otel Rezervasyon Entegrasyonu (OTA),10,6,3,5,1,5,1,2,2,35,ERTELE (V2+),Kaçın/Ertele
+O38,Kaçınılacak / Ertele,Uygulama İçi Canlı Turn-by-Turn Navigasyon,8,6,3,5,2,2,1,2,2,31,KAÇIN / ERTELE,Kaçın/Ertele
+O41,Kaçınılacak / Ertele,Sosyal Ağ / Seyahat Arkadaşı Eşleştirme & Streak Oyunlaştırması,4,3,2,3,2,2,2,3,1,22,ASLA YAPMA,Kaçın/Ertele

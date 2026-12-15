@@ -1,0 +1,41 @@
+﻿No,Kategori,Ozellik,Wanderlog,Mindtrip,Layla,Tripomatic,Stippl,Tripsy,Polarsteps,TripIt,Google_Maps,Organic_Maps,Piri_Guide,TripShape,ChatGPT,RotaGo_Hedef
+1,Onboarding,Kayıtsız 1. Gün Önizleme,Hayır,Hayır,Hayır (Ara 2026),Kısmi,Hayır,Hayır (iOS),Hayır,Hayır,Evet,Evet,Kısmi,Bilinmiyor,Evet,Evet (MVP)
+2,Onboarding,Görsel / Kart Bazlı Tercih Seçimi,Kısmi,Hayır (Sohbet),Evet (Video),Hayır,Kısmi,Hayır,Kısmi,Hayır,Hayır,Hayır,Kısmi,Evet (Swipe),Hayır,Evet (MVP)
+3,Onboarding,İsteğe Bağlı Soru Atlama & Akıllı Varsayılan,Kısmi,Evet,Evet,Evet,Kısmi,Evet,Evet,Evet,Evet,Evet,Kısmi,Kısmi,Evet,Evet (MVP)
+4,Plan Üretimi,Kişiselleştirilmiş Günlük YZ Rota,Evet (5 msj ücr.),Evet,Evet,Evet (3/gün),Pro,Hayır,Hayır,Hayır,Evet (Ask Maps),Hayır,Evet,Evet,Evet,Evet (MVP)
+5,Plan Üretimi,Deterministik Açılış/Kapanış Günü Kuralı,Kısmi (Uyarı),Zayıf,Zayıf,Evet,Zayıf,Hayır,Hayır,Hayır,Canlı,Kısmi,Kısmi,Bilinmiyor,Hayır,Evet (MVP)
+6,Plan Üretimi,Kaynak Linki ve Doğrulama Tarihi Rozeti,Hayır,Kısmi,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Kısmi,Hayır,Hayır,Hayır,Hayır,Evet (MVP)
+7,Plan Üretimi,"Öneri Gerekçesi (""Neden Bu Mekan?"")",Hayır,Sohbette,Sohbette,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Kısmi,Hayır,Sohbette,Evet (MVP)
+8,Yerel Maliyet,İstanbul Çift Tarife (TC/Öğrenci/Yabancı),Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hatalı,Evet (MVP)
+9,Yerel Maliyet,MüzeKart / İBB 1 TL Otomatik ROI Hesabı,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hatalı,Evet (MVP)
+10,Yerel Maliyet,Bütçe Kilidi (Limit İçi Otomatik Uyarlama),Hayır,Kısmi,Kısmi,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Zayıf,Evet (MVP)
+11,Yerel Maliyet,İstanbulkart / Vapur / Marmaray Maliyet Tahmini,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Zayıf,Evet (MVP)
+12,Harita UX,Etkileşimli Gün Bazlı Renkli Harita,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Hayır,Kısmi,Evet,Evet,Evet (10g),Hayır,Evet (MVP)
+13,Harita UX,Numaralı Durak Pinleri ve Rota Çizgisi,Evet,Evet,Evet,Evet,Evet,Kısmi,Evet,Hayır,Hayır,Hayır,Evet,Evet,Hayır,Evet (MVP)
+14,Harita UX,Mobil Alt Çekmece (Bottom Sheet) Harita,Evet (Zıplama var),Evet,Kısmi,Evet,Evet,Evet,Evet,Hayır,Evet,Evet,Evet,Evet,Hayır,Evet (MVP)
+15,Harita UX,Haritayı Zıplatmadan Liste-Pin Vurgulama,Hayır (Şikayet),Kısmi,Kısmi,Kısmi,Kısmi,Evet,Evet,Hayır,Evet,Evet,Kısmi,Bilinmiyor,Hayır,Evet (MVP)
+16,Harita UX,Yürüyüş Süresi & Eğim (Yokuş) Uyarısı,Yürüyüş,Yürüyüş,Kısmi,Yürüyüş,Yürüyüş,Yürüyüş,Hayır,Hayır,Yürüyüş,Yürüyüş,Yürüyüş,Yürüyüş,Hayır,Evet (V1.1)
+17,Navigasyon,Tek Dokunuşla Google/Apple Maps/Citymapper Aktarımı,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Yerleşik,Yerleşik,Evet,Yerleşik,Hayır,Evet (MVP)
+18,Navigasyon,Çevrimdışı Harita / Rota Erişimi,Pro,Evet (v18+),Hayır,Pro,Pro,Pro,Evet,Evet (Plan),Sadece Araç,Evet (Ücretsiz),Pro,Pro,Hayır,V1.1 (PWA/PMTiles)
+19,Düzenleme,Sürükle-Bırak Sıra & Gün Değiştirme,Evet,Kısmi,Hayır,Evet,Evet (Hatalı),Evet,Kısmi,Kısmi,Hayır,Hayır,Hayır,Evet,Hayır,Evet (MVP)
+20,Düzenleme,Rotayı Bozmadan Tek Aktivite Değiştir,Hayır,Sohbette,Sohbette,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Evet (MVP)
+21,Düzenleme,Aktivite Kilitleme (Lock) & Geri Al (Undo),Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Evet (MVP)
+22,Düzenleme,Gecikme / Yağmurda Kalan Günü Yeniden Hesapla,Hayır,Sohbette,Sohbette,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Kısmi,Sohbette,Evet (MVP Hafif)
+23,Seyahat Modu,"Özel ""Bugün Modu"" (Sıradaki Durak + Kalan Süre)",Kısmi,Hayır (Şikayet),Hayır,Kısmi,Kısmi,Evet,Evet (Takip),Evet,Hayır,Hayır,Kısmi,Evet,Hayır,Evet (MVP)
+24,Seyahat Modu,Aktivite Tamamlandı / Atla İşaretleme,Kısmi,Hayır,Hayır,Hayır,Kısmi,Kısmi,Evet,Hayır,Hayır,Hayır,Kısmi,Kısmi,Hayır,Evet (MVP)
+25,Seyahat Modu,Son Giriş Saati & Kapanış Hatırlatması,Kısmi,Hayır,Hayır,Evet,Hayır,Kısmi,Hayır,Uçuş,Canlı,Hayır,Hayır,Bilinmiyor,Hayır,Evet (MVP)
+26,Keşif & İçe Aktarma,Sosyal Medya / Linkten Mekan Aktarma,Evet (Import),Evet (Start Any.),Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,V1.1 (OCR/oEmbed)
+27,Keşif & İçe Aktarma,Ekran Görüntüsünden (OCR) Mekan Çıkarma,Hayır,Evet,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Evet,V1.1
+28,Keşif & İçe Aktarma,Google Maps Kayıtlı Liste Aktarımı,Eklentiyle,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Yerleşik,Hayır,Hayır,Hayır,Hayır,V1.2
+29,Grup,Kayıtsız Web Linki ile Plan Paylaşımı,Evet,Evet,Evet,Evet,Evet,Kısmi,Evet,Kısmi,Evet,Hayır,Hayır,Bilinmiyor,Evet,Evet (MVP)
+30,Grup,Ortak Düzenleme & Seçmeli Aktivite Oylaması,Düzenleme,Hayır,Hayır,Düzenleme,Düzenleme,Roller,Ortak Günlük,İzleme,Liste,Hayır,Hayır,Hayır,Hayır,V1.2
+31,Grup,Grup Harcama Bölüşümü,Evet (Ücretsiz),Hayır,Hayır,Hayır,Evet,Pro,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,V1.2
+32,Tutundurma,"Kayıtlı Mekanlar & İstek Listesi (""Neden"" Notlu)",Evet,Evet,Hayır,Evet,Evet,Hayır,Evet,Hayır,Evet,Evet,Evet,Evet,Hayır,Evet (MVP)
+33,Tutundurma,Kişisel Gezi Haritası & İstatistikler,Evet,Hayır,Hayır,Hayır,Evet,Evet,Evet (En İyi),Evet,Timeline,Hayır,Evet,Evet,Hayır,V1.1
+34,Tutundurma,Hafta Sonu / Kendi Şehrini Keşfet Planlayıcı,Hayır,Kısmi,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Kısmi,Hayır,Kısmi,Kısmi,Kısmi,V1.1
+35,Tutundurma,Gezi Şablonu Kopyalama & Yeniden Kullanma,Evet,Evet,Hayır,Hayır,Evet,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,Hayır,V1.1
+36,Dışa Aktarma,Temiz PDF / Yazdırılabilir Plan Dışa Aktarma,Kısmi,Hayır,Pro,Pro,Pro,Pro,Kitap (Ücretli),Kısmi,Hayır,Hayır,Hayır,Bilinmiyor,Hayır,Evet (MVP)
+37,Dışa Aktarma,Takvim (.ics) Dışa Aktarma,Pro,Evet,Hayır,Hayır,Pro,Evet,Hayır,Evet (Tek Yön),Hayır,Hayır,Hayır,Hayır,Hayır,Evet (MVP)
+38,Monetizasyon,Aboneliksiz Tek Seferlik Gezi Kilidi,Hayır,Ücretsiz,Hayır,Hayır,Hayır,Sadece $199,Kitap,Hayır,Ücretsiz,Ücretsiz,Evet (₺99.99),Hayır,Hayır,Evet (MVP)
+39,Monetizasyon,Karanlık Mod / Temel UX Ücretsiz,Pro (Şikayet),Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet,Evet (MVP)
+40,Dil & Yerel,Tam Türkçe Arayüz & Yerel İstanbul Verisi,Kısmi,Hayır,Kısmi,Kısmi,Kısmi,Evet,Kısmi,Hayır,Evet,Evet,Evet,Evet,Evet,Evet (MVP)
