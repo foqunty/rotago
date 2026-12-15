@@ -11,6 +11,7 @@ import Image from "next/image";
 import { photo } from "@/lib/photos";
 import { ZONES } from "@/lib/types";
 import { zoneLabel } from "@/lib/lang";
+import { PROVINCES } from "@/lib/provinces";
 
 // The hero timetable is a real engine run for a fixed sample traveller.
 function nextSaturday() {
@@ -61,7 +62,20 @@ export default async function Home() {
                 className="min-w-0 flex-1 bg-transparent text-ink h-11 !border-0 focus:outline-none" />
               <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
-            <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Rotanı oluştur", "Plan my trip")}</Link>
+            <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Seyahat planlıyorum", "I’m planning a trip")}</Link>
+            {/* Plain GET form: the chosen button sends its intent, the select sends the city; works without JS. */}
+            <form action="/local" className="mt-5 pt-5 border-t border-line">
+              <label htmlFor="hero-city" className="text-sm font-semibold">{t("Şehrinde ne yapmak istersin?", "What do you want to do in your city?")}</label>
+              <select id="hero-city" name="city" defaultValue="İstanbul" className="mt-1 h-11 w-full rounded-xl border-2 border-field bg-white px-3">
+                {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {([["today", "Bugün ne yapsak?", "What to do today?"], ["food", "Yemek & kahve", "Food & coffee"], ["fun", "Eğlence & etkinlik", "Fun & events"],
+                  ["stay", "Konaklama", "Places to stay"], ["surprise", "Bana sürpriz yap", "Surprise me"]] as const).map(([v, tr, en]) => (
+                  <button key={v} name="intent" value={v} className={`btn btn-ghost !min-h-11 !px-3 text-sm ${v === "surprise" ? "col-span-2" : ""}`}>{t(tr, en)}</button>
+                ))}
+              </div>
+            </form>
             <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
               {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
