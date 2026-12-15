@@ -51,7 +51,7 @@ Gerekçe (T3 funnel sökümünden): _doldurulacak: hangi rakip e-postayı nerede
 
 ## Paywall deneyi (T10)
 
-- **Değişen tek şey:** fiyat sunumu. A: toplam fiyat büyük. B: gün başına fiyat büyük (yukarı yuvarlanır), hemen altında ve düğmede toplam.
+- **Değişen tek şey:** fiyat sunumu. A: toplam fiyat büyük. B: kilitli gün başına fiyat büyük (yukarı yuvarlanır), hemen altında ve düğmede toplam. Tek kilitli günü olan planda iki sürüm aynı görünür, A sayılır.
 - **Atama:** tarayıcı kimliğinin (`rg_sid`) ilk karakterine göre yarı yarıya, tarayıcı başına sabit (`abVariant`, `src/lib/client.ts`). Her olay `ab` etiketi taşır.
 - **Ölçüm:** `/stats` → "Paywall deneyi": paywall gören, ödemeye geçen, ödeme sonrası sayfayı gören tekil tarayıcı.
 - **Sonuç:** _doldurulacak_. Örneklem küçük, sonuç "ipucu"dur.

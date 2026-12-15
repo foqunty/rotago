@@ -43,7 +43,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (trip) track(trip.unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: trip.id.slice(0, 8) }); }, [trip]);
 
   const d = trip?.days[day];
-  const nDays = trip ? trip.days.length + trip.lockedDays.length : 0; // locked view sends only the free day
+  const nPaid = trip?.lockedDays.length ?? 0; // days the payment unlocks; the free day is not part of the price
+  const shown = ab === "B" && nPaid > 1 ? "B" : "A"; // with one locked day both versions look the same, so count it as A
   const pins = useMemo(() => (d ? d.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: `${i + 1}. ${it.name}`, n: i + 1, color: DAY_COLORS[day % 5], selected: sel === i })) : []), [d, day, sel]);
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
 
@@ -54,7 +55,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error ?? t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
-      track("checkout_started", { packageId });
+      track("checkout_started", { packageId, ab: shown });
       window.location.assign(j.url);
     } catch (e) {
       setPayErr(e instanceof Error ? e.message : t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
@@ -96,7 +97,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("Günler", "Days")}>
         {allDays.map((x) => (
           <button key={x.index} role="tab" aria-selected={!x.locked && day === x.index}
-            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); track("paywall_viewed", { from: "tab" }); } else { setDay(x.index); setSel(null); } }}
+            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
             className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
             <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : ""}</span>
             <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}</span>
@@ -190,7 +191,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       {!trip.unlocked && (
         <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-pine text-sage p-6 md:p-8" ref={(el) => {
           if (!el) return;
-          const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll" }); io.disconnect(); } }, { threshold: 0.15 });
+          const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll", ab: shown }); io.disconnect(); } }, { threshold: 0.15 });
           io.observe(el);
           return () => io.disconnect();
         }}>
@@ -203,10 +204,10 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
-                {ab === "B" && nDays > 1 ? (
+                {shown === "B" ? (
                   // Variant B: per-day price first. Rounded up so it never looks cheaper than it is; the total stays on the button.
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(p.priceTRY / nDays)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
-                    <span className="block font-sans text-base font-semibold text-ink">{t(`${nDays} gün için toplam ${p.priceTRY} TL`, `${p.priceTRY} TL in total for ${nDays} days`)}</span></p>
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(p.priceTRY / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
+                    <span className="block font-sans text-base font-semibold text-ink">{t(`Kalan ${nPaid} gün için toplam ${p.priceTRY} TL`, `${p.priceTRY} TL in total for the remaining ${nPaid} days`)}</span></p>
                 ) : (
                   <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{p.priceTRY} TL</p>
                 )}

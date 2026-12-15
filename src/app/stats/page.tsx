@@ -55,11 +55,13 @@ export default async function Stats() {
       ))}
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Paywall deneyi (T10)</h2>
-        <p className="text-sm text-muted">A: önce toplam fiyat. B: önce gün başına fiyat, toplam altında ve düğmede. Tarayıcı başına sabit. Örneklem küçük: sonuç ipucudur.</p>
+        <p className="text-sm text-muted">A: önce toplam fiyat. B: önce gün başına fiyat, toplam altında ve düğmede. Tarayıcı başına sabit; tek kilitli günü olan plan A sayılır. “Ödedi” = ödeme sonrası sayfaya dönen ve bu sürümü görmüş tarayıcı. Örneklem küçük: sonuç ipucudur.</p>
         <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Sürüm</th><th>Paywall gördü</th><th>Ödemeye geçti</th><th>Ödedi</th><th>Gördü → ödedi</th></tr></thead>
           <tbody>{(["A", "B"] as const).map((v) => {
+            const sids = (name: string) => new Set(ev.filter((e) => e.name === name && e.props?.ab === v).map((e) => e.sid));
+            const saw = sids("paywall_viewed"), seen = saw.size;
+            const paidN = [...sids("payment_success_viewed")].filter((s) => saw.has(s)).length; // only buyers who saw this version
             const ab = (p: Record<string, unknown> | undefined) => p?.ab === v;
-            const seen = users("paywall_viewed", ab), paidN = users("payment_success_viewed", ab);
             return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{users("checkout_started", ab)}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
           })}</tbody></table>
       </section>

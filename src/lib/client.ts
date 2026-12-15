@@ -7,12 +7,12 @@ export function sid() {
 }
 
 /** T10 paywall experiment: half of browsers see price per day first, half see the total first. Fixed per browser. */
-export const abVariant = (): "A" | "B" => (parseInt(sid().charAt(0), 16) % 2 ? "B" : "A");
+export const abVariant = (): "A" | "B" => { try { return parseInt(sid().charAt(0), 16) % 2 ? "B" : "A"; } catch { return "A"; } };
 
 export function track(name: string, props?: Record<string, string | number | boolean>) {
   try {
     if (localStorage.getItem("rg_optout") === "1") return; // set by "Verimi sil"
-    const body = JSON.stringify({ name, sid: sid(), props: { ...props, ab: abVariant() } });
+    const body = JSON.stringify({ name, sid: sid(), props: { ab: abVariant(), ...props } });  // a page may pass the variant it actually showed
     if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "application/json" }));
     else fetch("/api/events", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });
   } catch { /* analytics must never break the page */ }
