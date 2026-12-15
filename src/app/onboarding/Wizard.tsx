@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
@@ -96,6 +96,10 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? 0)) || 0, 0), STEP_COUNT - 1);
+  // Moving between steps puts focus on the new question, so screen readers announce it.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const firstStep = useRef(true);
+  useEffect(() => { if (firstStep.current) { firstStep.current = false; return; } titleRef.current?.focus(); }, [step]);
   const s = STEPS[step];
 
   useEffect(() => {
@@ -174,7 +178,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           <p className="mb-2 text-sm font-semibold">{t("Konaklama hariç, tüm grup için", "Excluding accommodation, for the whole group")}</p>
           <output className="font-display text-4xl tnum text-pine" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString(locale(lang))} TL</output>
           <input type="range" min={0} max={50000} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
-            aria-label={t("Bütçe", "Budget")} className="w-full mt-3 accent-[#1F3D2B] h-8" />
+            aria-label={t("Bütçe", "Budget")} className="w-full mt-3 accent-[#1F3D2B] h-11" />
           <label className="mt-2 flex items-center gap-2 text-sm">{t("Elle yaz:", "Type it:")}
             <input type="number" inputMode="numeric" min={0} max={1000000} value={d.budgetTRY ?? 0}
               onChange={(e) => set("budgetTRY", Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
@@ -264,19 +268,22 @@ export function Wizard({ options }: { options: Opt[] }) {
         <div className="h-full bg-pine transition-[width] duration-300" style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} />
       </div>
       {step === 0 && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla günde en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips a day per browser.")}</p>}
-      <h1 className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight">{s.title}</h1>
+      <h1 ref={titleRef} tabIndex={-1} className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight focus:outline-none">{s.title}</h1>
       <div className="mt-6">{body}</div>
 
       <div className="sticky z-30 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage/95 backdrop-blur md:bg-transparent flex flex-wrap items-center gap-3">
         {step > 0 && <button className="btn btn-ghost" onClick={() => go(step - 1)}>{t("Geri", "Back")}</button>}
         {!last ? (<>
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{t("Devam", "Continue")}</button>
-          {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(STEP_COUNT - 1)}>{t("Gerisini atla", "Skip the rest")}</button>}
+          {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(STEP_COUNT - 1)}>{t("Son adıma geç", "Go to the last step")}</button>}
         </>) : (
           <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid < STEP_COUNT - 1} onClick={submit}>
             {sending ? t("Rotan hazırlanıyor", "Building your trip") : t("Rotamı oluştur", "Create my trip")}
           </button>
         )}
+        {/* Say why the button is disabled instead of leaving it silently grey. */}
+        {!last && !s.valid(d) && <p className="w-full text-sm text-muted" aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
+        {last && !consent && <p className="w-full text-sm text-muted" aria-live="polite">{t("Rotayı oluşturmak için yukarıdaki onay kutusunu işaretle.", "Tick the consent box above to create your trip.")}</p>}
       </div>
     </div>
   );

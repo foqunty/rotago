@@ -25,7 +25,7 @@ export function Transport({ lang }: { lang: Lang }) {
       <Box title="İstanbulkart">
         <dl className="mt-3 text-sm">
           <Row k={t("Tam biniş", "Full fare")} v={tl(f.istanbulkartFullTRY)} />
-          <Row k={t("Öğrenci biniş", "Student fare")} v={tl(f.istanbulkartStudentTRY)} />
+          <Row k={t("Öğrenci binişi", "Student fare")} v={tl(f.istanbulkartStudentTRY)} />
           {tr.transfers.full.map((n, i) => <Row key={i} k={t(`${i + 1}. aktarma (tam / öğrenci)`, `Transfer ${i + 1} (full / student)`)} v={`${tl(n)} / ${tl(tr.transfers.student[i])}`} />)}
         </dl>
         <Src href={f.fareSource ?? null} at={f.fareCheckedAt} lang={lang} />

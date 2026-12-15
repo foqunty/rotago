@@ -56,8 +56,9 @@ export default async function Home() {
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
             </p>
-            <form action="/explore" role="search" className="mt-5 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
-              <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
+            <label htmlFor="hero-q" className="mt-5 block text-sm font-semibold">{t("Yer ya da semt ara", "Search a place or district")}</label>
+            <form action="/explore" role="search" className="mt-1 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
+              
               <input id="hero-q" name="q" type="search"
                 className="min-w-0 flex-1 bg-transparent text-ink h-11 !border-0 focus:outline-none" />
               <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>

@@ -28,7 +28,7 @@ const QUICK = [
   { id: "open", label: "Şu an açık", en: "Open now" },
   { id: "free", label: "Ücretsiz", en: "Free" },
   { id: "student", label: "Öğrenci fiyatı var", en: "Student price" },
-  { id: "family", label: "Aile dostu", en: "Family friendly" },
+  { id: "family", label: "Aileye uygun", en: "Family friendly" },
   { id: "indoor", label: "Kapalı alan", en: "Indoors" },
 ] as const;
 
@@ -73,7 +73,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
       <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)}
         className="w-full md:max-w-xl h-12 rounded-full border border-line bg-white px-5" />
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Semt", "District")}>
-        <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Bütün semtler", "All districts")}</button>
+        <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Tüm bölgeler", "All areas")}</button>
         {ZONES.map((z) => <button key={z} className="chip shrink-0" aria-pressed={zone === z} onClick={() => setZone(z)}>{zoneLabel(lang, z)}</button>)}
       </div>
       <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Kategori", "Category")}>
@@ -110,7 +110,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
                   <p className="mt-3 flex flex-wrap gap-1.5">
                     {p.free && <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span>}
                     {p.studentPrice && <span className="tag tag-ok">{t("Öğrenci fiyatı", "Student price")}</span>}
-                    {p.priceLevel && <span className="tag tag-est">{"₺".repeat(p.priceLevel)}</span>}
+                    {p.priceLevel && <span className="tag tag-est" aria-label={t(`Fiyat seviyesi ${p.priceLevel} / 4`, `Price level ${p.priceLevel} of 4`)}>{"₺".repeat(p.priceLevel)}</span>}
                     {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
                   </p>
                   </div>
