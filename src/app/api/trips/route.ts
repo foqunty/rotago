@@ -8,9 +8,13 @@ import { getFares, getPlaces } from "@/lib/data";
 import { store } from "@/lib/store";
 import { getOrCreateOwnerHash } from "@/lib/session";
 import { tripView } from "@/lib/view";
+import { limited } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
   const t = pick(await getLang());
+  // Per-IP backstop for the cookie quota below; 40 so a classroom or demo Wi-Fi sharing one IP still works (clearing cookies or parallel requests can't mint unlimited plans).
+  const blocked = limited(req, "trips", 40, 24 * 60 * 60_000, t("Bu bağlantıdan bugün çok fazla plan oluşturuldu. Yarın tekrar dene.", "Too many plans from this connection today. Try again tomorrow."));
+  if (blocked) return blocked;
   const body = await req.json().catch(() => null);
   if (!body || body.consent !== true) return NextResponse.json({ error: t("Açık rıza gerekli.", "Explicit consent is required.") }, { status: 400 });
   const parsed = AnswersSchema.safeParse(body.answers);

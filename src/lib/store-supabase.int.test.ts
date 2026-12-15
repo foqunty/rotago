@@ -44,6 +44,17 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     expect((await s.getOrder(orderId))?.status).toBe("paid");
   });
 
+  it("sums paid orders and lists only in-flight checkouts, oldest first", async () => {
+    expect(await s.paidTotal(tripId)).toBe(79);
+    const now = Date.now();
+    const a = { id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const, createdAt: new Date(now - 1000).toISOString() };
+    const b = { ...a, id: crypto.randomUUID(), createdAt: new Date(now).toISOString() };
+    const retired = { ...a, id: crypto.randomUUID(), token: `tok-${a.id}`, createdAt: new Date(now - 2000).toISOString() };
+    await Promise.all([s.saveOrder(a), s.saveOrder(b), s.saveOrder(retired)]);
+    expect((await s.recentPending(tripId, "tam-takvim")).map((o) => o.id)).toEqual([a.id, b.id]);
+    await Promise.all([s.failOrder(a.id), s.failOrder(b.id), s.failOrder(retired.id)]);
+  });
+
   it("a plan update after payment keeps the trip unlocked", async () => {
     expect(await s.updatePlan(tripId, { days: 1, skip: ["y"] } as Trip["answers"], plan, plan, null)).toBe(false); // stale read: paid meanwhile
     expect(await s.updatePlan(tripId, { days: 1, skip: ["x"] } as Trip["answers"], plan, plan, "tam")).toBe(true);

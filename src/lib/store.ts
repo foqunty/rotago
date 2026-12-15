@@ -108,6 +108,10 @@ const fileStore = {
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")
       && ((o.status === "review" && Date.now() - Date.parse(o.createdAt) < 48 * 3600_000) || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
+  /** Orders still being opened (no iyzico token yet) for a trip and package in the last 2 minutes, oldest first: two tabs clicking Pay at once. A retired checkout has a token and never blocks a retry. */
+  recentPending: (tripId: string, packageId: string) => Object.values(load().orders)
+    .filter((o) => o.tripId === tripId && o.packageId === packageId && o.status === "pending" && !o.token && Date.now() - Date.parse(o.createdAt) < 120_000)
+    .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id)),
   /** Sum of paid orders for a trip: what the plan's size is allowed to cost after payment. */
   paidTotal: (tripId: string) => Object.values(load().orders).filter((o) => o.tripId === tripId && o.status === "paid").reduce((s, o) => s + o.amountTRY, 0),
   failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "review")) o.status = "failed"; }),

@@ -38,6 +38,12 @@ export async function POST(req: Request) {
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
   await store.saveOrder(order);
+  // Two tabs pressing Pay together: only the oldest order opens a payment page, so one person can't be charged twice.
+  const first = (await store.recentPending(tripId, body.packageId))[0];
+  if (first && first.id !== order.id) {
+    await store.failOrder(order.id);
+    return NextResponse.json({ error: t("Ödeme başka bir sekmede açılıyor. O sekmeden devam et.", "Payment is opening in another tab. Continue there.") }, { status: 409 });
+  }
   try {
     const { paymentPageUrl, token } = await initCheckout({
       orderId: order.id, amountTRY, itemName: `RotaGo ${pkg.name}`, lang,

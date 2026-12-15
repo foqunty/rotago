@@ -88,6 +88,11 @@ export const supabaseStore: Store = {
       && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000)));
     return o ?? null;
   },
+  async recentPending(tripId, packageId) {
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("package_id", packageId).eq("status", "pending").is("token", null)
+      .gte("created_at", ago(120_000)).order("created_at", { ascending: true }).order("id", { ascending: true })) as OrderRow[];
+    return rows.map(toOrder);
+  },
   async paidTotal(tripId) {
     const rows = must(await db().from("payment_orders").select("amount_try").eq("trip_id", tripId).eq("status", "paid")) as { amount_try: number | string }[];
     return rows.reduce((s, r) => s + Number(r.amount_try), 0);
