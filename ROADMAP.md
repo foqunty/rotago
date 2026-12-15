@@ -11,8 +11,8 @@ Araştırma kararlarına dayanır: [docs/pazar-raporu.md](docs/pazar-raporu.md) 
 - [ ] Fiyatı paywall'dan önce de görünür yapmak (kanıt: T3, Wanderlog/Roadtrippers açık fiyat; yorumlarda erken paywall şikâyeti)
 
 ## Sonraki adımlar (araştırmadan çıkan)
-- [ ] **Reality Check:** saat ve ücretlere kaynak + son kontrol tarihi (30 YZ/hatalı bilgi şikâyeti)
-- [ ] **Today Mode:** çevrimdışı okunabilir "bugün" ekranı (seyahatte erişim kaybı yorumları)
+- [x] **Reality Check:** gezi planında her doğrulanmış durakta saat kaynağı ve kontrol tarihi (54b4f29). Yer sayfalarında zaten vardı. Kanıt: 30 YZ/hatalı bilgi şikâyeti
+- [~] **Today Mode:** gezi günü bugünü kendiliğinden açıyor, "Sıradaki" durağı işaretliyor (54b4f29). Çevrimdışı okuma henüz yok. Kanıt: seyahatte erişim kaybı yorumları
 - [ ] **Smart Replace / Saved Places:** tek dokunuşla durak değiştirme (29 düzenleme/veri kaybı şikâyeti)
 - [ ] **Smart Transportation:** gerçek rota motoru. Şu an kuş uçuşu × 1,3 tahmini kullanılıyor
 - [ ] **Student Mode:** öğrenci fiyatı. Önce T5 görüşmeleriyle ihtiyacı doğrulamak gerekiyor
