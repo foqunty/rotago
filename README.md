@@ -1,6 +1,6 @@
 # RotaGo
 
-İstanbul’a gelen biri için 18 soruluk bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
+İstanbul’a gelen biri için 7 ekranlık (18 alanlı, son üçü atlanabilir) bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: _henüz yok (deploy bekliyor)_
 - Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_

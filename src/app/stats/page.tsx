@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { STEP_COUNT } from "@/lib/onboarding";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
@@ -32,7 +33,7 @@ export default async function Stats() {
   const ev = (await store.events());
   const users = (name: string, filter?: (p: Record<string, unknown> | undefined) => boolean) =>
     new Set(ev.filter((e) => e.name === name && (!filter || filter(e.props))).map((e) => e.sid)).size;
-  const steps = Array.from({ length: 19 }, (_, i) => ({ i, n: users("onboarding_step_completed", (p) => p?.step === i) }));
+  const steps = Array.from({ length: STEP_COUNT - 1 }, (_, i) => ({ i, n: users("onboarding_step_completed", (p) => p?.step === i) }));
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
   const fb = (await store.feedback()).slice(-30).reverse();

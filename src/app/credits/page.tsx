@@ -20,6 +20,7 @@ export default async function Credits() {
             <PhotoCredit p={p} label={t("Fotoğraf", "Photo")} /></li>
         ))}
       </ul>
+      <p className="mt-8 text-sm">{t("Harita, konaklama ve yeme-içme mekânlarının konum verisi", "Map, accommodation and venue location data")} © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> {t("katkıcıları (ODbL)", "contributors (ODbL)")}.</p>
     </article>
   );
 }

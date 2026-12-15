@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
+import { STEP_COUNT } from "@/lib/onboarding";
+import { PACKAGES } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
 
@@ -26,7 +28,6 @@ const steps = (t: T) => [
   { title: t("Mutlaka görmek istediğin yer var mı?", "Anywhere you must see?"), skip: true, valid: () => true },
 ];
 
-const STEP_COUNT = 7;
 const DEFAULTS: Draft = {
   people: 1, budgetTRY: 6000, mustSee: [], interests: [], visitor: "local", student: false, museumCard: false,
   foodLevel: 3, vegetarian: false, evening: false, walking: "medium", transport: "public", pace: "normal", startTime: "09:00",
@@ -241,6 +242,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <span className="text-sm">{t("Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.", "I give explicit consent for my answers to be processed to create a plan and stored linked to this browser.")}
               <Link href="/privacy" className="underline ml-1" target="_blank">{t("KVKK aydınlatma metni", "Privacy notice (KVKK)")}</Link>. {t("İstediğim zaman “Verimi sil” ile silebilirim.", "I can delete it any time with “Delete my data”.")}</span>
           </label>
+          <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL, abonelik yok.`, `Day 1 is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL, no subscription.`)}</p>
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}</p>}
         </>);
     }
@@ -252,6 +254,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       <div className="mt-2 h-2 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={STEP_COUNT} aria-valuenow={step + 1} aria-label={t("İlerleme", "Progress")}>
         <div className="h-full bg-pine transition-[width] duration-300" style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} />
       </div>
+      {step === 0 && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla günde en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips a day per browser.")}</p>}
       <h1 className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight">{s.title}</h1>
       <div className="mt-6">{body}</div>
 
