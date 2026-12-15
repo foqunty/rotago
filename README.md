@@ -14,6 +14,7 @@ Hepsi taslak, yapay zekâ destekli. Uyum durumu: [`docs/nexa-compliance.md`](doc
 - T3 funnel incelemeleri: [`docs/funnel/README.md`](docs/funnel/README.md) · karşılaştırma: [`docs/funnel/comparison.md`](docs/funnel/comparison.md)
 - T4 yorum analizi: [`docs/research/user-review-analysis.md`](docs/research/user-review-analysis.md) · kanıt: [`docs/research/review-evidence.csv`](docs/research/review-evidence.csv) · [acı noktaları](docs/research/customer-pain-points.md) · [eğilimler](docs/research/market-trends.md) · [kaynaklar](docs/research/sources.md)
 - Soru → plan etkisi: [`docs/soru-etki-tablosu.md`](docs/soru-etki-tablosu.md)
+- T5 konumlandırma (taslak, görüşmeler bekliyor): [`docs/konumlandirma.md`](docs/konumlandirma.md)
 
 ## Çalıştırma
 

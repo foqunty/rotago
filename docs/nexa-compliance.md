@@ -1,8 +1,8 @@
-# NEXA Hafta 7: araştırma görevleri uyum tablosu
+# NEXA Hafta 7: uyum tablosu (T1–T12)
 
 > **Taslak — yapay zekâ.** Bu dosya yapay zekâ ile hazırlandı; Sedat kendi cümleleriyle yeniden yazmalı ve sunumda açıklayabilmeli.
 
-Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-15.
+Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-16.
 
 | Task | Requirement | Deliverable | Evidence | Status |
 |---|---|---|---|---|
@@ -19,9 +19,32 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T4 | research/ dosyaları ve bölüm ayrımı | [user-review-analysis](research/user-review-analysis.md), [customer-pain-points](research/customer-pain-points.md), [market-trends](research/market-trends.md), [sources](research/sources.md) | Doğrulanmış / Kullanıcı / Değerlendirme / Kararlar / Sınırlamalar bölümleri | COMPLETE |
 | T4 | Bulguları RotaGo özelliklerine bağlama | pazar-raporu.md §4, customer-pain-points.md | 10 özelliğin hepsi en az bir bulguya bağlı. Student Mode "Tahmin" | COMPLETE |
 | Genel | Sahiplik ve yapay zekâ izi (slop) kriteri | Tüm dokümanlar | Her dosyada "Taslak — yapay zekâ" başlığı var. Metinler Sedat'ın sesiyle yazılmadı | HUMAN INPUT REQUIRED |
-| T5 | Konumlandırma ve görüşmeler | — | Bu iş kapsamında istenmedi | NOT STARTED |
+| T5 | Konumlandırma cümlesi, özellik, fiyat, vazgeçilen 2 fikir | [konumlandirma.md](konumlandirma.md) | Araştırmaya dayalı taslak | PARTIALLY COMPLETE (taslak) |
+| T5 | 5 görüşme (10'ar dk, app anlatılmadan) | konumlandirma.md, soru listesi ve boş not şablonu | Görüşme yapılmadı; içerik uydurulmadı | HUMAN INPUT REQUIRED |
+| T6 | 10–20 adım, ilerleme çubuğu, geri, mobil | `src/app/onboarding/Wizard.tsx` | İlerleme çubuğu, adım URL'de, geri tuşu çalışıyor. **Akış 16.12'de 7 ekrana indirildi; PDF 10–20 adım istiyor** — Figma oturumuna geri bölme iletildi | PARTIALLY COMPLETE |
+| T6 | Her soru planı değiştiriyor, tablo | [soru-etki-tablosu.md](soru-etki-tablosu.md) | Tablo eski 18 soruluk akışa göre; yeni akışa göre güncellenmeli | PARTIALLY COMPLETE |
+| T6 | E-posta/hesap adımı yeri için T3 gerekçesi | README "E-posta / hesap adımı yok" | Layla ve Roadtrippers hesap duvarı ekranlarına bağlı | COMPLETE |
+| T7 | Sayılar veriden, model uydurmaz | `src/lib/engine.ts`, `src/data/*.json` | Her saat/ücret kaynak + tarih taşıyor (`data.test.ts`) | COMPLETE |
+| T7 | W5 modeli ya da W6 ajanlarıyla üretim | — | Plan deterministik motorla; model entegre değil (README "Bilinen sınırlar") | HUMAN INPUT REQUIRED (Sedat: W5 modeli/anahtar hangisi?) |
+| T7 | Önizleme (1. gün) + tam plan + PDF/takvim | `view.ts`, `/trips/:id/print`, `/api/trips/:id/calendar` | Sunucu yalnız 1. günü döner; boş günler satılmaz (`view.test.ts`) | COMPLETE |
+| T7 | 10 persona, ikisi aynı değil | `engine.test.ts` "10 personas give 10 different plans" | Test geçiyor | COMPLETE |
+| T7 | 3 planı alanı bilen birine okutmak | — | | HUMAN INPUT REQUIRED |
+| T8 | 2–3 paket, test ödemesi, imzalı webhook, erişim, başarısız/iptal ekranı | `packages.ts`, `/api/payment/*`, `/payment/{success,failed,cancelled}` | 2 paket; callback retrieve + imza + tutar; webhook V3 imzası | COMPLETE (webhook imza özelliğini iyzico'ya açtırmak gerekiyor) |
+| T8 | Sunucu kilidi | README T11 ön test | 11 deneme, sızıntı yok | COMPLETE |
+| T8 | Resmî örnekle fark README'de | README "iyzico resmî örneğiyle farklar" | | COMPLETE |
+| T8 | Fiyat/yenileme düğme yanında; KVKK metni, açık rıza, verimi sil | `trips/[id]/page.tsx`, `/privacy`, Wizard rıza kutusu | Rıza kutusu boş gelir | COMPLETE |
+| T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | — | Deploy yapılmadı | BLOCKED (Sedat'ın onayı ve Vercel hesabı) |
+| T9 | Anonim mesaj kutusu (Web3Forms, maile gelir) | `src/components/Feedback.tsx` | Kod hazır; `NEXT_PUBLIC_WEB3FORMS_KEY` yok, mesaj maile gitmez | HUMAN INPUT REQUIRED (Sedat kendi e-postasıyla anahtar alacak) |
+| T9 | Funnel olayları, adım adım grafik, önizleme→ödeme | `track()`, `/stats` | Olaylar var; `/stats` 19 adım sabit, yeni akışa bağlanmalı | PARTIALLY COMPLETE |
+| T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | — | Canlı link yok | BLOCKED |
+| T10 | En çok bırakılan adım + mesajlar, 3 iyileştirme ayrı commit | — | Gerçek kullanıcı verisi yok. Yapılan iyileştirmeler (boş gün, geri al, paywall metni) yapay zekâ incelemesinden, kullanıcıdan değil | BLOCKED (T9'a bağlı) |
+| T10 | Paywall'da 1 deney, sonuç "ipucu" | README "Paywall deneyi" | A/B kurulu; sonuç "doldurulacak" | PARTIALLY COMPLETE |
+| T11 | Birbirinin kilidini kırma | README "Kırma testi" | Kendi ön testimiz yazıldı; Kaan'ın testi yok | HUMAN INPUT REQUIRED |
+| T12 | README: cümle, canlı link, ekran görüntüsü, mimari, rapor linki | README.md | Canlı link ve ekran görüntüsü eksik | PARTIALLY COMPLETE |
+| T12 | 60 sn demo videosu, no-ai-slop taraması, Pazar canlı demo | — | | HUMAN INPUT REQUIRED |
 
 ## Sedat'ın yapması gerekenler
+0. **Bugün:** Vercel'e deploy onayı + hesap; Web3Forms anahtarı; linki WhatsApp grubuna atmak; 5 görüşme; 3 planı İstanbul'u bilen birine okutmak; Kaan'la kırma testi; W5 modeli kararı; 60 sn video.
 1. 10 kaynağı kendisi okuyacak ve her notun sonundaki 5 satırı kendi cümleleriyle dolduracak.
 2. Pazar raporunu, rakip analizini ve funnel yorumlarını kendi cümleleriyle yeniden yazacak. Her sayıyı kaynağından kontrol edip sunumda açıklayabilecek hale gelecek.
 3. Yapay zekânın verdiği tema etiketlerinden (review-evidence.csv) 20 tanesini elle kontrol edecek.
