@@ -83,12 +83,14 @@ begin
   insert into payment_events (event_key, order_id) values (p_event_key, p_order_id) on conflict do nothing;
   if not found then return 'none'; end if;   -- same payment already used for another order
   update payment_orders set status = 'paid', payment_id = p_payment_id, paid_at = now() where id = p_order_id;
+  perform 1 from trips where id::text = o.trip_id;
+  if not found then return 'none'; end if;   -- trip deleted: order stays paid for accounting
   update trips set package_id = o.package_id
-    where id::text = o.trip_id and package_id is distinct from 'tam-takvim';
-  if not found then return 'none'; end if;
+    where id::text = o.trip_id and package_id is distinct from 'tam-takvim';  -- never downgrade
   return 'new';
 end $$;
 revoke all on function public.grant_order(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.grant_order(uuid, text, text) to service_role;
 
 -- Guest data deletion: trips gone, orders kept for accounting but unlinked, that browser's analytics gone.
 create or replace function public.delete_owner(p_owner text, p_sid text)
@@ -103,3 +105,4 @@ begin
   return n;
 end $$;
 revoke all on function public.delete_owner(text, text) from public, anon, authenticated;
+grant execute on function public.delete_owner(text, text) to service_role;
