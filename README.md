@@ -3,6 +3,10 @@
 İstanbul’a gelen biri için 10 ekranlık (18 alanlı, son dördü atlanabilir) bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: _henüz yok (deploy bekliyor)_
+
+![Rota sayfası: bugün modu, gerçeklik kontrolü ve harita](docs/readme-rota.jpg)
+
+_Yerel sunucudan, 15.12.2026._
 - Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_
 
 ## Araştırma (Hafta 7, T1–T4)
