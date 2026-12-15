@@ -39,7 +39,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (hasFull(trip.packageId) && plannedDays(next) > plannedDays(trip)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });
   }
-  await store.updatePlan(id, answers, next.plan, next.planEn);
+  // Conditional write: if a payment landed after we read the trip, nothing is saved and the user retries on the fresh state.
+  if (!(await store.updatePlan(id, answers, next.plan, next.planEn, trip.packageId))) {
+    return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });
+  }
   const fresh = await store.getTrip(id);
   return NextResponse.json(tripView(fresh ?? next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
 }

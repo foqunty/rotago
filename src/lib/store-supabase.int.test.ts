@@ -45,7 +45,8 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
   });
 
   it("a plan update after payment keeps the trip unlocked", async () => {
-    await s.updatePlan(tripId, { days: 1, skip: ["x"] } as Trip["answers"], plan, plan);
+    expect(await s.updatePlan(tripId, { days: 1, skip: ["y"] } as Trip["answers"], plan, plan, null)).toBe(false); // stale read: paid meanwhile
+    expect(await s.updatePlan(tripId, { days: 1, skip: ["x"] } as Trip["answers"], plan, plan, "tam")).toBe(true);
     const got = await s.getTrip(tripId);
     expect(got?.packageId).toBe("tam");
     expect(got?.answers.skip).toEqual(["x"]);

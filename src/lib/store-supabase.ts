@@ -42,8 +42,10 @@ export const supabaseStore: Store = {
     if (r.error) throw new Error(`Supabase: ${r.error.message}`);
     return r.count ?? 0;
   },
-  async updatePlan(id, answers, plan, planEn) {
-    must(await db().from("trips").update({ answers, plan, plan_en: planEn ?? null }).eq("id", id));
+  async updatePlan(id, answers, plan, planEn, expectedPackage) {
+    const q = db().from("trips").update({ answers, plan, plan_en: planEn ?? null }).eq("id", id);
+    const rows = must(await (expectedPackage ? q.eq("package_id", expectedPackage) : q.is("package_id", null)).select("id"));
+    return (rows ?? []).length === 1;
   },
   async saveTrip(t) {
     must(await db().from("trips").delete().lt("created_at", ago(TRIP_TTL_MS)));

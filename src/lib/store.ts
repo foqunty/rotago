@@ -73,10 +73,12 @@ const fileStore = {
   },
   /** Trips this browser created in the last 24h: free-preview quota so a plan can't be rebuilt day by day for free. */
   recentTrips: (ownerHash: string) => Object.values(load().trips).filter((t) => t.ownerHash === ownerHash && Date.now() - Date.parse(t.createdAt) < 24 * 3600_000).length,
-  /** Rewrites answers and plans only, so a payment granted meanwhile is never overwritten. */
-  updatePlan: (id: string, answers: Trip["answers"], plan: Trip["plan"], planEn: Trip["planEn"]) => tx((db) => {
+  /** Rewrites answers and plans only, and only if the package is still the one read before; false if a payment landed meanwhile. */
+  updatePlan: (id: string, answers: Trip["answers"], plan: Trip["plan"], planEn: Trip["planEn"], expectedPackage: Trip["packageId"]) => tx((db) => {
     const x = db.trips[id];
-    if (x) Object.assign(x, { answers, plan, planEn });
+    if (!x || x.packageId !== expectedPackage) return false;
+    Object.assign(x, { answers, plan, planEn });
+    return true;
   }),
   saveTrip: (t: Trip) => tx((db) => {
     for (const [id, x] of Object.entries(db.trips)) if (Date.now() - Date.parse(x.createdAt) > TRIP_TTL_MS) delete db.trips[id];
