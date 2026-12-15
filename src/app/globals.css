@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* Nature palette: pine, moss, sage, sunflower. All text pairs checked ≥4.5:1. */
+  /* Quiet palette: white page, neutral grays, pine as the one accent; sunflower only on the dark board.
+     "sage" is the light/on-dark color (now white). All text pairs checked ≥4.5:1. */
   --color-pine: #1f3d2b;
   --color-pine-2: #2c5440;
   --color-moss: #4a6b33;
-  --color-sage: #eef2ea;
+  --color-sage: #ffffff;
   --color-sun: #e8b33a;
   --color-sun-2: #d9a21f;
   --color-signal: #a1381c;
   --color-signal-ink: #a1381c;
-  --color-tint: #dde8d4;
+  --color-tint: #f1f2f0;
   --color-ink: #16231a;
   --color-muted: #4e5c50;
-  --color-line: #d3dccd;
+  --color-line: #e3e5e2;
   --color-field: #7d8a7f; /* form field edge: 3.6:1 on white, WCAG 1.4.11 */
   --font-display: var(--font-barlow), system-ui, sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
@@ -40,8 +41,10 @@ h1, h2, h3 { text-wrap: balance; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn-primary { background: var(--color-pine); color: #fff; }
 .btn-primary:hover { background: var(--color-pine-2); }
-.btn-accent { background: var(--color-sun); color: var(--color-pine); box-shadow: inset 0 -3px 0 rgba(31,61,43,.18); }
-.btn-accent:hover { background: var(--color-sun-2); }
+.btn-accent { background: var(--color-pine); color: #fff; }
+.btn-accent:hover { background: var(--color-pine-2); }
+.bg-pine .btn-accent { background: var(--color-sun); color: var(--color-pine); }
+.bg-pine .btn-accent:hover { background: var(--color-sun-2); }
 .btn-ghost { border: 2px solid var(--color-pine); color: var(--color-pine); }
 .btn-ghost:hover { background: var(--color-tint); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -57,7 +60,7 @@ h1, h2, h3 { text-wrap: balance; }
 .tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .01em; }
 .tag-ok { background: #ddf0e6; color: #14532d; }
 .tag-est { background: #fdecdc; color: #8a3b12; }
-.tag-unk { background: #e5e9e1; color: var(--color-muted); }
+.tag-unk { background: #eceeeb; color: var(--color-muted); }
 
 /* Signature: ferry-ticket card. Dashed perforation between stub and body, notches at both ends. */
 .ticket { position: relative; background: #fff; border-radius: 14px; border: 1px solid var(--color-line); }
@@ -94,17 +97,6 @@ h1, h2, h3 { text-wrap: balance; }
 
 input:not([type="checkbox"]):not([type="radio"]), textarea, select { border-color: var(--color-field); }
 
-/* Liquid glass, after the iOS 26 Liquid Glass Figma kit: nearly clear fill, 45px blur,
-   a bright specular rim (plus-lighter in the kit) and a soft dark rim (multiply in the kit).
-   Fill stays at 50% so 11px labels keep 4.5:1 even over the dark pine hero. */
-.glass {
-  background: rgb(255 255 255 / .95);
-  border: 1px solid rgb(255 255 255 / .4);
-  box-shadow: inset 0 1.5px 1.5px rgb(255 255 255 / .8), inset 0 -1px 1.5px rgb(255 255 255 / .2),
-    inset 0 0 4px rgb(0 0 0 / .1), 0 10px 32px rgb(22 35 26 / .18);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass { background: rgb(255 255 255 / .5); -webkit-backdrop-filter: blur(45px) saturate(180%); backdrop-filter: blur(45px) saturate(180%); }
-}
-/* Selected tab: the kit's tinted inner pill */
-.glass-active { background: rgb(0 0 0 / .08); box-shadow: inset 0 1px 1px rgb(255 255 255 / .5); }
+/* Flat bars (dock and header): white, hairline edge, no blur. */
+.glass { background: #fff; border: 1px solid var(--color-line); box-shadow: 0 1px 3px rgb(0 0 0 / .06); }
+.glass-active { background: var(--color-tint); }

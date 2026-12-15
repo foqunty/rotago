@@ -39,30 +39,30 @@ export default async function Home() {
   return (
     <>
       <Track name="landing_viewed" />
-      <section className="bg-pine text-sage">
+      <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 md:pt-16 md:pb-20 grid gap-10 md:grid-cols-[1fr_1.05fr] items-center">
           <div>
-            <h1 className="font-display text-[3.2rem] leading-[0.95] md:text-[5.5rem] font-bold tracking-tight">
+            <h1 className="font-display text-[3.2rem] leading-[0.95] md:text-[5.5rem] font-bold tracking-tight text-pine">
               {t("İstanbul,", "Istanbul,")}<br />{t("saat saat.", "hour by hour.")}
             </h1>
-            <p className="mt-6 text-lg max-w-xl text-sage/85">
+            <p className="mt-6 text-lg max-w-xl text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. 18 soruya cevap ver, İstanbul rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Answer 18 questions and get your Istanbul itinerary with times and a budget.")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/onboarding" className="btn btn-accent px-7">{t("Rotanı oluştur", "Plan my trip")}</Link>
-              <Link href="/explore" className="btn border-2 border-sage/60 text-sage hover:bg-sage/10 px-7">{t("İstanbul’u keşfet", "Explore Istanbul")}</Link>
+              <Link href="/explore" className="btn btn-ghost px-7">{t("İstanbul’u keşfet", "Explore Istanbul")}</Link>
             </div>
-            <form action="/explore" role="search" className="mt-6 flex items-center gap-2 max-w-md rounded-full bg-white p-1.5 pl-5 shadow-[0_12px_32px_-12px_rgba(0,0,0,.5)]">
+            <form action="/explore" role="search" className="mt-6 flex items-center gap-2 max-w-md rounded-full bg-white border-2 border-field focus-within:border-pine p-1 pl-5">
               <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
               <input id="hero-q" name="q" type="search" placeholder={t("Galata, müze, Kadıköy…", "Galata, museum, Kadıköy…")}
                 className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted h-11 !border-0 focus:outline-none" />
               <button className="btn btn-accent !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
-            <p className="mt-4 text-sm text-sage/75">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
+            <p className="mt-4 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
           </div>
 
           {/* Signature: a dock departure board, filled by the real engine */}
-          <figure className="rounded-2xl bg-[#142a1e] ring-1 ring-sage/10 p-4 md:p-6 shadow-[0_24px_48px_-28px_rgba(0,0,0,.7)]">
+          <figure className="rounded-2xl bg-[#142a1e] text-sage p-4 md:p-6">
             <figcaption className="flex items-baseline justify-between gap-3 pb-3">
               <span className="font-display text-2xl font-semibold">{t("Bir cumartesi, iki öğrenci", "A Saturday, two students")}</span>
               <span className="text-sm text-sage/70 tnum">{new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}</span>
