@@ -13,3 +13,11 @@ describe("allow", () => {
     expect(allow("t:b", 2, 1000, 20).ok).toBe(true); // keys are separate
   });
 });
+
+describe("clientKey", async () => {
+  const { clientKey } = await import("./ratelimit");
+  it("prefers the proxy-set x-real-ip over a client-sent x-forwarded-for", () => {
+    expect(clientKey(new Request("http://x", { headers: { "x-real-ip": "1.1.1.1", "x-forwarded-for": "9.9.9.9" } }))).toBe("1.1.1.1");
+    expect(clientKey(new Request("http://x", { headers: { "x-forwarded-for": "9.9.9.9, 2.2.2.2" } }))).toBe("2.2.2.2");
+  });
+});
