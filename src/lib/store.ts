@@ -104,7 +104,7 @@ const fileStore = {
     }),
   /** After a non-final failure the order can still be paid by a late verified success, but its payment page is not offered again. */
   retireCheckout: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o) delete o.paymentPageUrl; }),
-  markReview: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "review"; }),
+  markReview: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "failed")) o.status = "review"; }), // a "failed" link that later charged must not be lost
   /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")

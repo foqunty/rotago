@@ -53,6 +53,14 @@ describe("planLocal", () => {
     expect(p.stops).toHaveLength(1);
     expect(p.stops[0].travelMin + p.stops[0].minutes).toBeLessThanOrEqual(30);
   });
+  it("a later stop is never squeezed into the minutes left", () => {
+    const p = planLocal({ places, wants: ["cafe", "bowling"], who: "family", budget: 3, minutes: 100 });
+    for (const s of p.stops.slice(1)) expect(s.minutes).toBe(s.place.category === "cafe" ? 45 : 90);
+  });
+  it("without a start point, places far from the average still get planned", () => {
+    const spread = [P("a", "cafe", 37.0, 37.0), P("b", "cafe", 37.6, 37.6)]; // ~85 km apart
+    expect(planLocal({ places: spread, wants: ["cafe"], who: "solo", budget: 2, minutes: 60 }).stops).toHaveLength(1);
+  });
   it("walks short hops and rides long ones", () => {
     expect(travel(1).mode).toBe("walk");
     expect(travel(5).mode).toBe("ride");

@@ -70,9 +70,11 @@ export function planLocal(i: LocalInput): LocalPlan {
       const best = cands[0];
       const first = !stops.length || stops[stops.length - 1].day !== day;
       const tr = best ? (!first || i.start ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
-      // A short plan still gets a stop, shortened to the time left after getting there (at least 15 min).
-      const len = tr ? Math.min(c.minutes, i.minutes - t - tr.minutes) : 0;
-      if (!best || !tr || len < Math.min(15, c.minutes) || best.d > 25) { idle++; continue; }
+      // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
+      const left = tr ? i.minutes - t - tr.minutes : 0;
+      const len = first ? Math.min(c.minutes, left) : c.minutes;
+      const far = best && (!first || i.start) && best.d > 25; // the area's average point isn't a real place to measure from
+      if (!best || !tr || len < Math.min(15, c.minutes) || len > left || far) { idle++; continue; }
       idle = 0;
       used.add(best.p.id);
       stops.push({ place: best.p, day, startMin: t + tr.minutes, minutes: len, travelMin: tr.minutes, travel: tr.mode, km: Math.round(best.d * 10) / 10 });

@@ -13,7 +13,9 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   // The order is found by the token we stored at checkout, never by ids from an unverified body.
   const order = await store.getOrderByToken(token);
   if (!order) return { ok: false, reason: "sipariş bulunamadı" };
-  const v = await retrievePayment(token, order.id);
+  let v: Awaited<ReturnType<typeof retrievePayment>>;
+  try { v = await retrievePayment(token, order.id); }
+  catch (e) { await store.retireCheckout(order.id); throw e; } // network/SDK error: the card may be charged, so the link is retired (uncertain)
   if (!v.ok) {
     // Only terminal answers (FAILURE, fraud rejected) close the order; transient ones leave it open for a later verified success.
     if (v.review) await store.markReview(order.id);

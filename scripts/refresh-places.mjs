@@ -3,7 +3,7 @@
 // Run: npm run places:refresh  [-- Gaziantep Mardin …]   (re-run weekly; a province that fails keeps its old file)
 import fs from "node:fs";
 import { PROVINCES, isoCode } from "../src/lib/provinces.ts";
-import { CATEGORIES, categorize } from "../src/lib/taxonomy.ts";
+import { CATEGORIES, categorizeAll } from "../src/lib/taxonomy.ts";
 
 const ENDPOINTS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"];
 const PER_CATEGORY = 40;
@@ -17,7 +17,7 @@ async function overpass(q) {
     try {
       const r = await fetch(ENDPOINTS[i % 2], { method: "POST", body: new URLSearchParams({ data: q }), headers: { "User-Agent": "RotaGoDataFetch/1.0" }, signal: AbortSignal.timeout(200_000) });
       const j = r.ok ? await r.json().catch(() => null) : null;
-      if (j?.elements && !(j.remark && !j.elements.length)) return j.elements;
+      if (j?.elements && !j.remark) return j.elements; // a "remark" means the server gave up part-way: a partial list
       console.error("  overpass", r.status, j?.remark ?? "");
     } catch (e) { console.error("  overpass", e.message); }
     if (i < 13) await new Promise((res) => setTimeout(res, Math.min(15_000 * 2 ** i, 600_000))); // back off: 15 s … 10 min, not after the last try
@@ -30,27 +30,33 @@ const todo = only.length ? PROVINCES.filter((p) => only.includes(p)) : PROVINCES
 let ok = 0;
 for (const p of todo) {
   const t0 = Date.now();
-  // One query per group (a whole province in one query times out on busy servers), one statement per selector
-  // with its own cap, so cafés can't crowd out bowling alleys.
+  // Overpass "area" lookups are slow and missing for some provinces: take the province border once, search its
+  // bounding box, keep what falls inside the border (same approach as refresh-venues.mjs).
+  const border = (await overpass(`[out:json][timeout:120];rel["ISO3166-2"="${isoCode(p)}"]["admin_level"="4"];out geom;`))?.find((e) => e.tags?.["ISO3166-2"] === isoCode(p));
+  if (!border) { console.error(`${p}: sınır alınamadı, eski dosya duruyor`); continue; }
+  const edges = border.members.filter((m) => m.role === "outer" && m.geometry).flatMap((m) => m.geometry.slice(1).map((q, i) => [m.geometry[i], q]));
+  const inside = (lat, lng) => edges.reduce((ins, [a, b]) => ((a.lat > lat) !== (b.lat > lat)) && lng < ((b.lon - a.lon) * (lat - a.lat)) / (b.lat - a.lat) + a.lon ? !ins : ins, false);
+  const { minlat, minlon, maxlat, maxlon } = border.bounds, bbox = `${minlat},${minlon},${maxlat},${maxlon}`;
+  // One query per group, one statement per selector with its own cap, so cafés can't crowd out bowling alleys.
   let els = [];
   for (const g of [...new Set(cats.map((c) => c.group))]) {
-    const body = cats.filter((c) => c.group === g).flatMap((c) => c.osm).map((s) => `nwr${s}["name"](area.il);out center tags ${PER_CATEGORY};`).join("");
-    const part = await overpass(`[out:json][timeout:180];area["ISO3166-2"="${isoCode(p)}"]["admin_level"="4"]->.il;${body}`);
+    const body = cats.filter((c) => c.group === g).flatMap((c) => c.osm).map((s) => `nwr${s}["name"](${bbox});out center tags ${PER_CATEGORY * 2};`).join("");
+    const part = await overpass(`[out:json][timeout:180];${body}`);
     if (!part) { els = null; break; }
-    els.push(...part);
+    els.push(...part.filter((e) => { const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon; return lat != null && inside(lat, lng); }));
   }
   if (!els) { console.error(`${p}: atlandı, eski dosya duruyor`); continue; }
   const seen = new Set(), rows = [];
   for (const e of els) {
-    const t = e.tags ?? {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon, cat = categorize(t, keys);
-    if (!t.name || lat == null || !cat) continue;
+    const t = e.tags ?? {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon, cats = categorizeAll(t, keys);
+    if (!t.name || lat == null || !cats.length) continue;
     const dup = `${t.name.toLocaleLowerCase("tr")}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
     if (seen.has(dup)) continue;
     seen.add(dup);
     const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
     const web = t.website ?? t["contact:website"] ?? "";
     rows.push({
-      id: `osm-${e.type}-${e.id}`, name: t.name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), category: cat,
+      id: `osm-${e.type}-${e.id}`, name: t.name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), category: cats[0], categories: cats,
       address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
       phone: t.phone ?? t["contact:phone"] ?? null, website: /^https?:\/\//.test(web) ? web : null,
       openingHours: t.opening_hours ?? null, osmUrl: `https://www.openstreetmap.org/${e.type}/${e.id}`,

@@ -68,7 +68,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
       if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed }));
       setState("done");
-      track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen", time, who, n: j.places.length });
+      track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
       setErr(e instanceof DOMException && e.name === "TimeoutError" ? t("Yer verisi 1 dakikada gelmedi (OpenStreetMap yoğun). Biraz sonra tekrar dene ya da ilçe yaz.", "Places took over a minute (OpenStreetMap is busy). Try again shortly or add a district.") : e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
       setState("error");

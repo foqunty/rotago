@@ -60,13 +60,16 @@ function normalize(els: { type: string; id: number; lat?: number; lon?: number; 
 
 async function run(query: string, cats: string[]): Promise<Place[]> {
   let last: unknown;
+  const deadline = Date.now() + 50_000; // all mirrors share one budget so the route (60 s) still answers with a message
   for (const url of ENDPOINTS) {
+    const left = deadline - Date.now();
+    if (left < 3000) break;
     try {
-      const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "RotaGo/1.0 (trip planner)" }, signal: AbortSignal.timeout(55_000), cache: "no-store" });
+      const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "RotaGo/1.0 (trip planner)" }, signal: AbortSignal.timeout(left), cache: "no-store" });
       if (!r.ok) { last = new Error(`overpass ${r.status}`); continue; }
       const j = await r.json().catch(() => null); // broken mirrors answer 200 with an HTML error page
       // A timed-out query still answers 200, with a "remark" and no elements: that is an error, not "no places".
-      if (!j?.elements || (j.remark && !j.elements.length)) { last = new Error(`overpass: ${j?.remark ?? "bad body"}`); continue; }
+      if (!j?.elements || j.remark) { last = new Error(`overpass: ${j?.remark ?? "bad body"}`); continue; }
       return normalize(j.elements, cats);
     } catch (e) { last = e; }
   }
@@ -77,7 +80,9 @@ async function run(query: string, cats: string[]): Promise<Place[]> {
 function snapshot(city: Province, cats: string[]): PlacesResult | null {
   try {
     const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
-    return { places: (f.places as Place[]).filter((p) => cats.includes(p.category)), provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
+    const rows = f.places as (Place & { categories?: string[] })[];
+    const places = rows.flatMap(({ categories, ...p }) => { const c = (categories ?? [p.category]).find((k) => cats.includes(k)); return c ? [{ ...p, category: c }] : []; });
+    return { places, provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
   } catch { return null; }
 }
 

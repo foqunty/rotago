@@ -78,6 +78,8 @@ export function matches(tags: Record<string, string>, selector: string): boolean
   }
   return true;
 }
+/** Every category (of the ones asked for) that this element belongs to. */
+export const categorizeAll = (tags: Record<string, string>, keys: string[]) => keys.filter((k) => BY_KEY.get(k)!.osm.some((s) => matches(tags, s)));
 /** First category (of the ones asked for) that this element belongs to. */
 export const categorize = (tags: Record<string, string>, keys: string[]) =>
   keys.find((k) => BY_KEY.get(k)!.osm.some((s) => matches(tags, s)));

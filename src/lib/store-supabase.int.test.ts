@@ -11,6 +11,7 @@ const owner = `test-${crypto.randomUUID()}`;
 const other = `test-${crypto.randomUUID()}`;
 const tripId = crypto.randomUUID();
 const orderId = crypto.randomUUID();
+const extraOrders: string[] = []; // made by the in-flight checkout test, deleted in afterAll
 const plan = { days: [], totals: {}, base: {}, adjustments: [], museumCardNote: null } as unknown as Trip["plan"];
 const trip: Trip = { id: tripId, ownerHash: owner, answers: { days: 1 } as Trip["answers"], plan, planEn: plan, createdAt: new Date().toISOString(), packageId: null, consent: { at: new Date().toISOString(), version: "test" } };
 
@@ -20,7 +21,7 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     // Test order and its payment key are removed outright (real orders are only anonymised).
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
     await db.from("payment_events").delete().eq("order_id", orderId);
-    await db.from("payment_orders").delete().eq("id", orderId);
+    await db.from("payment_orders").delete().in("id", [orderId, ...extraOrders]);
   });
 
   it("saves and reads a trip, counts the quota", async () => {
@@ -50,6 +51,7 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     const a = { id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const, createdAt: new Date(now - 1000).toISOString() };
     const b = { ...a, id: crypto.randomUUID(), createdAt: new Date(now).toISOString() };
     const retired = { ...a, id: crypto.randomUUID(), token: `tok-${a.id}`, createdAt: new Date(now - 2000).toISOString() };
+    extraOrders.push(a.id, b.id, retired.id);
     await Promise.all([s.saveOrder(a), s.saveOrder(b), s.saveOrder(retired)]);
     expect((await s.recentPending(tripId, "tam-takvim")).map((o) => o.id)).toEqual([a.id, b.id]);
     expect((await s.uncertainOrder(tripId))?.id).toBe(retired.id);

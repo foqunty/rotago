@@ -39,5 +39,7 @@ export const hasCalendar = (p: PackageId | null) => p === "tam-takvim";
 export function sumOnePerPackage(orders: { packageId: string; amountTRY: number }[]) {
   const best = new Map<string, number>();
   for (const o of orders) best.set(o.packageId, Math.max(best.get(o.packageId) ?? 0, o.amountTRY));
-  return [...best.values()].reduce((s, v) => s + v, 0);
+  const tam = best.get("tam") ?? 0, cal = best.get("tam-takvim") ?? 0;
+  // A full-price calendar purchase already includes Tam; only a calendar upgrade (smaller than Tam) adds to it.
+  return cal >= tam ? cal : tam + cal;
 }
