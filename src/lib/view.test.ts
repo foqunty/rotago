@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { tripView } from "./view";
+import type { Trip } from "./store";
+
+const day = (index: number, stops: number) => ({ index, date: `2026-12-${17 + index}`, zone: "beyoglu", items: Array.from({ length: stops }, () => ({})), warnings: [] });
+const trip = (packageId: Trip["packageId"]) => ({
+  id: "t", ownerHash: "o", answers: {}, createdAt: "2026-12-16T00:00:00Z", packageId,
+  plan: { days: [day(0, 4), day(1, 3), day(2, 0), day(3, 2), day(4, 0)], base: {}, totals: {}, adjustments: [], museumCardNote: null },
+}) as unknown as Trip;
+
+describe("tripView", () => {
+  it("never sells days the catalogue couldn't fill", () => {
+    const v = tripView(trip(null));
+    expect(v.days).toHaveLength(1);
+    expect(v.lockedDays.map((d) => d.index)).toEqual([1, 3]);
+    expect(v.emptyDays).toEqual([2, 4]);
+    expect(v.totals).toBeNull();
+  });
+  it("paid trips get every day and no locked list", () => {
+    const v = tripView(trip("tam"));
+    expect(v.days).toHaveLength(5);
+    expect(v.lockedDays).toEqual([]);
+  });
+});

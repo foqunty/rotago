@@ -19,7 +19,9 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     adjustments: full ? plan.adjustments : [],
     museumCardNote: full ? plan.museumCardNote : null,
     days: full ? plan.days : plan.days.slice(0, 1),
-    lockedDays: full ? [] : plan.days.slice(1).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length })),
+    // Days the catalogue couldn't fill are never sold: they are listed apart and left out of the paywall.
+    emptyDays: plan.days.filter((d) => !d.items.length).map((d) => d.index),
+    lockedDays: full ? [] : plan.days.slice(1).filter((d) => d.items.length).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length })),
   };
 }
 export type TripView = ReturnType<typeof tripView>;

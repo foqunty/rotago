@@ -117,6 +117,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         )}
       </div>
 
+      {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Katalogdaki yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `Our catalogue ran out of places for ${trip.emptyDays.length} day(s) (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
       {trip.base.recommended && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Konaklama yerini bilmiyordun: rotan en çok ${zl(trip.base.zone)} bölgesinde geçtiği için orada kalmak yolları kısaltır.`, `You weren’t sure where to stay: most of your trip is in ${zl(trip.base.zone)}, so staying there shortens your journeys.`)}</p>}
 
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("Günler", "Days")}>
@@ -144,6 +145,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             </ul>
           </div>
 
+          {!d.items.length && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
           <ol className="mt-4 space-y-3">
             {d.items.map((it, i) => (
               <li key={i} id={`stop-${i}`}>
