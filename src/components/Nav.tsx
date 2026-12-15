@@ -11,23 +11,33 @@ const items = [
   { href: "/saved", label: ["Kaydedilenler", "Saved"], icon: "M6 4h12v16l-6-4-6 4z" },
 ];
 
+// Frosted glass, solid where backdrop-filter is missing so text stays readable.
+const GLASS = "bg-white/95 supports-[backdrop-filter]:bg-white/70 backdrop-blur-xl backdrop-saturate-150 border border-white/70 shadow-[0_8px_30px_rgba(22,35,26,0.14)]";
+
 export function SiteHeader() {
   const path = usePathname();
   const t = useT();
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-line">
-      <div className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
+    <header className="sticky top-0 md:top-3 z-40 md:px-5">
+      <div className={`mx-auto max-w-6xl h-16 px-5 md:pl-6 md:pr-2 flex items-center justify-between md:rounded-full max-md:rounded-none max-md:border-x-0 max-md:border-t-0 ${GLASS}`}>
         <Link href="/" aria-label={t("RotaGo ana sayfa", "RotaGo home")}><Logo /></Link>
         <div className="flex items-center gap-1 md:hidden"><LangToggle /></div>
-        <nav className="hidden md:flex items-center gap-1" aria-label={t("Ana menü", "Main menu")}>
-          {items.slice(0, 1).concat(items.slice(2)).map((i) => (
-            <Link key={i.href} href={i.href} aria-current={path.startsWith(i.href) ? "page" : undefined}
-              className={`px-3 py-2 rounded-lg font-semibold text-sm min-h-11 inline-flex items-center ${path.startsWith(i.href) ? "bg-tint text-pine" : "hover:bg-tint/60"}`}>
-              {t(i.label[0], i.label[1])}
-            </Link>
-          ))}
-          <LangToggle className="ml-1" />
-          <Link href="/onboarding" className="btn btn-accent ml-2">{t("Rotanı oluştur", "Plan my trip")}</Link>
+        <nav className="hidden md:flex items-center gap-2" aria-label={t("Ana menü", "Main menu")}>
+          <ul className="flex items-center gap-1 rounded-full bg-sage/80 p-1">
+            {items.slice(0, 1).concat(items.slice(2)).map((i) => {
+              const active = path.startsWith(i.href);
+              return (
+                <li key={i.href}>
+                  <Link href={i.href} aria-current={active ? "page" : undefined}
+                    className={`px-4 rounded-full font-semibold text-sm min-h-10 inline-flex items-center transition-colors ${active ? "bg-pine text-sage shadow-sm" : "text-ink hover:bg-white"}`}>
+                    {t(i.label[0], i.label[1])}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <LangToggle />
+          <Link href="/onboarding" className="btn btn-accent rounded-full">{t("Rotanı oluştur", "Plan my trip")}</Link>
         </nav>
       </div>
     </header>
@@ -38,15 +48,16 @@ export function BottomNav() {
   const path = usePathname();
   const t = useT();
   return (
-    <nav aria-label={t("Alt menü", "Bottom menu")} className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line pb-[env(safe-area-inset-bottom)]">
-      <ul className="grid grid-cols-4">
+    <nav aria-label={t("Alt menü", "Bottom menu")}
+      className="md:hidden fixed inset-x-3 z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <ul className={`grid grid-cols-4 gap-1 rounded-[28px] p-1.5 ${GLASS}`}>
         {items.map((i) => {
           const active = path.startsWith(i.href);
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={active ? "page" : undefined}
-                className={`relative flex flex-col items-center gap-1 py-2 min-h-14 text-xs ${active ? "text-pine before:absolute before:top-0 before:inset-x-6 before:h-[3px] before:rounded-b before:bg-pine font-bold" : "text-muted font-medium"}`}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-[22px] text-[11px] leading-tight transition-colors active:scale-95 motion-safe:transition-transform ${active ? "bg-pine text-sage font-bold" : "text-ink/75 font-medium active:bg-sage"}`}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
                 {t(i.label[0], i.label[1])}
               </Link>
             </li>

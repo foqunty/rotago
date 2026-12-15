@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const t = pick(lang);
   return (
     <html lang={lang} className={`${display.variable} ${body.variable} antialiased`}>
-      <body className="min-h-dvh flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <body className="min-h-dvh flex flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <LangProvider lang={lang}>
         <SiteHeader />
         <main className="flex-1">{children}</main>
