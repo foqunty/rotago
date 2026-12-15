@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { PROVINCES, isoCode } from "../src/lib/provinces.ts";
 import { CATEGORIES, categorize } from "../src/lib/taxonomy.ts";
 
-const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const ENDPOINTS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"];
 const PER_CATEGORY = 40;
 const OUT = new URL("../src/data/places/", import.meta.url);
 fs.mkdirSync(OUT, { recursive: true });

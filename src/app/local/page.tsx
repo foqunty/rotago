@@ -3,7 +3,12 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { LocalClient } from "./LocalClient";
 
-export async function generateMetadata(): Promise<Metadata> { return { title: pick(await getLang())("Bugün ne yapsak?", "What shall we do today?") }; }
+export async function generateMetadata(props: PageProps<"/local">): Promise<Metadata> {
+  const t = pick(await getLang());
+  const intent = (await props.searchParams).intent;
+  const title = intent === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : intent === "stay" ? t("Nerede kalsam?", "Where should I stay?") : intent === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?");
+  return { title };
+}
 
 /** Free local mode, no account and no payment: ?intent=today|food|fun|outdoor|stay|surprise&city=Gaziantep */
 export default async function Local(props: PageProps<"/local">) {

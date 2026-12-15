@@ -5,7 +5,7 @@ import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
 import { PROVINCES, isProvince } from "@/lib/provinces";
 import { CATEGORIES, GROUPS, NO_DATA, category, type Group, type Who } from "@/lib/taxonomy";
-import { planLocal, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
+import { planLocal, surprise, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 rounded-2xl bg-tint animate-pulse" /> });
@@ -52,17 +52,17 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     const opt = TIME_OPTIONS.find((o) => o.key === time)!;
     const seed = tap * 7919 + 1; // a new surprise each tap
     setTap(tap + 1);
-    const chosen = surpriseMe ? [] : wants;
-    // Surprise picks its categories first, so the query asks only for what will be used.
-    const draft = planLocal({ places: [], wants: chosen, who, budget, minutes: opt.minutes, seed });
-    const cats = stayMode ? wants : chosen.length ? chosen : draft.wants;
+    // Nothing ticked: the group on screen, cheapest-fitting first (never another group). Surprise: any group but culture.
+    const groupCats = CATEGORIES.filter((c) => c.group === group && c.cost <= budget).sort((a, b) => Number(b.fits.includes(who)) - Number(a.fits.includes(who))).slice(0, 4).map((c) => c.key);
+    const chosen = surpriseMe ? surprise(who, budget, seed) : wants.length ? wants : groupCats;
+    const cats = stayMode ? (wants.length ? wants : ["hotel", "hostel", "apartment"]) : chosen;
     if (!cats.length) { setErr(t("En az bir şey seç ya da “Bana sürpriz yap”a bas.", "Pick at least one thing or tap “Surprise me”.")); setState("error"); return; }
     setState("loading"); setErr(""); setPlan(null);
     const qs = new URLSearchParams({ cats: cats.join(",") });
     if (here) { qs.set("lat", String(here.lat)); qs.set("lng", String(here.lng)); qs.set("radius", "4000"); }
     else { qs.set("city", city); if (district.trim()) qs.set("district", district.trim()); }
     try {
-      const r = await fetch(`/api/places?${qs}`);
+      const r = await fetch(`/api/places?${qs}`, { signal: AbortSignal.timeout(65_000) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
@@ -70,7 +70,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen", time, who, n: j.places.length });
     } catch (e) {
-      setErr(e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
+      setErr(e instanceof DOMException && e.name === "TimeoutError" ? t("Yer verisi 1 dakikada gelmedi (OpenStreetMap yoğun). Biraz sonra tekrar dene ya da ilçe yaz.", "Places took over a minute (OpenStreetMap is busy). Try again shortly or add a district.") : e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
       setState("error");
     }
   }
@@ -90,7 +90,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
           <div className="mt-2 flex flex-wrap gap-2 items-end">
             <label className="text-sm">{t("Şehir", "City")}
               <select className="block mt-1 h-11 rounded-xl border border-field bg-white px-3" value={city} disabled={!!here} onChange={(e) => setCity(e.target.value as typeof city)}>
-                {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+                {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((p) => <option key={p}>{p}</option>)}
               </select>
             </label>
             <label className="text-sm">{t("İlçe (isteğe bağlı)", "District (optional)")}
