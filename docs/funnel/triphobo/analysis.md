@@ -10,7 +10,7 @@
 
 | # | Dosya | Ne görüldü |
 |---|---|---|
-| 1 | 01-landing-eski-yorumlar.jpg | "World's Smartest Vacation Planner", "Excellent 4.3/5" rozeti. Yorum kartları 2019–2021 tarihli. Çerez bandı: "By continuing… you are agreeing". |
+| 1 | 01-landing-eski-yorumlar.jpg | "World's Smartest Vacation Planner", "Excellent 4.3/5" rozeti. Yorum kartları 2019–2021 tarihli. Çerez bandı: "By continuing to use this site you are agreeing…", yalnız kapatma (X) düğmesi var, red seçeneği yok. |
 | 2 | 02-planlayici-yuklenirken.jpg | Planlayıcı sayfası birkaç saniye boş/bulanık yüklendi. |
 | 3 | 03-planlayici-formu-TRY.jpg | Nereye + tarih + "Don't know dates", para birimi TRY. |
 | 4 | 04-istanbul-oneri-gelmiyor.jpg | "Istanbul" yazıldı. 8 sn sonra hâlâ "Start typing...". |
@@ -18,7 +18,7 @@
 
 ## Değerlendirme
 
-- **Zorlanma işaretleri (gözlem):** Eski tarihli sosyal kanıt, çalışmayan öneri servisi, mesajsız hata. Paket verisindeki kesinti iddiaları (SaaSHub) bu oturumda doğrulanmadı.
+- **Zorlanma işaretleri (gözlem):** Eski tarihli sosyal kanıt, çalışmayan öneri servisi, mesajsız hata. Kesinti verisi (SaaSHub: 30 günde %91,7, 8 kesinti) T2'de üçüncü taraf izleme sitesinden alındı; bu funnel oturumunda ayrıca kontrol edilmedi.
 - **İkna öğeleri:**
   - "World's Smartest Vacation Planner": Doğrulanamaz üstünlük iddiası, **Potansiyel olarak yanıltıcı**.
   - 2019–2021 yorumlarıyla "Excellent 4.3/5": **Potansiyel olarak yanıltıcı** (güncellik belirtilmiyor).

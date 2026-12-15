@@ -17,7 +17,7 @@
   - Açılabilen 5 kaynakta (Şikayetvar ×3, App Store ×2) kanıt metni sayfada bulundu.
   - 2 kaynağa erişilemedi: Trustpilot 403 döndü, Reddit otomatik erişimi engelliyor.
   - Kalan 332 paket satırı bu oturumda açılmadı. CSV'de her satırın doğrulama durumu ayrı bir sütunda yazıyor.
-- **Yıldızlı yorum sayısı:** 109. Bunların 39'u paketten, 70'i canlı API'den. Paketteki 299 yorumda puan "Belirtilmemiş" çünkü Reddit ve forum gönderilerinde yıldız yok.
+- **Yıldızlı yorum sayısı:** 110. Bunların 40'ı paketten (biri "5/5 (Cozuldu)" biçiminde), 70'i canlı API'den. Kalan 299 paket yorumunda puan "Belirtilmemiş" çünkü Reddit ve forum gönderilerinde yıldız yok.
 
 ## Kullanıcı geri bildirimleri (tema sayıları)
 
@@ -39,7 +39,7 @@ Negatif ve karışık yorumlarda (n = 273) ana sorun dağılımı:
 - **Platform:** Reddit 161, App Store 138 (ABD canlı 70 + paket 57 + TR 11), Trustpilot 31, Google Play 23, diğerleri.
 
 **Canlı 1★ yorumlarda öne çıkanlar (ürün bazında):**
-- **Roadtrippers:** 10 yorumun 6'sı iptal edememe, hatırlatmasız otomatik yenileme ya da silindikten sonra ücret alınması. Örnekler: AS-14896837034, AS-14891990761, AS-14844570619.
+- **Roadtrippers:** 10 yorumun 5'i iptal edememe, hatırlatmasız otomatik yenileme ya da silindikten sonra ücret alınması. Örnekler: AS-14896837034, AS-14891990761, AS-14844570619.
 - **TripIt:** 10 yorumun 4'ü otomatik içe aktarmanın bozulması (AS-14872013698, AS-14699530316, AS-14562317021). 2'si yurt dışında hesabın kilitlenip seyahat sırasında verilere erişilememesi (AS-14905025347, AS-14717362588).
 - **Tripsy:** e-posta ayrıştırma hataları, deneme süresi olmadan ücret alınması (AS-14212274614) ve ücretsiz sürümde satın alma pop-up'ları (AS-13943692674).
 

@@ -21,8 +21,8 @@
 - **Onboarding:** Değer görülmeden hesap isteniyor (yüksek sürtünme). "No card, no subscription" metni kaygıyı azaltıyor.
 - **Gelir modeli (gözleme dayalı tahmin):** Rezervasyon ve seyahat danışmanı. Abonelik sayfası görülmedi. **Tahmin**, doğrulanmadı.
 - **İkna öğeleri:**
-  - "No card, no subscription": Dürüst (bu adımda kart istenmedi).
-  - Çizili fiyat + yüzde indirim rozetleri: **Potansiyel olarak yanıltıcı**. İndirimin hangi referans fiyata göre olduğu "About this price" bağlantısının arkasında; açılmadı.
+  - "No card, no subscription": Dürüst, yalnız bu adım için (kart istenmedi; sonraki adımlar görülmedi).
+  - Çizili fiyat + yüzde indirim rozetleri: referans fiyat "Price before the hotels' discounts" diye etiketli, bu yüzden **Dürüst görünüyor**. "About this price" açıklaması açılmadı.
   - "Trusted by Millions" (sayfa başlığı): Doğrulanmadı.
 
 ## RotaGo için

@@ -8,11 +8,11 @@ Erişim tarihi: 15 Aralık 2026. Tablo: `docs/rakip-tablosu.csv` (10 ürün, 26 
 - Mağaza puanları canlı olarak App Store ve Google Play'den çekildi. Global ürünlerde ABD mağazası, Türkiye ürünlerinde TR mağazası kullanıldı. Her hücrede ülke yazıyor.
 - "Puan sayısı" yıldız veren herkesi sayar. Google Play'de ayrıca daha küçük bir "yazılı yorum" sayısı var, tabloda ikisi de yazıyor.
 - Web trafiği (Similarweb) ve Google Trends bu oturumda alınamadı. Tabloda hepsi "Bilinmiyor".
-- Onboarding adım sayısı için akışları baştan sona geçmedim. Sadece Wonderplan'ın formu açık sayfada sayılabildi. Diğerleri "Bilinmiyor".
+- Onboarding adım sayısı için akışlar baştan sona geçilmedi. Sadece Wonderplan'ın formu açık sayfada sayılabildi. Diğerleri "Bilinmiyor".
 
 ## 1. Neden bu 10 ürün?
 
-RotaGo'nun yaptığı iş şu: sorulara cevap veren birine kişisel bir İstanbul gün planı çıkarmak. İlk gün ücretsiz, tam plan tek seferlik ödemeyle. Rakipleri bu işe ne kadar yakın olduklarına göre seçtim:
+RotaGo'nun yaptığı iş şu: sorulara cevap veren birine kişisel bir İstanbul gün planı çıkarmak. İlk gün ücretsiz, tam plan tek seferlik ödemeyle. Rakipleri bu işe ne kadar yakın olduklarına göre seçildi:
 
 - **Doğrudan AI planlayıcılar:** Mindtrip, Layla, Wonderplan. Kullanıcıdan bilgi alıp plan üretiyorlar.
 - **Plan düzenleyiciler:** Wanderlog, TripIt. Kullanıcı RotaGo yerine planı bunlarda elle kurabilir.
@@ -91,15 +91,15 @@ Gerçek rakip çoğu zaman başka bir uygulama değil, insanların zaten kulland
   - P2-B-036: AI planı "internetin ortalaması" gibi geldiği için baştan yapmış.
   - P1-R116: rotayı haftalarca AI olmadan elle doğrulamış.
 
-  Gemini için yorum setinde ayrı bir kanıt bulamadım.
+  Gemini için yorum setinde ayrı bir kanıt bulunamadı.
 - **Notion.** Tekrar kullanılabilir şablon ve tam özelleştirme sunuyor. P2-B-051 ücretsiz Notion şablonuyla tüm planı tek yerde tutuyor. Kurulumu ağır, P2-B-065 "fazla" buluyor.
 - **Instagram / TikTok.** Keşif burada başlıyor ama kayıtlar planlamaya dönüşmüyor.
   - P2-B-057: plana başladığında kaydedilenler klasörü "işe yaramıyor".
   - P2-B-069: haritası ve kategorisi olmadığı için kaydettiği TikTok'ların yarısını kaybediyor.
   - P2-B-060: bulduğu yerleri elle Google Maps listelerine taşıyor.
-- **YouTube, gezi blogları, seyahat acenteleri.** İnsanların bunları neden kullandığına dair yorum setinde ya da bu oturumda doğrulanmış bir kaynak yok. Tahminim şu: YouTube ve bloglar yeri önceden görmek ve "yerel tavsiye" için, acenteler de tüm sorumluluğu devretmek için kullanılıyor. Bu bir tahmin, kaynağı yok.
+- **YouTube, gezi blogları, seyahat acenteleri.** İnsanların bunları neden kullandığına dair yorum setinde ya da bu oturumda doğrulanmış bir kaynak yok. Tahmin: YouTube ve bloglar yeri önceden görmek ve "yerel tavsiye" için, acenteler de tüm sorumluluğu devretmek için kullanılıyor. Bu bir tahmin, kaynağı yok.
 
-RotaGo için çıkan sonuç (benim yorumum, yorum setine dayanıyor): asıl rakip, Sheets ile Maps'i birlikte kullanan kişi. Yorumlarda iki şikâyet öne çıkıyor. Biri yanlış saat ve ücret bilgisi (ChatGPT'ye duyulan güvensizlik), diğeri dağılan plan (Maps listelerinin karışması). RotaGo bu kişiyi kazanmak istiyorsa bu iki sorunu çözmesi gerekiyor.
+RotaGo için çıkan sonuç (yapay zekâ yorumu, yorum setine dayanıyor): asıl rakip, Sheets ile Maps'i birlikte kullanan kişi. Yorumlarda iki şikâyet öne çıkıyor. Biri yanlış saat ve ücret bilgisi (ChatGPT'ye duyulan güvensizlik), diğeri dağılan plan (Maps listelerinin karışması). RotaGo bu kişiyi kazanmak istiyorsa bu iki sorunu çözmesi gerekiyor.
 
 ## 5. Doğrulanamayanlar
 

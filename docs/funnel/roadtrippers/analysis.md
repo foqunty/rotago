@@ -22,7 +22,7 @@
 - **Paywall mantığı:** Kota bazlı (durak ve gezi sayısı). Free katmanın 3 durak sınırı plan yapmayı neredeyse anında kesiyor.
 - **İkna öğeleri:**
   - Açık fiyat tablosu: Dürüst.
-  - Kaydırmada çıkan e-posta karşılığı indirim penceresi: **Potansiyel olarak yanıltıcı** (görevi bölüyor, indirim için e-posta + pazarlama onayı istiyor).
+  - Kaydırmada çıkan e-posta karşılığı indirim penceresi: **Dürüst** (pazarlama onayı açıkça yazılı), ama fiyatlara bakarken görevi bölüyor.
   - Önceden işaretli pazarlama e-postası kutusu: **Aldatıcı** (deceptive.design "preselection" kalıbı).
   - "7 gün ücretsiz" + otomatik yenileme: Bu oturumda yenileme koşulları görülmedi. App Store'daki 1★ yorumlarda iptal edememe ve hatırlatmasız yenileme şikâyetleri var (bkz. ../research/appstore-yorumlari.csv: AS-14896837034, AS-14891990761, AS-14725140443). Gözlem + yorum birlikte riskli bir desen gösteriyor.
 

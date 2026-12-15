@@ -17,7 +17,7 @@
 
 **Toplam:** 35 gerçek ekran görüntüsü (5 ana ürün için 32, ek olarak 3).
 
-**İkna sınıflandırması:** Dürüst / Potansiyel olarak yanıltıcı / Aldatıcı. Ölçüt: deceptive.design tipleri (bkz. ../okuma/O4-deceptive-design.md).
+**İkna sınıflandırması:** Dürüst / Potansiyel olarak yanıltıcı / Aldatıcı. 12 satır: 6 Dürüst, 4 Potansiyel olarak yanıltıcı, 1 Aldatıcı, 1 sınıflanmadı. Ölçüt: deceptive.design tipleri (bkz. ../okuma/O4-deceptive-design.md).
 
 **Durum: KISMEN TAMAMLANDI.**
 - Hiçbir üründe ödeme ekranı görülmedi, çünkü hepsi önce hesap istiyor.

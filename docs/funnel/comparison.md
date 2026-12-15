@@ -17,19 +17,20 @@
 |---|---|---|
 | "10 free messages left" sayacı | Wanderlog | Dürüst |
 | Kilitli PRO rozetleri ücretsiz ekranda | Wanderlog | Dürüst |
-| "No card, no subscription" | Layla | Dürüst |
+| "No card, no subscription" (bu adım için) | Layla | Dürüst |
 | Açık fiyat tablosu | Roadtrippers | Dürüst |
-| Deneme koşulları görünmeden "Start free trial" | Wanderlog, Roadtrippers | Potansiyel olarak yanıltıcı |
+| Süre ve yenileme koşulu görünmeden "Start free trial" | Wanderlog | Potansiyel olarak yanıltıcı |
+| "7 gün ücretsiz" yazıyor, yenileme koşulu görülmedi | Roadtrippers | Sınıflanmadı (yenileme ekranı görülmedi) |
 | Tarih seçerken rezervasyon sitesine yönlendirme | Wonderplan | Potansiyel olarak yanıltıcı |
-| Çizili fiyat + % indirim rozeti | Layla | Potansiyel olarak yanıltıcı |
-| Kaydırmada e-posta karşılığı %50 indirim penceresi | Roadtrippers | Potansiyel olarak yanıltıcı |
+| Çizili fiyat + % indirim rozeti (referans "otel indiriminden önceki fiyat" diye etiketli) | Layla | Dürüst görünüyor; açıklama bağlantısı açılmadı |
+| Kaydırmada e-posta karşılığı %50 indirim penceresi (pazarlama onayı yazılı) | Roadtrippers | Dürüst ama görevi bölüyor |
 | Eski tarihli yorumlar + "Excellent 4.3/5" | TripHobo | Potansiyel olarak yanıltıcı |
 | "Devam ederek kabul edersiniz" / yalnız "Dismiss" çerez bandı | TripHobo, Mindtrip | Potansiyel olarak yanıltıcı |
 | Önceden işaretli pazarlama e-postası kutusu | Roadtrippers | **Aldatıcı** |
 
 ## Ortak desenler (gözlem)
 
-1. Beş üründen dördü değeri göstermeden ya da yükseltmeden önce hesap istiyor. Hesapsız çalışan tek akış Wanderlog'du.
+1. Hesap duvarı 3/5 üründe görüldü (Layla ilk istekte, Roadtrippers denemede, Wanderlog yükseltmede). Wonderplan ve TripHobo'da akış bundan önce bozuldu. Hesapsız ilk değer veren tek çalışan akış Wanderlog'du.
 2. Ücretli katmanlar yıllık abonelik ve deneme üzerine kurulu. Kısa bir şehir gezisi için yıllık plan uyumsuz.
 3. İki üründe (Wonderplan, TripHobo) temel giriş adımı (varış yeri) bu oturumda çalışmadı.
 
