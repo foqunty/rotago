@@ -36,6 +36,7 @@ export default async function Stats() {
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
   const fb = store.feedback().slice(-30).reverse();
+  const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">
       <h1 className="font-display text-3xl font-bold text-forest">Funnel (tekil tarayıcı)</h1>
@@ -52,6 +53,16 @@ export default async function Stats() {
           </ul>
         </section>
       ))}
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">iyzico bildirimleri (son 20)</h2>
+        {hooks.length === 0 ? <p className="text-sm text-muted mt-2">Henüz bildirim gelmedi.</p> : (
+          <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Zaman</th><th>Olay</th><th>Durum</th><th>Sipariş</th><th>İmza</th></tr></thead>
+            <tbody>{hooks.map((h, i) => <tr key={i} className="border-t border-line">
+              <td>{h.at.slice(0, 19).replace("T", " ")}</td><td>{String(h.props?.eventType)}</td><td>{String(h.props?.status)}</td><td>{String(h.props?.order)}</td>
+              <td className={h.props?.valid ? "text-forest font-semibold" : "text-coral-ink font-semibold"}>{h.props?.valid ? "V3 geçerli" : h.props?.signed ? "imza hatalı" : "imza yok"}</td>
+            </tr>)}</tbody></table>
+        )}
+      </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Son anonim mesajlar</h2>
         <ul className="mt-2 space-y-2 text-sm">{fb.map((f) => <li key={f.at} className="rounded-xl bg-white border border-line p-3"><span className="text-muted">{f.at.slice(0, 16)}</span> {f.message}</li>)}</ul>
