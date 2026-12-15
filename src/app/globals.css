@@ -94,13 +94,17 @@ h1, h2, h3 { text-wrap: balance; }
 
 input:not([type="checkbox"]):not([type="radio"]), textarea, select { border-color: var(--color-field); }
 
-/* Liquid glass (after the iOS 26 Liquid Glass Figma kit): clear fill, heavy blur,
-   a bright specular rim on top and a soft dark rim below. Opaque where blur is unsupported. */
+/* Liquid glass, after the iOS 26 Liquid Glass Figma kit: nearly clear fill, 45px blur,
+   a bright specular rim (plus-lighter in the kit) and a soft dark rim (multiply in the kit).
+   Fill stays at 50% so 11px labels keep 4.5:1 even over the dark pine hero. */
 .glass {
   background: rgb(255 255 255 / .95);
-  border: 1px solid rgb(255 255 255 / .6);
-  box-shadow: inset 0 1px 1.5px rgb(255 255 255 / .9), inset 0 -1px 4px rgb(0 0 0 / .08), 0 8px 30px rgb(22 35 26 / .14);
+  border: 1px solid rgb(255 255 255 / .4);
+  box-shadow: inset 0 1.5px 1.5px rgb(255 255 255 / .8), inset 0 -1px 1.5px rgb(255 255 255 / .2),
+    inset 0 0 4px rgb(0 0 0 / .1), 0 10px 32px rgb(22 35 26 / .18);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass { background: rgb(255 255 255 / .6); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+  .glass { background: rgb(255 255 255 / .5); -webkit-backdrop-filter: blur(45px) saturate(180%); backdrop-filter: blur(45px) saturate(180%); }
 }
+/* Selected tab: the kit's tinted inner pill */
+.glass-active { background: rgb(0 0 0 / .08); box-shadow: inset 0 1px 1px rgb(255 255 255 / .5); }
