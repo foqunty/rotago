@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RotaGo
 
-## Getting Started
+İstanbul’a gelen biri için 18 soruluk bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
-First, run the development server:
+- Canlı link: _henüz yok (deploy bekliyor)_
+- Pazar raporu: `docs/pazar-raporu.md` _(T2–T4, insan çalışması bekliyor)_
+- Soru → plan etkisi: [`docs/soru-etki-tablosu.md`](docs/soru-etki-tablosu.md)
+
+## Çalıştırma
 
 ```bash
+npm install
+cp .env.example .env.local   # iyzico sandbox anahtarlarını ve APP_SECRET'i doldur
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx vitest run
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Mimari
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+Tarayıcı ──► Next.js (App Router, Node runtime)
+  /onboarding  (istemci, cevaplar localStorage'da, adım URL'de → geri tuşu çalışır)
+  POST /api/trips ──► engine.ts (deterministik) ──► store (.data/db.json)
+  GET  /api/trips/:id ──► view.ts: ödeme yoksa YALNIZ 1. gün döner
+  POST /api/checkout ──► iyzico Checkout Form initialize (fiyat sunucuda)
+  iyzico ──► POST /api/payment/callback (token) ──► settle(): iyzico'dan retrieve + imza + tutar + para birimi kontrolü ──► grant (idempotent)
+  iyzico ──► POST /api/payment/webhook (X-IYZ-SIGNATURE-V3 doğrulanır) ──► settle()
+  /trips/:id/print, /api/trips/:id/calendar ──► sunucuda sahiplik + paket kontrolü
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Plan motoru** (`src/lib/engine.ts`): sayıların hepsi `src/data/places.json` / `fares.json` (kaynak linki + kontrol tarihi) ya da belgelenmiş bir formülden gelir. Model sayı üretmez.
+- **Sahiplik:** misafir kimliği httpOnly çerezde rastgele 32 bayt; sunucuda HMAC özeti tutulur. Başkasının rotası “bulunamadı” (404) döner.
+- **Kilit:** tam plan, takvim ve yazdırma sayfası ödeme doğrulanmadan sunucudan çıkmaz. Tarayıcıda gizleme yok.
 
-## Learn More
+## iyzico resmî örneğiyle farklar (T8)
 
-To learn more about Next.js, take a look at the following resources:
+Resmî örnek: [`iyzico/iyzipay-node` samples](https://github.com/iyzico/iyzipay-node/blob/master/samples/IyzipaySamples.js).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Konu | Resmî örnek | RotaGo |
+|---|---|---|
+| Fiyat | İstekte sabit örnek değer | Paket fiyatı yalnız sunucuda (`packages.ts`); tarayıcı yalnız paket kimliği yollar |
+| Alıcı bilgisi | Gerçek görünümlü kimlik/adres | Sabit sandbox yer tutucuları; kullanıcıdan TC kimlik/adres istenmez (veri minimizasyonu) |
+| Yanıt imzası | Örnek `verifySignature` yalnız loglar | İmza tutmazsa ödeme reddedilir (`safeEqual`, sabit zamanlı karşılaştırma) |
+| Callback | Örnekte yok | Callback gövdesine güvenilmez; token ile `checkoutForm.retrieve` yapılıp `paymentStatus`, `basketId = conversationId`, tutar ve para birimi kontrol edilir |
+| Webhook | Yalnız URL güncelleme örneği | HPP formatı V3 imzası doğrulanır, sonra yine retrieve ile teyit edilir; aynı `paymentId` ikinci kez işlenmez |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Bilinen sınırlar
 
-## Deploy on Vercel
+- Veri deposu tek JSON dosyası: yerelde ve tek sunucuda çalışır. Vercel gibi çok örnekli ortama geçmeden Supabase'e taşınmalı.
+- Webhook imzası için iyzico hesabında “webhook signature” özelliğinin entegrasyon@iyzico.com üzerinden açtırılması gerekiyor; açılmadan webhook gelmez, callback yolu yine çalışır.
+- Yol süreleri kuş uçuşu × 1,3 tahminidir; gerçek rota motoru (OpenRouteService vb.) yok.
+- Week 5 modeli entegre değil: plan tamamen deterministik motorla üretiliyor (T7 açık madde).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Kırma testi (T11)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+_Kaan'ın bulguları buraya, düzeltmeleriyle birlikte._

@@ -1,0 +1,22 @@
+{
+  "istanbulkartFullTRY": 46.2,
+  "istanbulkartStudentTRY": 22.55,
+  "fareSource": "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+  "fareCheckedAt": "2026-12-15",
+  "fareNotes": "İlk biniş (İstanbulkart) ücretleri. Metro İstanbul sayfası ile İBB Meclisi 17.07.2026 tarihli karar PDF'i (20.07.2026'dan itibaren geçerli; https://uploads.ibb.istanbul/uploads/17_TEMMUZ_2026_M_K_R_1_09b8520e8f.pdf, F.1 'İETT Otobüsleri, Raylı Sistemler, Tünel, Nostaljik Tramvay...') aynı değerleri veriyor: Tam 46,20; Öğrenci 22,55; İndirimli 2 (sosyal) 33,08; 30 yaş üstü öğrenci 41,58 TL. Aktarma ücretleri (PDF): 1. aktarma tam 34,40 / öğrenci 11,21; 2. aktarma tam 26,42 / öğrenci 10,62; 3.-5. aktarma tam 17,18 / öğrenci 9,26 TL. Öğrenci ücreti kişiselleştirilmiş öğrenci İstanbulkart'ı gerektirir (Türkiye'de kayıtlı öğrenciler); turist/kısa süreli ziyaretçiler genelde tam ücret öder. İstanbulkart'ı olmayanlar için Elektronik Bilet: 1 geçiş 65 TL, 2 geçiş 120 TL, 5 geçiş 275 TL, 10 geçiş 530 TL (Metro İstanbul). Bazı vapur hatları ayrı tarifeli (PDF F.3, tam/öğrenci): Üsküdar-Eminönü 58,52/28,44; Kadıköy-Eminönü 65,21/31,76; Kadıköy-Karaköy 65,21/31,76; Kadıköy-Beşiktaş 65,21/31,76; Beşiktaş-Üsküdar 50,15/24,43 TL. PDF taranmış (OCR) bir belge; vapur değerleri metin çıkarımıyla okundu, raylı/taksi değerleri Metro İstanbul sayfası ve basınla da tutarlı. Bazı uzun mesafe hatları (ör. Marmaray, havalimanı hatları) mesafeye göre farklı ücretli olabilir.",
+  "taxi": {
+    "openingTRY": 71.94,
+    "perKmTRY": 47.92,
+    "minimumTRY": 230.0,
+    "source": "https://uploads.ibb.istanbul/uploads/17_TEMMUZ_2026_M_K_R_1_09b8520e8f.pdf",
+    "checkedAt": "2026-12-15",
+    "notes": "İBB Meclisi 17.07.2026 kararı, 'A. Taksi Taşımacılığı Ücret Tarifesi (20.07.2026 tarihinden itibaren geçerli)', C ve alt segment (sarı) taksiler: açılış 71,94 TL; mesafe 47,92 TL/km (100 m başına 4,80 TL); zaman 598,90 TL/saat (dakika 9,98 TL); dönüşüm hızı 12,5 km/sa; yolculuk başına minimum 230 TL. D segment/elektrikli: açılış 82,73, km 55,10, min 265 TL. UKOME 2022/12-19.B ile dönüşen taksiler: açılış 93,52, km 62,29, min 300 TL. Lüks: açılış 122,30, km 81,46, min 400 TL. 2026-12-15 itibarıyla daha yeni bir taksi tarifesi kararı aranmadı; basın haberleri (Temmuz 2026) aynı değerleri veriyor."
+  },
+  "museumCard": {
+    "priceTRY": 300,
+    "studentPriceTRY": null,
+    "source": "https://muze.gov.tr/urun-detay?CatalogNo=KRT-MZYY1-08-008",
+    "checkedAt": "2026-12-15",
+    "notes": "muze.gov.tr: 'MüzeKart'ın fiyatı Türkiye Cumhuriyeti vatandaşları için 300 TL' (satın alındığı günden itibaren 1 yıl geçerli). Yalnızca T.C. vatandaşları içindir. Ayrı bir öğrenci MüzeKart fiyatı resmi sayfada bulunamadı (null). Bir blog (bujuyollarda.com) 200 TL diyor; resmi kaynakla çelişiyor, kullanılmadı. MüzeKart; Topkapı Sarayı Harem ve Aya İrini, Dolmabahçe Selamlık ve İstanbul Sinema Müzesi'nde geçerli değildir (muze.gov.tr / millisaraylar.gov.tr / dosim.ktb.gov.tr). Yabancılar için MuseumPass Türkiye €165 (15 gün) arama özetinde görüldü, doğrudan doğrulanmadı."
+  }
+}

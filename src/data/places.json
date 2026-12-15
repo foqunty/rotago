@@ -1,0 +1,1061 @@
+[
+  {
+    "id": "ayasofya",
+    "name": "Ayasofya-i Kebir Cami-i Şerifi",
+    "category": "mosque",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Ayasofya Meydanı No:1, Cankurtaran, Fatih (adres OSM kaydından)",
+    "lat": 41.008515,
+    "lng": 28.979991,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Ayasofya%2C+Sultanahmet%2C+Fatih&limit=1&countrycodes=tr",
+    "description": "Bizans döneminde kilise olarak inşa edilip Osmanlı döneminde camiye dönüştürülen, kubbesi ve mozaikleriyle bilinen anıtsal yapı. Bugün ibadete açık bir cami olarak kullanılıyor.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": "https://ayasofyacamii.gov.tr/",
+    "phone": null,
+    "notes": "visitMinutes tahmin. Resmi site (ayasofyacamii.gov.tr) ziyaret saati ve ücret yayınlamıyor; hours ve price null. Haberlerde (Hürriyet, TÜRSAB duyurusu) yabancı ziyaretçiler için galeri katına 25 Euro ücret bildiriliyor, ancak izin verilen resmi bir kaynakta (muze.gov.tr/ktb.gov.tr) doğrulanamadı, bu yüzden ücretsiz olarak işaretlenmedi. Çalışan bir camidir: namaz vakitlerinde turistik ziyaret kısıtlanabilir; kıyafet kurallarına uyulmalı. muze.gov.tr'deki 'Ayasofya Tarih ve Deneyim Müzesi' (YSM01) ayrı bir müzedir, bu kayıtla karıştırılmamalı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "topkapi-sarayi",
+    "name": "Topkapı Sarayı",
+    "category": "museum",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Cankurtaran Mah. Babı Hümayun Cad. No: 1 Sultanahmet/Fatih",
+    "lat": 41.01298,
+    "lng": 28.984066,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Topkap%C4%B1+Saray%C4%B1%2C+Fatih%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+    "description": "Yüzyıllar boyunca Osmanlı yönetiminin merkezi olan saray; avlular, Harem, hazine ve kutsal emanetler bölümleriyle geniş bir müze kompleksi.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "fotograf",
+      "manzara"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 180,
+    "hours": {
+      "mon": [
+        "09:00",
+        "17:00"
+      ],
+      "tue": null,
+      "wed": [
+        "09:00",
+        "17:00"
+      ],
+      "thu": [
+        "09:00",
+        "17:00"
+      ],
+      "fri": [
+        "09:00",
+        "17:00"
+      ],
+      "sat": [
+        "09:00",
+        "17:00"
+      ],
+      "sun": [
+        "09:00",
+        "17:00"
+      ],
+      "lastEntryMinutesBeforeClose": null,
+      "season": null,
+      "source": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": 500,
+      "adultForeignTRY": 2750,
+      "adultForeignEUR": null,
+      "studentTRY": 250,
+      "studentCondition": "İndirimli bilet: öğrenci kimliği ibraz eden 7-25 yaş öğrenciler; 18-25 yaş T.C./KKTC öğrenciler Topkapı'da indirimli bilet kullanabilir. Yabancı öğrenciler indirimli biletin 2 katını öder; 12-25 yaş yabancı öğrencilerden fiziki ISIC istenir.",
+      "museumCardValid": null,
+      "source": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+    "phone": "0 (212) 512 04 80",
+    "notes": "visitMinutes tahmin. Fiyatlar 'Topkapı Sarayı Kombine Bilet (Topkapı Sarayı + Aya İrini + Harem)' içindir; ayrı Harem bileti 400/1050/150 TL, Aya İrini 350/1050/150 TL (yerli/yabancı/indirimli). Aynı sayfada ayrıca 'Yerli öğrenci bireysel ziyaretlerde 6-25 yaş bilet ücretli olup 100 TL' ifadesi var; 250 TL indirimli kombine bilet ile çelişiyor/ayrı bir kalem olabilir. MüzeKart sarayda geçerli ancak Harem ve Aya İrini bölümlerinde geçmiyor; kaydedilen fiyat bu bölümleri içeren kombine bilet olduğu için museumCardValid null. Saatler yalnızca GİŞE açılış/kapanış saatleridir (09:00-17:00); uygulamada 17:00 son giriş gibi düşünülmeli. Sarayın kapanış saati ve son giriş sayfada yok. Salı kapalı. Ramazan Bayramı 1. günü kapalı. Yılbaşı: TR sayfa 'Ziyarete Kapalı', EN sayfa (arama özeti) 'Open' diyor; çelişkili. millisaraylar.gov.tr bilet sayfasında '1 Ocak 2027'den itibaren geçerli ön satış bileti' ibaresi var; fiyatlar 2027'de değişebilir. Gece turu: yerli 1000, yerli öğrenci 500, yabancı 4000, yabancı öğrenci 750 TL. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "yerebatan-sarnici",
+    "name": "Yerebatan Sarnıcı",
+    "category": "historic",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Alemdar Mah. Yerebatan Cad. 1/3 Sultanahmet-Fatih (kultur.istanbul kaydı)",
+    "lat": 41.008479,
+    "lng": 28.978383,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Yerebatan+Sarn%C4%B1c%C4%B1%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+    "description": "Bizans döneminden kalan, yüzlerce mermer sütunla taşınan büyük yeraltı su deposu. Loş atmosferi ve Medusa başlı sütun kaideleriyle tanınır.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 45,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Hours ve price bilerek null: yerebatan.com artık üçüncü taraf bir bloga yönleniyor; İBB'nin kultur.istanbul sayfası (son güncelleme 2026-03-30) 09.00-22.00 saat ve yerli 450 / yabancı 1950 / öğrenci 90 TL fiyat veriyor, ancak Milliyet (2026-06-04) mahkeme kararıyla yönetimin İBB'den Vakıflar Genel Müdürlüğü'ne geçtiğini ve saat/fiyatların değişebileceğini bildiriyor. Passo sayfası ise biletin 09:00-18:30 arası geçerli olduğunu söylüyor. Yeni işletmecinin resmi sayfası bulunamadı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "istanbul-arkeoloji-muzeleri",
+    "name": "İstanbul Arkeoloji Müzeleri",
+    "category": "museum",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Alemdar Caddesi, Osman Hamdi Bey Yokuşu, Gülhane",
+    "lat": 41.011699,
+    "lng": 28.981323,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=%C4%B0stanbul+Arkeoloji+M%C3%BCzeleri&limit=1&countrycodes=tr",
+    "description": "Arkeoloji Müzesi, Eski Şark Eserleri Müzesi ve Çinili Köşk'ten oluşan, Türkiye'nin ilk müzesi sayılan kompleks. Antik çağlardan kalma lahitler ve heykeller öne çıkar.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "sanat"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 120,
+    "hours": {
+      "mon": [
+        "09:00",
+        "18:30"
+      ],
+      "tue": [
+        "09:00",
+        "18:30"
+      ],
+      "wed": [
+        "09:00",
+        "18:30"
+      ],
+      "thu": [
+        "09:00",
+        "18:30"
+      ],
+      "fri": [
+        "09:00",
+        "18:30"
+      ],
+      "sat": [
+        "09:00",
+        "18:30"
+      ],
+      "sun": [
+        "09:00",
+        "18:30"
+      ],
+      "lastEntryMinutesBeforeClose": 60,
+      "season": null,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": 15,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": true,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR",
+    "phone": "0212 520 77 40",
+    "notes": "visitMinutes tahmin. Her gün açık; gişe 17:30'da kapanıyor (lastEntryMinutesBeforeClose=60 buna göre). Yabancı ücreti EN sayfada €15; dosim.ktb.gov.tr ücret listesi de €15 diyor (tutarlı). TR sayfa T.C. vatandaşları için MüzeKart geçerli diyor ama TL bilet fiyatı yayınlamıyor; adultLocalTRY ve studentTRY null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "suleymaniye-camii",
+    "name": "Süleymaniye Camii",
+    "category": "mosque",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Süleymaniye Mah. Prof. Dr. Sıddık Sami Onar Cad. No:1, Fatih (adres OSM kaydından)",
+    "lat": 41.016229,
+    "lng": 28.963955,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=S%C3%BCleymaniye+Camii%2C+Fatih%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+    "description": "Mimar Sinan'ın 16. yüzyılda inşa ettiği, külliyesiyle birlikte tarihi yarımadanın siluetine hâkim selatin camisi. Avlusundan Haliç manzarası görülebilir.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "manzara",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 45,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Çalışan bir camidir ve bilet satışına dair bir bilgi görülmedi; ancak ücretsiz olduğunu söyleyen resmi bir kaynak getirilemediği için price null bırakıldı (uygulama bunu 'muhtemelen ücretsiz, doğrulanmadı' diye gösterebilir). Resmi ziyaret saati kaynağı bulunamadı (hours null). Namaz vakitlerinde, özellikle Cuma öğle namazında turistik ziyaret kısıtlanır; kıyafet kurallarına uyulmalı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "kapalicarsi",
+    "name": "Kapalıçarşı",
+    "category": "market",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Kalpakçılar Cad. Sorguçlu Han No:22, Beyazıt (Kapalıçarşı Esnafları Derneği adresi)",
+    "lat": 41.010954,
+    "lng": 28.968022,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Kapal%C4%B1+%C3%87ar%C5%9F%C4%B1%2C+Beyaz%C4%B1t%2C+Fatih&limit=1&countrycodes=tr",
+    "description": "Kapılarla birbirine bağlanan yüzlerce dükkân ve handan oluşan, dünyanın en eski kapalı çarşılarından biri. Halı, kuyum ve hediyelik eşya alışverişiyle bilinir.",
+    "interests": [
+      "alisveris",
+      "tarih",
+      "kultur",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": null,
+    "price": null,
+    "website": "https://kapalicarsi.com.tr/",
+    "phone": "+90 212 519 12 48",
+    "notes": "visitMinutes tahmin. Telefon ve adres Kapalıçarşı Esnafları Derneği'ne aittir (kapalicarsi.com.tr/ulasim-iletisim). Sitede çarşının açılış/kapanış saatleri ve kapalı günü yayınlanmıyor; hours null. Giriş ücreti hakkında resmi bilgi yok; price null (açık çarşı alanı). Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "misir-carsisi",
+    "name": "Mısır Çarşısı",
+    "category": "market",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Rüstempaşa Mah. Tahmis Sok., Eminönü (adres OSM kaydından)",
+    "lat": 41.016761,
+    "lng": 28.970637,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=M%C4%B1s%C4%B1r+%C3%87ar%C5%9F%C4%B1s%C4%B1%2C+Emin%C3%B6n%C3%BC%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+    "description": "Eminönü'nde, baharat, lokum, kuruyemiş ve kahve dükkânlarıyla dolu tarihi kapalı çarşı. Yeni Camii'nin hemen yanında yer alır.",
+    "interests": [
+      "alisveris",
+      "yemek",
+      "tarih",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 45,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. misircarsisi.org yanıt vermedi (bağlantı kurulamadı); resmi saat/kapalı gün/ücret bilgisi doğrulanamadı. hours, price, website null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "gulhane-parki",
+    "name": "Gülhane Parkı",
+    "category": "park",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": null,
+    "lat": 41.013026,
+    "lng": 28.980902,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=G%C3%BClhane+Park%C4%B1%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+    "description": "Topkapı Sarayı'nın dış bahçesi olarak bilinen, ağaçlıklı yolları ve Sarayburnu'na uzanan çimenlikleriyle büyük bir şehir parkı.",
+    "interests": [
+      "doga",
+      "tarih",
+      "fotograf"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 45,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Resmi işletmeci sayfasında saat veya ücret bilgisi bulunamadı (aranmadı/doğrulanmadı); hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "galata-kulesi",
+    "name": "İstanbul Galata Kulesi",
+    "category": "viewpoint",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": "Bereketzade, Galata Kulesi, 34421 Beyoğlu/İstanbul",
+    "lat": 41.025641,
+    "lng": 28.974213,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Galata+Kulesi%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Cenevizlilerin 14. yüzyılda inşa ettiği, bugün müze olarak kullanılan taş kule. Üst katındaki seyir terasından şehrin panoramik manzarası izlenir.",
+    "interests": [
+      "manzara",
+      "tarih",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": {
+      "mon": [
+        "08:30",
+        "18:30"
+      ],
+      "tue": [
+        "08:30",
+        "18:30"
+      ],
+      "wed": [
+        "08:30",
+        "18:30"
+      ],
+      "thu": [
+        "08:30",
+        "18:30"
+      ],
+      "fri": [
+        "08:30",
+        "18:30"
+      ],
+      "sat": [
+        "08:30",
+        "18:30"
+      ],
+      "sun": [
+        "08:30",
+        "18:30"
+      ],
+      "lastEntryMinutesBeforeClose": 16,
+      "season": null,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": 30,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": true,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+    "phone": "0212 249 03 44",
+    "notes": "visitMinutes tahmin. Her gün açık; gişe kapanışı 18:14 (lastEntryMinutesBeforeClose=16). Yabancı ücreti EN sayfada €30; dosim.ktb.gov.tr de €30 (tutarlı). TR sayfa: T.C. vatandaşları için MüzeKart geçerli, TL bilet fiyatı yok (adultLocalTRY null). Gece müzeciliği 18:30-22:00; T.C. kimlikli MüzeKart sahipleri 200 TL gece bileti ile girebiliyor. 18 yaş altı çocukların ebeveynleriyle gelmesi zorunlu. Kategori 'viewpoint' seçildi; resmi statüsü müzedir. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "istanbul-modern",
+    "name": "İstanbul Modern Sanat Müzesi",
+    "category": "museum",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": "Kılıç Ali Paşa Mah., Tophane İskele Cad., No:1/1 34433 Beyoğlu-İstanbul",
+    "lat": 41.025911,
+    "lng": 28.982812,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=%C4%B0stanbul+Modern%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Karaköy sahilinde, modern ve çağdaş Türk sanatı koleksiyonu ile süreli sergilerin yer aldığı sanat müzesi. Binasında sinema salonu ve deniz manzaralı alanlar bulunur.",
+    "interests": [
+      "sanat",
+      "kultur",
+      "manzara"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 120,
+    "hours": {
+      "mon": null,
+      "tue": [
+        "10:00",
+        "18:00"
+      ],
+      "wed": [
+        "10:00",
+        "18:00"
+      ],
+      "thu": [
+        "10:00",
+        "18:00"
+      ],
+      "fri": [
+        "10:00",
+        "20:00"
+      ],
+      "sat": [
+        "10:00",
+        "18:00"
+      ],
+      "sun": [
+        "10:00",
+        "18:00"
+      ],
+      "lastEntryMinutesBeforeClose": 30,
+      "season": null,
+      "source": "https://www.istanbulmodern.org/ziyaret/muze",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": 600,
+      "adultForeignTRY": 1000,
+      "adultForeignEUR": null,
+      "studentTRY": 350,
+      "studentCondition": "Öğrenci kimliğinin gişede ibrazı gerekir. 350 TL Türkiye'de ikamet edenler için indirimli ücret; uluslararası ziyaretçi indirimli (öğrenci) ücreti 650 TL.",
+      "museumCardValid": null,
+      "source": "https://www.istanbulmodern.org/ziyaret/muze",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://www.istanbulmodern.org/",
+    "phone": "0212 334 73 00",
+    "notes": "visitMinutes tahmin. 600 TL 'tam' ücreti sayfada vatandaşlık değil Türkiye'de ikamet ayrımıyla, uluslararası ziyaretçiler için 1000 TL olarak veriliyor. Perşembe 10.00-14.00 Türkiye'de ikamet edenlere ücretsiz; Salı 10.00-14.00 Türkiye'de ikamet eden 18-25 yaş gençlere ücretsiz. 12 yaş altı ücretsiz. 1 Ocak ve dini bayramların ilk günleri kapalı. MüzeKart (Bakanlık kartı) sayfada geçmiyor: museumCardValid null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "pera-muzesi",
+    "name": "Pera Müzesi",
+    "category": "museum",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": "Meşrutiyet Caddesi No:65 34430 Tepebaşı - Beyoğlu - İstanbul",
+    "lat": 41.031803,
+    "lng": 28.975204,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Pera+M%C3%BCzesi%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Tarihi bir otel binasında, Oryantalist resim koleksiyonu ve değişen uluslararası sergileriyle tanınan özel sanat müzesi.",
+    "interests": [
+      "sanat",
+      "kultur",
+      "tarih"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": {
+      "mon": null,
+      "tue": [
+        "10:00",
+        "19:00"
+      ],
+      "wed": [
+        "10:00",
+        "19:00"
+      ],
+      "thu": [
+        "10:00",
+        "19:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "19:00"
+      ],
+      "sun": [
+        "12:00",
+        "18:00"
+      ],
+      "lastEntryMinutesBeforeClose": null,
+      "season": null,
+      "source": "https://www.peramuzesi.org.tr/ziyaret",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": 450,
+      "adultForeignTRY": 450,
+      "adultForeignEUR": null,
+      "studentTRY": 250,
+      "studentCondition": "İndirimli ücret: 12 yaş üstü öğrenciler, öğretim görevlileri, 60 yaş ve üstü. Çarşamba günleri tüm öğrencilere ücretsiz.",
+      "museumCardValid": null,
+      "source": "https://www.peramuzesi.org.tr/ziyaret",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://www.peramuzesi.org.tr/",
+    "phone": "+90 212 334 99 00",
+    "notes": "visitMinutes tahmin. Sayfada vatandaş/yabancı ayrımı yok; 450 TL tam ücret her iki alana yazıldı. Cuma 18.00-22.00 ücretsiz ('Uzun Cuma'). Pazartesi, Ramazan ve Kurban bayramlarının 1. günü ve 1 Ocak kapalı. Son giriş saati belirtilmemiş. Adres resmi sitede No:65, OSM kaydında No:141 görünüyor (çelişki; resmi adres kullanıldı). Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "istiklal-caddesi",
+    "name": "İstiklal Caddesi",
+    "category": "street",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": null,
+    "lat": 41.033861,
+    "lng": 28.978167,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=%C4%B0stiklal+Caddesi%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Taksim ile Tünel arasında uzanan, nostaljik tramvayı, pasajları, kafeleri ve tarihi binalarıyla yayalara ayrılmış ana cadde.",
+    "interests": [
+      "alisveris",
+      "kultur",
+      "eglence",
+      "yemek",
+      "fotograf"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Açık kamusal cadde; resmi saat veya ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "salt-galata",
+    "name": "Salt Galata",
+    "category": "museum",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": "Bankalar Caddesi 11, 34421 Karaköy İstanbul",
+    "lat": 41.023807,
+    "lng": 28.973457,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=SALT+Galata%2C+Bankalar+Caddesi%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Tarihi Osmanlı Bankası binasında sergi, araştırma kütüphanesi ve Osmanlı Bankası Müzesi'ni barındıran kültür kurumu.",
+    "interests": [
+      "sanat",
+      "kultur",
+      "tarih"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": {
+      "mon": null,
+      "tue": [
+        "11:00",
+        "19:00"
+      ],
+      "wed": [
+        "11:00",
+        "19:00"
+      ],
+      "thu": [
+        "11:00",
+        "19:00"
+      ],
+      "fri": [
+        "11:00",
+        "19:00"
+      ],
+      "sat": [
+        "11:00",
+        "19:00"
+      ],
+      "sun": [
+        "11:00",
+        "18:00"
+      ],
+      "lastEntryMinutesBeforeClose": null,
+      "season": null,
+      "source": "https://saltonline.org/tr/ziyaret",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://saltonline.org/tr/ziyaret",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://saltonline.org/tr/salt-galata",
+    "phone": "+90 212 334 22 00",
+    "notes": "visitMinutes tahmin. Giriş ücretsiz (resmi sayfa). Pazartesi sayfada listelenmiyor, kapalı kabul edildi (mon=null). Ramazan ve Kurban bayramlarının 1. ve 2. günleri, 1 Ocak ve 1 Mayıs kapalı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "dolmabahce-sarayi",
+    "name": "Dolmabahçe Sarayı",
+    "category": "museum",
+    "zone": "besiktas",
+    "district": "Beşiktaş",
+    "address": "Vişnezade Mahallesi Dolmabahçe Caddesi, Beşiktaş",
+    "lat": 41.038961,
+    "lng": 28.999773,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Dolmabah%C3%A7e+Saray%C4%B1%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+    "description": "Boğaz kıyısında, 19. yüzyılda Avrupa saray mimarisinden etkilenerek inşa edilen görkemli Osmanlı sarayı. Selamlık, Harem ve Muayede Salonu bölümlerinden oluşur.",
+    "interests": [
+      "tarih",
+      "kultur",
+      "sanat",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 150,
+    "hours": {
+      "mon": null,
+      "tue": [
+        "09:00",
+        "17:00"
+      ],
+      "wed": [
+        "09:00",
+        "17:00"
+      ],
+      "thu": [
+        "09:00",
+        "17:00"
+      ],
+      "fri": [
+        "09:00",
+        "17:00"
+      ],
+      "sat": [
+        "09:00",
+        "17:00"
+      ],
+      "sun": [
+        "09:00",
+        "17:00"
+      ],
+      "lastEntryMinutesBeforeClose": null,
+      "season": null,
+      "source": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": 250,
+      "adultForeignTRY": 2000,
+      "adultForeignEUR": null,
+      "studentTRY": 150,
+      "studentCondition": "İndirimli bilet: öğrenci kimliği ibraz eden 7-25 yaş öğrenciler. Yabancı öğrenciler indirimli biletin 2 katını öder; 12-25 yaş yabancı öğrencilerden fiziki ISIC istenir.",
+      "museumCardValid": false,
+      "source": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+    "phone": "0 (212) 236 90 00",
+    "notes": "visitMinutes tahmin. Fiyatlar 'Selamlık, Harem ve Resim Müzesi Birlikte' bileti içindir. MüzeKart Selamlık bölümünde geçmiyor (museumCardValid=false). Saatler yalnızca GİŞE saatleri (09:00-17:00; uygulamada 17:00 son giriş gibi düşünülmeli); kapanış saati ve son giriş sayfada yok. Pazartesi kapalı; Yılbaşı, Ramazan Bayramı 1. günü ve Kurban Bayramı 1. günü kapalı. Kombine biletler (Full Pass vb.) sayfada ayrıca listeleniyor. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "yildiz-parki",
+    "name": "Yıldız Parkı",
+    "category": "park",
+    "zone": "besiktas",
+    "district": "Beşiktaş",
+    "address": null,
+    "lat": 41.048302,
+    "lng": 29.015423,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Y%C4%B1ld%C4%B1z+Park%C4%B1%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+    "description": "Bir zamanlar Yıldız Sarayı'nın dış bahçesi olan, köşkleri, gölleri ve yaşlı ağaçlarıyla geniş bir koru ve park.",
+    "interests": [
+      "doga",
+      "tarih",
+      "fotograf"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Milli Saraylar Yıldız Sarayı sayfası parkın sarayın eski dış bahçesi olduğunu ve halka açık olduğunu belirtiyor, ancak park için saat veya ücret vermiyor. Sayfadaki 175 TL ücret ve Çarşamba kapalı bilgisi Yıldız SARAYI müzesine aittir, parka değil. hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "ortakoy",
+    "name": "Ortaköy Meydanı ve Büyük Mecidiye (Ortaköy) Camii",
+    "category": "historic",
+    "zone": "besiktas",
+    "district": "Beşiktaş",
+    "address": "Mecidiye Mah. Ortaköy Salhanesi Sok., Beşiktaş (adres OSM kaydından)",
+    "lat": 41.047287,
+    "lng": 29.026772,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Ortak%C3%B6y+Camii%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+    "description": "Boğaz Köprüsü'nün hemen yanında, barok üsluplu Büyük Mecidiye Camii ve sahil meydanıyla bilinen Boğaz semti. Kafeleri ve sokak lezzetleriyle popülerdir.",
+    "interests": [
+      "manzara",
+      "fotograf",
+      "yemek",
+      "tarih"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Koordinat Büyük Mecidiye Camii'ne aittir. Cami çalışan bir camidir; namaz vakitlerinde ziyaret kısıtlanabilir. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "deniz-muzesi",
+    "name": "İstanbul Deniz Müzesi",
+    "category": "museum",
+    "zone": "besiktas",
+    "district": "Beşiktaş",
+    "address": "Hayrettin İskelesi Sok., Sinanpaşa Mah., Beşiktaş (adres OSM kaydından)",
+    "lat": 41.041059,
+    "lng": 29.005691,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Deniz+M%C3%BCzesi%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+    "description": "Deniz Kuvvetleri'ne bağlı, saltanat kayıkları, gemi modelleri ve denizcilik tarihine ait eserlerin sergilendiği müze.",
+    "interests": [
+      "tarih",
+      "kultur"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Resmi site (denizmuzeleri.dzkk.tsk.tr) otomatik tarayıcı doğrulamasıyla korunuyor; erişilemedi ve bu kontrol aşılmaya çalışılmadı. Alternatif resmi kaynak (muze.gov.tr) müzeyi listelemiyor. hours, price, website, phone null. Üçüncü taraf bloglardaki saat/ücretler (ör. 09:00-16:30, 130 TL) kullanılmadı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "kiz-kulesi",
+    "name": "Kız Kulesi",
+    "category": "viewpoint",
+    "zone": "kadikoy-uskudar",
+    "district": "Üsküdar",
+    "address": "Salacak İskele: Salacak Mah. Harem Sahil Yolu Cd. No:26/1 Üsküdar/İstanbul",
+    "lat": 41.021049,
+    "lng": 29.004132,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=K%C4%B1z+Kulesi%2C+%C3%9Csk%C3%BCdar&limit=1&countrycodes=tr",
+    "description": "Üsküdar açıklarında küçük bir kayalık üzerinde yükselen, tekneyle ulaşılan tarihi kule. Bugün müze olarak ziyaret edilir ve Boğaz manzarası sunar.",
+    "interests": [
+      "manzara",
+      "tarih",
+      "fotograf"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": {
+      "mon": [
+        "09:00",
+        "18:00"
+      ],
+      "tue": [
+        "09:00",
+        "18:00"
+      ],
+      "wed": [
+        "09:00",
+        "18:00"
+      ],
+      "thu": [
+        "09:00",
+        "18:00"
+      ],
+      "fri": [
+        "09:00",
+        "18:00"
+      ],
+      "sat": [
+        "09:00",
+        "18:00"
+      ],
+      "sun": [
+        "09:00",
+        "18:00"
+      ],
+      "lastEntryMinutesBeforeClose": 60,
+      "season": null,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
+      "checkedAt": "2026-12-15"
+    },
+    "price": {
+      "free": false,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": 35,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": true,
+      "source": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
+    "phone": null,
+    "notes": "visitMinutes tahmin. ÇELİŞKİ: muze.gov.tr EN sayfası yabancı ücretini €35, dosim.ktb.gov.tr ücret listesi €27 gösteriyor; e-bilet sitesi olan muze.gov.tr değeri yazıldı. T.C. vatandaşları için MüzeKart geçerli; TL bilet fiyatı yok. Ayrıca tekne taşıma ücreti 110 TL (price alanına dahil edilmedi). Tekneler Salacak (Harem) ve Karaköy (Ziraat Bankası önü) iskelelerinden; Salacak'tan ilk sefer 09:30, kuleden son dönüş 17:45; hava koşullarına göre değişebilir. Gişe 17:00'de kapanıyor (lastEntryMinutesBeforeClose=60). 18 yaş altı çocuklar ebeveynle gelmeli. Sayfada telefon boş. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "moda-sahili",
+    "name": "Moda Sahili",
+    "category": "park",
+    "zone": "kadikoy-uskudar",
+    "district": "Kadıköy",
+    "address": null,
+    "lat": 40.980197,
+    "lng": 29.029216,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Moda+Sahil+Park%C4%B1%2C+Kad%C4%B1k%C3%B6y&limit=1&countrycodes=tr",
+    "description": "Kadıköy Moda'da deniz kenarında uzanan çimenlik ve yürüyüş alanı; gün batımında piknik ve yürüyüş için tercih edilir.",
+    "interests": [
+      "doga",
+      "manzara",
+      "fotograf"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Koordinat 'Moda Sahil Parkı' OSM kaydı. Açık kamusal alan; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "kadikoy-carsi",
+    "name": "Kadıköy Çarşı",
+    "category": "market",
+    "zone": "kadikoy-uskudar",
+    "district": "Kadıköy",
+    "address": null,
+    "lat": 40.989784,
+    "lng": 29.024703,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=G%C3%BCne%C5%9Flibah%C3%A7e+Soka%C4%9F%C4%B1%2C+Kad%C4%B1k%C3%B6y&limit=1&countrycodes=tr",
+    "description": "Kadıköy iskelesinin arkasındaki, balıkçıları, şarküterileri, kafeleri ve esnaf lokantalarıyla canlı sokak çarşısı.",
+    "interests": [
+      "yemek",
+      "alisveris",
+      "kultur"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 90,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Koordinat çarşının içindeki Güneşlibahçe Sokağı'na ait (OSM). Tek bir işletmeci yok; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "fethi-pasa-korusu",
+    "name": "Fethi Paşa Korusu",
+    "category": "park",
+    "zone": "kadikoy-uskudar",
+    "district": "Üsküdar",
+    "address": null,
+    "lat": 41.032705,
+    "lng": 29.027435,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Fethi+Pa%C5%9Fa+Korusu%2C+%C3%9Csk%C3%BCdar&limit=1&countrycodes=tr",
+    "description": "Üsküdar ile Kuzguncuk arasında, Boğaz'a bakan yamaçta yer alan ağaçlık koru; yürüyüş yolları ve manzara noktalarıyla bilinir.",
+    "interests": [
+      "doga",
+      "manzara",
+      "fotograf"
+    ],
+    "indoor": false,
+    "familyFriendly": true,
+    "vegetarian": null,
+    "priceLevel": null,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. Çamlıca yerine seçildi. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "tarihi-sultanahmet-koftecisi",
+    "name": "Tarihi Sultanahmet Köftecisi Selim Usta",
+    "category": "food",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Alemdar Mahallesi, Divan Yolu Caddesi (resmi sitedeki iletişim adresi)",
+    "lat": 41.008003,
+    "lng": 28.976967,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Tarihi+Sultanahmet+K%C3%B6ftecisi&limit=1&countrycodes=tr",
+    "description": "Sultanahmet'te uzun yıllardır köfte ve piyaz servis eden, sade menülü klasik bir köfteci.",
+    "interests": [
+      "yemek",
+      "tarih"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": false,
+    "priceLevel": 2,
+    "visitMinutes": 45,
+    "hours": null,
+    "price": null,
+    "website": "https://sultanahmetkoftesi.com/",
+    "phone": "+90 212 520 05 66",
+    "notes": "visitMinutes tahmin. priceLevel=2 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=false benim yorumumdur (menü köfte ağırlıklı; piyaz gibi etsiz yan ürünler olabilir). Çalışma saatleri resmi sitede bulunamadı. Sitede ikinci telefon: +90 212 513 64 68. OSM kaydı Sultanahmet Meydanı No:12 adresini gösteriyor; sitedeki adres eksik/genel. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "hamdi-restaurant",
+    "name": "Hamdi Restaurant (Eminönü)",
+    "category": "food",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Tahmis Cad. Kalçın Sokak No:11 Eminönü - İstanbul",
+    "lat": 41.017163,
+    "lng": 28.969899,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Hamdi+Restaurant%2C+Emin%C3%B6n%C3%BC&limit=1&countrycodes=tr",
+    "description": "Eminönü'nde, Güneydoğu mutfağından kebap ve fıstıklı tatlılarıyla bilinen, üst katlarından Haliç manzarası görülen restoran.",
+    "interests": [
+      "yemek",
+      "manzara"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": false,
+    "priceLevel": 3,
+    "visitMinutes": 75,
+    "hours": null,
+    "price": null,
+    "website": "https://hamdi.com.tr/",
+    "phone": "+90 212 528 03 90",
+    "notes": "visitMinutes tahmin. priceLevel=3 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=false benim yorumumdur (kebap ağırlıklı menü). Çalışma saatleri resmi sitede yok. Sitede ek telefon: +90 533 658 80 11; ayrıca Şişli şubesi var. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "vefa-bozacisi",
+    "name": "Vefa Bozacısı",
+    "category": "cafe",
+    "zone": "tarihi-yarimada",
+    "district": "Fatih",
+    "address": "Vefa Cad. No: 66 (Fatih)",
+    "lat": 41.015324,
+    "lng": 28.958419,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Vefa+Bozac%C4%B1s%C4%B1%2C+Fatih&limit=1&countrycodes=tr",
+    "description": "19. yüzyıldan beri boza üreten, Süleymaniye'ye yakın tarihi dükkân; özellikle kış aylarında boza içmek için uğranır.",
+    "interests": [
+      "yemek",
+      "tarih",
+      "kultur"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": true,
+    "priceLevel": 1,
+    "visitMinutes": 20,
+    "hours": null,
+    "price": null,
+    "website": "https://www.vefa.com.tr/",
+    "phone": "+90 212 519 49 22",
+    "notes": "visitMinutes tahmin. priceLevel=1 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=true benim yorumumdur (boza ve içecekler et içermez). Çalışma saatleri resmi sitede yok. Kategori 'cafe'. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "karakoy-lokantasi",
+    "name": "Karaköy Lokantası",
+    "category": "food",
+    "zone": "beyoglu",
+    "district": "Beyoğlu",
+    "address": "Kemankeş Caddesi, Karaköy (adres OSM kaydından)",
+    "lat": 41.024592,
+    "lng": 28.980028,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Karak%C3%B6y+Lokantas%C4%B1%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+    "description": "Karaköy'de, gündüz esnaf lokantası düzeninde zeytinyağlılar ve ev yemekleri sunan, akşamları meyhane havasına bürünen lokanta.",
+    "interests": [
+      "yemek"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": true,
+    "priceLevel": 2,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": "https://www.karakoylokantasi.com/",
+    "phone": null,
+    "notes": "visitMinutes tahmin. priceLevel=2 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=true benim yorumumdur (menüde zeytinyağlı sebze yemekleri bulunması beklenir; doğrulanmadı). Resmi site JavaScript ile yükleniyor; saat, telefon ve adres okunamadı. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "ciya-sofrasi",
+    "name": "Çiya Sofrası",
+    "category": "food",
+    "zone": "kadikoy-uskudar",
+    "district": "Kadıköy",
+    "address": "Güneşlibahçe Sok. No:43, Caferağa, Kadıköy (adres OSM kaydından)",
+    "lat": 40.989347,
+    "lng": 29.024429,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=%C3%87iya+Sofras%C4%B1%2C+Kad%C4%B1k%C3%B6y&limit=1&countrycodes=tr",
+    "description": "Kadıköy Çarşı'da, Anadolu'nun farklı bölgelerinden unutulmaya yüz tutmuş yöresel yemekleri sunan lokanta.",
+    "interests": [
+      "yemek",
+      "kultur"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": true,
+    "priceLevel": 2,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. priceLevel=2 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=true benim yorumumdur (çok sayıda sebze ve bakliyat yemeği; doğrulanmadı). Resmi site (ciya.com.tr) 2026-12-15'te 503 hatası verdi; website, saat ve telefon null. Koordinat: OpenStreetMap Nominatim."
+  },
+  {
+    "id": "kanaat-lokantasi",
+    "name": "Kanaat Lokantası",
+    "category": "food",
+    "zone": "kadikoy-uskudar",
+    "district": "Üsküdar",
+    "address": "Selmani Pak Cad. No:9, Sultantepe, Üsküdar (adres OSM kaydından)",
+    "lat": 41.02582,
+    "lng": 29.016472,
+    "coordSource": "https://nominatim.openstreetmap.org/search?format=json&q=Kanaat+Lokantas%C4%B1%2C+%C3%9Csk%C3%BCdar&limit=1&countrycodes=tr",
+    "description": "Üsküdar iskelesine yakın, uzun geçmişli klasik bir esnaf lokantası; tencere yemekleri ve tatlılarıyla bilinir.",
+    "interests": [
+      "yemek",
+      "tarih"
+    ],
+    "indoor": true,
+    "familyFriendly": true,
+    "vegetarian": true,
+    "priceLevel": 2,
+    "visitMinutes": 60,
+    "hours": null,
+    "price": null,
+    "website": null,
+    "phone": null,
+    "notes": "visitMinutes tahmin. priceLevel=2 benim yorumumdur (doğrulanmış fiyat yok). vegetarian=true benim yorumumdur (zeytinyağlı/sebze yemekleri bulunması beklenir; doğrulanmadı). Resmi site 403 (erişim engeli) verdi; website, saat ve telefon null. Koordinat: OpenStreetMap Nominatim."
+  }
+]

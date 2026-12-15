@@ -63,7 +63,7 @@ export function travel(
       : null;
     return { mode: "taxi" as const, minutes: Math.round(TAXI_WAIT_MIN + (km / TAXI_KMH) * 60), km, costTotal: cost == null ? null : Math.round(cost) };
   }
-  const fare = a.student && fares.istanbulkartStudentTRY != null ? fares.istanbulkartStudentTRY : fares.istanbulkartFullTRY;
+  const fare = a.student && a.visitor === "local" && fares.istanbulkartStudentTRY != null ? fares.istanbulkartStudentTRY : fares.istanbulkartFullTRY;
   return {
     mode: "public" as const,
     minutes: Math.round(PUBLIC_WAIT_MIN + (km / PUBLIC_KMH) * 60),
@@ -83,14 +83,16 @@ export function priceFor(p: Place, a: Answers): PlanItem["cost"] {
   if (!pr) return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: "Giriş ücreti doğrulanamadı." };
   if (pr.free) return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: "Ücretsiz." };
   const base = a.visitor === "local" ? pr.adultLocalTRY : pr.adultForeignTRY;
+  // Müzekart is for T.C. citizens only (muze.gov.tr).
+  if (a.visitor === "local" && a.museumCard && pr.museumCardValid === true) {
+    return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: (base ?? 0) * n, note: "Müzekart geçerli." };
+  }
   if (base == null) {
     const eur = a.visitor === "foreign" && pr.adultForeignEUR ? ` (resmî fiyat ${pr.adultForeignEUR} €)` : "";
     return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: `TL fiyatı doğrulanamadı${eur}.` };
   }
-  if (a.museumCard && pr.museumCardValid === true) {
-    return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: base * n, note: "Müzekart geçerli." };
-  }
-  if (a.student && pr.studentTRY != null) {
+  // Listed student tariffs are for students registered in Türkiye; foreign students pay the foreign tariff.
+  if (a.student && a.visitor === "local" && pr.studentTRY != null) {
     return {
       perPerson: pr.studentTRY, total: pr.studentTRY * n, status: "dogrulandi",
       savingsTotal: Math.max(0, base - pr.studentTRY) * n,
@@ -234,7 +236,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   if (!dinner && t < 21 * 60) {
     const dt = Math.max(t, 18 * 60 + 30);
     const m = findMeal(ctx, pos, day, dt, 75);
-    if (m) {
+    if (m && m.start + 75 <= DAY_END) {
       items.push(makeItem("meal", m.p, m.start, m.tr, a, [], "Akşam yemeği: son durağına yakın.", 75));
       ctx.used.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 75; pos = m.p;
     }
@@ -248,7 +250,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
       .sort((x, y) => x.d - y.d)
       .find(({ p }) => {
         const v = canVisit(p, day, t + travel(pos, p, a, ctx.fares, noWalk()).minutes, Math.min(p.visitMinutes, 90));
-        return v.ok;
+        return v.ok && v.start + Math.min(p.visitMinutes, 90) <= DAY_END;
       });
     if (ev) {
       const tr = travel(pos, ev.p, a, ctx.fares, noWalk());
@@ -273,6 +275,7 @@ function totalsOf(days: PlanDay[], a: Answers) {
     else estimated += it.cost.total;
     savings += it.cost.savingsTotal;
     if (it.travel.costTotal != null) transport += it.travel.costTotal;
+    else if (it.travel.mode !== "walk") unknown++;
   }
   const spend = verified + estimated + transport;
   return {
@@ -313,7 +316,7 @@ export function generatePlan(places: Place[], a: Answers, fares: Fares): Plan {
 
   let museumCardNote: string | null = null;
   const card = fares.museumCard;
-  if (!a.museumCard && card.priceTRY != null) {
+  if (a.visitor === "local" && !a.museumCard && card.priceTRY != null) {
     const cardPaidSum = r.days.flatMap((d) => d.items)
       .filter((it) => places.find((p) => p.id === it.placeId)?.price?.museumCardValid === true)
       .reduce((s, it) => s + (it.cost.perPerson ?? 0), 0);

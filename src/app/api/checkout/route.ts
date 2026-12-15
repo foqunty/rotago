@@ -23,11 +23,12 @@ export async function POST(req: Request) {
   store.saveOrder(order);
   const appUrl = process.env.APP_URL ?? new URL(req.url).origin;
   try {
-    const { paymentPageUrl } = await initCheckout({
+    const { paymentPageUrl, token } = await initCheckout({
       orderId: order.id, amountTRY: pkg.priceTRY, itemName: `RotaGo ${pkg.name}`,
       callbackUrl: `${appUrl}/api/payment/callback`,
       ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
     });
+    store.saveOrder({ ...order, token });
     return NextResponse.json({ url: paymentPageUrl, orderId: order.id });
   } catch (e) {
     console.error("checkout init", e);

@@ -24,6 +24,7 @@ export interface Order {
   status: "pending" | "paid" | "failed";
   provider: "iyzico";
   paymentId?: string;
+  token?: string;
   createdAt: string;
   paidAt?: string;
 }
@@ -37,11 +38,14 @@ interface DB {
 }
 
 function load(): DB {
+  let raw: string;
   try {
-    return JSON.parse(fs.readFileSync(FILE, "utf8"));
-  } catch {
-    return { trips: {}, orders: {}, processed: {}, events: [], feedback: [] };
+    raw = fs.readFileSync(FILE, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return { trips: {}, orders: {}, processed: {}, events: [], feedback: [] };
+    throw e;
   }
+  return JSON.parse(raw); // a corrupt file throws instead of being overwritten with an empty DB
 }
 function save(db: DB) {
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
@@ -60,20 +64,21 @@ export const store = {
   getTrip: (id: string) => load().trips[id] ?? null,
   saveTrip: (t: Trip) => tx((db) => void (db.trips[t.id] = t)),
   getOrder: (id: string) => load().orders[id] ?? null,
+  getOrderByToken: (token: string) => Object.values(load().orders).find((o) => o.token === token) ?? null,
   saveOrder: (o: Order) => tx((db) => void (db.orders[o.id] = o)),
   /** Marks the order paid and unlocks the trip exactly once. Returns false if it was already processed. */
   grant: (orderId: string, paymentId: string, eventKey: string) =>
     tx((db) => {
-      if (db.processed[eventKey]) return false;
-      db.processed[eventKey] = new Date().toISOString();
       const o = db.orders[orderId];
-      if (!o || o.status === "paid") return false;
+      if (!o) return false;
+      if (db.processed[eventKey] || o.status === "paid") return o.status === "paid";
+      db.processed[eventKey] = new Date().toISOString();
       o.status = "paid";
       o.paymentId = paymentId;
       o.paidAt = new Date().toISOString();
       const t = db.trips[o.tripId];
       if (t && (t.packageId !== "tam-takvim")) t.packageId = o.packageId;
-      return true;
+      return !!t;
     }),
   failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && o.status === "pending") o.status = "failed"; }),
   deleteOwner: (ownerHash: string) =>

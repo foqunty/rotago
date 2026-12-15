@@ -45,21 +45,23 @@ export async function initCheckout(o: { orderId: string; amountTRY: number; item
   const res = await call<Record<string, string>>((cb) => client().checkoutFormInitialize.create(req, cb));
   if (res.status !== "success") throw new Error(`iyzico init failed: ${res.errorCode} ${res.errorMessage}`);
   if (!res.signature || !safeEqual(res.signature, sign([res.conversationId, res.token]))) throw new Error("iyzico init signature mismatch");
-  return { token: res.token, paymentPageUrl: res.paymentPageUrl };
+  return { token: res.token as string, paymentPageUrl: res.paymentPageUrl as string };
 }
 
 export interface VerifiedPayment { ok: boolean; orderId: string; paymentId: string; paidPrice: number; currency: string; reason?: string }
 
 /** Asks iyzico for the payment result. The callback/webhook body is never trusted on its own. */
-export async function retrievePayment(token: string): Promise<VerifiedPayment> {
+export async function retrievePayment(token: string, orderId: string): Promise<VerifiedPayment> {
   const res = await call<Record<string, string>>((cb) =>
-    client().checkoutForm.retrieve({ locale: Iyzipay.LOCALE.TR, token }, cb));
+    client().checkoutForm.retrieve({ locale: Iyzipay.LOCALE.TR, conversationId: orderId, token }, cb));
   const base = { orderId: String(res.basketId ?? ""), paymentId: String(res.paymentId ?? ""), paidPrice: Number(res.paidPrice), currency: String(res.currency ?? "") };
   if (res.status !== "success") return { ok: false, ...base, reason: `${res.errorCode ?? ""} ${res.errorMessage ?? ""}`.trim() };
   const expected = sign([res.paymentStatus, res.paymentId, res.currency, res.basketId, res.conversationId, res.paidPrice, res.price, res.token].map(String));
   if (!res.signature || !safeEqual(res.signature, expected)) return { ok: false, ...base, reason: "signature mismatch" };
   if (res.paymentStatus !== "SUCCESS") return { ok: false, ...base, reason: res.paymentStatus };
-  if (res.basketId !== res.conversationId) return { ok: false, ...base, reason: "order mismatch" };
+  if (res.basketId !== orderId) return { ok: false, ...base, reason: "order mismatch" };
+  if (Number(res.fraudStatus) !== 1) return { ok: false, ...base, reason: `fraudStatus ${res.fraudStatus}` };
+  if (!base.paymentId || !Number.isFinite(base.paidPrice)) return { ok: false, ...base, reason: "eksik ödeme bilgisi" };
   return { ok: true, ...base };
 }
 
