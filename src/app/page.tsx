@@ -39,7 +39,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 md:pt-16 md:pb-20 grid gap-10 md:grid-cols-[1fr_1.05fr] items-center">
           <div>
             <h1 className="font-display text-[3.2rem] leading-[0.95] md:text-[5.5rem] font-bold tracking-tight">
-              {t("Yeni bir şehir.", "A new city.")}<br />{t("Tek bir uygulama.", "One app.")}
+              {t("İstanbul,", "Istanbul,")}<br />{t("saat saat.", "hour by hour.")}
             </h1>
             <p className="mt-6 text-lg max-w-xl text-sage/85">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. 18 soruya cevap ver, İstanbul rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Answer 18 questions and get your Istanbul itinerary with times and a budget.")}
