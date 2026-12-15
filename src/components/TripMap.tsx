@@ -14,7 +14,8 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
       const L = (await import("leaflet")).default;
       if (cancelled || !el.current) return;
       if (!map.current) {
-        map.current = L.map(el.current, { scrollWheelZoom: false });
+        // On touch screens one finger scrolls the page; the map pans with two fingers or the zoom buttons.
+        map.current = L.map(el.current, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tapTolerance: 20 });
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
         }).addTo(map.current);
@@ -23,17 +24,17 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
       m.eachLayer((l) => { if (!(l instanceof L.TileLayer)) m.removeLayer(l); });
       const pts: [number, number][] = [];
       if (base) {
-        L.circleMarker([base.lat, base.lng], { radius: 7, color: "#173F35", fillColor: "#F8F7F2", fillOpacity: 1, weight: 3 })
+        L.circleMarker([base.lat, base.lng], { radius: 7, color: "#0E2A47", fillColor: "#EEF3F6", fillOpacity: 1, weight: 3 })
           .bindTooltip(`Başlangıç: ${base.label}`).addTo(m);
         pts.push([base.lat, base.lng]);
       }
       pins.forEach((p, i) => {
-        const icon = L.divIcon({ className: "", html: `<div class="rg-marker" style="background:${p.color};${p.selected ? "transform:scale(1.25)" : ""}">${p.n}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
-        L.marker([p.lat, p.lng], { icon, title: p.label, keyboard: true }).on("click", () => onSelect?.(i)).bindTooltip(p.label).addTo(m);
+        const icon = L.divIcon({ className: "", html: `<div class="rg-marker" style="background:${p.color};${p.selected ? "transform:scale(1.25)" : ""}">${p.n}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }); // 44px hit area around the 28px dot
+        L.marker([p.lat, p.lng], { icon, title: p.label, keyboard: true }).on("click", () => onSelect?.(i)).bindPopup(p.label).addTo(m);
         pts.push([p.lat, p.lng]);
       });
       // Straight dashed lines show order only; they are not walking or driving routes.
-      if (pins.length > 1) L.polyline(pins.map((p) => [p.lat, p.lng]), { color: "#173F35", weight: 2, dashArray: "4 6", opacity: 0.7 }).addTo(m);
+      if (pins.length > 1) L.polyline(pins.map((p) => [p.lat, p.lng]), { color: "#0E2A47", weight: 2, dashArray: "4 6", opacity: 0.7 }).addTo(m);
       if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 15 });
     })();
     return () => { cancelled = true; };
@@ -42,7 +43,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
   useEffect(() => () => { map.current?.remove(); map.current = null; }, []);
   return (
     <div>
-      <div ref={el} className="h-72 md:h-full md:min-h-[480px] w-full rounded-2xl border border-line z-0" role="region" aria-label="Rota haritası" />
+      <div ref={el} className="h-60 md:h-full md:min-h-[480px] w-full rounded-2xl border border-line z-0" role="region" aria-label="Rota haritası" />
       <p className="text-xs text-muted mt-1">Kesikli çizgi yalnızca sırayı gösterir, yol tarifi değildir.</p>
     </div>
   );

@@ -27,9 +27,9 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
   return (
     <article className="mx-auto max-w-4xl px-5 pt-8">
       <Track name="location_viewed" props={{ place: p.id }} />
-      <Link href="/explore" className="text-sm font-semibold text-forest underline">Keşfet’e dön</Link>
+      <Link href="/explore" className="text-sm font-semibold text-navy underline">Keşfet’e dön</Link>
       <p className="mt-4 text-sm font-semibold text-muted">{CATEGORY_LABEL[p.category]} · {p.district} · {ZONE_LABEL[p.zone]}</p>
-      <h1 className="font-display text-4xl md:text-5xl font-bold text-forest mt-1 leading-tight">{p.name}</h1>
+      <h1 className="font-display text-4xl md:text-5xl font-bold text-navy mt-1 leading-tight">{p.name}</h1>
       <p className="mt-4 text-lg text-ink/85 max-w-2xl">{p.description}</p>
       <p className="mt-2 text-xs text-muted">Bu açıklama RotaGo tarafından yazıldı.</p>
 
@@ -96,10 +96,10 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-bold text-forest">Yakındakiler</h2>
+        <h2 className="font-display text-2xl font-bold text-navy">Yakındakiler</h2>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {nearby.map(({ x, d }) => (
-            <li key={x.id}><Link href={`/places/${x.id}`} className="flex justify-between items-center rounded-xl bg-white border border-line p-4 hover:border-forest">
+            <li key={x.id}><Link href={`/places/${x.id}`} className="flex justify-between items-center rounded-xl bg-white border border-line p-4 hover:border-navy">
               <span><span className="block font-semibold">{x.name}</span><span className="text-xs text-muted">{CATEGORY_LABEL[x.category]}</span></span>
               <span className="text-sm tnum text-muted">{d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`} kuş uçuşu</span>
             </Link></li>

@@ -92,7 +92,7 @@ export function ExploreClient({ places }: { places: Lite[] }) {
             const open = openNow(p);
             return (
               <li key={p.id}>
-                <Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-forest transition-colors">
+                <Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-navy transition-colors">
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                     <span>{CATEGORY_LABEL[p.category]} · {p.district}</span>
                     {open === true && <span className="tag tag-ok">Açık</span>}

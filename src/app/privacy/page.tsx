@@ -4,7 +4,7 @@ export const metadata = { title: "KVKK aydınlatma metni ve gizlilik" };
 export default function Privacy() {
   return (
     <article className="mx-auto max-w-3xl px-5 pt-8 space-y-5 text-ink/90 leading-relaxed">
-      <h1 className="font-display text-4xl font-bold text-forest">KVKK aydınlatma metni</h1>
+      <h1 className="font-display text-4xl font-bold text-navy">KVKK aydınlatma metni</h1>
       <p className="text-sm text-muted">Bu metin bir öğrenci projesi (NEXA Fellowship) için hazırlanmıştır ve hukuki inceleme görmemiştir.</p>
       <h2 className="font-display text-2xl font-bold">Veri sorumlusu</h2>
       <p>RotaGo öğrenci proje ekibi (NEXA Fellowship, Ekip 1). Başvurularını sitenin altındaki mesaj kutusundan iletebilirsin; yanıt verebilmemiz için iletişim bilgisi yazman gerekirse bunu kendi tercihinle yaparsın.</p>

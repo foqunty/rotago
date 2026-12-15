@@ -1,60 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #173f35;
-  --color-forest-2: #24584b;
-  --color-paper: #f8f7f2;
-  --color-coral: #f47b50;
-  --color-coral-ink: #b8481f; /* coral darkened for text on paper (AA) */
-  --color-mint: #e4efe8;
-  --color-ink: #202724;
-  --color-muted: #5b6661;
-  --color-line: #dcdcd2;
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  /* Istanbul ferry-dock palette: Bosphorus navy, sea, lifebuoy yellow, cool foam. All text pairs checked ≥4.5:1. */
+  --color-navy: #0e2a47;
+  --color-navy-2: #17406a;
+  --color-sea: #1f5e8c;
+  --color-foam: #eef3f6;
+  --color-sun: #f5c518;
+  --color-sun-2: #e6b400;
+  --color-signal: #c8321e;
+  --color-signal-ink: #b42318;
+  --color-tint: #dbe8f2;
+  --color-ink: #0b1b2b;
+  --color-muted: #4a5a6a;
+  --color-line: #d3dde5;
+  --font-display: var(--font-barlow), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--color-paper);
+  background: var(--color-foam);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 0;
+  font-size: 16px;
+  line-height: 1.55;
 }
+h1, h2, h3 { text-wrap: balance; }
 .tnum { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 3px solid var(--color-coral); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 6px; }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font-weight: 700; font-size: .95rem;
-  transition: background-color .15s, color .15s, border-color .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; cursor: pointer;
+  min-height: 48px; padding: 0 1.25rem; border-radius: 10px; font-weight: 700; font-size: 1rem;
+  transition: background-color .15s, color .15s, border-color .15s, transform .1s;
 }
-.btn-primary { background: var(--color-forest); color: #fff; }
-.btn-primary:hover { background: var(--color-forest-2); }
-.btn-accent { background: var(--color-coral); color: #1d1410; }
-.btn-accent:hover { background: #f26a3a; }
-.btn-ghost { border: 1.5px solid var(--color-forest); color: var(--color-forest); }
-.btn-ghost:hover { background: var(--color-mint); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn-primary { background: var(--color-navy); color: #fff; }
+.btn-primary:hover { background: var(--color-navy-2); }
+.btn-accent { background: var(--color-sun); color: var(--color-navy); box-shadow: inset 0 -3px 0 rgba(14,42,71,.18); }
+.btn-accent:hover { background: var(--color-sun-2); }
+.btn-ghost { border: 2px solid var(--color-navy); color: var(--color-navy); }
+.btn-ghost:hover { background: var(--color-tint); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .chip {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 999px;
-  border: 1.5px solid var(--color-line); background: #fff; font-weight: 600; font-size: .9rem;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--color-line); background: #fff; font-weight: 600; font-size: .95rem; transition: border-color .15s, background-color .15s;
 }
-.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-forest); border-color: var(--color-forest); color: #fff; }
+.chip:hover:not([aria-pressed="true"]) { border-color: var(--color-sea);
+}
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
 
-.tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 6px; }
-.tag-ok { background: var(--color-mint); color: var(--color-forest); }
-.tag-est { background: #fdeee6; color: var(--color-coral-ink); }
-.tag-unk { background: #ecebe5; color: var(--color-muted); }
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .01em; }
+.tag-ok { background: #ddf0e6; color: #14532d; }
+.tag-est { background: #fdecdc; color: #8a3b12; }
+.tag-unk { background: #e4e9ee; color: var(--color-muted); }
+
+/* Signature: ferry-ticket card. Dashed perforation between stub and body, notches at both ends. */
+.ticket { position: relative; background: #fff; border-radius: 14px; border: 1px solid var(--color-line); }
+.ticket-perf { border-left: 2px dashed var(--color-line); }
+.ticket-notch::before, .ticket-notch::after {
+  content: ""; position: absolute; width: 18px; height: 18px; border-radius: 999px; background: var(--color-foam);
+  border: 1px solid var(--color-line); left: var(--perf, 5.5rem); transform: translateX(-50%);
+}
+.ticket-notch::before { top: -10px; clip-path: inset(50% 0 0 0); }
+.ticket-notch::after { bottom: -10px; clip-path: inset(0 0 50% 0); }
+/* Departure board */
+.board { background: var(--color-navy); color: var(--color-foam); border-radius: 16px; }
+.board-time { font-family: var(--font-display); font-weight: 700; color: var(--color-sun); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /* Leaflet needs its CSS; numbered markers */
+.leaflet-marker-icon:has(.rg-marker) { display: grid; place-items: center; }
 .rg-marker {
-  width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+  width: 28px; height: 28px; margin: 8px; border-radius: 999px; display: grid; place-items: center;
   color: #fff; font: 700 13px/1 var(--font-sans); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
 }
 

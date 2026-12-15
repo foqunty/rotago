@@ -13,13 +13,13 @@ const items = [
 export function SiteHeader() {
   const path = usePathname();
   return (
-    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-line">
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-line">
       <div className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
         <Link href="/" aria-label="RotaGo ana sayfa"><Logo /></Link>
         <nav className="hidden md:flex items-center gap-1" aria-label="Ana menü">
           {items.slice(0, 1).concat(items.slice(2)).map((i) => (
             <Link key={i.href} href={i.href}
-              className={`px-3 py-2 rounded-full font-semibold text-sm ${path.startsWith(i.href) ? "bg-mint text-forest" : "hover:bg-mint/60"}`}>
+              className={`px-3 py-2 rounded-lg font-semibold text-sm min-h-11 inline-flex items-center ${path.startsWith(i.href) ? "bg-tint text-navy" : "hover:bg-tint/60"}`}>
               {i.label}
             </Link>
           ))}
@@ -40,7 +40,7 @@ export function BottomNav() {
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 py-2 text-xs font-semibold ${active ? "text-forest" : "text-muted"}`}>
+                className={`relative flex flex-col items-center gap-1 py-2 min-h-14 text-xs font-semibold ${active ? "text-navy before:absolute before:top-0 before:inset-x-6 before:h-[3px] before:rounded-b before:bg-sun" : "text-muted"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
                 {i.label}
               </Link>

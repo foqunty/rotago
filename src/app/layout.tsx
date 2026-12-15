@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Barlow_Condensed, Figtree } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { SiteHeader, BottomNav } from "@/components/Nav";
 import { Feedback } from "@/components/Feedback";
 import Link from "next/link";
 
-const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"] });
-const body = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "latin-ext"] });
+const display = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin", "latin-ext"], weight: ["600", "700"] });
+const body = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: { default: "RotaGo — İstanbul rotanı birlikte planla", template: "%s · RotaGo" },
   description: "Bütçene, zamanına ve ilgi alanlarına göre İstanbul gezi planı. Saatleri ve fiyatları kaynaklı.",
 };
-export const viewport: Viewport = { themeColor: "#173F35", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0E2A47", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr" className={`${display.variable} ${body.variable} antialiased`}>
-      <body className="min-h-dvh flex flex-col pb-20 md:pb-0">
+      <body className="min-h-dvh flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line mt-16">
