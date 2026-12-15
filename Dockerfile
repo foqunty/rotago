@@ -1,4 +1,7 @@
 # Local, reproducible production run. Hosting target is still Vercel; this is for running the same build anywhere.
+# Secrets are never copied in (.dockerignore drops .env*); pass them at run time:
+#   docker build -t rotago . && docker run -p 3000:3000 --env-file .env.local rotago
+# Without Supabase env the app refuses to start its store and /api/health answers 503, by design.
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

@@ -1,17 +1,22 @@
 // RotaGo offline: plans the user already opened stay readable without internet.
-// Only same-origin GETs. Map tiles (other origins) are never cached, per OpenStreetMap tile policy.
-const CACHE = "rotago-v1";
+// Only same-origin requests. Map tiles (other origins) are never cached, per OpenStreetMap tile policy.
+const CACHE = "rotago-v3";
+// Pages worth keeping offline. Admin (/stats), payment and API pages are never stored.
+const OFFLINE_PAGES = /^\/(trips(\/[^/]+)?|explore|saved|places\/[^/]+)?$/;
+const TRIP_API = /^\/api\/trips\/([^/]+)$/;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("rotago-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-async function networkFirst(req) {
+async function networkFirst(e) {
+  const req = e.request;
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res.ok) cache.put(req, res.clone());
+    if (res.ok) e.waitUntil(cache.put(req, res.clone()));
+    else if ([401, 403, 404].includes(res.status)) e.waitUntil(cache.delete(req, { ignoreVary: true })); // gone or no longer yours: drop the copy
     return res;
   } catch {
     const hit = await cache.match(req, { ignoreVary: true });
@@ -25,23 +30,20 @@ async function networkFirst(req) {
   }
 }
 
-async function cacheFirst(req) {
+async function cacheFirst(e) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(req);
+  const hit = await cache.match(e.request);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok) cache.put(req, res.clone());
+  const res = await fetch(e.request);
+  if (res.ok) e.waitUntil(cache.put(e.request, res.clone()));
   return res;
 }
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/photos/")) return e.respondWith(cacheFirst(req));
-  // A trip's data and the pages themselves: fresh when online, last saved copy when offline.
-  if (/^\/api\/trips\/[^/]+$/.test(url.pathname) || (req.mode === "navigate" && !url.pathname.startsWith("/api/") && !url.pathname.startsWith("/payment/"))) {
-    return e.respondWith(networkFirst(req));
-  }
+  if (req.method !== "GET") return;
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/photos/")) return e.respondWith(cacheFirst(e));
+  if (TRIP_API.test(url.pathname) || (req.mode === "navigate" && OFFLINE_PAGES.test(url.pathname))) return e.respondWith(networkFirst(e));
 });

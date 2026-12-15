@@ -67,6 +67,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
       setTrip(j); setSel(null);
+      fetch(`/api/trips/${id}`, { cache: "no-store" }).catch(() => {}); // refreshes the offline copy kept by the service worker
       setSwapMsg(undo ? t(`${name} geri geldi.`, `${name} is back.`) : t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
       setLastSwap(undo ? null : { placeId, name });
       track(undo ? "stop_swap_undone" : "stop_swapped", { place: placeId });

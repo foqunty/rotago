@@ -8,6 +8,7 @@ export function allow(key: string, max: number, windowMs: number, now = Date.now
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   if (recent.length >= max) { hits.set(key, recent); return { ok: false, retryAfter: Math.ceil((recent[0] + windowMs - now) / 1000) }; }
   recent.push(now);
+  hits.delete(key); // re-insert so Map order is "least recently used first"
   hits.set(key, recent);
   // Bound memory: drop the oldest keys (Map keeps insertion order), never reset everyone.
   if (hits.size > 10_000) for (const k of [...hits.keys()].slice(0, 1_000)) hits.delete(k);
