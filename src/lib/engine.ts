@@ -309,9 +309,9 @@ function totalsOf(days: PlanDay[], a: Answers) {
   };
 }
 
-function generateOnce(places: Place[], a: Answers, fares: Fares, excluded: Set<string>) {
+function generateOnce(places: Place[], a: Answers, fares: Fares, excluded: Set<string>, keepZones?: Zone[]) {
   const scores = new Map(places.map((p) => [p.id, scorePlace(p, a)]));
-  const zones = pickZones(places, a, scores);
+  const zones = keepZones ?? pickZones(places, a, scores);
   const recommended = a.stay === "unknown";
   const baseZone: Zone = recommended ? zones[0] : (a.stay as Zone);
   const base = ZONE_BASE[baseZone];
@@ -320,16 +320,17 @@ function generateOnce(places: Place[], a: Answers, fares: Fares, excluded: Set<s
   return { days, base: { ...base, zone: baseZone, recommended }, totals: totalsOf(days, a) };
 }
 
-export function generatePlan(places: Place[], a: Answers, fares: Fares, lang: Lang = "tr"): Plan {
+/** keepZones: rebuild with the same district per day (used when a stop is swapped, so the day doesn't jump elsewhere). */
+export function generatePlan(places: Place[], a: Answers, fares: Fares, lang: Lang = "tr", keepZones?: Zone[]): Plan {
   const prev = tx;
   tx = pick(lang);
-  try { return generatePlanIn(places, a, fares); } finally { tx = prev; }
+  try { return generatePlanIn(places, a, fares, keepZones); } finally { tx = prev; }
 }
 
-function generatePlanIn(places: Place[], a: Answers, fares: Fares): Plan {
-  const excluded = new Set<string>();
+function generatePlanIn(places: Place[], a: Answers, fares: Fares, keepZones?: Zone[]): Plan {
+  const excluded = new Set<string>(a.skip ?? []);
   const adjustments: string[] = [];
-  let r = generateOnce(places, a, fares, excluded);
+  let r = generateOnce(places, a, fares, excluded, keepZones);
   // Budget: drop the most expensive paid, non-must-see visit and replan, until it fits or nothing is left to drop.
   for (let i = 0; i < 12 && r.totals.overBudget; i++) {
     const paid = r.days.flatMap((d) => d.items)
@@ -338,7 +339,7 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares): Plan {
     if (!paid.length) break;
     excluded.add(paid[0].placeId);
     adjustments.push(tx(`Bütçe için çıkarıldı: ${paid[0].name} (${paid[0].cost.total} TL).`, `Removed for budget: ${paid[0].name} (${paid[0].cost.total} TL).`));
-    r = generateOnce(places, a, fares, excluded);
+    r = generateOnce(places, a, fares, excluded, keepZones);
   }
   if (r.totals.overBudget) {
     adjustments.push(tx("Bu bütçe seçtiğin yerler ve yemek tahminleriyle yetmiyor; fiyatları düşürmedik, bütçeyi ya da tempoyu değiştirmeni öneririz.", "This budget doesn’t cover your places and meal estimates. We didn’t lower any prices; consider changing the budget or the pace."));

@@ -127,6 +127,7 @@ export const AnswersSchema = z.object({
   startTime: z.enum(["08:00", "09:00", "10:00", "11:00"]),
   pace: z.enum(["relaxed", "normal", "packed"]),
   mustSee: z.array(z.string().max(80)).max(6),
+  skip: z.array(z.string().max(80)).max(10).optional(), // stops the user swapped out
 });
 export type Answers = z.infer<typeof AnswersSchema>;
 

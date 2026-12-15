@@ -83,6 +83,15 @@ describe("engine", () => {
     }
   });
 
+  it("swapping a stop removes it and keeps each day's district", () => {
+    const before = generatePlan(places, base, fares);
+    const gone = before.days[0].items.filter((i) => i.kind !== "meal")[0].placeId;
+    const again = generatePlan(places, { ...base, skip: [gone] }, fares, "tr", before.days.map((d) => d.zone));
+    expect(again.days.flatMap((d) => d.items).map((i) => i.placeId)).not.toContain(gone);
+    expect(again.days.map((d) => d.zone)).toEqual(before.days.map((d) => d.zone));
+    expect(again.days[0].items.length).toBeGreaterThan(0);
+  });
+
   it("must-see places are included", () => {
     const plan = generatePlan(places, { ...base, interests: ["doga"], mustSee: ["b3"] }, fares);
     expect(plan.days.flatMap((d) => d.items).map((i) => i.placeId)).toContain("b3");
