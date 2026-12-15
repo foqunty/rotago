@@ -53,7 +53,7 @@ export default async function Home() {
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
             </p>
-            <form action="/explore" role="search" className="mt-5 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine p-1 pl-5">
+            <form action="/explore" role="search" className="mt-5 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
               <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
               <input id="hero-q" name="q" type="search" placeholder={t("Galata, müze, Kadıköy…", "Galata, museum, Kadıköy…")}
                 className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted h-11 !border-0 focus:outline-none" />
@@ -69,7 +69,7 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 mt-16">
-        <h2 className="font-display text-4xl font-bold text-pine">{t("Semt semt İstanbul", "Istanbul by district")}</h2>
+        <h2 className="font-display text-4xl font-bold text-pine">{t("Hangi semtten başlayalım?", "Where should we start?")}</h2>
         <ul className="mt-6 grid gap-4 grid-cols-2 lg:grid-cols-4">
           {ZONES.map((z) => {
             const ph = photo(`zone-${z}`);
@@ -78,9 +78,9 @@ export default async function Home() {
               <li key={z}>
                 <Link href={`/explore?zone=${z}`} className="group block">
                   <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-tint">
-                    {ph && <Image src={ph.src} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" />}
+                    {ph && <Image src={ph.src} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />}
                   </span>
-                  <span className="mt-2 block font-display text-xl font-bold text-pine leading-tight">{zoneLabel(lang, z)}</span>
+                  <span className="mt-2 block font-display text-xl font-bold text-pine leading-tight group-hover:underline underline-offset-4">{zoneLabel(lang, z)}</span>
                   <span className="text-sm text-muted">{t(`${n} yer`, `${n} places`)}</span>
                 </Link>
               </li>
