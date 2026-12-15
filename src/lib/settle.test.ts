@@ -1,0 +1,38 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+const day = (n: number) => ({ index: n, items: [{ kind: "visit" }] });
+const state = { trip: null as null | Record<string, unknown>, order: null as null | Record<string, unknown>, review: 0, granted: 0 };
+vi.mock("./store", () => ({ store: {
+  getOrderByToken: async () => state.order,
+  getTrip: async () => state.trip,
+  markReview: async () => { state.review++; },
+  failOrder: async () => {}, retireCheckout: async () => {}, addEvent: async () => {},
+  grant: async () => { state.granted++; return "new"; },
+} }));
+vi.mock("./iyzico", () => ({ retrievePayment: async () => ({ ok: true, currency: "TRY", paidPrice: state.order!.amountTRY, price: state.order!.amountTRY, paymentId: "p1" }) }));
+import { settle } from "./settle";
+
+const tripWith = (days: number, packageId: string | null = null) => ({ id: "t", packageId, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
+
+describe("settle checks the plan still matches what was paid", () => {
+  beforeEach(() => { state.review = 0; state.granted = 0; });
+  it("grants when the price still matches", async () => {
+    state.trip = tripWith(5); state.order = { id: "o", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" };
+    expect((await settle("tok")).ok).toBe(true);
+    expect(state.granted).toBe(1);
+  });
+  it("holds for review when the plan grew after the link was opened", async () => {
+    state.trip = tripWith(8); state.order = { id: "o", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" };
+    const r = await settle("tok");
+    expect(r.ok).toBe(false);
+    expect(r.review).toBe(true);
+    expect(state.granted).toBe(0);
+  });
+  it("calendar upgrade pays the difference and a repeated callback isn't sent to review", async () => {
+    state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 20, status: "pending" };
+    expect((await settle("tok")).ok).toBe(true);
+    state.trip = tripWith(5, "tam-takvim");
+    expect((await settle("tok")).ok).toBe(true);
+    expect(state.review).toBe(0);
+  });
+});

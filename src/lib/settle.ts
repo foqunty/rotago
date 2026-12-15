@@ -1,6 +1,8 @@
 import "server-only";
 import { store } from "./store";
 import { retrievePayment } from "./iyzico";
+import { chargeFor } from "./packages";
+import { plannedDays } from "./view";
 
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */
 export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean }> {
@@ -18,6 +20,13 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   if (v.currency !== "TRY" || Math.round(v.paidPrice * 100) !== Math.round(order.amountTRY * 100) || Math.round(v.price * 100) !== Math.round(order.amountTRY * 100)) {
     await store.failOrder(order.id);
     return { ok: false, tripId: order.tripId, reason: "tutar uyuşmuyor" };
+  }
+  // The plan may have changed since the link was opened (swap/undo): never unlock more days than were paid for.
+  const trip = await store.getTrip(order.tripId);
+  const alreadyGranted = !!trip && (trip.packageId === order.packageId || trip.packageId === "tam-takvim");
+  if (order.status !== "paid" && trip && !alreadyGranted && chargeFor(order.packageId, plannedDays(trip), trip.packageId) !== order.amountTRY) {
+    await store.markReview(order.id);
+    return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
   const granted = g !== false;

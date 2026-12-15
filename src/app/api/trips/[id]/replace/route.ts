@@ -5,7 +5,8 @@ import { generatePlan } from "@/lib/engine";
 import { getFares, getPlaces } from "@/lib/data";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
-import { tripView } from "@/lib/view";
+import { plannedDays, tripView } from "@/lib/view";
+import { hasFull } from "@/lib/packages";
 
 /** Swap a stop: the place is skipped and the whole plan is rebuilt, so times, travel and budget stay consistent. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -34,6 +35,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const places = getPlaces();
   const zones = trip.plan.days.map((d) => d.zone);
   const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones), planEn: generatePlan(places, answers, getFares(), "en", zones) };
+  // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
+  if (hasFull(trip.packageId) && plannedDays(next) > plannedDays(trip)) {
+    return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });
+  }
   await store.updatePlan(id, answers, next.plan, next.planEn);
   const fresh = await store.getTrip(id);
   return NextResponse.json(tripView(fresh ?? next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
