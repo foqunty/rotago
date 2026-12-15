@@ -1,6 +1,6 @@
 # RotaGo
 
-İstanbul’a gelen biri için 7 ekranlık (18 alanlı, son üçü atlanabilir) bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
+İstanbul’a gelen biri için 10 ekranlık (18 alanlı, son dördü atlanabilir) bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: _henüz yok (deploy bekliyor)_
 - Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_
@@ -74,4 +74,20 @@ Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekt
 
 ## Kırma testi (T11)
 
-_Kaan'ın bulguları buraya, düzeltmeleriyle birlikte._
+**Kendi ön testimiz (16.12.2026, yerel sunucu, `curl` ile, ödenmemiş 10 günlük rota):**
+
+| Deneme | Sonuç |
+|---|---|
+| Başkasının rotası, çerezsiz `GET /api/trips/:id` | 404 (yok ile başkasının aynı cevap) |
+| Ödenmemiş rota API'si | Yalnız 1. gün; bütçe özeti `null` |
+| Ödenmemiş `/trips/:id/print` | Plan yok, "Yazdırma tam planla açılır" |
+| Ödenmemiş `/api/trips/:id/calendar` | 402 |
+| İmzasız webhook / sahte `X-IYZ-SIGNATURE-V3` | 401 / 401 |
+| Callback'e uydurma token | `/payment/failed`'a yönlendirme, kilit açılmadı |
+| Checkout gövdesine `price: 1` | Yok sayıldı, fiyat sunucudaki paketten |
+| Checkout'a uydurma paket kimliği | 400 |
+| Durak değiştirmeye plan dışı / kilitli günden yer | 400 |
+
+Kabul edilen risk: durak değiştirme 1. günü yeniden kurduğu için, ödememiş biri tekrar tekrar değiştirerek kilitli günlerdeki bir yerin 1. güne geldiğini görebilir. Yerlerin hepsi zaten Keşfet sayfasında açık, satılan şey günlere bölünmüş plan; değişiklik 10 ile sınırlı. Bu yüzden bırakıldı.
+
+**Kaan'ın testi:** _Kaan'ın bulguları buraya, düzeltmeleriyle birlikte._
