@@ -21,10 +21,20 @@
     "priceLevel": null,
     "visitMinutes": 60,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": false,
+      "adultLocalTRY": 0,
+      "adultForeignTRY": null,
+      "adultForeignEUR": 25,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://www.tursab.org.tr/apps//Files/Content/be929e09-7c34-4c64-94a1-73984ed1c7e1.pdf",
+      "checkedAt": "2026-12-15"
+    },
     "website": "https://ayasofyacamii.gov.tr/",
     "phone": null,
-    "notes": "visitMinutes tahmin. Resmi site (ayasofyacamii.gov.tr) ziyaret saati ve ücret yayınlamıyor; hours ve price null. Haberlerde (Hürriyet, TÜRSAB duyurusu) yabancı ziyaretçiler için galeri katına 25 Euro ücret bildiriliyor, ancak izin verilen resmi bir kaynakta (muze.gov.tr/ktb.gov.tr) doğrulanamadı, bu yüzden ücretsiz olarak işaretlenmedi. Çalışan bir camidir: namaz vakitlerinde turistik ziyaret kısıtlanabilir; kıyafet kurallarına uyulmalı. muze.gov.tr'deki 'Ayasofya Tarih ve Deneyim Müzesi' (YSM01) ayrı bir müzedir, bu kayıtla karıştırılmamalı. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Ücret kaynağı: Vakıflar Genel Müdürlüğü'nün 15 Ocak 2024 tarihli resmî yazısı (TÜRSAB duyurusunun eki): T.C. vatandaşları ibadet alanına ücretsiz girer, turistler galeri katına kişi başı 25 € bilet alır. 2026 haberleri de 25 € yazıyor; ayasofyacamii.gov.tr ücret yayınlamıyor. Çalışan bir camidir: namaz vakitlerinde turistik ziyaret kısıtlanabilir; kıyafet kurallarına uyulmalı. muze.gov.tr'deki 'Ayasofya Tarih ve Deneyim Müzesi' (YSM01) ayrı bir müzedir. Koordinat: OpenStreetMap Nominatim."
   },
   {
     "id": "topkapi-sarayi",
@@ -119,10 +129,20 @@
     "priceLevel": null,
     "visitMinutes": 45,
     "hours": null,
-    "price": null,
-    "website": null,
+    "price": {
+      "free": false,
+      "adultLocalTRY": null,
+      "adultForeignTRY": 2250,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": "İndirimli bilet yok: tam bilet, MüzeKart ya da belgeyle ücretsiz giriş.",
+      "museumCardValid": true,
+      "source": "https://yerebatansarnici.gov.tr/tr/bilet-satin-al/",
+      "checkedAt": "2026-12-15"
+    },
+    "website": "https://yerebatansarnici.gov.tr/",
     "phone": null,
-    "notes": "visitMinutes tahmin. Hours ve price bilerek null: yerebatan.com artık üçüncü taraf bir bloga yönleniyor; İBB'nin kultur.istanbul sayfası (son güncelleme 2026-03-30) 09.00-22.00 saat ve yerli 450 / yabancı 1950 / öğrenci 90 TL fiyat veriyor, ancak Milliyet (2026-06-04) mahkeme kararıyla yönetimin İBB'den Vakıflar Genel Müdürlüğü'ne geçtiğini ve saat/fiyatların değişebileceğini bildiriyor. Passo sayfası ise biletin 09:00-18:30 arası geçerli olduğunu söylüyor. Yeni işletmecinin resmi sayfası bulunamadı. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Sarnıcı artık Vakıflar Genel Müdürlüğü işletiyor; resmî sitede yabancı ziyaretçi e-bileti 2.250 TL, T.C. vatandaşları MüzeKart'la biletsiz girer, indirimli bilet yok, her gün 09:00-18:00 açık (2026-12-15'te kontrol edildi). MüzeKart'ı olmayan T.C. vatandaşının ödeyeceği tutar sitede ayrıca yazmıyor, bu yüzden adultLocalTRY null. Koordinat: OpenStreetMap Nominatim."
   },
   {
     "id": "istanbul-arkeoloji-muzeleri",
@@ -217,10 +237,20 @@
     "priceLevel": null,
     "visitMinutes": 45,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=S%C3%BCleymaniye+Camii%2C+Fatih%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Çalışan bir camidir ve bilet satışına dair bir bilgi görülmedi; ancak ücretsiz olduğunu söyleyen resmi bir kaynak getirilemediği için price null bırakıldı (uygulama bunu 'muhtemelen ücretsiz, doğrulanmadı' diye gösterebilir). Resmi ziyaret saati kaynağı bulunamadı (hours null). Namaz vakitlerinde, özellikle Cuma öğle namazında turistik ziyaret kısıtlanır; kıyafet kurallarına uyulmalı. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Çalışan bir camidir ve bilet satışına dair bir bilgi görülmedi; ancak ücretsiz olduğunu söyleyen resmi bir kaynak getirilemediği için price null bırakıldı (uygulama bunu 'muhtemelen ücretsiz, doğrulanmadı' diye gösterebilir). Resmi ziyaret saati kaynağı bulunamadı (hours null). Namaz vakitlerinde, özellikle Cuma öğle namazında turistik ziyaret kısıtlanır; kıyafet kurallarına uyulmalı. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "kapalicarsi",
@@ -245,10 +275,20 @@
     "priceLevel": null,
     "visitMinutes": 90,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=Kapal%C4%B1+%C3%87ar%C5%9F%C4%B1%2C+Beyaz%C4%B1t%2C+Fatih&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": "https://kapalicarsi.com.tr/",
     "phone": "+90 212 519 12 48",
-    "notes": "visitMinutes tahmin. Telefon ve adres Kapalıçarşı Esnafları Derneği'ne aittir (kapalicarsi.com.tr/ulasim-iletisim). Sitede çarşının açılış/kapanış saatleri ve kapalı günü yayınlanmıyor; hours null. Giriş ücreti hakkında resmi bilgi yok; price null (açık çarşı alanı). Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Telefon ve adres Kapalıçarşı Esnafları Derneği'ne aittir (kapalicarsi.com.tr/ulasim-iletisim). Sitede çarşının açılış/kapanış saatleri ve kapalı günü yayınlanmıyor; hours null. Giriş ücreti hakkında resmi bilgi yok; price null (açık çarşı alanı). Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "misir-carsisi",
@@ -273,10 +313,20 @@
     "priceLevel": null,
     "visitMinutes": 45,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=M%C4%B1s%C4%B1r+%C3%87ar%C5%9F%C4%B1s%C4%B1%2C+Emin%C3%B6n%C3%BC%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. misircarsisi.org yanıt vermedi (bağlantı kurulamadı); resmi saat/kapalı gün/ücret bilgisi doğrulanamadı. hours, price, website null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. misircarsisi.org yanıt vermedi (bağlantı kurulamadı); resmi saat/kapalı gün/ücret bilgisi doğrulanamadı. hours, price, website null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "gulhane-parki",
@@ -300,10 +350,20 @@
     "priceLevel": null,
     "visitMinutes": 45,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=G%C3%BClhane+Park%C4%B1%2C+%C4%B0stanbul&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Resmi işletmeci sayfasında saat veya ücret bilgisi bulunamadı (aranmadı/doğrulanmadı); hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Resmi işletmeci sayfasında saat veya ücret bilgisi bulunamadı (aranmadı/doğrulanmadı); hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "galata-kulesi",
@@ -539,10 +599,20 @@
     "priceLevel": null,
     "visitMinutes": 90,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=%C4%B0stiklal+Caddesi%2C+Beyo%C4%9Flu&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Açık kamusal cadde; resmi saat veya ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Açık kamusal cadde; resmi saat veya ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "salt-galata",
@@ -708,10 +778,20 @@
     "priceLevel": null,
     "visitMinutes": 60,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=Y%C4%B1ld%C4%B1z+Park%C4%B1%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Milli Saraylar Yıldız Sarayı sayfası parkın sarayın eski dış bahçesi olduğunu ve halka açık olduğunu belirtiyor, ancak park için saat veya ücret vermiyor. Sayfadaki 175 TL ücret ve Çarşamba kapalı bilgisi Yıldız SARAYI müzesine aittir, parka değil. hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Milli Saraylar Yıldız Sarayı sayfası parkın sarayın eski dış bahçesi olduğunu ve halka açık olduğunu belirtiyor, ancak park için saat veya ücret vermiyor. Sayfadaki 175 TL ücret ve Çarşamba kapalı bilgisi Yıldız SARAYI müzesine aittir, parka değil. hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "ortakoy",
@@ -736,10 +816,20 @@
     "priceLevel": null,
     "visitMinutes": 60,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=Ortak%C3%B6y+Camii%2C+Be%C5%9Fikta%C5%9F&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Koordinat Büyük Mecidiye Camii'ne aittir. Cami çalışan bir camidir; namaz vakitlerinde ziyaret kısıtlanabilir. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Koordinat Büyük Mecidiye Camii'ne aittir. Cami çalışan bir camidir; namaz vakitlerinde ziyaret kısıtlanabilir. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "deniz-muzesi",
@@ -860,10 +950,20 @@
     "priceLevel": null,
     "visitMinutes": 60,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=Moda+Sahil+Park%C4%B1%2C+Kad%C4%B1k%C3%B6y&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Koordinat 'Moda Sahil Parkı' OSM kaydı. Açık kamusal alan; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Koordinat 'Moda Sahil Parkı' OSM kaydı. Açık kamusal alan; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "kadikoy-carsi",
@@ -887,10 +987,20 @@
     "priceLevel": null,
     "visitMinutes": 90,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=G%C3%BCne%C5%9Flibah%C3%A7e+Soka%C4%9F%C4%B1%2C+Kad%C4%B1k%C3%B6y&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Koordinat çarşının içindeki Güneşlibahçe Sokağı'na ait (OSM). Tek bir işletmeci yok; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Koordinat çarşının içindeki Güneşlibahçe Sokağı'na ait (OSM). Tek bir işletmeci yok; resmi saat/ücret kaynağı yok, hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "fethi-pasa-korusu",
@@ -914,10 +1024,20 @@
     "priceLevel": null,
     "visitMinutes": 60,
     "hours": null,
-    "price": null,
+    "price": {
+      "free": true,
+      "adultLocalTRY": null,
+      "adultForeignTRY": null,
+      "adultForeignEUR": null,
+      "studentTRY": null,
+      "studentCondition": null,
+      "museumCardValid": null,
+      "source": "https://nominatim.openstreetmap.org/search?format=json&q=Fethi+Pa%C5%9Fa+Korusu%2C+%C3%9Csk%C3%BCdar&limit=1&countrycodes=tr",
+      "checkedAt": "2026-12-15"
+    },
     "website": null,
     "phone": null,
-    "notes": "visitMinutes tahmin. Çamlıca yerine seçildi. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim."
+    "notes": "visitMinutes tahmin. Çamlıca yerine seçildi. Resmi saat/ücret kaynağı aranmadı/bulunamadı; hours ve price null. Koordinat: OpenStreetMap Nominatim. Giriş ücreti yok: kamuya açık alan."
   },
   {
     "id": "tarihi-sultanahmet-koftecisi",

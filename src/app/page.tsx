@@ -35,7 +35,9 @@ export default async function Home() {
   const counts = {
     total: places.length,
     hours: places.filter((p) => p.hours).length,
-    price: places.filter((p) => p.price).length,
+    // Free public spaces (street, park, bazaar) cite OSM, not an official fee page: count them apart.
+    price: places.filter((p) => p.price && !p.price.source.includes("openstreetmap")).length,
+    open: places.filter((p) => p.price?.source.includes("openstreetmap")).length,
   };
 
   return (
@@ -92,7 +94,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 mt-20 grid gap-10 md:grid-cols-3">
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Kaynağı olan bilgi", "Information with sources")}</h2>
-          <p className="mt-2 text-ink/80">{t(`Katalogdaki ${counts.total} yerin ${counts.hours} tanesinin açılış saati, ${counts.price} tanesinin giriş ücreti resmî sayfadan kontrol edildi. Her bilginin yanında kaynak linki ve tarih var.`, `Of the ${counts.total} places in the catalogue, ${counts.hours} have opening hours and ${counts.price} have ticket prices checked on an official page. Every fact shows its source link and date.`)}</p>
+          <p className="mt-2 text-ink/80">{t(`Katalogdaki ${counts.total} yerin ${counts.hours} tanesinin açılış saati, ${counts.price} tanesinin giriş ücreti resmî sayfadan kontrol edildi; ${counts.open} tanesi bilet gerektirmeyen, herkese açık alan. Her bilginin yanında kaynak linki ve tarih var.`, `Of the ${counts.total} places in the catalogue, ${counts.hours} have opening hours and ${counts.price} have ticket prices checked on an official page; ${counts.open} are public spaces with no ticket. Every fact shows its source link and date.`)}</p>
         </div>
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Cevapların planı değiştirir", "Your answers shape the plan")}</h2>

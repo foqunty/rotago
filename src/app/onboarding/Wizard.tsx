@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Answers, INTERESTS, Interest, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
+import { maskDate, parseDate } from "@/lib/date";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
 
@@ -129,8 +130,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const body = (() => {
     switch (s.field) {
       case "startDate":
-        return <input type="date" aria-label={t("Başlangıç tarihi", "Start date")} min={today()} value={d.startDate ?? ""} onChange={(e) => set("startDate", e.target.value)}
-          className="h-14 w-full sm:w-72 rounded-2xl border-2 border-line bg-white px-4 text-lg" />;
+        return <DateField lang={lang} value={d.startDate} onChange={(v) => setD((x) => ({ ...x, startDate: v }))} />;
       case "days":
         return <Choice cols={3} value={d.days} onChange={(v) => set("days", v)} options={[1, 2, 3, 4, 5].map((n) => ({ v: n, label: t(`${n} gün`, n === 1 ? "1 day" : `${n} days`) }))} />;
       case "people":
@@ -282,4 +282,24 @@ function summary(f: keyof Answers, d: Draft, options: Opt[], lang: Lang): string
     case "mustSee": return (v as string[]).length ? (v as string[]).map((id) => options.find((o) => o.id === id)?.name ?? id).join(", ") : t("Yok", "None");
     default: return typeof v === "boolean" ? (v ? t("Evet", "Yes") : t("Hayır", "No")) : String(v);
   }
+}
+
+function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onChange: (v: string | undefined) => void }) {
+  const t = pick(lang);
+  const [text, setText] = useState(value ? value.split("-").reverse().join("/") : "");
+  const iso = parseDate(text);
+  const past = iso != null && iso < today();
+  const error = text.length === 10 && (iso == null ? t("Böyle bir tarih yok.", "That date doesn’t exist.") : past ? t("Geçmiş bir tarih seçemezsin.", "Pick a date that isn’t in the past.") : "");
+  return (
+    <div>
+      <label htmlFor="start-date" className="block text-sm text-muted">{t("Gün / Ay / Yıl", "Day / Month / Year")}</label>
+      <input id="start-date" inputMode="numeric" autoComplete="off" placeholder={t("GG/AA/YYYY", "DD/MM/YYYY")} value={text}
+        aria-invalid={!!error} aria-describedby="start-date-hint"
+        onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= today() ? ok : undefined); }}
+        className="mt-1 h-14 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4 text-lg tnum tracking-wide" />
+      <p id="start-date-hint" className={`mt-2 text-sm ${error ? "text-signal" : "text-muted"}`} aria-live="polite">
+        {error || (iso && !past ? new Date(iso + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : t("Örnek: 19/12/2026", "Example: 19/12/2026"))}
+      </p>
+    </div>
+  );
 }
