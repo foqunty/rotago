@@ -170,18 +170,19 @@ function reasonFor(p: Place, a: Answers) {
 
 function findMeal(ctx: Ctx, pos: { lat: number; lng: number }, day: DayKey, t: number, minutes: number) {
   const { a } = ctx;
-  const options = ctx.places
-    .filter((p) => (p.category === "food") && !ctx.used.has(p.id))
-    .filter((p) => (p.priceLevel ?? 2) <= a.foodLevel)
+  const reachable = ctx.places
+    .filter((p) => p.category === "food" && !ctx.used.has(p.id))
     .filter((p) => !a.vegetarian || p.vegetarian === true)
-    .map((p) => ({ p, d: haversineKm(pos, p) }))
-    .sort((x, y) => x.d - y.d);
-  for (const { p } of options) {
-    const tr = travel(pos, p, a, ctx.fares, false);
-    const v = canVisit(p, day, t + tr.minutes, minutes);
-    if (v.ok && tr.minutes <= 35) return { p, tr, start: v.start };
-  }
-  return null;
+    .map((p) => ({ p, tr: travel(pos, p, a, ctx.fares, false) }))
+    .filter(({ tr }) => tr.minutes <= 35)
+    .map((o) => ({ ...o, v: canVisit(o.p, day, t + o.tr.minutes, minutes) }))
+    .filter((o) => o.v.ok) as { p: Place; tr: ReturnType<typeof travel>; v: { ok: true; start: number } }[];
+  const lvl = (p: Place) => p.priceLevel ?? 2;
+  const fit = reachable.filter((o) => lvl(o.p) <= a.foodLevel).sort((x, y) => x.tr.minutes - y.tr.minutes)[0];
+  if (fit) return { p: fit.p, tr: fit.tr, start: fit.v.start, flag: null };
+  // Nothing at the chosen price level nearby: take the cheapest reachable one and say so.
+  const cheapest = reachable.sort((x, y) => lvl(x.p) - lvl(y.p) || x.tr.minutes - y.tr.minutes)[0];
+  return cheapest ? { p: cheapest.p, tr: cheapest.tr, start: cheapest.v.start, flag: "Seçtiğin fiyat seviyesinde yakın bir yer yok; en uygun fiyatlı seçenek kondu." } : null;
 }
 
 function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng: number }): PlanDay {
@@ -209,7 +210,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     if (!lunch && t >= 12 * 60) {
       const m = findMeal(ctx, pos, day, t, 60);
       if (m) {
-        items.push(makeItem("meal", m.p, m.start, m.tr, a, [], "Öğle yemeği: rotana en yakın, tercihine uyan yer.", 60));
+        items.push(makeItem("meal", m.p, m.start, m.tr, a, m.flag ? [m.flag] : [], "Öğle yemeği: rotana en yakın, tercihine uyan yer.", 60));
         ctx.used.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 60; pos = m.p;
       } else warnings.push("Öğle yemeği için tercihine uyan, doğrulanmış yakın bir yer bulunamadı.");
       lunch = true;
@@ -237,7 +238,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     const dt = Math.max(t, 18 * 60 + 30);
     const m = findMeal(ctx, pos, day, dt, 75);
     if (m && m.start + 75 <= DAY_END) {
-      items.push(makeItem("meal", m.p, m.start, m.tr, a, [], "Akşam yemeği: son durağına yakın.", 75));
+      items.push(makeItem("meal", m.p, m.start, m.tr, a, m.flag ? [m.flag] : [], "Akşam yemeği: son durağına yakın.", 75));
       ctx.used.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 75; pos = m.p;
     }
     dinner = true;

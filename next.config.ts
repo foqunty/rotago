@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
+  },
   // iyzipay is CommonJS with dynamic requires; keep it out of the bundle.
   serverExternalPackages: ["iyzipay"],
   // places.json / fares.json are read with fs at request time.
