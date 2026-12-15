@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getSaved, setSaved, Saved, track } from "@/lib/client";
 import { DirectionsLinks } from "@/components/DirectionsLinks";
+import { useT } from "@/components/LangProvider";
 
 type P = { id: string; name: string; district: string; lat: number; lng: number };
 
 export function SavedClient({ places }: { places: P[] }) {
+  const t = useT();
   const [list, setList] = useState<Saved[] | null>(null);
   useEffect(() => { setList(getSaved()); }, []);
   const update = (next: Saved[]) => { setList(next); setSaved(next); };
@@ -15,9 +17,9 @@ export function SavedClient({ places }: { places: P[] }) {
   const rows = list.filter((s) => byId.has(s.id));
   if (!rows.length) return (
     <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
-      <p className="font-semibold">Henüz bir yer kaydetmedin.</p>
-      <p className="text-sm text-muted mt-1">Keşfet’te bir yerin sayfasında “Kaydet”e bas.</p>
-      <Link href="/explore" className="btn btn-primary mt-4">Keşfet’e git</Link>
+      <p className="font-semibold">{t("Henüz bir yer kaydetmedin.", "You haven’t saved a place yet.")}</p>
+      <p className="text-sm text-muted mt-1">{t("Keşfet’te bir yerin sayfasında “Kaydet”e bas.", "Open a place in Explore and press “Save”.")}</p>
+      <Link href="/explore" className="btn btn-primary mt-4">{t("Keşfet’e git", "Go to Explore")}</Link>
     </div>
   );
   return (
@@ -28,17 +30,17 @@ export function SavedClient({ places }: { places: P[] }) {
           <li key={s.id} className="rounded-2xl bg-white border border-line p-4">
             <div className="flex items-start justify-between gap-3">
               <Link href={`/places/${p.id}`} className="font-display text-xl font-bold hover:underline">{p.name}</Link>
-              <button className="text-sm underline text-muted" onClick={() => update(list.filter((x) => x.id !== s.id))}>Kaldır</button>
+              <button className="text-sm underline text-muted" onClick={() => update(list.filter((x) => x.id !== s.id))}>{t("Kaldır", "Remove")}</button>
             </div>
             <p className="text-sm text-muted">{p.district}</p>
-            <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>Kişisel not</label>
+            <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>{t("Kişisel not", "Personal note")}</label>
             <textarea id={`n-${s.id}`} defaultValue={s.note} rows={2} maxLength={500}
               onBlur={(e) => {
                 if (e.target.value === s.note) return;
                 update(list.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)));
                 if (e.target.value) track("personal_note_added");
               }}
-              className="mt-1 w-full rounded-xl border border-line p-2 text-base" placeholder="Örn. gün batımında git" />
+              className="mt-1 w-full rounded-xl border border-line p-2 text-base" placeholder={t("Örn. gün batımında git", "e.g. go at sunset")} />
             <div className="mt-2 flex gap-2"><DirectionsLinks compact lat={p.lat} lng={p.lng} name={p.name} placeId={p.id} /></div>
           </li>
         );

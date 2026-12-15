@@ -1,9 +1,18 @@
 import { DeleteData } from "@/components/DeleteData";
-export const metadata = { title: "KVKK aydınlatma metni ve gizlilik" };
+import { getLang } from "@/lib/lang-server";
+import { pick } from "@/lib/lang";
+export async function generateMetadata() { return { title: pick(await getLang())("KVKK aydınlatma metni ve gizlilik", "Privacy notice (KVKK)") }; }
 
-export default function Privacy() {
+export default async function Privacy() {
+  const lang = await getLang();
   return (
-    <article className="mx-auto max-w-3xl px-5 pt-8 space-y-5 text-ink/90 leading-relaxed">
+    <article lang="tr" className="mx-auto max-w-3xl px-5 pt-8 space-y-5 text-ink/90 leading-relaxed">
+      {lang === "en" && (
+        <div lang="en" className="rounded-2xl bg-tint p-4 text-sm">
+          <p className="font-semibold">This privacy notice is required by Turkish law (KVKK) and is written in Turkish.</p>
+          <p className="mt-1">In short: we store your trip answers only with your consent, identify your browser with a random cookie (no name, email or phone), keep plans for up to 90 days, and pass payments to iyzico (test mode). “Verimi sil” below deletes your plans and usage events right away.</p>
+        </div>
+      )}
       <h1 className="font-display text-4xl font-bold text-pine">KVKK aydınlatma metni</h1>
       <p className="text-sm text-muted">Bu metin bir öğrenci projesi (NEXA Fellowship) için hazırlanmıştır ve hukuki inceleme görmemiştir.</p>
       <h2 className="font-display text-2xl font-bold">Veri sorumlusu</h2>

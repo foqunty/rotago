@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORY_LABEL, Category, DAY_KEYS, Place, Zone, ZONES, ZONE_LABEL } from "@/lib/types";
+import { categoryLabel, pick, zoneLabel } from "@/lib/lang";
+import { useLang } from "@/components/LangProvider";
 import { norm, track } from "@/lib/client";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
@@ -20,15 +22,17 @@ function openNow(p: Lite): boolean | null {
 }
 
 const QUICK = [
-  { id: "open", label: "Şu an açık" },
-  { id: "free", label: "Ücretsiz" },
-  { id: "student", label: "Öğrenci fiyatı var" },
-  { id: "family", label: "Aile dostu" },
-  { id: "indoor", label: "Kapalı alan" },
-  { id: "veg", label: "Vejetaryen" },
+  { id: "open", label: "Şu an açık", en: "Open now" },
+  { id: "free", label: "Ücretsiz", en: "Free" },
+  { id: "student", label: "Öğrenci fiyatı var", en: "Student price" },
+  { id: "family", label: "Aile dostu", en: "Family friendly" },
+  { id: "indoor", label: "Kapalı alan", en: "Indoors" },
+  { id: "veg", label: "Vejetaryen", en: "Vegetarian" },
 ] as const;
 
 export function ExploreClient({ places }: { places: Lite[] }) {
+  const lang = useLang();
+  const t = pick(lang);
   const [q, setQ] = useState("");
   const [zone, setZone] = useState<Zone | "all">("all");
   const [cat, setCat] = useState<Category | "all">("all");
@@ -64,27 +68,27 @@ export function ExploreClient({ places }: { places: Lite[] }) {
 
   return (
     <div className="mt-6">
-      <label htmlFor="q" className="sr-only">Ara</label>
-      <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Yer, semt ya da kategori ara"
+      <label htmlFor="q" className="sr-only">{t("Ara", "Search")}</label>
+      <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Yer, semt ya da kategori ara", "Search a place, district or category")}
         className="w-full md:max-w-xl h-12 rounded-full border border-line bg-white px-5" />
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Semt">
-        <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>Bütün semtler</button>
-        {ZONES.map((z) => <button key={z} className="chip shrink-0" aria-pressed={zone === z} onClick={() => setZone(z)}>{ZONE_LABEL[z]}</button>)}
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Semt", "District")}>
+        <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Bütün semtler", "All districts")}</button>
+        {ZONES.map((z) => <button key={z} className="chip shrink-0" aria-pressed={zone === z} onClick={() => setZone(z)}>{zoneLabel(lang, z)}</button>)}
       </div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Kategori">
-        <button className="chip shrink-0" aria-pressed={cat === "all"} onClick={() => setCat("all")}>Hepsi</button>
-        {cats.map((c) => <button key={c} className="chip shrink-0" aria-pressed={cat === c} onClick={() => setCat(c)}>{CATEGORY_LABEL[c]}</button>)}
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Kategori", "Category")}>
+        <button className="chip shrink-0" aria-pressed={cat === "all"} onClick={() => setCat("all")}>{t("Hepsi", "All")}</button>
+        {cats.map((c) => <button key={c} className="chip shrink-0" aria-pressed={cat === c} onClick={() => setCat(c)}>{categoryLabel(lang, c)}</button>)}
       </div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtreler">
-        {QUICK.map((f) => <button key={f.id} className="chip shrink-0" aria-pressed={quick.includes(f.id)} onClick={() => toggle(f.id)}>{f.label}</button>)}
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Filtreler", "Filters")}>
+        {QUICK.map((f) => <button key={f.id} className="chip shrink-0" aria-pressed={quick.includes(f.id)} onClick={() => toggle(f.id)}>{t(f.label, f.en)}</button>)}
       </div>
 
-      <p className="mt-5 text-sm text-muted" role="status">{list.length} yer</p>
+      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}</p>
       {list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-          <p className="font-semibold">Bu filtrelere uyan yer yok.</p>
-          <p className="text-sm text-muted mt-1">“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.</p>
-          <button onClick={clear} className="btn btn-ghost mt-4">Filtreleri temizle</button>
+          <p className="font-semibold">{t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
+          <p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
+          <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button>
         </div>
       ) : (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -94,17 +98,17 @@ export function ExploreClient({ places }: { places: Lite[] }) {
               <li key={p.id}>
                 <Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-pine transition-colors">
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
-                    <span>{CATEGORY_LABEL[p.category]} · {p.district}</span>
-                    {open === true && <span className="tag tag-ok">Açık</span>}
-                    {open === false && <span className="tag tag-unk">Kapalı</span>}
+                    <span>{categoryLabel(lang, p.category)}, {p.district}</span>
+                    {open === true && <span className="tag tag-ok">{t("Açık", "Open")}</span>}
+                    {open === false && <span className="tag tag-unk">{t("Kapalı", "Closed")}</span>}
                   </div>
                   <p className="font-display text-xl font-bold mt-2 leading-tight">{p.name}</p>
-                  <p className="text-sm text-ink/75 mt-2 line-clamp-2">{p.description}</p>
+                  <p lang="tr" className="text-sm text-ink/75 mt-2 line-clamp-2">{p.description}</p>
                   <p className="mt-3 flex flex-wrap gap-1.5">
-                    {p.free && <span className="tag tag-ok">Ücretsiz</span>}
-                    {p.studentPrice && <span className="tag tag-ok">Öğrenci fiyatı</span>}
+                    {p.free && <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span>}
+                    {p.studentPrice && <span className="tag tag-ok">{t("Öğrenci fiyatı", "Student price")}</span>}
                     {p.priceLevel && <span className="tag tag-est">{"₺".repeat(p.priceLevel)}</span>}
-                    {!p.hours && <span className="tag tag-unk">Saat doğrulanmadı</span>}
+                    {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
                   </p>
                 </Link>
               </li>
