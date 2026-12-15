@@ -73,6 +73,8 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
         className="mt-1 h-12 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4" />
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
         {bad ? t("1 ile 14 gün arası yaz (ör. 2 hafta).", "Type 1 to 14 days (e.g. 2 weeks).") : n ? t(`${n} gün`, `${n} days`) : " "}
+        {/* shortcut: the 27-place catalogue fills about 6 days; later days stay free until the catalogue grows */}
+        {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("Katalogdaki yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "The catalogue covers about 6 days; later days stay free.")}</span>}
       </p>
     </div>
   );
