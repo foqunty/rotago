@@ -2,7 +2,7 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import Link from "next/link";
 import { Track } from "@/components/Track";
-export const metadata = { title: "Ödeme tamamlanmadı" };
+export async function generateMetadata() { return { title: pick(await getLang())("Ödeme tamamlanmadı", "Payment not completed") }; }
 export default async function Failed(props: PageProps<"/payment/failed">) {
   const { trip, r } = await props.searchParams;
   const review = r === "review";

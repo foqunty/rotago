@@ -20,12 +20,12 @@ const call = <T>(fn: (cb: (err: unknown, res: T) => void) => void) =>
 const sign = (parts: string[]) =>
   crypto.createHmac("sha256", process.env.IYZICO_SECRET_KEY!).update(parts.join(":")).digest("hex");
 
-export async function initCheckout(o: { orderId: string; amountTRY: number; itemName: string; callbackUrl: string; ip: string }) {
+export async function initCheckout(o: { orderId: string; amountTRY: number; itemName: string; callbackUrl: string; ip: string; lang?: "tr" | "en" }) {
   const price = o.amountTRY.toFixed(2);
   // Buyer/address fields are mandatory for iyzico. We send fixed sandbox placeholders
   // instead of collecting identity numbers or addresses from users (data minimisation).
   const req = {
-    locale: Iyzipay.LOCALE.TR,
+    locale: o.lang === "en" ? Iyzipay.LOCALE.EN : Iyzipay.LOCALE.TR,
     conversationId: o.orderId,
     price,
     paidPrice: price,

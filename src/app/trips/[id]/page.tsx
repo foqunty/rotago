@@ -11,7 +11,7 @@ import { directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
 
-const DAY_COLORS = ["#1F3D2B", "#A1381C", "#3A6EA5", "#8A5A9E", "#B8860B"];
+const DAY_COLORS = ["#1F3D2B", "#A1381C", "#3A6EA5", "#8A5A9E", "#876000"];
 
 export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const { id } = use(props.params);
@@ -77,7 +77,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     <div className="mx-auto max-w-6xl px-5 pt-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-muted">{t(`${trip.answers.days} gün · ${trip.answers.people} kişi`, `${trip.answers.days} days · ${trip.answers.people} people`)} · {trip.base.recommended ? t("Önerilen bölge", "Suggested area") : t("Konaklama bölgesi", "Staying in")}: {zl(trip.base.zone)}</p>
+          <p className="text-sm font-semibold text-muted">{t(`${trip.answers.days} gün · ${trip.answers.people} kişi`, `${trip.answers.days} day${trip.answers.days === 1 ? "" : "s"} · ${trip.answers.people} ${trip.answers.people === 1 ? "person" : "people"}`)} · {trip.base.recommended ? t("Önerilen bölge", "Suggested area") : t("Konaklama bölgesi", "Staying in")}: {zl(trip.base.zone)}</p>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">{t("İstanbul rotan", "Your Istanbul trip")}</h1>
         </div>
         {trip.unlocked && (
@@ -108,7 +108,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
             <ul className="mt-1 space-y-1">
               <li>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</li>
-              {unverified > 0 && <li className="text-signal-ink">{t(`${unverified} durakta saat ya da ücret doğrulanmadı; gitmeden kontrol et.`, `${unverified} stops have unverified hours or prices; check before you go.`)}</li>}
+              {unverified > 0 && <li className="text-signal-ink">{t(`${unverified} durakta saat ya da ücret doğrulanmadı; gitmeden kontrol et.`, `${unverified} ${unverified === 1 ? "stop has" : "stops have"} unverified hours or prices; check before you go.`)}</li>}
               <li>{t(`Yürüme: ${d.walkedKm} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
               {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
             </ul>
@@ -172,7 +172,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               : trip.totals.unknownCount > 0 ? <span className="font-semibold">{t("Bilinen kalemler bütçen içinde; ücreti bilinmeyenler eklenince aşabilir. ", "Known items fit your budget; unknown prices could push it over. ")}</span>
               : <span className="font-semibold">{t("Bütçen içinde. ", "Within budget. ")}</span>}
             {trip.totals.savingsTRY > 0 && t(`Öğrenci indirimi ve Müzekart ile ${trip.totals.savingsTRY.toLocaleString(loc)} TL tasarruf. `, `${trip.totals.savingsTRY.toLocaleString(loc)} TL saved with student discounts and Müzekart. `)}
-            {trip.totals.unknownCount > 0 && t(`${trip.totals.unknownCount} kalemin ücreti bilinmiyor ve toplama eklenmedi.`, `${trip.totals.unknownCount} items have unknown prices and aren’t in the total.`)}
+            {trip.totals.unknownCount > 0 && t(`${trip.totals.unknownCount} kalemin ücreti bilinmiyor ve toplama eklenmedi.`, `${trip.totals.unknownCount} ${trip.totals.unknownCount === 1 ? "item has an unknown price and isn’t" : "items have unknown prices and aren’t"} in the total.`)}
           </p>
         </section>
       )}
@@ -191,9 +191,9 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           io.observe(el);
           return () => io.disconnect();
         }}>
-          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, `Unlock the remaining ${trip.lockedDays.length} days`) : t("Tam planı aç", "Unlock the full plan")}</h2>
+          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Tam planı aç", "Unlock the full plan")}</h2>
           <p className="mt-2 text-sage/85 max-w-2xl">
-            {trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1} ${zl(x.zone)} (${x.stops} stops)`)).join(", ")} {t("hazır. Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "ready. Without paying, day one, Explore and directions stay free.")}
+            {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {Object.entries(PACKAGES).map(([pid, p]) => (

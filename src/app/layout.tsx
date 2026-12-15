@@ -12,10 +12,13 @@ import { pick } from "@/lib/lang";
 const display = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin", "latin-ext"], weight: ["600", "700"] });
 const body = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
 
-export const metadata: Metadata = {
-  title: { default: "RotaGo — İstanbul rotanı birlikte planla", template: "%s · RotaGo" },
-  description: "Bütçene, zamanına ve ilgi alanlarına göre İstanbul gezi planı. Saatleri ve fiyatları kaynaklı.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = pick(await getLang());
+  return {
+    title: { default: t("RotaGo — İstanbul rotanı birlikte planla", "RotaGo — Plan your Istanbul trip"), template: "%s · RotaGo" },
+    description: t("Bütçene, zamanına ve ilgi alanlarına göre İstanbul gezi planı. Saatleri ve fiyatları kaynaklı.", "An Istanbul itinerary for your budget, time and interests, with sourced opening hours and prices."),
+  };
+}
 export const viewport: Viewport = { themeColor: "#1F3D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

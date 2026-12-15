@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { useT } from "./LangProvider";
 
 export function DeleteData() {
   const [state, setState] = useState<"idle" | "confirm" | "done" | "error">("idle");
   const [n, setN] = useState(0);
+  const t = useT();
   async function run() {
     try {
       const r = await fetch("/api/me", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ sid: localStorage.getItem("rg_sid") }) });
@@ -14,19 +16,19 @@ export function DeleteData() {
       setN(j.deletedTrips); setState("done");
     } catch { setState("error"); }
   }
-  if (state === "done") return <p role="status" className="mt-3 font-semibold">Silindi: {n} plan ve bu tarayıcıdaki kayıtlar.</p>;
+  if (state === "done") return <p role="status" className="mt-3 font-semibold">{t(`Silindi: ${n} plan ve bu tarayıcıdaki kayıtlar.`, `Deleted: ${n} plan${n === 1 ? "" : "s"} and this browser’s records.`)}</p>;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       {state !== "confirm" ? (
-        <button className="btn btn-ghost !border-signal-ink !text-signal-ink" onClick={() => setState("confirm")}>Verimi sil</button>
+        <button className="btn btn-ghost !border-signal-ink !text-signal-ink" onClick={() => setState("confirm")}>{t("Verimi sil", "Delete my data")}</button>
       ) : (
         <>
-          <span className="font-semibold">Emin misin? Planların kalıcı olarak silinecek.</span>
-          <button className="btn btn-primary" onClick={run}>Evet, sil</button>
-          <button className="btn btn-ghost" onClick={() => setState("idle")}>Vazgeç</button>
+          <span className="font-semibold">{t("Emin misin? Planların kalıcı olarak silinecek.", "Are you sure? Your plans will be permanently deleted.")}</span>
+          <button className="btn btn-primary" onClick={run}>{t("Evet, sil", "Yes, delete")}</button>
+          <button className="btn btn-ghost" onClick={() => setState("idle")}>{t("Vazgeç", "Cancel")}</button>
         </>
       )}
-      {state === "error" && <p role="alert" className="text-signal-ink">Silinemedi. Tekrar dene.</p>}
+      {state === "error" && <p role="alert" className="text-signal-ink">{t("Silinemedi. Tekrar dene.", "Couldn’t delete. Try again.")}</p>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import Link from "next/link";
-export const metadata = { title: "Ödeme iptal edildi" };
+export async function generateMetadata() { return { title: pick(await getLang())("Ödeme iptal edildi", "Payment cancelled") }; }
 export default async function Cancelled(props: PageProps<"/payment/cancelled">) {
   const { trip } = await props.searchParams;
   const t = pick(await getLang());

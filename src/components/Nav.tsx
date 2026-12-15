@@ -21,7 +21,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 md:hidden"><LangToggle /></div>
         <nav className="hidden md:flex items-center gap-1" aria-label={t("Ana menü", "Main menu")}>
           {items.slice(0, 1).concat(items.slice(2)).map((i) => (
-            <Link key={i.href} href={i.href}
+            <Link key={i.href} href={i.href} aria-current={path.startsWith(i.href) ? "page" : undefined}
               className={`px-3 py-2 rounded-lg font-semibold text-sm min-h-11 inline-flex items-center ${path.startsWith(i.href) ? "bg-tint text-pine" : "hover:bg-tint/60"}`}>
               {t(i.label[0], i.label[1])}
             </Link>
@@ -45,7 +45,7 @@ export function BottomNav() {
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={active ? "page" : undefined}
-                className={`relative flex flex-col items-center gap-1 py-2 min-h-14 text-xs font-semibold ${active ? "text-pine before:absolute before:top-0 before:inset-x-6 before:h-[3px] before:rounded-b before:bg-sun" : "text-muted"}`}>
+                className={`relative flex flex-col items-center gap-1 py-2 min-h-14 text-xs ${active ? "text-pine before:absolute before:top-0 before:inset-x-6 before:h-[3px] before:rounded-b before:bg-pine font-bold" : "text-muted font-medium"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
                 {t(i.label[0], i.label[1])}
               </Link>

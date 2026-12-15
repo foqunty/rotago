@@ -4,7 +4,7 @@ import Link from "next/link";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasFull } from "@/lib/packages";
-export const metadata = { title: "Ödeme sonucu" };
+export async function generateMetadata() { return { title: pick(await getLang())("Ödeme sonucu", "Payment result") }; }
 
 // Shows "paid" only if the server has a verified entitlement for this browser's trip.
 export default async function Success(props: PageProps<"/payment/success">) {

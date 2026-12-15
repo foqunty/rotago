@@ -167,7 +167,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           { v: "public", label: t("Toplu taşıma", "Public transport"), sub: t("Metro, tramvay, vapur, otobüs", "Metro, tram, ferry, bus") }, { v: "taxi", label: t("Taksi", "Taxi"), sub: t("Daha hızlı, daha pahalı", "Faster, more expensive") }]} />;
       case "visitor":
         return <Choice value={d.visitor} onChange={(v) => set("visitor", v)} options={[{ v: "local", label: t("Evet", "Yes") }, { v: "foreign", label: t("Hayır, yabancı ziyaretçiyim", "No, I’m a foreign visitor") }]} />;
-      case "student": return yesNo("student", t("Evet, öğrenciyim", "Yes, students"), t("Hayır", "No"));
+      case "student": return yesNo("student", t("Evet, öğrenciyim", "Yes"), t("Hayır", "No"));
       case "museumCard": return yesNo("museumCard", t("Evet, var", "Yes"), t("Hayır", "No"));
       case "interests":
         return (
@@ -202,7 +202,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 const full = (d.mustSee?.length ?? 0) >= 6 && !on;
                 return <button key={o.id} className="chip" aria-pressed={!!on} disabled={full}
                   onClick={() => set("mustSee", on ? d.mustSee!.filter((x) => x !== o.id) : [...(d.mustSee ?? []), o.id])}>
-                  {saved.includes(o.id) && <span aria-label={t("Kaydettiğin yer", "Saved place")}>★ </span>}{o.name}</button>;
+                  {saved.includes(o.id) && <><span aria-hidden>★ </span><span className="sr-only">{t("Kaydettiğin yer:", "Saved place:")} </span></>}{o.name}</button>;
               })}
             </div>
             <p className="text-sm text-muted mt-2">{t("En çok 6 yer. Boş bırakabilirsin.", "Up to 6 places. You can leave this empty.")}</p>
@@ -217,7 +217,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                   <dt className="text-sm text-muted sm:text-ink min-w-0">{x.title}</dt>
                   <dd className="text-base sm:text-sm font-semibold sm:text-right flex items-center justify-between gap-3 min-w-0">
                     <span className="min-w-0 break-words">{summary(x.field!, d, options, lang)}</span>
-                    <button className="shrink-0 min-h-11 px-3 rounded-lg underline text-moss text-sm cursor-pointer hover:bg-tint" onClick={() => go(i, true)}>{t("Değiştir", "Change")}</button>
+                    <button className="shrink-0 min-h-11 px-3 rounded-lg underline text-moss text-sm cursor-pointer hover:bg-tint" aria-label={`${t("Değiştir", "Change")}: ${x.title}`} onClick={() => go(i, true)}>{t("Değiştir", "Change")}</button>
                   </dd>
                 </div>
               ))}

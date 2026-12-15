@@ -28,7 +28,8 @@ body {
 }
 h1, h2, h3 { text-wrap: balance; }
 .tnum { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--color-pine); outline-offset: 2px; border-radius: 6px; }
+.bg-pine :focus-visible, .bg-\[\#142a1e\] :focus-visible { outline-color: var(--color-sun); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; cursor: pointer;
