@@ -38,7 +38,7 @@ body {
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .chip {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 .9rem; border-radius: 999px;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 999px;
   border: 1.5px solid var(--color-line); background: #fff; font-weight: 600; font-size: .9rem;
 }
 .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--color-forest); border-color: var(--color-forest); color: #fff; }

@@ -195,7 +195,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 const full = (d.mustSee?.length ?? 0) >= 6 && !on;
                 return <button key={o.id} className="chip" aria-pressed={!!on} disabled={full}
                   onClick={() => set("mustSee", on ? d.mustSee!.filter((x) => x !== o.id) : [...(d.mustSee ?? []), o.id])}>
-                  {saved.includes(o.id) ? "★ " : ""}{o.name}</button>;
+                  {saved.includes(o.id) && <span aria-label="Kaydettiğin yer">★ </span>}{o.name}</button>;
               })}
             </div>
             <p className="text-sm text-muted mt-2">En çok 6 yer. Boş bırakabilirsin.</p>

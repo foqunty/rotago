@@ -200,7 +200,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               </div>
             ))}
           </div>
-          {payErr && <p role="alert" className="mt-4 font-semibold text-coral">{payErr}</p>}
+          {payErr && <p role="alert" className="mt-4 font-semibold text-[#ff9a73]">{payErr}</p>}
           <p className="mt-4 text-xs text-paper/70">Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.</p>
         </section>
       )}
