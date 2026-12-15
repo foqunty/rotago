@@ -6,6 +6,7 @@ import { addDays, generatePlan } from "@/lib/engine";
 import { PACKAGES } from "@/lib/packages";
 import type { Answers } from "@/lib/types";
 import { Track } from "@/components/Track";
+import TripMap from "@/components/TripMap";
 import Image from "next/image";
 import { photo } from "@/lib/photos";
 import { ZONES } from "@/lib/types";
@@ -30,6 +31,7 @@ export default async function Home() {
   const date = nextSaturday();
   const plan = generatePlan(places, { ...sample, startDate: date }, getFares());
   const day = plan.days[0];
+  const pins = day.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: it.name, n: i + 1, color: "#1F3D2B", time: it.start }));
   const counts = {
     total: places.length,
     hours: places.filter((p) => p.hours).length,
@@ -39,53 +41,30 @@ export default async function Home() {
   return (
     <>
       <Track name="landing_viewed" />
-      <section className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 md:pt-16 md:pb-20 grid gap-10 md:grid-cols-[1fr_1.05fr] items-center">
-          <div>
-            <h1 className="font-display text-[3.2rem] leading-[0.95] md:text-[5.5rem] font-bold tracking-tight text-pine">
-              {t("İstanbul,", "Istanbul,")}<br />{t("saat saat.", "hour by hour.")}
+      <section className="relative border-b border-line">
+        <div className="h-[300px] md:h-[640px] bg-tint">
+          <TripMap hero pins={pins} />
+        </div>
+        <div className="mx-auto max-w-6xl px-5 pb-10 md:pb-0 md:absolute md:inset-x-0 md:top-12 md:pointer-events-none">
+          <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
+            <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
+              {t("18 soru.", "18 questions.")}<br />{t("Hazır bir İstanbul rotası.", "A ready Istanbul plan.")}
             </h1>
-            <p className="mt-6 text-lg max-w-xl text-ink/80">
-              {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. 18 soruya cevap ver, İstanbul rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Answer 18 questions and get your Istanbul itinerary with times and a budget.")}
+            <p className="mt-4 text-ink/80">
+              {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/onboarding" className="btn btn-accent px-7">{t("Rotanı oluştur", "Plan my trip")}</Link>
-              <Link href="/explore" className="btn btn-ghost px-7">{t("İstanbul’u keşfet", "Explore Istanbul")}</Link>
-            </div>
-            <form action="/explore" role="search" className="mt-6 flex items-center gap-2 max-w-md rounded-full bg-white border-2 border-field focus-within:border-pine p-1 pl-5">
+            <form action="/explore" role="search" className="mt-5 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine p-1 pl-5">
               <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
               <input id="hero-q" name="q" type="search" placeholder={t("Galata, müze, Kadıköy…", "Galata, museum, Kadıköy…")}
                 className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted h-11 !border-0 focus:outline-none" />
-              <button className="btn btn-accent !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
+              <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
-            <p className="mt-4 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
+            <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Rotanı oluştur", "Plan my trip")}</Link>
+            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz, tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
+            <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
+              {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
+            </p>
           </div>
-
-          {/* Signature: a dock departure board, filled by the real engine */}
-          <figure className="rounded-2xl bg-[#142a1e] text-sage p-4 md:p-6">
-            <figcaption className="flex items-baseline justify-between gap-3 pb-3">
-              <span className="font-display text-2xl font-semibold">{t("Bir cumartesi, iki öğrenci", "A Saturday, two students")}</span>
-              <span className="text-sm text-sage/70 tnum">{new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}</span>
-            </figcaption>
-            <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 text-xs text-sage/60 border-y border-sage/15 py-1.5">
-              <span>{t("Saat", "Time")}</span><span>{t("Durak ve ulaşım", "Stop and transport")}</span>
-            </div>
-            <ol>
-              {day.items.map((it, i) => (
-                <li key={i} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 py-2.5 border-b border-sage/10 last:border-0">
-                  <span className="board-time text-[1.7rem] leading-none pt-0.5">{it.start}</span>
-                  <span className="min-w-0">
-                    <span className="block font-semibold leading-tight">{it.name}</span>
-                    <span className="block text-sm text-sage/70 mt-0.5">
-                      {it.travel.minutes > 0 ? `${it.travel.mode === "walk" ? t("Yürüyerek", "Walk") : it.travel.mode === "public" ? t("Toplu taşıma", "Public transport") : t("Taksi", "Taxi")} ${it.travel.minutes} ${t("dk", "min")} · ` : ""}
-                      {it.cost.total == null ? t("Ücret bilinmiyor", "Price unknown") : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total} TL${it.cost.status === "tahmin" ? t(" (tahmin)", " (estimate)") : ""}`}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-3 text-xs text-sage/65">{t("Bu tablo uygulamanın kendi motoruyla, öğrenci indirimi açık bir örnek için hesaplandı.", "This board was computed by the app’s own engine for a sample with student discounts on.")}</p>
-          </figure>
         </div>
       </section>
 

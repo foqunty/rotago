@@ -1,11 +1,9 @@
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-        <rect width="28" height="28" rx="8" fill="#1F3D2B" />
-        <path d="M8 20 C 8 12, 20 16, 20 8" stroke="#EEF2EA" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeDasharray="0.1 4.2" />
-        <circle cx="8" cy="20" r="2.6" fill="#E8B33A" />
-        <circle cx="20" cy="8" r="2.6" fill="#EEF2EA" />
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+      <svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true">
+        <path d="M10 25s8-8.3 8-14.5A8 8 0 0 0 2 10.5C2 16.7 10 25 10 25Z" fill="#1F3D2B" />
+        <circle cx="10" cy="10.5" r="3" fill="#fff" />
       </svg>
       <span className="font-display text-xl font-bold tracking-tight text-pine">RotaGo</span>
     </span>
