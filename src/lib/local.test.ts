@@ -48,6 +48,11 @@ describe("planLocal", () => {
     const p = planLocal({ places, wants: ["karting"], who: "friends", budget: 3, minutes: 120, start: { lat: 37.06, lng: 37.38 } });
     expect(p.stops[0].travelMin).toBeGreaterThan(0);
   });
+  it("near me + 30 min: the first stop is shortened by the walk, not dropped", () => {
+    const p = planLocal({ places, wants: ["cafe"], who: "solo", budget: 2, minutes: 30, start: { lat: 37.064, lng: 37.381 } });
+    expect(p.stops).toHaveLength(1);
+    expect(p.stops[0].travelMin + p.stops[0].minutes).toBeLessThanOrEqual(30);
+  });
   it("walks short hops and rides long ones", () => {
     expect(travel(1).mode).toBe("walk");
     expect(travel(5).mode).toBe("ride");

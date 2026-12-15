@@ -15,6 +15,6 @@ export async function POST(req: Request) {
     return NextResponse.redirect(`${appUrl}/payment/${page}${q}${r.review ? "&r=review" : r.pending ? "&r=pending" : ""}`, 303);
   } catch (e) {
     console.error("callback", e);
-    return NextResponse.redirect(`${appUrl}/payment/failed`, 303);
+    return NextResponse.redirect(`${appUrl}/payment/failed?r=pending`, 303); // we can't tell if the card was charged
   }
 }

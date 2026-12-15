@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Answers, Plan } from "./types";
 import { supabaseStore, supabaseConfigured } from "./store-supabase";
+import { sumOnePerPackage } from "./packages";
 
 // Local fallback: single JSON file, for development without Supabase. Production requires Supabase (see bottom).
 const FILE = path.join(process.env.DATA_DIR ?? path.join(process.cwd(), ".data"), "db.json");
@@ -108,12 +109,15 @@ const fileStore = {
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")
       && ((o.status === "review" && Date.now() - Date.parse(o.createdAt) < 48 * 3600_000) || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
-  /** Orders still being opened (no iyzico token yet) for a trip and package in the last 2 minutes, oldest first: two tabs clicking Pay at once. A retired checkout has a token and never blocks a retry. */
+  /** Pending orders of a trip and package from the last 2 minutes that are being opened or are open (not retired), oldest first: two tabs clicking Pay at once. */
   recentPending: (tripId: string, packageId: string) => Object.values(load().orders)
-    .filter((o) => o.tripId === tripId && o.packageId === packageId && o.status === "pending" && !o.token && Date.now() - Date.parse(o.createdAt) < 120_000)
+    .filter((o) => o.tripId === tripId && o.packageId === packageId && o.status === "pending" && !(o.token && !o.paymentPageUrl) && Date.now() - Date.parse(o.createdAt) < 120_000)
     .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id)),
+  /** A checkout whose result iyzico hasn't confirmed yet (retired after a transient answer) in the last 30 minutes: the card may have been charged. */
+  uncertainOrder: (tripId: string) => Object.values(load().orders)
+    .find((o) => o.tripId === tripId && o.status === "pending" && !!o.token && !o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 30 * 60_000) ?? null,
   /** Sum of paid orders for a trip: what the plan's size is allowed to cost after payment. */
-  paidTotal: (tripId: string) => Object.values(load().orders).filter((o) => o.tripId === tripId && o.status === "paid").reduce((s, o) => s + o.amountTRY, 0),
+  paidTotal: (tripId: string) => sumOnePerPackage(Object.values(load().orders).filter((o) => o.tripId === tripId && o.status === "paid")),
   failOrder: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "review")) o.status = "failed"; }),
   deleteOwner: (ownerHash: string, sid: string | null) =>
     tx((db) => {

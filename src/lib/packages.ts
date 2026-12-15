@@ -34,3 +34,10 @@ export function chargeFor(id: PackageId, plannedDays: number, current: PackageId
 export const isPackageId = (x: unknown): x is PackageId => x === "tam" || x === "tam-takvim";
 export const hasFull = (p: PackageId | null) => p === "tam" || p === "tam-takvim";
 export const hasCalendar = (p: PackageId | null) => p === "tam-takvim";
+
+/** What paid orders entitle a plan to: the largest payment per package (a duplicate charge doesn't buy a bigger plan). */
+export function sumOnePerPackage(orders: { packageId: string; amountTRY: number }[]) {
+  const best = new Map<string, number>();
+  for (const o of orders) best.set(o.packageId, Math.max(best.get(o.packageId) ?? 0, o.amountTRY));
+  return [...best.values()].reduce((s, v) => s + v, 0);
+}

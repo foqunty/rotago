@@ -52,6 +52,7 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     const retired = { ...a, id: crypto.randomUUID(), token: `tok-${a.id}`, createdAt: new Date(now - 2000).toISOString() };
     await Promise.all([s.saveOrder(a), s.saveOrder(b), s.saveOrder(retired)]);
     expect((await s.recentPending(tripId, "tam-takvim")).map((o) => o.id)).toEqual([a.id, b.id]);
+    expect((await s.uncertainOrder(tripId))?.id).toBe(retired.id);
     await Promise.all([s.failOrder(a.id), s.failOrder(b.id), s.failOrder(retired.id)]);
   });
 

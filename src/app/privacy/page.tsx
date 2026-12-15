@@ -31,7 +31,7 @@ export default async function Privacy() {
       <h2 className="font-display text-2xl font-bold">Kimlerle paylaşıyoruz?</h2>
       <p>Ödeme için iyzico (test ortamı). Harita görüntüleri OpenStreetMap sunucularından yüklenir; bu sırada tarayıcın IP adresini onlara iletir. Anonim mesajlar, açıksa Web3Forms üzerinden proje e-postasına iletilir. Başka kimseyle paylaşmayız, satmayız.</p>
       <h2 className="font-display text-2xl font-bold">Ne kadar saklıyoruz?</h2>
-      <p>Planlar en fazla 90 gün tutulur, sonra otomatik silinir (tarayıcı çerezinin ömrü de 90 gündür). “Verimi sil” planlarını ve bu tarayıcının kullanım olaylarını hemen siler. Ödeme kayıtlarından yalnızca paket, tutar, tarih ve iyzico ödeme numarası kalır; plana ve sana bağlantısı kaldırılır.</p>
+      <p>Planlar en fazla 90 gün tutulur, sonra otomatik silinir (tarayıcı çerezi de son plan ya da ödemenden 90 gün sonra biter). “Verimi sil” planlarını ve bu tarayıcının kullanım olaylarını hemen siler. Ödeme kayıtlarından yalnızca paket, tutar, tarih ve iyzico ödeme numarası kalır; plana ve sana bağlantısı kaldırılır.</p>
       <h2 className="font-display text-2xl font-bold">Hakların</h2>
       <p>KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme hakkın var. Silme işlemini aşağıdaki düğmeyle hemen kendin yapabilirsin; diğer talepler için anonim mesaj kutusunu kullanabilirsin.</p>
       <section id="sil" className="rounded-2xl bg-white border border-line p-5 scroll-mt-24">

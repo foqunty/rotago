@@ -157,7 +157,7 @@ describe("Codex findings", () => {
     const plan = generatePlan(places, { ...base, days: 1, mustSee: ["m1", "k1"] }, fares);
     const placed = plan.days.flatMap((d) => d.items.map((i) => i.placeId));
     const missing = ["m1", "k1"].filter((id) => !placed.includes(id));
-    for (const id of missing) expect(plan.adjustments.some((x) => x.includes(id))).toBe(true);
+    for (const id of missing) expect(plan.days[0].warnings.some((x) => x.includes(id))).toBe(true); // day one: shown in the free preview too
   });
   it("an evening stop never starts before 19:00", () => {
     for (let d = 1; d <= 6; d++) {

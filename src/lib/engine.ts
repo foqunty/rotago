@@ -354,7 +354,7 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares, keepZones?: Z
   for (const id of a.mustSee) {
     if (placed.has(id) || excluded.has(id)) continue;
     const p = places.find((x) => x.id === id);
-    if (p) adjustments.push(tx(`${p.name} plana sığmadı (gün ya da saat yetmedi). Bir gün ekle ya da başka bir yeri değiştir.`, `${p.name} didn’t fit in the plan (not enough days or hours). Add a day or swap another stop.`));
+    if (p) r.days[0]?.warnings.push(tx(`${p.name} plana sığmadı (gün ya da saat yetmedi). Bir gün ekle ya da başka bir yeri değiştir.`, `${p.name} didn’t fit in the plan (not enough days or hours). Add a day or swap another stop.`));
   }
 
   let museumCardNote: string | null = null;

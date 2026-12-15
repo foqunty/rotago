@@ -3,7 +3,7 @@ import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { store } from "@/lib/store";
-import { getOwnerHash, safeEqual } from "@/lib/session";
+import { getOrCreateOwnerHash, safeEqual } from "@/lib/session";
 import { chargeFor, isPackageId, PACKAGES } from "@/lib/packages";
 import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const tripId = typeof body?.tripId === "string" ? body.tripId : "";
   if (!isPackageId(body?.packageId)) return NextResponse.json({ error: t("Paket geçersiz.", "Invalid package.") }, { status: 400 });
-  const owner = await getOwnerHash();
+  const owner = await getOrCreateOwnerHash(); // renews the cookie; a missing one gets a fresh id that matches no trip (404)
   const trip = await store.getTrip(tripId);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
   let open = await store.openOrder(tripId, body.packageId);
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
+  if (await store.uncertainOrder(tripId)) return NextResponse.json({ error: t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.") }, { status: 409 });
   // A link opened at another price (plan or tier changed since) is never reused.
   if (open && open.amountTRY !== amountTRY) { await store.failOrder(open.id); open = null; }
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });

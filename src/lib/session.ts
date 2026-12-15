@@ -21,12 +21,9 @@ export async function getOwnerHash(): Promise<string | null> {
 export async function getOrCreateOwnerHash(): Promise<string> {
   const jar = await cookies();
   let token = jar.get(COOKIE)?.value;
-  if (!token || !/^[a-f0-9]{64}$/.test(token)) {
-    token = crypto.randomBytes(32).toString("hex");
-    jar.set(COOKIE, token, {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 400, // browser maximum: a bought plan must stay reachable
-    });
-  }
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) token = crypto.randomBytes(32).toString("hex");
+  // Renewed on every plan or payment: 90 days from the latest one, matching how long plans are kept (privacy page).
+  jar.set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
   return hashOwner(token);
 }
 

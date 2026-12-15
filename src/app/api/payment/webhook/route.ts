@@ -23,7 +23,11 @@ export async function POST(req: Request) {
   // Every verified status goes through settle(): SUCCESS unlocks, FAILURE / fraud rejection closes a review.
   if (typeof body.token === "string") {
     // Even with a valid signature, re-check with iyzico; grant() is idempotent so a repeat event is harmless.
-    try { await settle(body.token); } catch (e) {
+    try {
+      const r = await settle(body.token);
+      // No final answer from iyzico yet: a non-2xx makes iyzico send the event again, so a charged card doesn't stay locked.
+      if (r.pending) return NextResponse.json({ error: "pending, retry" }, { status: 503 });
+    } catch (e) {
       console.error("webhook settle", e);
       return NextResponse.json({ error: "retry" }, { status: 500 }); // iyzico retries non-2xx
     }

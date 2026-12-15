@@ -82,7 +82,8 @@ function snapshot(city: Province, cats: string[]): PlacesResult | null {
 }
 
 export async function findPlaces(where: Where, cats: string[]): Promise<PlacesResult> {
-  if ("city" in where && !where.district) { const s = snapshot(where.city, cats); if (s) return s; }
+  // Snapshots hold activities only (stays come from the venues list / live), so a stay search always goes live.
+  if ("city" in where && !where.district && !cats.some((k) => category(k)?.group === "stay")) { const s = snapshot(where.city, cats); if (s) return s; }
   const query = buildQuery(where, cats);
   const hit = cache.get(query);
   if (hit && Date.now() - hit.at < TTL) return { places: await hit.data, provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };

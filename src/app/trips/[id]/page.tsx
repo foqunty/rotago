@@ -31,14 +31,15 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => setAb(abVariant()), []);
 
   useEffect(() => {
+    let live = true; // a late answer in the previous language must not overwrite the new one
     const load = () => fetch(`/api/trips/${id}`, { cache: "no-store" })
-      .then(async (r) => { if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else setTrip(await r.json()); })
-      .catch(() => setErr("error"));
+      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else setTrip(j); })
+      .catch(() => { if (live) setErr("error"); });
     load();
     // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
     window.addEventListener("pageshow", onShow);
-    return () => window.removeEventListener("pageshow", onShow);
+    return () => { live = false; window.removeEventListener("pageshow", onShow); };
   }, [id, lang]); // the API answers in the cookie language, so a language switch refetches the plan text
   const tripId = trip?.id, unlocked = trip?.unlocked;
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);

@@ -111,7 +111,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
 
         <fieldset className="min-w-0 lg:col-span-2">
           <legend className="font-semibold">{t("3. Ne yapmak istersin?", "3. What do you want to do?")}</legend>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => setGroup(g.key)}>{t(g.tr, g.en)}</button>)}</div>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => { if ((g.key === "stay") !== stayMode) setWants([]); setGroup(g.key); }}>{t(g.tr, g.en)}</button>)}</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.group === group).map((c) => <button key={c.key} className="chip" aria-pressed={wants.includes(c.key)} onClick={() => toggle(c.key)}>{t(c.tr, c.en)}</button>)}
           </div>

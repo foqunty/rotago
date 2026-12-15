@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { EventRow, Order, Store, Trip } from "./store";
+import { sumOnePerPackage } from "./packages";
 
 // Server-only client with the secret key. Tables have RLS on and no public policies, so this is the only way in.
 export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
@@ -89,13 +90,18 @@ export const supabaseStore: Store = {
     return o ?? null;
   },
   async recentPending(tripId, packageId) {
-    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("package_id", packageId).eq("status", "pending").is("token", null)
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("package_id", packageId).eq("status", "pending")
       .gte("created_at", ago(120_000)).order("created_at", { ascending: true }).order("id", { ascending: true })) as OrderRow[];
-    return rows.map(toOrder);
+    return rows.map(toOrder).filter((o) => !(o.token && !o.paymentPageUrl)); // retired checkouts don't count
+  },
+  async uncertainOrder(tripId) {
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("status", "pending")
+      .not("token", "is", null).is("payment_page_url", null).gte("created_at", ago(30 * 60_000)).limit(1)) as OrderRow[];
+    return rows[0] ? toOrder(rows[0]) : null;
   },
   async paidTotal(tripId) {
-    const rows = must(await db().from("payment_orders").select("amount_try").eq("trip_id", tripId).eq("status", "paid")) as { amount_try: number | string }[];
-    return rows.reduce((s, r) => s + Number(r.amount_try), 0);
+    const rows = must(await db().from("payment_orders").select("package_id, amount_try").eq("trip_id", tripId).eq("status", "paid")) as { package_id: string; amount_try: number | string }[];
+    return sumOnePerPackage(rows.map((r) => ({ packageId: r.package_id, amountTRY: Number(r.amount_try) })));
   },
   async failOrder(orderId) {
     must(await db().from("payment_orders").update({ status: "failed" }).eq("id", orderId).in("status", ["pending", "review"]));
