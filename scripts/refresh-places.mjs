@@ -40,19 +40,19 @@ for (const p of todo) {
   // One query per group, one statement per selector with its own cap, so cafés can't crowd out bowling alleys.
   let els = [];
   for (const g of [...new Set(cats.map((c) => c.group))]) {
-    const body = cats.filter((c) => c.group === g).flatMap((c) => c.osm).map((s) => `nwr${s}["name"](${bbox});out center tags ${PER_CATEGORY * 2};`).join("");
+    const body = cats.filter((c) => c.group === g).flatMap((c) => c.osm).map((s) => `nwr${s}["name"](${bbox});out center tags;`).join("");
     const part = await overpass(`[out:json][timeout:180];${body}`);
     if (!part) { els = null; break; }
     els.push(...part.filter((e) => { const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon; return lat != null && inside(lat, lng); }));
   }
   if (!els) { console.error(`${p}: atlandı, eski dosya duruyor`); continue; }
-  const seen = new Set(), rows = [];
+  const seen = new Set(), rows = [], perCat = new Map(); // the cap is applied after the border filter, per category
   for (const e of els) {
     const t = e.tags ?? {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon, cats = categorizeAll(t, keys);
     if (!t.name || lat == null || !cats.length) continue;
     const dup = `${t.name.toLocaleLowerCase("tr")}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
-    if (seen.has(dup)) continue;
-    seen.add(dup);
+    if (seen.has(dup) || (perCat.get(cats[0]) ?? 0) >= PER_CATEGORY) continue;
+    seen.add(dup); perCat.set(cats[0], (perCat.get(cats[0]) ?? 0) + 1);
     const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
     const web = t.website ?? t["contact:website"] ?? "";
     rows.push({

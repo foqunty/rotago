@@ -81,7 +81,7 @@ function snapshot(city: Province, cats: string[]): PlacesResult | null {
   try {
     const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
     const rows = f.places as (Place & { categories?: string[] })[];
-    const places = rows.flatMap(({ categories, ...p }) => { const c = (categories ?? [p.category]).find((k) => cats.includes(k)); return c ? [{ ...p, category: c }] : []; });
+    const places = rows.flatMap(({ categories, ...p }) => { const own = categories ?? [p.category], c = cats.find((k) => own.includes(k)); /* asked-for order, like live search */ return c ? [{ ...p, category: c }] : []; });
     return { places, provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
   } catch { return null; }
 }
