@@ -16,7 +16,7 @@
 | 10 | 5 | Müzekart var mı? | `museumCard` | Hayır | Geçerli yerlerde giriş 0 TL; yoksa Müzekart'ın bu rotada kazandırıp kazandırmadığı hesaplanır | `priceFor`, `generatePlan` |
 | 11 | 6 | İlgi alanları | `interests` | — | Her eşleşen ilgi alanı +3 puan → durak seçimi ve bölge sıralaması | `scorePlace` |
 | 12 | 7 | Yemek seviyesi | `foodLevel` | Fark etmez (3) | Öğle/akşam yemeği adaylarının fiyat seviyesi sınırı ve yemek tahmini | `findMeal`, `priceFor` |
-| 13 | 7 | Vejetaryen mi? | `vegetarian` | Hayır | Yalnız vejetaryen seçeneği doğrulanmış restoranlar | `findMeal` |
+| 13 | — | (Sorulmuyor) | `vegetarian` | Her zaman hayır | Formdan kaldırıldı; motor alanı hâlâ okuyor ama değer hep `false` | `findMeal` |
 | 14 | 7 | Akşam dışarıda mı? | `evening` | Hayır | Akşam yemeğinden sonra açık olduğu doğrulanmış bir eğlence/manzara/cadde durağı | `buildDay` |
 | 15 | 8 | Ne kadar yürürsün? | `walking` | Orta | Tek bacakta yürünecek en uzun mesafe (0,8 / 1,5 / 2,5 km) ve günlük sınır (4 / 8 / 14 km); sınır dolunca araç | `travel`, `WALK_*` |
 | 16 | 9 | Kaçta başlarsın? | `startTime` | 09:00 | Günün ilk saati; açılıştan önce varılırsa bekleme gösterilir | `buildDay`, `canVisit` |

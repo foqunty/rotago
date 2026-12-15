@@ -8,7 +8,7 @@ import Image from "next/image";
 import { norm, track } from "@/lib/client";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
-  free: boolean; studentPrice: boolean; priceLevel: number | null; vegetarian: boolean | null; photo: string | null;
+  free: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
 };
 
 function openNow(p: Lite): boolean | null {
@@ -28,7 +28,6 @@ const QUICK = [
   { id: "student", label: "Öğrenci fiyatı var", en: "Student price" },
   { id: "family", label: "Aile dostu", en: "Family friendly" },
   { id: "indoor", label: "Kapalı alan", en: "Indoors" },
-  { id: "veg", label: "Vejetaryen", en: "Vegetarian" },
 ] as const;
 
 export function ExploreClient({ places, initialQ = "", initialZone }: { places: Lite[]; initialQ?: string; initialZone?: Zone }) {
@@ -59,7 +58,6 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
       if (quick.includes("student") && !p.studentPrice) return false;
       if (quick.includes("family") && !p.familyFriendly) return false;
       if (quick.includes("indoor") && !p.indoor) return false;
-      if (quick.includes("veg") && p.vegetarian !== true) return false;
       return true;
     });
   }, [places, q, zone, cat, quick]);

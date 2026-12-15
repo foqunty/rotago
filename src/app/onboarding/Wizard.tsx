@@ -126,7 +126,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   async function submit() {
     setSending(true); setError("");
     // One person travels solo; the engine still needs a group.
-    const answers = { ...d, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
+    const answers = { ...d, vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
       const j = await r.json();
@@ -213,7 +213,6 @@ export function Wizard({ options }: { options: Opt[] }) {
           <Choice cols={3} label={t("Yemek bütçesi", "Food budget")} value={d.foodLevel} onChange={(v) => set("foodLevel", v)} options={[
             { v: 1, label: t("Uygun", "Cheap") }, { v: 2, label: t("Orta", "Mid-range") }, { v: 3, label: t("Fark etmez", "Any") }]} />
           <div className="mt-4 flex flex-wrap gap-2">
-            <Toggle on={!!d.vegetarian} onChange={(v) => set("vegetarian", v)}>{t("Vejetaryenim", "I’m vegetarian")}</Toggle>
             <Toggle on={!!d.evening} onChange={(v) => set("evening", v)}>{t("Akşam yemekten sonra da gezerim", "I stay out after dinner")}</Toggle>
           </div>
         </>);

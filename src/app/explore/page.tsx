@@ -23,7 +23,7 @@ export default async function Explore(props: PageProps<"/explore">) {
   const places = getPlaces().map((p) => ({
     id: p.id, name: p.name, category: p.category, zone: p.zone, district: p.district, interests: p.interests,
     free: p.price?.free === true, hours: p.hours, studentPrice: p.price?.studentTRY != null, priceLevel: p.priceLevel ?? null,
-    vegetarian: p.vegetarian ?? null, familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
+    familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
     photo: photo(p.id)?.src ?? null,
   }));
   return (
