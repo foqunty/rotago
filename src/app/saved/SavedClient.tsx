@@ -40,7 +40,7 @@ export function SavedClient({ places }: { places: P[] }) {
                 update(list.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)));
                 if (e.target.value) track("personal_note_added");
               }}
-              className="mt-1 w-full rounded-xl border border-line p-2 text-base" placeholder={t("Örn. gün batımında git", "e.g. go at sunset")} />
+              className="mt-1 w-full rounded-xl border border-line p-2 text-base" />
             <div className="mt-2 flex gap-2"><DirectionsLinks compact lat={p.lat} lng={p.lng} name={p.name} placeId={p.id} /></div>
           </li>
         );

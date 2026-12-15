@@ -72,7 +72,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
         ))}
       </div>
       <label htmlFor="days-free" className="mt-3 block text-sm text-muted">{t("Ya da kendin yaz", "Or type it")}</label>
-      <input id="days-free" value={text} placeholder={t("ör. 10 gün, 2 hafta", "e.g. 10 days, 2 weeks")} autoComplete="off" aria-invalid={bad} aria-describedby="days-hint"
+      <input id="days-free" value={text} autoComplete="off" aria-invalid={bad} aria-describedby="days-hint"
         onChange={(e) => { setText(e.target.value); const v = parseDuration(e.target.value); onChange(v && v >= 1 && v <= 14 ? v : e.target.value.trim() ? undefined : value); }}
         className="mt-1 h-12 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4" />
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
@@ -292,7 +292,7 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
   return (
     <div>
       <label htmlFor="start-date" className="block text-sm text-muted">{t("Gün / Ay / Yıl", "Day / Month / Year")}</label>
-      <input id="start-date" inputMode="numeric" autoComplete="off" placeholder={t("GG/AA/YYYY", "DD/MM/YYYY")} value={text}
+      <input id="start-date" inputMode="numeric" autoComplete="off" value={text}
         aria-invalid={!!error} aria-describedby="start-date-hint"
         onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= today() ? ok : undefined); }}
         className="mt-1 h-14 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4 text-lg tnum tracking-wide" />

@@ -57,8 +57,8 @@ export default async function Home() {
             </p>
             <form action="/explore" role="search" className="mt-5 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
               <label htmlFor="hero-q" className="sr-only">{t("Yer ya da semt ara", "Search a place or district")}</label>
-              <input id="hero-q" name="q" type="search" placeholder={t("Galata, müze, Kadıköy…", "Galata, museum, Kadıköy…")}
-                className="min-w-0 flex-1 bg-transparent text-ink placeholder:text-muted h-11 !border-0 focus:outline-none" />
+              <input id="hero-q" name="q" type="search"
+                className="min-w-0 flex-1 bg-transparent text-ink h-11 !border-0 focus:outline-none" />
               <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
             <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Rotanı oluştur", "Plan my trip")}</Link>

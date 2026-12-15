@@ -69,8 +69,8 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
 
   return (
     <div className="mt-6">
-      <label htmlFor="q" className="sr-only">{t("Ara", "Search")}</label>
-      <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Yer, semt ya da kategori ara", "Search a place, district or category")}
+      <label htmlFor="q" className="block mb-1 text-sm font-semibold">{t("Yer, semt ya da kategori ara", "Search a place, district or category")}</label>
+      <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)}
         className="w-full md:max-w-xl h-12 rounded-full border border-line bg-white px-5" />
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Semt", "District")}>
         <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Bütün semtler", "All districts")}</button>
