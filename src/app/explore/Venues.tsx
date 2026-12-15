@@ -1,51 +1,94 @@
 import Link from "next/link";
 import { getPlaces } from "@/lib/data";
-import { getVenues } from "@/lib/venues";
-import { ZONES } from "@/lib/types";
+import { getVenues, type Venue } from "@/lib/venues";
 import type { Lang } from "@/lib/lang";
-import { categoryLabel, pick, zoneLabel } from "@/lib/lang";
+import { categoryLabel, pick } from "@/lib/lang";
 
-const TYPE: Record<string, [string, string]> = {
-  hotel: ["Otel", "Hotel"], restaurant: ["Restoran", "Restaurant"], theatre: ["Tiyatro", "Theatre"], cinema: ["Sinema", "Cinema"],
-  arts_centre: ["Kültür merkezi", "Arts centre"], nightclub: ["Gece kulübü", "Nightclub"], bar: ["Bar", "Bar"],
-};
+const PER_PAGE = 30;
+// Same folding as norm() in lib/client.ts, which is client-only: "uskudar" finds Üsküdar.
+const norm = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+  .replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/î/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+type SP = Record<string, string | string[] | undefined>;
+const str = (v: SP[string]) => (typeof v === "string" ? v.slice(0, 80) : "");
 
-export function Venues({ lang, kind }: { lang: Lang; kind: "food" | "stay" }) {
+export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; sp: SP }) {
   const t = pick(lang);
-  const venues = getVenues().filter((v) => (kind === "stay" ? v.kind === "stay" : v.kind !== "stay"));
-  const ours = kind === "food" ? getPlaces().filter((p) => p.category === "food" || p.category === "cafe") : [];
+  const tab = kind === "stay" ? "konaklama" : "yeme";
+  const q = str(sp.q), district = str(sp.ilce), type = str(sp.tur), stars = str(sp.yildiz), alcohol = str(sp.alkol) === "1";
+  const all = getVenues().filter((v) => (kind === "stay" ? v.kind === "stay" : v.kind !== "stay"));
+  const districts = [...new Set(all.map((v) => v.district).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "tr"));
+  const types = [...new Set(all.map((v) => v.type))].sort((a, b) => a.localeCompare(b, "tr"));
+  const nq = norm(q.trim());
+  const list = all.filter((v) =>
+    (!district || v.district === district) && (!type || v.type === type) && (!alcohol || v.alcohol) &&
+    (!stars || (stars === "0" ? v.stars == null : v.stars === Number(stars))) &&
+    (!nq || norm(`${v.name} ${v.district ?? ""}`).includes(nq)));
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(Math.max(1, Number(str(sp.sayfa)) || 1), pages);
+  const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  // Our own reviewed restaurants (with hours and prices) lead the food list on the first page.
+  const ours = kind === "food" && page === 1 && !type && !alcohol && !stars
+    ? getPlaces().filter((p) => (p.category === "food" || p.category === "cafe") && (!nq || norm(p.name).includes(nq)) && (!district || p.district === district)) : [];
+  const href = (n: number) => `/explore?${new URLSearchParams({ ...Object.fromEntries(Object.entries({ tab, q, ilce: district, tur: type, yildiz: stars, alkol: alcohol ? "1" : "" }).filter(([, v]) => v)), sayfa: String(n) })}`;
+  const field = "h-11 rounded-xl border-2 border-field bg-white px-3";
+
   return (
-    <div className="mt-6 space-y-8">
-      {ZONES.map((z) => {
-        const vs = venues.filter((v) => v.zone === z);
-        const ps = ours.filter((p) => p.zone === z);
-        if (!vs.length && !ps.length) return null;
-        return (
-          <section key={z}>
-            <h2 className="font-display text-2xl font-bold text-pine">{zoneLabel(lang, z)}</h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {ps.map((p) => (
-                <li key={p.id}><Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-pine">
-                  <p className="text-xs font-semibold text-muted">{categoryLabel(lang, p.category)}, {p.district}</p>
-                  <p className="font-display text-xl font-bold mt-1 leading-tight">{p.name}</p>
-                </Link></li>
-              ))}
-              {vs.map((v) => (
-                <li key={v.id} className="rounded-2xl bg-white border border-line p-5">
-                  <p className="text-xs font-semibold text-muted">{t(...(TYPE[v.type] ?? [v.type, v.type]))}, {v.district}{v.stars ? `, ${"★".repeat(v.stars)}` : ""}</p>
-                  <p className="font-display text-xl font-bold mt-1 leading-tight">{v.name}</p>
-                  <p className="mt-3 flex flex-wrap gap-3 text-sm">
-                    {v.website && <a className="underline" href={v.website} target="_blank" rel="noopener noreferrer">{t("Web sitesi", "Website")}</a>}
-                    <a className="underline" href={`https://www.openstreetmap.org/${v.osm}`} target="_blank" rel="noopener noreferrer">{t("Haritada", "On the map")}</a>
-                    {kind === "stay" && <span className="tag tag-unk">{t("Fiyat: bilinmiyor", "Price: unknown")}</span>}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-      <p className="text-xs text-muted">{t("Konum ve web sitesi verisi", "Location and website data")} © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> {t("katkıcıları (ODbL)", "contributors (ODbL)")}.</p>
+    <div className="mt-6">
+      <form method="get" action="/explore" className="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="tab" value={tab} />
+        <label className="grid gap-1 text-sm font-semibold">{t("Ara", "Search")}
+          <input name="q" defaultValue={q} type="search" className={`${field} w-56`} /></label>
+        <label className="grid gap-1 text-sm font-semibold">{t("İlçe", "District")}
+          <select name="ilce" defaultValue={district} className={field}><option value="">{t("Hepsi", "All")}</option>{districts.map((d) => <option key={d}>{d}</option>)}</select></label>
+        <label className="grid gap-1 text-sm font-semibold">{t("Tür", "Type")}
+          <select name="tur" defaultValue={type} className={field}><option value="">{t("Hepsi", "All")}</option>{types.map((d) => <option key={d}>{d}</option>)}</select></label>
+        {kind === "stay" && <label className="grid gap-1 text-sm font-semibold">{t("Yıldız", "Stars")}
+          <select name="yildiz" defaultValue={stars} className={field}><option value="">{t("Hepsi", "All")}</option>
+            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}<option value="0">{t("Yıldızsız", "No stars")}</option></select></label>}
+        {kind === "food" && <label className="flex h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" name="alkol" value="1" defaultChecked={alcohol} className="size-5 accent-[#1F3D2B]" />{t("Alkollü", "Serves alcohol")}</label>}
+        <button className="btn btn-primary">{t("Filtrele", "Filter")}</button>
+        {(q || district || type || stars || alcohol) && <Link href={`/explore?tab=${tab}`} className="min-h-11 px-2 flex items-center underline text-sm">{t("Temizle", "Clear")}</Link>}
+      </form>
+
+      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length + ours.length} yer`, `${list.length + ours.length} places`)}</p>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ours.map((p) => (
+          <li key={p.id}><Link href={`/places/${p.id}`} className="block h-full rounded-2xl bg-white border border-line p-5 hover:border-pine">
+            <p className="text-xs font-semibold text-muted">{categoryLabel(lang, p.category)}, {p.district}</p>
+            <p className="font-display text-xl font-bold mt-1 leading-tight">{p.name}</p>
+          </Link></li>
+        ))}
+        {shown.map((v) => <Card key={v.id} v={v} lang={lang} />)}
+      </ul>
+      {pages > 1 && (
+        <nav aria-label={t("Sayfalar", "Pages")} className="mt-6 flex items-center gap-3 text-sm">
+          {page > 1 && <Link className="btn btn-ghost" href={href(page - 1)}>{t("Önceki", "Previous")}</Link>}
+          <span className="tnum">{page} / {pages}</span>
+          {page < pages && <Link className="btn btn-ghost" href={href(page + 1)}>{t("Sonraki", "Next")}</Link>}
+        </nav>
+      )}
+      <p className="mt-8 text-xs text-muted">
+        {t("Konum ve web sitesi", "Location and website")} © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> {t("katkıcıları (ODbL)", "contributors (ODbL)")}.{" "}
+        {t("Resmî ad, tür ve yıldız", "Official name, type and stars")}: <a className="underline" href="https://www.ktb.gov.tr/genel/searchhotelgenel.aspx?lang=tr" target="_blank" rel="noopener noreferrer">{t("Kültür ve Turizm Bakanlığı belgeli tesisler", "Ministry of Culture and Tourism licensed facilities")}</a>.
+      </p>
     </div>
+  );
+}
+
+function Card({ v, lang }: { v: Venue; lang: Lang }) {
+  const t = pick(lang);
+  const map = v.osm ? `https://www.openstreetmap.org/${v.osm}` : `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${v.name} ${v.district ?? ""} İstanbul`)}`;
+  return (
+    <li className="rounded-2xl bg-white border border-line p-5">
+      <p className="text-xs font-semibold text-muted">{[v.type, v.district, v.stars ? "★".repeat(v.stars) : null].filter(Boolean).join(", ")}</p>
+      <p className="font-display text-xl font-bold mt-1 leading-tight">{v.name}</p>
+      <p className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        {v.website && <a className="underline" href={v.website} target="_blank" rel="noopener noreferrer">{v.kind === "stay" ? t("Fiyat: otelin sitesinde", "Price: on the hotel’s site") : t("Web sitesi", "Website")}</a>}
+        {v.kind === "stay" && !v.website && <span className="tag tag-unk">{t("Fiyat: bilinmiyor", "Price: unknown")}</span>}
+        <a className="underline" href={map} target="_blank" rel="noopener noreferrer">{t("Haritada", "On the map")}</a>
+        {v.ktb && <span className="tag tag-ok">{t("Bakanlık belgeli", "Ministry licensed")}</span>}
+        {v.alcohol && <span className="tag tag-est">{t("Alkollü", "Alcohol")}</span>}
+      </p>
+    </li>
   );
 }
