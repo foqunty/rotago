@@ -122,3 +122,14 @@ describe("engine", () => {
     expect(u.base.recommended).toBe(true);
   });
 });
+
+describe("language", () => {
+  it("English plan has the same stops and times, only the texts change", () => {
+    const tr = generatePlan(places, base, fares);
+    const en = generatePlan(places, base, fares, "en");
+    const shape = (p: typeof tr) => JSON.stringify([p.days.map((d) => d.items.map((i) => [i.placeId, i.start, i.cost.total])), p.totals]);
+    expect(shape(en)).toBe(shape(tr));
+    expect(en.days[0].items[0].reason).not.toBe(tr.days[0].items[0].reason);
+    expect(generatePlan(places, base, fares).days[0].items[0].reason).toBe(tr.days[0].items[0].reason); // language doesn't leak
+  });
+});

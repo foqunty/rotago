@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/lang-server";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasCalendar } from "@/lib/packages";
@@ -11,8 +12,10 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
   const trip = store.getTrip(id);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response("Bulunamadı", { status: 404 });
   if (!hasCalendar(trip.packageId)) return new Response("Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
+  const en = (await getLang()) === "en";
+  const plan = en && trip.planEn ? trip.planEn : trip.plan;
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const events = trip.plan.days.flatMap((d) => d.items.map((it, i) => [
+  const events = plan.days.flatMap((d) => d.items.map((it, i) => [
     "BEGIN:VEVENT",
     `UID:${trip.id}-${d.index}-${i}@rotago`,
     `DTSTAMP:${now}`,
@@ -20,7 +23,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
     `DTEND;TZID=Europe/Istanbul:${stamp(d.date, it.end)}`,
     `SUMMARY:${esc(it.name)}`,
     `GEO:${it.lat};${it.lng}`,
-    `DESCRIPTION:${esc(`Yol tarifi: https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`)}`,
+    `DESCRIPTION:${esc(`${en ? "Directions" : "Yol tarifi"}: https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`)}`,
     "END:VEVENT",
   ].join("\r\n")));
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RotaGo//TR", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");

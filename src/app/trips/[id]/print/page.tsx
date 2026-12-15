@@ -3,34 +3,38 @@ import Link from "next/link";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasFull } from "@/lib/packages";
-import { STATUS_LABEL } from "@/lib/engine";
-import { ZONE_LABEL } from "@/lib/types";
+import { getLang } from "@/lib/lang-server";
+import { locale, pick, zoneLabel } from "@/lib/lang";
 import { PrintButton } from "@/components/PrintButton";
 
-export const metadata = { title: "Rotanı yazdır", robots: { index: false } };
+export async function generateMetadata() { return { title: pick(await getLang())("Rotanı yazdır", "Print your trip"), robots: { index: false } }; }
 
 export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   const { id } = await props.params;
   const owner = await getOwnerHash();
   const trip = store.getTrip(id);
+  const lang = await getLang();
+  const t = pick(lang);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) notFound();
   if (!hasFull(trip.packageId)) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-16 text-center">
-        <h1 className="font-display text-3xl font-bold text-pine">Yazdırma tam planla açılır</h1>
-        <Link className="btn btn-primary mt-6" href={`/trips/${id}#paywall`}>Planına dön</Link>
+        <h1 className="font-display text-3xl font-bold text-pine">{t("Yazdırma tam planla açılır", "Printing is part of the full plan")}</h1>
+        <Link className="btn btn-primary mt-6" href={`/trips/${id}#paywall`}>{t("Planına dön", "Back to your plan")}</Link>
       </div>
     );
   }
-  const { plan, answers } = trip;
+  const { answers } = trip;
+  const plan = lang === "en" && trip.planEn ? trip.planEn : trip.plan;
+  const status = { dogrulandi: t("doğrulandı", "verified"), tahmin: t("tahmin", "estimate"), bilinmiyor: t("bilinmiyor", "unknown") };
   return (
     <div className="mx-auto max-w-3xl px-6 py-8 bg-white">
-      <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}`} className="underline">Planına dön</Link><PrintButton /></div>
-      <h1 className="font-display text-3xl font-bold text-pine">RotaGo · İstanbul rotası</h1>
-      <p className="text-sm mt-1">{answers.days} gün, {answers.people} kişi · başlangıç {plan.base.label} · oluşturma {trip.createdAt.slice(0, 10)}</p>
+      <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}`} className="underline">{t("Planına dön", "Back to your plan")}</Link><PrintButton /></div>
+      <h1 className="font-display text-3xl font-bold text-pine">{t("RotaGo · İstanbul rotası", "RotaGo · Istanbul trip")}</h1>
+      <p className="text-sm mt-1">{t(`${answers.days} gün, ${answers.people} kişi · başlangıç ${plan.base.label} · oluşturma ${trip.createdAt.slice(0, 10)}`, `${answers.days} day${answers.days === 1 ? "" : "s"}, ${answers.people} ${answers.people === 1 ? "person" : "people"} · start ${plan.base.label} · created ${trip.createdAt.slice(0, 10)}`)}</p>
       {plan.days.map((d) => (
         <section key={d.index} className="mt-8 break-inside-avoid-page">
-          <h2 className="font-display text-xl font-bold border-b-2 border-pine pb-1">{d.index + 1}. gün · {new Date(d.date + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} · {ZONE_LABEL[d.zone]}</h2>
+          <h2 className="font-display text-xl font-bold border-b-2 border-pine pb-1">{t(`${d.index + 1}. gün`, `Day ${d.index + 1}`)} · {new Date(d.date + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" })} · {zoneLabel(lang, d.zone)}</h2>
           <table className="w-full text-sm mt-2 tnum">
             <tbody>
               {d.items.map((it, i) => (
@@ -38,10 +42,10 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
                   <td className="py-2 pr-3 whitespace-nowrap font-semibold">{it.start}–{it.end}</td>
                   <td className="py-2 pr-3">
                     <a href={`https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`} className="font-semibold underline">{it.name}</a>
-                    {it.travel.minutes > 0 && <span className="block text-xs text-muted">Öncesinde: {it.travel.mode === "walk" ? "yürüme" : it.travel.mode === "public" ? "toplu taşıma" : "taksi"} ~{it.travel.minutes} dk (tahmin)</span>}
+                    {it.travel.minutes > 0 && <span className="block text-xs text-muted">{t("Öncesinde:", "Before:")} {it.travel.mode === "walk" ? t("yürüme", "walk") : it.travel.mode === "public" ? t("toplu taşıma", "public transport") : t("taksi", "taxi")} ~{it.travel.minutes} {t("dk (tahmin)", "min (estimate)")}</span>}
                     {it.flags.map((f) => <span key={f} className="block text-xs">{f}</span>)}
                   </td>
-                  <td className="py-2 text-right whitespace-nowrap">{it.cost.total == null ? "bilinmiyor" : `${it.cost.total} TL`}<span className="block text-xs text-muted">{STATUS_LABEL[it.cost.status]}</span></td>
+                  <td className="py-2 text-right whitespace-nowrap">{it.cost.total == null ? status.bilinmiyor : `${it.cost.total} TL`}<span className="block text-xs text-muted">{status[it.cost.status]}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -50,10 +54,10 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
         </section>
       ))}
       <section className="mt-8 text-sm break-inside-avoid">
-        <h2 className="font-display text-xl font-bold">Bütçe</h2>
-        <p>Bütçe {plan.totals.budgetTRY} TL · doğrulanmış girişler {plan.totals.verifiedTRY} TL · yemek tahmini {plan.totals.estimatedTRY} TL · ulaşım tahmini {plan.totals.transportTRY} TL · tasarruf {plan.totals.savingsTRY} TL</p>
+        <h2 className="font-display text-xl font-bold">{t("Bütçe", "Budget")}</h2>
+        <p>{t(`Bütçe ${plan.totals.budgetTRY} TL · doğrulanmış girişler ${plan.totals.verifiedTRY} TL · yemek tahmini ${plan.totals.estimatedTRY} TL · ulaşım tahmini ${plan.totals.transportTRY} TL · tasarruf ${plan.totals.savingsTRY} TL`, `Budget ${plan.totals.budgetTRY} TL · verified tickets ${plan.totals.verifiedTRY} TL · food estimate ${plan.totals.estimatedTRY} TL · transport estimate ${plan.totals.transportTRY} TL · saved ${plan.totals.savingsTRY} TL`)}</p>
         {plan.adjustments.map((a) => <p key={a}>{a}</p>)}
-        <p className="mt-3 text-xs text-muted">Saat ve ücretler resmî kaynaklardan kontrol tarihiyle alınmıştır; gitmeden önce yerin sayfasından güncelliğini kontrol et. Yol süreleri kuş uçuşu mesafeye dayalı tahmindir.</p>
+        <p className="mt-3 text-xs text-muted">{t("Saat ve ücretler resmî kaynaklardan kontrol tarihiyle alınmıştır; gitmeden önce yerin sayfasından güncelliğini kontrol et. Yol süreleri kuş uçuşu mesafeye dayalı tahmindir.", "Hours and prices come from official sources with a check date; confirm on the place’s own page before you go. Travel times are estimates based on straight-line distance.")}</p>
       </section>
     </div>
   );

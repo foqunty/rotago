@@ -11,6 +11,8 @@ export interface Trip {
   ownerHash: string;
   answers: Answers;
   plan: Plan;
+  /** Same plan with English texts; missing on trips created before the language option. */
+  planEn?: Plan;
   createdAt: string;
   packageId: PackageId | null;
   consent?: { at: string; version: string };

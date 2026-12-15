@@ -1,3 +1,4 @@
+import { getLang } from "@/lib/lang-server";
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
@@ -9,5 +10,5 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const trip = store.getTrip(id);
   // Same answer for "missing" and "not yours", so ids can't be probed.
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: "Bulunamadı." }, { status: 404 });
-  return NextResponse.json(tripView(trip), { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json(tripView(trip, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
 }
