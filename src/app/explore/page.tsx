@@ -6,6 +6,7 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { ZONES, type Zone } from "@/lib/types";
 import { photo } from "@/lib/photos";
+import { priceVerified } from "@/lib/engine";
 import Link from "next/link";
 import { Transport } from "./Transport";
 import { Venues } from "./Venues";
@@ -23,7 +24,7 @@ export default async function Explore(props: PageProps<"/explore">) {
   const zone = ZONES.find((z) => z === sp.zone) as Zone | undefined;
   const places = getPlaces().map((p) => ({
     id: p.id, name: p.name, category: p.category, zone: p.zone, district: p.district, interests: p.interests,
-    free: p.price?.free === true, hours: p.hours, studentPrice: p.price?.studentTRY != null, priceLevel: p.priceLevel ?? null,
+    free: p.price?.free === true, freeVerified: !!p.price?.free && priceVerified(p.price), hours: p.hours, studentPrice: p.price?.studentTRY != null, priceLevel: p.priceLevel ?? null,
     familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
     photo: photo(p.id)?.src ?? null,
   }));

@@ -11,7 +11,7 @@ import type { ProvinceHit } from "@/lib/province-search";
 import { placeText } from "@/lib/place-en";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
-  free: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
+  free: boolean; freeVerified: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
 };
 
 function openNow(p: Lite): boolean | null {
@@ -24,7 +24,8 @@ function openNow(p: Lite): boolean | null {
   if (w === null) return false;
   const m = now.getHours() * 60 + now.getMinutes();
   const [o, c] = w.map((s) => { const [h, mm] = s.split(":").map(Number); return h * 60 + mm; });
-  return m >= o && m < c;
+  const last = c - (p.hours.lastEntryMinutesBeforeClose ?? 0); // "open" = you can still get in
+  return c <= o ? m >= o || m < last : m >= o && m < last; // a window past midnight (18:00-02:00) wraps
 }
 
 const QUICK = [
@@ -53,7 +54,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
 
   // "Open now" must follow the clock while the page stays open.
   const [tick, setTick] = useState(0);
-  useEffect(() => { if (!quick.includes("open")) return; const h = setInterval(() => setTick((n) => n + 1), 60_000); return () => clearInterval(h); }, [quick]);
+  useEffect(() => { const h = setInterval(() => setTick((n) => n + 1), 60_000); return () => clearInterval(h); }, []); // Open/Closed badges show without the filter too
   const cats = useMemo(() => [...new Set(places.map((p) => p.category))], [places]);
   const list = useMemo(() => {
     const nq = norm(q.trim());
@@ -70,7 +71,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
     });
   }, [places, q, zone, cat, quick, tick]); // eslint-disable-line react-hooks/exhaustive-deps -- tick only re-runs the clock check
 
-  const showElsewhere = q === initialQ && zone === "all" && cat === "all" && quick.length === 0; // same rule for the note and the section
+  const showElsewhere = q.trim() === initialQ.trim() && zone === "all" && cat === "all" && quick.length === 0; // same rule for the note and the section
   const toggle = (id: string) => setQuick((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const clear = () => { setQ(""); setZone("all"); setCat("all"); setQuick([]); };
 
@@ -95,7 +96,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
       {list.length === 0 && showElsewhere && elsewhere.length > 0 ? null /* the counter above already says the results are in other provinces */ : list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">{showElsewhere && elsewhere.length ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
-          {!(showElsewhere && elsewhere.length) && <><p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
+          {!(showElsewhere && elsewhere.length) && <><p className="text-sm text-muted mt-1">{quick.includes("open") ? t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.") : t("Filtreleri temizleyip tekrar dene.", "Clear the filters and try again.")}</p>
           <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button></>}
         </div>
       ) : (
@@ -115,7 +116,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
                   <p className="font-display text-xl font-bold mt-2 leading-tight">{p.name}</p>
                   {(() => { const d = placeText(lang, p.id, "description", p.description); return <p lang={d.lang} className="text-sm text-ink/75 mt-2 line-clamp-2">{d.text}</p>; })()}
                   <p className="mt-3 flex flex-wrap gap-1.5">
-                    {p.free && <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span>}
+                    {p.free && (p.freeVerified ? <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span> : <span className="tag tag-est">{t("Ücretsiz (doğrulanmadı)", "Free (unconfirmed)")}</span>)}
                     {p.studentPrice && <span className="tag tag-ok">{t("Öğrenci fiyatı", "Student price")}</span>}
                     {p.priceLevel && <span className="tag tag-est" aria-label={t(`Fiyat seviyesi ${p.priceLevel} / 4`, `Price level ${p.priceLevel} of 4`)}>{"₺".repeat(p.priceLevel)}</span>}
                     {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
