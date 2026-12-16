@@ -27,9 +27,9 @@ Supporting claims, also true today: hours and prices come from official sources 
 
 ## Operating Context
 
-- Used on phones, in the street, sometimes offline (saved plans open offline).
+- Used on phones, in the street, sometimes offline (a plan opened once, and the Rotalarım list, open offline on the same device).
 - Turkish first, English second (TR/EN switch; English starts as a foreign visitor, so foreign € prices apply).
-- Plans are shared by link, printed/saved as PDF, added to calendars, and opened in Google Maps for directions.
+- Plans are shared by link, printed/saved as PDF, added to calendars, and opened in Google Maps for directions; a single day can be sent on WhatsApp with its stops, times and route links.
 - Built for the NEXA Fellowship (Week 7–8): judged on a live demo, real users, an analytics funnel and a paywall experiment (T10).
 
 ## Capabilities and Constraints
