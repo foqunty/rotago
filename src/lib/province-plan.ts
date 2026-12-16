@@ -201,7 +201,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       if (!m) { warnings.push(tx(`${what} için yakında başka kayıtlı restoran bulunamadı; yeri sen seç.`, `No other listed restaurant nearby for ${meal}; pick a place yourself.`)); return; }
       const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && (w.parts ?? [w]).find((x) => Math.max(arrive, x.open) + 75 <= x.close), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
       if ((w && !part) || start + 75 > DAY_END) return; // no window it fits in
-      const it = item("meal", m, start, 75, tr, tr.km < 1 ? tx(`${what}: rotana yakın.`, `${what}: close to your route.`) : tx(`${what}: rotana en yakın kayıtlı yer (${tr.km.toLocaleString("tr-TR")} km).`, `${what}: the nearest listed place on your route (${tr.km} km).`), zone);
+      const it = item("meal", m, start, 75, tr, tr.km < 1 ? tx(`${what}: rotana yakın.`, `${what}: close to your route.`) : tx(`${what}: rotana yakın kayıtlı bir yer (${tr.km.toLocaleString("tr-TR")} km).`, `${what}: a listed place near your route (${tr.km} km).`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
       items.push(it); mealsToday.add(m.id);
       if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; back = pos; pos = m; } else go(tr, m, start + 75);
@@ -225,7 +225,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const spare = () => acts.filter((p) => km(base, p) <= FAR_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2);
     for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3 && spare())) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
-      if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
+      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
       const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
       if (!hit) { idle++; continue; }

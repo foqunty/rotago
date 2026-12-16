@@ -6,7 +6,7 @@ import { plannedDays } from "./view";
 
 /** Purchases still inside the 14-day refund window (each order on its own: an upgrade doesn't restart the first one). */
 export const refundable = async (tripId: string) => {
-  const [orders, asked] = await Promise.all([store.paidOrders(tripId), store.refundRequests()]);
+  const [orders, asked] = await Promise.all([store.paidOrders(tripId), store.refundRequests().catch(() => [])]); // an analytics read failing must not hide the plan
   const sids = new Set(asked.map((e) => e.sid)); // already asked: the page says so after a reload instead of offering the button again
   return orders.filter((o) => o.paidAt && Date.now() - Date.parse(o.paidAt) < REFUND_DAYS * 86_400_000)
     .map((o) => ({ id: o.id, packageId: o.packageId, amountTRY: o.amountTRY, paidAt: o.paidAt!, requested: sids.has(`order:${o.id}`) }));
