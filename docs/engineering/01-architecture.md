@@ -36,7 +36,7 @@ flowchart LR
 
 Notlar:
 - Tarayıcı Supabase'e doğrudan bağlanmaz. Tablolar RLS açık, policy yok.
-- Web3Forms yalnız `NEXT_PUBLIC_WEB3FORMS_KEY` doluysa kullanılır (şu an boş).
+- "Bize yaz" mesajları sunucudan Resend ile `FEEDBACK_TO` adresine iletilir (`src/lib/mail.ts`); adres sitede görünmez.
 - Yol tarifi uygulama içinde hesaplanmaz; Google/Apple Haritalar bağlantısı açılır.
 
 ## 2. İstek yaşam döngüsü (örnek: plan oluşturma)

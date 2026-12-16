@@ -14,7 +14,8 @@ Kaynak: `.env.example` (okundu) ve `process.env` kullanımlarının kodda taranm
 | `APP_URL` | Herkese açık adres; iyzico callback bu adrese döner | Production'da evet. Yoksa istek adresi kullanılır | Yalnız sunucu | Kendi alan adımız | Callback yönlendirmeleri; production'da `https://` değilse ödeme açılmaz |
 | `APP_SECRET` | Çerez sahipliği HMAC'i, `/stats` çerezi. En az 32 karakter | **Evet** (yoksa sahiplik hata verir) | Yalnız sunucu | Biz üretiriz (32+ bayt hex) | Gezi oluşturma, tüm sahiplik kontrolleri, `/stats` |
 | `ADMIN_KEY` | `/stats` yönetici girişi | Hayır; yoksa `/stats` hiç açılmaz | Yalnız sunucu | Biz üretiriz | `/stats` |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | Anonim mesaj kutusu (Web3Forms) | Hayır | **İstemci** (herkese açık, tasarım gereği) | Web3Forms | `Feedback.tsx`. Boşsa mesaj e-postaya gitmez |
+| `RESEND_API_KEY` | "Bize yaz" mesajlarını e-postayla iletir (Resend) | Hayır | Yalnız sunucu | Resend | `src/lib/mail.ts`, `/api/feedback` |
+| `FEEDBACK_TO` | "Bize yaz" mesajlarının gideceği adres; sitede görünmez | Hayır | Yalnız sunucu | Ekip | `src/lib/mail.ts` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje adresi | Production'da evet | Kodda yalnız sunucuda kullanılıyor; adı gereği derlemeye gömülebilir | Supabase | Depo seçimi, tüm veri |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Tarayıcı anahtarı | **Hayır. Kodda hiçbir yerde kullanılmıyor** | İstemci (kullanılmıyor) | Supabase | Yok. `.env.example` "hesap eklenince" diyor |
 | `SUPABASE_SECRET_KEY` | Sunucunun Supabase erişimi (service role) | Production'da evet | **Yalnız sunucu. `NEXT_PUBLIC_` ile başlatma** | Supabase | Tüm okuma/yazma, RPC |
@@ -36,7 +37,7 @@ Depo seçimi: `NEXT_PUBLIC_SUPABASE_URL` **ve** `SUPABASE_SECRET_KEY` ikisi de d
 ## Derleme zamanı ve çalışma zamanı
 
 - `NEXT_PUBLIC_*` değişkenleri Next.js'te derleme sırasında koda gömülür. Vercel'de build'den **önce** tanımlanmalı. Değişince yeniden build gerekir.
-- Dockerfile build argümanı almıyor ve `.dockerignore` `.env*` dosyalarını dışlıyor. Bu yüzden `NEXT_PUBLIC_WEB3FORMS_KEY` imaja gömülmez. Çalışma zamanında `--env-file` ile verilen sunucu değişkenleri (`APP_SECRET`, `SUPABASE_SECRET_KEY`, iyzico) kullanılır. `NEXT_PUBLIC_SUPABASE_URL`'in yalnız çalışma zamanında yeterli olup olmadığı **denenmedi**.
+- Dockerfile build argümanı almıyor ve `.dockerignore` `.env*` dosyalarını dışlıyor. Bu yüzden imaja hiçbir anahtar gömülmez (eskiden Web3Forms için gereken `NEXT_PUBLIC_` anahtarı artık kullanılmıyor). Çalışma zamanında `--env-file` ile verilen sunucu değişkenleri (`APP_SECRET`, `SUPABASE_SECRET_KEY`, iyzico) kullanılır. `NEXT_PUBLIC_SUPABASE_URL`'in yalnız çalışma zamanında yeterli olup olmadığı **denenmedi**.
 - Docker'da Supabase değişkenleri yoksa `/api/health` 503 verir. Bu bilerek böyle (production dosya deposunu reddeder). Docker daemon bu Mac'te çalışmadığı için `docker build` ve `docker run` doğrulanmadı.
 - Yerel prod build'de (`next start`) depo `supabase`, `db:true` ile doğrulandı (ana mühendis).
 

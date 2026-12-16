@@ -54,7 +54,7 @@ VERIFIED WORKING · IMPLEMENTED BUT UNVERIFIED · PARTIALLY IMPLEMENTED · MISSI
 | Dockerfile / `.dockerignore` | IMPLEMENTED BUT UNVERIFIED | Dosyalar var. `docker build` doğrulanmadı: bu Mac'te Docker daemon çalışmıyor |
 | Deploy (Vercel) | BLOCKED BY EXTERNAL CONFIGURATION | Deploy yapılmadı. Sedat'ın onayı ve Vercel hesabı gerekiyor |
 | Canlı link | BLOCKED BY EXTERNAL CONFIGURATION | README: "henüz yok" |
-| Web3Forms mesaj kutusu | BLOCKED BY EXTERNAL CONFIGURATION | `NEXT_PUBLIC_WEB3FORMS_KEY` yok (nexa-compliance T9) |
+| "Bize yaz" mesaj kutusu | Resend ile sunucudan iletilir (06d4958) | `RESEND_API_KEY`, `FEEDBACK_TO` |
 | LLM / yapay zekâ üretimi | NOT APPLICABLE | Plan deterministik; model yok (README). NEXA T7 "W5 modeli" kararı Sedat'ta |
 | Performans (LCP/INP/CLS, gecikme) | MISSING (ölçülmedi) | Bkz. [07](07-performance-report.md) |
 | Gerçek kullanıcı testi / görüşmeler | BLOCKED BY EXTERNAL CONFIGURATION | Canlı link yok (nexa-compliance T9, T5) |

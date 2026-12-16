@@ -161,7 +161,7 @@ Atlanan 5 test = Supabase entegrasyon testleri (`test:db` ile ayrı).
 
 `.env*` dosyaları açılmadı; hangi değişkenlerin dolu olduğu bu belgeye göre bilinmiyor. Health yanıtı yerelde Supabase ve ödemenin etkin olduğunu gösterdi. Eksik/dış yapılandırma:
 - iyzico **canlı** üye iş yeri ve anahtarlar (yok); webhook imzası özelliği (iyzico'dan istenmeli).
-- `NEXT_PUBLIC_WEB3FORMS_KEY` (yok, NEXA-compliance T9).
+- `RESEND_API_KEY`, `FEEDBACK_TO` ("Bize yaz" iletimi; Web3Forms kaldırıldı).
 - Vercel hesabı, proje, ortam değişkenleri.
 - Production `APP_URL` (https).
 - GitHub uzak deposu.

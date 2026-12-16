@@ -5,6 +5,7 @@ import { Track } from "@/components/Track";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasFull } from "@/lib/packages";
+import { isSandbox } from "@/lib/iyzico";
 export async function generateMetadata() { return { title: pick(await getLang())("Ödeme tamamlanmadı", "Payment not completed") }; }
 export default async function Failed(props: PageProps<"/payment/failed">) {
   const { trip, r } = await props.searchParams;
@@ -28,6 +29,10 @@ export default async function Failed(props: PageProps<"/payment/failed">) {
         ? t(`Bu ödeme incelemeye alındı (iyzico güvenlik kontrolü ya da plan/tutar uyuşmazlığı). Sonuç gelene kadar ${upgrade ? "takvim paketi eklenmez; planın açık kalır" : "plan kilitli kalır"} ve tekrar ödeme alınmaz. Tekrar deneme.`, `This payment is under review (an iyzico security check, or a plan/amount mismatch). ${upgrade ? "The calendar package isn’t added until there’s a result (your plan stays open)" : "The plan stays locked until there’s a result"}, and no second payment is taken. Don’t retry.`)
         : upgrade ? t("Takvim paketi açılmadı; planın açık kalır. Ödeme sayfasından vazgeçtiysen ya da kart reddedildiyse plan sayfasından tekrar deneyebilirsin.", "The calendar package wasn’t added; your plan stays open. If you left the payment page or the card was declined, you can try again from the plan page.")
         : t("Plan kilidi açılmadı. Ödeme sayfasından vazgeçtiysen ya da kart reddedildiyse tekrar deneyebilirsin. İlk gün ücretsiz olarak açık kalır.", "The plan wasn’t unlocked. If you left the payment page or the card was declined, you can try again. Day one stays free.")}</p>
+      {/* A payment held for review can't use the plan page's "İade iste" button, so the message box is its refund route. */}
+      {review && <p className="mt-3 text-ink/80">{isSandbox()
+        ? t("Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "This is a test payment: no real money was taken, so no refund is needed.")
+        : t("İade için sayfanın altındaki “Bize yaz” kutusuna ödeme tarihini, tutarını ve cevap için e-postanı yaz.", "For a refund, use “Write to us” at the bottom of the page with the payment date, amount and your e-mail.")}</p>}
       <div className="mt-6 flex justify-center gap-3">
         {id && !review && !pending && !upgrade && <Link href={`/trips/${id}#paywall`} className="btn btn-accent">{t("Tekrar dene", "Try again")}</Link>}
         {id && <Link href={`/trips/${id}`} className="btn btn-ghost">{duplicate || upgrade ? t("Planına git", "Go to your plan") : t("Ücretsiz ilk güne dön", "Back to free day one")}</Link>}
