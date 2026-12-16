@@ -9,7 +9,7 @@ import { plannedDays } from "./view";
 const mismatch = (now: number, paid: number, current: string | null) => now > paid || (now < paid && current !== null);
 
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */
-export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean; pending?: boolean }> {
+export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean; pending?: boolean; duplicate?: boolean }> {
   // The order is found by the token we stored at checkout, never by ids from an unverified body.
   const order = await store.getOrderByToken(token);
   if (!order) return { ok: false, reason: "sipariş bulunamadı" };
@@ -35,13 +35,14 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   // Already open through ANOTHER order (callback and webhook of this one race too, so re-read it): a second charge waits for a refund review.
   if (alreadyGranted && order.status !== "paid" && (await store.getOrder(order.id))?.status !== "paid") {
     await store.markReview(order.id);
-    return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true };
+    return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   }
   if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId), order.amountTRY, trip.packageId)) {
     await store.markReview(order.id);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
+  if (g === "duplicate") return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   const granted = g !== false;
   // One buyer per first purchase: an upgrade (Tam already open) is not a second buyer. No trip id in analytics (deletion promise).
   if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } });

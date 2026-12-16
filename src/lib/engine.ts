@@ -113,7 +113,7 @@ export function priceFor(p: Place, a: Answers, date?: string): PlanItem["cost"] 
 function admission(p: Place, a: Answers, date?: string): PlanItem["cost"] {
   const n = a.people;
   if (p.category === "food" || p.category === "cafe") {
-    const lvl = (p.priceLevel ?? a.foodLevel) as 1 | 2 | 3;
+    const lvl = (p.priceLevel ?? Math.min(a.foodLevel, 2)) as 1 | 2 | 3; // 3 = "Fark etmez": an unknown restaurant counts as mid-range
     const per = MEAL_ESTIMATE_TRY[lvl];
     return { perPerson: per, total: per * n, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal cost is an estimate by price level, not a menu price.") };
   }

@@ -77,7 +77,7 @@ export const supabaseStore: Store = {
   async grant(orderId, paymentId, eventKey) {
     // Atomic in Postgres (row lock + unique event key): safe when callback and webhook arrive together.
     const r = must(await db().rpc("grant_order", { p_order_id: orderId, p_payment_id: paymentId, p_event_key: eventKey })) as string;
-    return r === "new" ? ("new" as const) : r === "already" ? ("already" as const) : (false as const);
+    return r === "new" ? ("new" as const) : r === "already" ? ("already" as const) : r === "duplicate" ? ("duplicate" as const) : (false as const);
   },
   async retireCheckout(orderId) {
     must(await db().from("payment_orders").update({ payment_page_url: null }).eq("id", orderId));

@@ -2,6 +2,8 @@ import { getLang } from "@/lib/lang-server";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasCalendar } from "@/lib/packages";
+import { fold } from "@/lib/ics";
+
 
 const esc = (s: string) => s.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
 // UTC times: a calendar that can't resolve the "Europe/Istanbul" name still imports the right hour (Türkiye is UTC+3 all year).
@@ -27,7 +29,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
     `DESCRIPTION:${esc(`${en ? "Directions" : "Yol tarifi"}: https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`)}`,
     "END:VEVENT",
   ].join("\r\n")));
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RotaGo//TR", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RotaGo//TR", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n")
+    .split("\r\n").map(fold).join("\r\n");
   return new Response(ics, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `attachment; filename="rotago-${trip.id.slice(0, 8)}.ics"`, "Cache-Control": "private, no-store" },
   });

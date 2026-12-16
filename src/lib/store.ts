@@ -103,6 +103,8 @@ const fileStore = {
       const o = db.orders[orderId];
       if (!o) return false as const;
       if (db.processed[eventKey] || o.status === "paid") return o.status === "paid" ? ("already" as const) : (false as const);
+      const cur = db.trips[o.tripId]?.packageId; // same rule as grant_order: a second purchase of an open package goes to review
+      if (cur === o.packageId || cur === "tam-takvim") { o.status = "review"; o.paymentId = paymentId; return "duplicate" as const; }
       db.processed[eventKey] = new Date().toISOString();
       o.status = "paid";
       o.paymentId = paymentId;

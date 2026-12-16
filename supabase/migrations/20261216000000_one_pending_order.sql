@@ -4,6 +4,8 @@
 begin;
 -- No checkout may slip in between the cleanup and the index (reads still work while this runs).
 lock table public.payment_orders in share row exclusive mode;
+-- First: an earlier copy of the index would reject the case/duplicate fixes below (and may lack the 'silindi' exclusion).
+drop index if exists public.orders_one_pending_per_trip;
 
 -- Trip ids are lower-case UUIDs; an order saved with an upper-case copy would dodge the per-trip index.
 update public.payment_orders set trip_id = lower(trip_id) where trip_id <> lower(trip_id) and trip_id <> 'silindi';
@@ -17,7 +19,32 @@ where o.status = 'pending' and o.trip_id <> 'silindi' and exists (
 );
 
 -- 'silindi': delete_owner anonymises every deleted guest's orders to that one trip id; they must not collide.
-drop index if exists public.orders_one_pending_per_trip; -- an earlier copy may lack the 'silindi' exclusion
 create unique index orders_one_pending_per_trip on public.payment_orders (trip_id)
   where status = 'pending' and trip_id <> 'silindi';
+
+-- Two different orders of one trip confirmed at the same moment: the trip row lock makes the second one see the
+-- package already open and go to review (refund) instead of silently becoming a second paid order.
+create or replace function public.grant_order(p_order_id uuid, p_payment_id text, p_event_key text)
+returns text language plpgsql security definer set search_path = public as $$
+declare o public.payment_orders; cur text;
+begin
+  select * into o from payment_orders where id = p_order_id for update;
+  if not found then return 'none'; end if;
+  if o.status = 'paid' then return 'already'; end if;
+  select package_id into cur from trips where id::text = o.trip_id for update;
+  if found and (cur = o.package_id or cur = 'tam-takvim') then
+    update payment_orders set status = 'review', payment_id = p_payment_id where id = p_order_id;
+    return 'duplicate';
+  end if;
+  insert into payment_events (event_key, order_id) values (p_event_key, p_order_id) on conflict do nothing;
+  if not found then return 'none'; end if;   -- same payment already used for another order
+  update payment_orders set status = 'paid', payment_id = p_payment_id, paid_at = now() where id = p_order_id;
+  perform 1 from trips where id::text = o.trip_id;
+  if not found then return 'none'; end if;   -- trip deleted: order stays paid for accounting
+  update trips set package_id = o.package_id
+    where id::text = o.trip_id and package_id is distinct from 'tam-takvim';  -- never downgrade
+  return 'new';
+end $$;
+revoke all on function public.grant_order(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.grant_order(uuid, text, text) to service_role;
 commit;
