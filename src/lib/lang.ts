@@ -1,5 +1,5 @@
-import type { Category, Interest, Zone } from "./types";
-import { CATEGORY_LABEL, INTEREST_LABEL, ZONE_LABEL } from "./types";
+import type { Category, Interest, Zone } from "./labels";
+import { CATEGORY_LABEL, INTEREST_LABEL, ZONE_LABEL } from "./labels";
 
 export type Lang = "tr" | "en";
 export const LANG_COOKIE = "rg_lang";

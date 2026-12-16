@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORY_LABEL, Category, DAY_KEYS, Place, Zone, ZONES, ZONE_LABEL } from "@/lib/types";
+import type { Place } from "@/lib/types";
+import { CATEGORY_LABEL, DAY_KEYS, ZONES, ZONE_LABEL, type Category, type Zone } from "@/lib/labels";
 import { categoryLabel, pick, zoneLabel } from "@/lib/lang";
 import { useLang } from "@/components/LangProvider";
 import Image from "next/image";

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
+import type { Answers } from "@/lib/types";
+import { INTERESTS, ZONES, type Zone } from "@/lib/labels";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
 import { holidaysIn } from "@/lib/holidays";
