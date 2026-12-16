@@ -296,7 +296,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       <h1 ref={titleRef} tabIndex={-1} className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight focus:outline-none">{s.title}</h1>
       <div className="mt-6">{body}</div>
 
-      <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage/95 backdrop-blur md:bg-transparent flex flex-wrap items-center gap-3">
+      <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage md:bg-transparent flex flex-wrap items-center gap-3">
         {step > 0 && <button className="btn btn-ghost" onClick={() => go(step - 1)}>{t("Geri", "Back")}</button>}
         {!last ? (<>
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{t("Devam", "Continue")}</button>
