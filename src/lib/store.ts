@@ -77,9 +77,10 @@ const fileStore = {
   /** Trips this browser created in the last 24h: free-preview quota so a plan can't be rebuilt day by day for free. */
   recentTrips: (ownerHash: string) => Object.values(load().trips).filter((t) => t.ownerHash === ownerHash && Date.now() - Date.parse(t.createdAt) < 24 * 3600_000).length,
   /** Rewrites answers and plans only, and only if the package is still the one read before; false if a payment landed meanwhile. */
-  updatePlan: (id: string, answers: Trip["answers"], plan: Trip["plan"], planEn: Trip["planEn"], expectedPackage: Trip["packageId"]) => tx((db) => {
+  /** Saves only if neither the package nor the answers changed since they were read: two tabs swapping at once can't erase each other's swap. */
+  updatePlan: (id: string, answers: Trip["answers"], plan: Trip["plan"], planEn: Trip["planEn"], expectedPackage: Trip["packageId"], expectedAnswers: Trip["answers"]) => tx((db) => {
     const x = db.trips[id];
-    if (!x || x.packageId !== expectedPackage) return false;
+    if (!x || x.packageId !== expectedPackage || JSON.stringify(x.answers) !== JSON.stringify(expectedAnswers)) return false;
     Object.assign(x, { answers, plan, planEn });
     return true;
   }),

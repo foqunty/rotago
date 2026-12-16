@@ -219,6 +219,13 @@ describe("Codex findings", () => {
     expect(travel(eu, { ...asia, zone: "besiktas" }, base, fares, false).mode).toBe("walk");
   });
 
+  it("a leg longer than what is left of the daily walking cap goes by transit", () => {
+    const x = { lat: 41.0, lng: 29.0 }, y = { lat: 41.008, lng: 29.0 }; // about 1.1 km by road, under the 1.5 km leg limit
+    expect(travel(x, y, base, fares, 5).mode).toBe("walk");
+    expect(travel(x, y, base, fares, 0.5).mode).not.toBe("walk");
+    expect(travel(x, y, base, fares, true).mode).not.toBe("walk");
+  });
+
   it("budget summary transport equals the sum of the rounded days", () => {
     const f = { ...fares, istanbulkartFullTRY: 30.7 };
     const plan = generatePlan(places, { ...base, walking: "low", days: 3 }, f);
@@ -230,4 +237,18 @@ describe("Codex findings", () => {
     const plan = generatePlan(places, { ...base, startDate: "2026-12-22", days: 2, mustSee: ["m2"] }, fares); // m2 closed on Tuesday
     expect(plan.days.some((d) => d.items.some((i) => i.placeId === "m2"))).toBe(true);
   });
+});
+
+it("real İstanbul data: no day walks more than the chosen daily limit (every leg is checked, meals and evenings too)", async () => {
+  const fs = await import("node:fs");
+  const real: Place[] = JSON.parse(fs.readFileSync("src/data/places.json", "utf8"));
+  const realFares: Fares = JSON.parse(fs.readFileSync("src/data/fares.json", "utf8"));
+  const cap = { low: 4, medium: 8, high: 14 } as const;
+  let days = 0;
+  for (const walking of ["low", "medium", "high"] as const) for (const stay of ["tarihi-yarimada", "beyoglu", "kadikoy-uskudar", "besiktas"] as const)
+    for (const interests of [["tarih"], ["manzara", "yemek"], ["sanat", "alisveris", "tarih"]] as Answers["interests"][]) {
+      const plan = generatePlan(real, { ...base, walking, stay, interests, days: 3, evening: true, transport: "public" }, realFares, "tr", undefined, new Date("2026-12-16T06:00:00Z"));
+      for (const d of plan.days) { days++; expect(d.walkedKm, `${walking} ${stay} ${interests} day ${d.index}`).toBeLessThanOrEqual(cap[walking]); expect(d.warnings.join(" ")).not.toMatch(/seçtiğin sınır/); }
+    }
+  expect(days).toBe(3 * 4 * 3 * 3);
 });

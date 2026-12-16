@@ -924,7 +924,7 @@
     "familyFriendly": true,
     "vegetarian": null,
     "priceLevel": null,
-    "visitMinutes": 90,
+    "visitMinutes": 110,
     "hours": {
       "mon": [
         "09:30",
@@ -973,7 +973,7 @@
     },
     "website": "https://muze.gov.tr/muze-detay?SectionId=KZK02&DistId=MRK",
     "phone": null,
-    "notes": "visitMinutes tahmin. ÇELİŞKİ: muze.gov.tr EN sayfası yabancı ücretini €35, dosim.ktb.gov.tr ücret listesi €27 gösteriyor; e-bilet sitesi olan muze.gov.tr değeri yazıldı. T.C. vatandaşları için MüzeKart geçerli; TL bilet fiyatı yok. Ayrıca tekne taşıma ücreti 110 TL (price alanına dahil edilmedi). Tekneler Salacak (Harem) ve Karaköy (Ziraat Bankası önü) iskelelerinden; Salacak'tan ilk sefer 09:30, kuleden son dönüş 17:45; hava koşullarına göre değişebilir. Gişe 17:00'de kapanıyor (lastEntryMinutesBeforeClose=60). 18 yaş altı çocuklar ebeveynle gelmeli. Sayfada telefon boş. Koordinat: OpenStreetMap Nominatim. Planlamada saat aralığı tekne seferlerine göre 09:30 (Salacak ilk sefer) – 17:45 (kuleden son dönüş) alındı; kule 09:00–18:00 açık."
+    "notes": "visitMinutes tahmin ve Salacak iskelesinden gidiş-dönüş tekne süresini de içerir (yürüme hedefi adadaki kule; tekne süresi resmî kaynakta yok). ÇELİŞKİ: muze.gov.tr EN sayfası yabancı ücretini €35, dosim.ktb.gov.tr ücret listesi €27 gösteriyor; e-bilet sitesi olan muze.gov.tr değeri yazıldı. T.C. vatandaşları için MüzeKart geçerli; TL bilet fiyatı yok. Ayrıca tekne taşıma ücreti 110 TL (price alanına dahil edilmedi). Tekneler Salacak (Harem) ve Karaköy (Ziraat Bankası önü) iskelelerinden; Salacak'tan ilk sefer 09:30, kuleden son dönüş 17:45; hava koşullarına göre değişebilir. Gişe 17:00'de kapanıyor (lastEntryMinutesBeforeClose=60). 18 yaş altı çocuklar ebeveynle gelmeli. Sayfada telefon boş. Koordinat: OpenStreetMap Nominatim. Planlamada saat aralığı tekne seferlerine göre 09:30 (Salacak ilk sefer) – 17:45 (kuleden son dönüş) alındı; kule 09:00–18:00 açık."
   },
   {
     "id": "moda-sahili",

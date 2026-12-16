@@ -44,6 +44,12 @@ async function cacheFirst(e) {
   return res;
 }
 
+// A page reached by in-app navigation never passes the navigate branch below: the page asks for its own copy.
+self.addEventListener("message", (e) => {
+  const path = e.data && e.data.save;
+  if (typeof path === "string" && OFFLINE_PAGES.test(path)) e.waitUntil(caches.open(CACHE).then((c) => c.add(path)).catch(() => {}));
+});
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);

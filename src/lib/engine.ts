@@ -59,12 +59,13 @@ const shore = (x: { zone?: Zone }) => (x.zone === undefined ? null : x.zone === 
 
 export function travel(
   from: { lat: number; lng: number; zone?: Zone }, to: { lat: number; lng: number; zone?: Zone },
-  a: Answers, fares: Fares, forceNoWalk: boolean,
+  a: Answers, fares: Fares, forceNoWalk: boolean | number, // true: no walking; a number: km still walkable today (daily cap)
 ) {
   const cross = shore(from) !== null && shore(to) !== null && shore(from) !== shore(to);
   const km = haversineKm(from, to) * ROAD_FACTOR;
   const extra = cross ? CROSSING_MIN : 0;
-  if (!forceNoWalk && !cross && km <= WALK_LIMIT_KM[a.walking]) {
+  const walkLeft = forceNoWalk === true ? 0 : forceNoWalk === false ? Infinity : forceNoWalk;
+  if (!cross && km <= Math.min(WALK_LIMIT_KM[a.walking], walkLeft)) {
     return { mode: "walk" as const, minutes: Math.round((km / WALK_KMH) * 60), km, costTotal: 0 };
   }
   if (a.transport === "taxi") {
@@ -224,20 +225,20 @@ function reasonFor(p: Place, a: Answers) {
   return tx("Bu bölgede rotana en yakın seçenek.", "The closest option on your route in this area.");
 }
 
-function findMeal(ctx: Ctx, pos: { lat: number; lng: number; zone?: Zone }, day: DayKey, t: number, minutes: number, today: Set<string>) {
-  const fresh = findMealIn(ctx, pos, day, t, minutes, (p) => !ctx.used.has(p.id));
+function findMeal(ctx: Ctx, pos: { lat: number; lng: number; zone?: Zone }, day: DayKey, t: number, minutes: number, today: Set<string>, walkLeft: number) {
+  const fresh = findMealIn(ctx, pos, day, t, minutes, (p) => !ctx.used.has(p.id), walkLeft);
   if (fresh) return fresh;
   // Few verified restaurants: on a long trip an earlier day's place beats no meal at all.
-  const again = findMealIn(ctx, pos, day, t, minutes, (p) => !today.has(p.id));
+  const again = findMealIn(ctx, pos, day, t, minutes, (p) => !today.has(p.id), walkLeft);
   return again && { ...again, flag: [again.flag, tx("Bu yer daha önceki bir günde de önerildi; yakında başka doğrulanmış yer yok.", "Also suggested on an earlier day; no other verified place nearby.")].filter(Boolean).join(" ") };
 }
 
-function findMealIn(ctx: Ctx, pos: { lat: number; lng: number; zone?: Zone }, day: DayKey, t: number, minutes: number, allowed: (p: Place) => boolean) {
+function findMealIn(ctx: Ctx, pos: { lat: number; lng: number; zone?: Zone }, day: DayKey, t: number, minutes: number, allowed: (p: Place) => boolean, walkLeft: number) {
   const { a } = ctx;
   const reachable = ctx.places
     .filter((p) => p.category === "food" && allowed(p))
     .filter((p) => !a.vegetarian || p.vegetarian === true)
-    .map((p) => ({ p, tr: travel(pos, p, a, ctx.fares, false) }))
+    .map((p) => ({ p, tr: travel(pos, p, a, ctx.fares, walkLeft) }))
     .filter(({ tr }) => tr.minutes <= 35)
     .map((o) => ({ ...o, v: canVisit(o.p, day, t + o.tr.minutes, minutes) }))
     .filter((o) => o.v.ok) as { p: Place; tr: ReturnType<typeof travel>; v: { ok: true; start: number } }[];
@@ -278,7 +279,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
 
   const items: PlanItem[] = [];
   let pos: { lat: number; lng: number; zone?: Zone } = base, t = toMin(a.startTime), walked = 0, visits = 0, lunch = false, dinner = false;
-  const noWalk = () => walked >= WALK_CAP_KM[a.walking];
+  const noWalk = () => Math.max(0, WALK_CAP_KM[a.walking] - walked); // a leg longer than what is left of today's cap goes by transit
   const mealsToday = new Set<string>();
   // A trip that starts today can't begin in the past: start half an hour from now, on the quarter hour.
   if (date === ctx.now.date) {
@@ -293,7 +294,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   }
   const tryLunch = () => {
     lunch = true;
-    const found = findMeal(ctx, pos, day, t, 60, mealsToday);
+    const found = findMeal(ctx, pos, day, t, 60, mealsToday, noWalk());
     const m = found && found.start + 60 <= DAY_END ? found : null;
     if (!m) { warnings.push(tx("Öğle yemeği için tercihine uyan, doğrulanmış yakın bir yer bulunamadı.", "No verified place nearby fits your lunch preferences.")); return; }
     items.push(makeItem("meal", m.p, m.start, m.tr, a, date, m.flag ? [m.flag] : [], tx("Öğle yemeği: rotana en yakın, tercihine uyan yer.", "Lunch: the closest place on your route that fits your preferences."), 60));
@@ -334,7 +335,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
 
   if (!dinner && visits > 0 && t < 21 * 60) {
     const dt = Math.max(t, 18 * 60 + 30);
-    const m = findMeal(ctx, pos, day, dt, 75, mealsToday);
+    const m = findMeal(ctx, pos, day, dt, 75, mealsToday, noWalk());
     if (m && m.start + 75 <= DAY_END) {
       items.push(makeItem("meal", m.p, m.start, m.tr, a, date, m.flag ? [m.flag] : [], tx("Akşam yemeği: son durağına yakın.", "Dinner: close to your last stop."), 75));
       ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 75; pos = m.p;
