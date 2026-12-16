@@ -18,7 +18,7 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
   const found = (await findPlaces({ city }, allCats(answers))).places;
   // OSM tags some parks as amusement parks too ("Kumarlı Parkı": themepark + park): the planner skips those in winter whatever category they came in as.
   const fun = new Set(provincePlaces(city).filter((p) => p.categories?.includes("themepark")).map((p) => p.id));
-  const places = found.map((p) => (fun.has(p.id) ? { ...p, amusement: true } : p));
+  const places = found.map((p) => (fun.has(p.id) || p.categories?.includes("themepark") ? { ...p, amusement: true } : p));
   // The Keşfet food list (OSM + KTB) has more restaurants than the activity snapshot: they join as meal options.
   const have = new Set(places.map((p) => p.id));
   const food = getVenues().filter((v) => v.city === city && v.kind === "food" && v.type !== "Kafe" && v.lat != null && v.lng != null)

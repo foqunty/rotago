@@ -5,7 +5,8 @@ export type Fx = { rate: number; date: string };
 
 /** TCMB today.xml: the EUR forex selling rate and the bulletin date, or null if the file doesn't have them. */
 export function parseTcmb(xml: string): Fx | null {
-  const rate = Number(xml.match(/CurrencyCode="EUR">[\s\S]*?<ForexSelling>([\d.]+)<\/ForexSelling>/)?.[1]);
+  const eur = xml.match(/CurrencyCode="EUR">([\s\S]*?)<\/Currency>/)?.[1] ?? ""; // inside the EUR block only, never the next currency
+  const rate = Number(eur.match(/<ForexSelling>([\d.]+)<\/ForexSelling>/)?.[1]);
   const date = xml.match(/Tarih="(\d{2}\.\d{2}\.\d{4})"/)?.[1];
   return rate > 0 && date ? { rate, date } : null;
 }

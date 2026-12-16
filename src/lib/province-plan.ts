@@ -46,7 +46,8 @@ const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokan
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
 // Friday noon prayer: mosques close to visitors roughly 12:00-14:30 (an estimate; the exact time moves with the season).
-const MOSQUE = /cami|mescit|mosque/i, JUMA = [12 * 60, 14 * 60 + 30];
+const MOSQUE = /cami|mescit|mescid|mosque/i, mosque = (p: { name: string }) => MOSQUE.test(p.name.toLocaleLowerCase("tr")), // "ULU CAMİ": the Turkish İ never matches /i
+  JUMA = [12 * 60, 14 * 60 + 30];
 const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
 
 // OSM opening_hours, read only as far as it is safe: month ranges ("Apr-Oct"), day ranges, one or more "HH:MM-HH:MM" windows, "off"/"closed";
@@ -164,7 +165,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
-    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [/cami|mescit|mosque/i.test(p.name) ? tx("Namaz vakitlerinde turist ziyaretine kapanabilir; Cuma 12:00–14:30 arasına (tahmin) bu yüzden konmadı. Omuz ve diz örtülü gir.", "May close to visitors at prayer times; kept out of Friday 12:00–14:30 (estimate) for that reason. Cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
+    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [mosque(p) ? tx("Namaz vakitlerinde turist ziyaretine kapanabilir; Cuma 12:00–14:30 arasına (tahmin) bu yüzden konmadı. Omuz ve diz örtülü gir.", "May close to visitors at prayer times; kept out of Friday 12:00–14:30 (estimate) for that reason. Cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
     ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
   });
   // What the official page says about the ticket when no TL price is listed for Turkish citizens.
@@ -221,7 +222,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35) =>
       acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && MOSQUE.test(x.p.name) && s < JUMA[1] && s + Math.min(category(x.p.category)!.minutes, 45) > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
