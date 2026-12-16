@@ -213,8 +213,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p, floor)?.open ?? 0);
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
-    const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || (p.category === "themepark" && /luna ?park|aktur ?park/i.test(p.name)))) && (p.category !== "worship" || worship < 2) && (!visits || category(p.category)!.minutes > 45 || leg(pos, p).minutes <= 35))
+    const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, short = true) =>
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || (p.category === "themepark" && /luna ?park|aktur ?park/i.test(p.name)))) && (p.category !== "worship" || worship < 2) && (!short || !visits || category(p.category)!.minutes > 45 || leg(pos, p).minutes <= 35))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
@@ -226,7 +226,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const round = groups.length || 1;
       if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
-      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim);
+      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, false) || pick(extra, lim, undefined, 0, false) : undefined);
       if (!hit) { idle++; continue; }
       const c = category(hit.p.category)!, tr = leg(pos, hit.p), f = EARLIEST[hit.p.category] ?? 0, start = startAt(hit.p, f);
       const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90, f) - start); // late in the day a shorter visit beats none; dinner keeps its room
