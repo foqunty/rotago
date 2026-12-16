@@ -5,6 +5,9 @@ begin;
 -- No checkout may slip in between the cleanup and the index (reads still work while this runs).
 lock table public.payment_orders in share row exclusive mode;
 
+-- Trip ids are lower-case UUIDs; an order saved with an upper-case copy would dodge the per-trip index.
+update public.payment_orders set trip_id = lower(trip_id) where trip_id <> lower(trip_id) and trip_id <> 'silindi';
+
 -- Older duplicate pending orders of the same trip are closed first (newest kept), or the index can't be built.
 -- A closed order whose payment later succeeds still reaches "review" (markReview accepts failed), so no charge is lost.
 update public.payment_orders o set status = 'failed'
@@ -14,6 +17,7 @@ where o.status = 'pending' and o.trip_id <> 'silindi' and exists (
 );
 
 -- 'silindi': delete_owner anonymises every deleted guest's orders to that one trip id; they must not collide.
-create unique index if not exists orders_one_pending_per_trip on public.payment_orders (trip_id)
+drop index if exists public.orders_one_pending_per_trip; -- an earlier copy may lack the 'silindi' exclusion
+create unique index orders_one_pending_per_trip on public.payment_orders (trip_id)
   where status = 'pending' and trip_id <> 'silindi';
 commit;
