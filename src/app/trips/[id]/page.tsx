@@ -264,7 +264,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             );})}
           </div>
           {payErr && <p role="alert" className="mt-4 font-semibold text-[#ffb4a3]">{payErr}</p>}
-          {trip.sandbox !== false && <p className="mt-4 text-xs text-sage/70">{t("Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.", "Payment runs in the iyzico test environment (sandbox); no real money is charged. Test card: the sandbox cards in the iyzico docs.")}</p>}
+          {trip.sandbox === true && <p className="mt-4 text-xs text-sage/70">{t("Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.", "Payment runs in the iyzico test environment (sandbox); no real money is charged. Test card: the sandbox cards in the iyzico docs.")}</p>}
         </section>
       )}
     </div>

@@ -5,6 +5,7 @@ import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { plannedDays, tripView } from "@/lib/view";
+import { isSandbox } from "@/lib/iyzico";
 import { hasFull, packagePrice } from "@/lib/packages";
 import { limited } from "@/lib/ratelimit";
 
@@ -49,5 +50,5 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });
   }
   const fresh = await store.getTrip(id);
-  return NextResponse.json(tripView(fresh ?? next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ ...tripView(fresh ?? next, await getLang()), sandbox: isSandbox() }, { headers: { "Cache-Control": "private, no-store" } });
 }
