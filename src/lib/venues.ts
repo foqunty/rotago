@@ -4,7 +4,7 @@ import path from "node:path";
 
 // Lives apart from places.json so the trip engine never routes to hotels or bars. Built by scripts/refresh-venues.mjs.
 export interface Venue {
-  id: string; name: string; kind: "stay" | "food" | "fun"; type: string; district: string | null;
+  id: string; name: string; kind: "stay" | "food" | "fun"; type: string; city: string | null; district: string | null;
   lat: number | null; lng: number | null; website: string | null; stars: number | null;
   alcohol: true | null; // only set when known (bars, pubs, meyhanes, OSM tags); null means no data, not "alcohol-free"
   osm: string | null; ktb: string | null; checkedAt: string;
