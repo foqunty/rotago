@@ -71,16 +71,19 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
       // Readable OSM hours are respected: closed today, or not open at the planned time, means not in the plan.
-      const now = new Date(), today = (now.getDay() + 6) % 7; // hoursOn: 0 = Monday
+      // Türkiye time, whatever the device clock's zone is (hours in OSM are local).
+      const tz = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+      const today = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(tz.weekday); // hoursOn: 0 = Monday
       // "Hafta sonu" means Saturday and Sunday: from now if today is Saturday, otherwise the coming Saturday from 10:00.
       const weekend = "days" in opt;
       const dow = weekend ? 5 : today;
-      const nowMin = weekend && today !== 5 ? 10 * 60 : now.getHours() * 60 + now.getMinutes();
+      const nowMin = weekend && today !== 5 ? 10 * 60 : Number(tz.hour) * 60 + Number(tz.minute);
       const open = (p: LocalPlace, day: number, startMin: number, minutes: number) => {
-        const w = hoursOn(p.openingHours, (dow + day) % 7);
+        const abs = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
+        const s = abs % 1440; // past midnight: the next day's hours apply
+        const w = hoursOn(p.openingHours, (dow + day + Math.floor(abs / 1440)) % 7);
         if (w === false) return false;
         if (!w) return true; // unknown hours: stays in, shown as unverified
-        const s = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
         return s >= w.open && s + minutes <= w.close;
       };
       if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed, open }));
@@ -165,14 +168,14 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_minmax(0,520px)]">
           <div>
             {plan && plan.dropped.length > 0 && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Bütçen için pahalı olabileceği için plana eklenmedi: ${plan.dropped.map((k) => category(k)!.tr).join(", ")}.`, `Left out as likely over budget: ${plan.dropped.map((k) => category(k)!.en).join(", ")}.`)}</p>}
-            {plan && plan.stops.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu seçimlerle süreye sığan yer bulunamadı. Başka kategori ekle, süreyi uzat ya da ilçeyi boş bırak.", "Nothing matched in this time. Add a category, allow more time or clear the district.")}</p>}
-            {!plan && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu bölgede OpenStreetMap’te kayıtlı yer bulunamadı.", "No places on OpenStreetMap here yet.")}</p>}
+            {plan && plan.stops.length === 0 && places.length > 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu seçimlerle süreye sığan yer bulunamadı. Başka kategori ekle, süreyi uzat ya da ilçeyi boş bırak.", "Nothing matched in this time. Add a category, allow more time or clear the district.")}</p>}
+            {state === "done" && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Seçtiğin kategorilerde bu bölgede OpenStreetMap’te kayıtlı yer yok. Başka kategori seç ya da komşu ili dene.", "OpenStreetMap has no places in these categories here. Pick another category or try a neighbouring province.")}</p>}
             <ol className="space-y-4">
               {(plan ? plan.stops.map((s) => ({ s, p: full(s.place.id)! })) : places.slice(0, 40).map((p) => ({ s: null, p }))).map(({ s, p }, i) => (
                 <li key={p.id} className="rounded-2xl border border-line bg-white p-5">
                   {s && (i === 0 || plan!.stops[i - 1].day !== s.day) && plan!.usedMinutes.length > 1 && <p className="font-display text-xl mb-2">{s.day ? t("2. gün", "Day 2") : t("1. gün", "Day 1")}</p>}
                   {s && s.travelMin > 0 && <p className="text-sm text-muted mb-2">{s.travel === "walk" ? t(`Yürüyerek ~${s.travelMin} dk`, `~${s.travelMin} min walk`) : t(`Araçla ~${s.travelMin} dk`, `~${s.travelMin} min by car/taxi`)} · {s.km} km <span className="tag tag-est">{t("Tahmin", "Estimate")}</span></p>}
-                  <p className="text-sm text-muted">{t(category(p.category)!.tr, category(p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
+                  <p className="text-sm text-muted">{t(category(s?.place.category ?? p.category)!.tr, category(s?.place.category ?? p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
                   <h2 className="font-display text-2xl">{i + 1}. {p.name}</h2>
                   {p.address && <p className="text-sm mt-1">{p.address}</p>}
                   <p className="text-sm mt-1">{p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {p.openingHours} <span className="tag tag-unk">{t("doğrulanmadı", "unverified")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>

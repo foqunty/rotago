@@ -86,3 +86,9 @@ describe("planLocal with several categories per place and opening hours", () => 
     expect(p.stops.map((s) => s.place.id)).toEqual(["open"]);
   });
 });
+
+it("finds an open place even when the nearest 12 are closed", () => {
+  const ps = Array.from({ length: 20 }, (_, k) => ({ id: `c${k}`, name: `c${k}`, category: "cafe", lat: 37.06 + k * 0.001, lng: 37.38 }));
+  const p = planLocal({ places: ps, wants: ["cafe"], who: "friends", budget: 2, minutes: 60, open: (pl) => pl.id === "c15" });
+  expect(p.stops.map((s) => s.place.id)).toEqual(["c15"]);
+});

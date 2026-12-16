@@ -74,7 +74,7 @@ export function planLocal(i: LocalInput): LocalPlan {
       const from = here;
       // The nearest few by travel time; the first that fits the time left (and is open then) wins, not only the very nearest.
       const pick = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
-        .map((p) => ({ p, d: km(from, p) })).sort((a, b) => a.d - b.d).slice(0, 12)
+        .map((p) => ({ p, d: km(from, p) }))
         .map(({ p, d }) => {
           const tr = !first || i.start ? travel(d) : { minutes: 0, mode: "walk" as const };
           const left = i.minutes - t - tr.minutes;

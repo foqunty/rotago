@@ -23,7 +23,8 @@ export async function GET(req: Request) {
   const city = p.get("city");
   if (city) {
     if (!isProvince(city)) return NextResponse.json({ error: t("Şehir 81 il listesinde yok.", "That city isn’t one of the 81 provinces.") }, { status: 400 });
-    const district = p.get("district")?.trim().slice(0, 60) || undefined;
+    // OSM names are capitalised Turkish-style: "çiğli" / "KADIKÖY" → "Çiğli" / "Kadıköy".
+    const district = p.get("district")?.trim().slice(0, 60).toLocaleLowerCase("tr").replace(/(^|[\s-])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("tr")) || undefined;
     where = { city, district };
   } else {
     const lat = Number(p.get("lat")), lng = Number(p.get("lng")), radius = Math.min(Math.max(Number(p.get("radius")) || 3000, 300), 20_000);

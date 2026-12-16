@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { category, categorize, safeWebsite } from "../taxonomy";
+import { CATEGORIES, category, categorize, categorizeAll, safeWebsite } from "../taxonomy";
 import { isoCode, type Province } from "../provinces";
 
 // OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
@@ -9,6 +9,7 @@ import { isoCode, type Province } from "../provinces";
 // the VK mirror is slow but was the only healthy one on 16.12.2026 (kumi.systems had a broken database).
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const TTL = 24 * 60 * 60_000;
+const ALL_KEYS = CATEGORIES.map((c) => c.key);
 const MAX = 300;
 
 export interface Place {
@@ -47,7 +48,7 @@ function normalize(els: { type: string; id: number; lat?: number; lon?: number; 
     seen.add(dup);
     const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
     out.push({
-      id: `osm-${e.type}-${e.id}`, name: t.name, lat, lng, category: cat,
+      id: `osm-${e.type}-${e.id}`, name: t.name, lat, lng, category: cat, categories: categorizeAll(t, ALL_KEYS), // museum opt-in and budget fallbacks need every membership
       address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
       phone: t.phone ?? t["contact:phone"] ?? null,
       website: safeWebsite(t.website ?? t["contact:website"]),
