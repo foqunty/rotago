@@ -2,7 +2,7 @@
 // Pure and deterministic for a given seed, so it runs in the browser and is easy to test.
 import { category, CATEGORIES, type Who } from "./taxonomy";
 
-export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string; categories?: string[]; openingHours?: string | null }
+export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string; categories?: string[]; openingHours?: string | null; official?: { boxOffice: string | null } }
 export interface LocalInput {
   places: LocalPlace[];
   wants: string[];            // chosen categories; empty = surprise me

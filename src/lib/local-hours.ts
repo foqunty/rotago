@@ -23,7 +23,10 @@ export function localHours(now: Date, weekend: boolean) {
   };
   const open = (pl: LocalPlace, day: number, startMin: number, minutes: number) => {
     const w0 = when(day, startMin);
-    const prev = w0.roll ? hoursOn(pl.openingHours, (w0.dow + 6) % 7, w0.prevMonth) : null;
+    const box = pl.official?.boxOffice; // muze.gov.tr's last entry: no visit starts after it
+    if (box && w0.min > +box.slice(0, 2) * 60 + +box.slice(3)) return false;
+    // Always also yesterday's window: at 00:30 an "11:00-04:00" place is still open from the evening before.
+    const prev = hoursOn(pl.openingHours, (w0.dow + 6) % 7, w0.prevMonth);
     if (prev && fits(prev, w0.min + 1440, minutes)) return true;
     const w = hoursOn(pl.openingHours, w0.dow, w0.month);
     if (w === false) return false;

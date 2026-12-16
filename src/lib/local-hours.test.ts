@@ -18,6 +18,17 @@ describe("localHours", () => {
     const { open } = localHours(at("2027-01-15T23:30:00"), false); // Friday 23:30, visit at 00:30 Saturday
     expect(open(P("Fr 18:00-02:00"), 0, 60, 60)).toBe(true);
   });
+  it("right after midnight (plan made at 00:20) a place open 11:00-04:00 is still open", () => {
+    const { open } = localHours(at("2027-01-16T00:20:00"), false); // Saturday 00:20
+    expect(open(P("Mo-Su 11:00-04:00"), 0, 10, 60)).toBe(true);
+    expect(open(P("Mo-Su 11:00-01:00"), 0, 10, 60)).toBe(false);
+  });
+  it("no visit starts after the official last entry", () => {
+    const { open } = localHours(at("2027-01-13T16:45:00"), false);
+    const m = { ...P("Mo-Su 08:30-17:30"), official: { boxOffice: "16:30" } };
+    expect(open(m, 0, 0, 30)).toBe(false);
+    expect(open({ ...m, official: { boxOffice: "17:00" } }, 0, 0, 30)).toBe(true);
+  });
   it("reads the planned day's month for the weekend", () => {
     const { open } = localHours(at("2027-04-30T12:00:00"), true); // Friday 30 April → Saturday 1 May
     expect(open(P("Apr 09:00-18:00; May off"), 0, 0, 60)).toBe(false);
