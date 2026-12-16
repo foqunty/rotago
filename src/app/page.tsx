@@ -36,32 +36,24 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
-              {t("10 adım.", "10 steps.")}<br />{t("81 ilde hazır bir rota.", "A ready plan for any of Türkiye’s 81 provinces.")}
+              {t("81 ilde saatli, bütçeli gezi planı.", "A timed, budgeted trip plan for any of Türkiye’s 81 provinces.")}
             </h1>
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
             </p>
-            <label htmlFor="hero-q" className="mt-5 block text-sm font-semibold">{t("Yer ya da semt ara", "Search a place or district")}</label>
-            <form action="/explore" role="search" className="mt-1 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
-              
-              <input id="hero-q" name="q" type="search" placeholder={t("Yer, semt ya da tür", "Place, district or kind")}
-                className="min-w-0 flex-1 bg-transparent text-ink h-11 !border-0 focus:outline-none" />
-              <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
-            </form>
-            <Link href="/onboarding" className="btn btn-accent w-full mt-3">{t("Seyahat planlıyorum", "I’m planning a trip")}</Link>
-            {/* Plain GET form: the chosen button sends its intent, the select sends the city; works without JS. */}
-            <form action="/local" className="mt-5 pt-5 border-t border-line">
-              <label htmlFor="hero-city" className="text-sm font-semibold">{t("Şehrinde ne yapmak istersin?", "What do you want to do in your city?")}</label>
+            {/* Two doors, one province: plan a trip there, or find something to do there today. Plain GET form, works without JS. */}
+            <form action="/onboarding" className="mt-5">
+              <label htmlFor="hero-city" className="text-sm font-semibold">{t("Hangi il?", "Which province?")}</label>
               <select id="hero-city" name="city" defaultValue="İstanbul" className="mt-1 h-11 w-full rounded-xl border-2 border-field bg-white px-3">
                 {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
               </select>
-              <button formAction="/onboarding" className="btn btn-primary w-full mt-3">{t("Bu ilde rotanı planla", "Plan your trip in this province")}</button>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {([["today", "Bugün ne yapsak?", "What to do today?"], ["food", "Yemek & kahve", "Food & coffee"], ["fun", "Eğlence & etkinlik", "Fun & events"],
-                  ["stay", "Konaklama", "Places to stay"], ["surprise", "Bana sürpriz yap", "Surprise me"]] as const).map(([v, tr, en]) => (
-                  <button key={v} name="intent" value={v} className={`btn btn-ghost !min-h-11 !px-3 text-sm ${v === "surprise" ? "col-span-2" : ""}`}>{t(tr, en)}</button>
+              <button className="btn btn-primary w-full mt-3">{t("Gezi planla", "Plan a trip")}</button>
+              <button formAction="/local" name="intent" value="today" className="btn btn-ghost w-full mt-2">{t("Bu ilde bugün ne yapsak?", "What to do here today?")}</button>
+              <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
+                {([["food", "Yemek & kahve", "Food & coffee"], ["fun", "Eğlence", "Fun"], ["stay", "Konaklama", "Stay"], ["surprise", "Sürpriz", "Surprise me"]] as const).map(([v, tr, en]) => (
+                  <button key={v} formAction="/local" name="intent" value={v} className="min-h-11 font-semibold text-pine underline">{t(tr, en)}</button>
                 ))}
-              </div>
+              </p>
             </form>
             <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
@@ -96,7 +88,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 mt-20 grid gap-10 md:grid-cols-3">
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Kaynağı olan bilgi", "Information with sources")}</h2>
-          <p className="mt-2 text-ink/80">{t(`Katalogdaki ${counts.total} yerin ${counts.hours} tanesinin açılış saati, ${counts.price} tanesinin giriş ücreti resmî sayfadan kontrol edildi; ${counts.open} tanesi bilet gerektirmeyen, herkese açık alan. Her bilginin yanında kaynak linki ve tarih var.`, `Of the ${counts.total} places in the catalogue, ${counts.hours} have opening hours and ${counts.price} have ticket prices checked on an official page; ${counts.open} are public spaces with no ticket. Every fact shows its source link and date.`)}</p>
+          <p className="mt-2 text-ink/80">{t(`İstanbul kataloğundaki ${counts.total} yerin ${counts.hours} tanesinin açılış saati, ${counts.price} tanesinin giriş ücreti resmî sayfadan kontrol edildi; ${counts.open} tanesi bilet gerektirmeyen, herkese açık alan. Her bilginin yanında kaynak linki ve tarih var. Diğer illerde saat ve ücret çoğu yerde doğrulanmamış; plan bunu her durakta açıkça yazar.`, `Of the ${counts.total} places in the İstanbul catalogue, ${counts.hours} have opening hours and ${counts.price} have ticket prices checked on an official page; ${counts.open} are public spaces with no ticket. Every fact shows its source link and date. In other provinces most hours and prices are not verified, and the plan says so at every stop.`)}</p>
         </div>
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Cevapların planı değiştirir", "Your answers shape the plan")}</h2>
@@ -110,22 +102,18 @@ export default async function Home() {
 
       <section className="mx-auto max-w-6xl px-5 mt-20">
         <h2 className="font-display text-4xl font-bold text-pine">{t("Fiyatlar", "Pricing")}</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <div className="ticket p-6">
-            <p className="font-display text-2xl font-bold">{t("Ücretsiz", "Free")}</p>
-            <p className="font-display text-5xl font-bold mt-2 tnum text-pine">0 TL</p>
-            <ul className="mt-4 space-y-1.5 text-sm text-ink/85 list-disc pl-5">
-              <li>{t("Keşfet, mekân detayları, yol tarifi", "Explore, place details, directions")}</li><li>{t("Kaydetme ve not", "Saving and notes")}</li><li>{t("Planın ilk günü, saatleri ve maliyetiyle", "Day one of your plan, with times and costs")}</li>
+        <div className="ticket mt-6 p-6 max-w-2xl">
+          <p className="font-display text-2xl font-bold text-pine">{t(`İlk gün ücretsiz · Tam rota ${PACKAGES.tam.priceTRY} TL`, `Day one free · Full plan ${PACKAGES.tam.priceTRY} TL`)}</p>
+          <p className="mt-1 text-sm text-muted">{t("5 güne kadar, tek seferlik ödeme; abonelik yok.", "Up to 5 days, one-off payment; no subscription.")}</p>
+          <details className="mt-3 text-sm">
+            <summary className="min-h-11 inline-flex items-center cursor-pointer font-semibold text-pine underline">{t("Fiyat ayrıntıları", "Price details")}</summary>
+            <ul className="mt-2 space-y-1.5 text-ink/85 list-disc pl-5">
+              <li>{t("Ücretsiz: Keşfet, kaydetme ve planın ilk günü, saatleri ve maliyetiyle.", "Free: Explore, saving, and day one of your plan with times and costs.")}</li>
+              <li>{t("Tam rota: ", "Full plan: ")}{(lang === "en" ? PACKAGES.tam.featuresEn : PACKAGES.tam.features).join(", ")}.</li>
+              <li>{t(`Plandaki dolu gün sayısına göre: 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`, `By days with stops: 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`)}</li>
+              {Object.entries(PACKAGES).filter(([id]) => id !== "tam").map(([id, p]) => <li key={id}>{t(`${p.name}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`, `${p.nameEn}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`)} {(lang === "en" ? p.featuresEn : p.features).at(-1)}</li>)}
             </ul>
-          </div>
-          {Object.entries(PACKAGES).map(([id, p]) => (
-            <div key={id} className="ticket p-6 border-t-[6px] border-t-pine">
-              <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
-              <p className="font-display text-5xl font-bold mt-2 tnum text-pine">{p.priceTRY} TL</p>
-              <p className="text-sm text-muted">{t(`Plandaki dolu gün sayısına göre: 5 güne kadar. 6–10 gün ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. Tek seferlik ödeme, abonelik değil.`, `By days with stops in your plan: up to 5 days. 6–10 days ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. One-off payment, not a subscription.`)}</p>
-              <ul className="mt-4 space-y-1.5 text-sm text-ink/85 list-disc pl-5">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
-            </div>
-          ))}
+          </details>
         </div>
       </section>
 
