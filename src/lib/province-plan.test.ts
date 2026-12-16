@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { activityCats, MEAL_CATS, planProvince, type ProvincePlace } from "./province-plan";
+import { allCats, planProvince, type ProvincePlace } from "./province-plan";
 import { AnswersSchema, type Answers } from "./types";
 
 // Same category assignment as overpass.ts snapshot(): the first asked-for category the place has.
@@ -15,7 +15,7 @@ const a: Answers = {
 };
 
 describe("planProvince", () => {
-  const cats = [...activityCats(a), ...MEAL_CATS];
+  const cats = allCats(a);
   const plan = planProvince(load("TR-06", cats), a, "Ankara");
   const items = plan.days.flatMap((d) => d.items);
 
@@ -33,6 +33,23 @@ describe("planProvince", () => {
     const first = plan.days[0].items.find((it) => it.kind === "visit")!;
     const again = planProvince(load("TR-06", cats), { ...a, skip: [first.placeId] }, "Ankara");
     expect(again.days.flatMap((d) => d.items).some((it) => it.placeId === first.placeId)).toBe(false);
+  });
+
+  it("today's plan starts after the moment it was made; evening stop comes after dinner; low walking keeps legs short", () => {
+    const p = planProvince(load("TR-06", cats), { ...a, startDate: "2026-12-16", evening: true, walking: "low" }, "Ankara", "tr", new Date("2026-12-16T15:00:00Z")); // 18:00 in Türkiye
+    expect(p.days[0].items.every((it) => it.start >= "18:00")).toBe(true);
+    const all = p.days.flatMap((d) => d.items);
+    expect(all.filter((it) => it.travel.mode === "walk").every((it) => it.travel.km <= 0.8)).toBe(true);
+    for (const d of p.days) { const ev = d.items.find((it) => it.kind === "evening"); if (ev) expect(ev.start >= "19:00").toBe(true); }
+    expect(p.totals.unknownCount).toBe(all.filter((it) => it.cost.status === "bilinmiyor").length + all.filter((it) => it.travel.mode !== "walk").length);
+  });
+
+  it("a thin province with an unmatched interest still gets stops, said as such", () => {
+    const b = { ...a, city: "Iğdır" as const, interests: ["alisveris" as const] };
+    const p = planProvince(load("TR-76", allCats(b)), b, "Iğdır");
+    const visits = p.days.flatMap((d) => d.items).filter((it) => it.kind === "visit");
+    expect(visits.length).toBeGreaterThan(0);
+    expect(visits.some((it) => /ilgi alanına uyan yer kalmadı/.test(it.reason))).toBe(true);
   });
 
   it("old answers without a city still parse (as İstanbul)", () => {

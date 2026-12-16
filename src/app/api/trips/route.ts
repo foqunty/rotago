@@ -31,6 +31,10 @@ export async function POST(req: Request) {
   let plans;
   try { plans = await plansFor(answers, createdAt); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
+  // A plan with no stop at all is not saved, so it neither shows an empty page nor uses up one of the day's three plans.
+  if (!plans.plan.days.some((d) => d.items.some((it) => it.kind !== "meal"))) {
+    return NextResponse.json({ error: t("Bu seçimlerle plana girecek yer bulunamadı. Başka bir başlangıç tarihi ya da il dene.", "No places fit these choices. Try another start date or province.") }, { status: 422 });
+  }
   const trip = {
     id: crypto.randomUUID(), ownerHash, answers, ...plans,
     createdAt: createdAt.toISOString(), packageId: null,
