@@ -7,7 +7,7 @@ export default function Trips() {
   const t = useT();
   const lang = useLang();
   const [ids, setIds] = useState<string[] | null>(null);
-  const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean }>>({});
+  const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean; city: string }>>({});
   useEffect(() => {
     let list: string[] = [];
     try { list = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
@@ -18,7 +18,7 @@ export default function Trips() {
       if (r.status === 404) return false;
       // The same answer gives the list a date and length, so "Trip 2" can be told apart from "Trip 1".
       const v = r.ok ? await r.json().catch(() => null) : null;
-      if (v?.answers) setInfo((m) => ({ ...m, [id]: { startDate: v.answers.startDate, days: v.answers.days, people: v.answers.people, unlocked: !!v.unlocked } }));
+      if (v?.answers) setInfo((m) => ({ ...m, [id]: { startDate: v.answers.startDate, days: v.answers.days, people: v.answers.people, unlocked: !!v.unlocked, city: v.answers.city ?? "İstanbul" } }));
       return true;
     }, () => true)))
       .then((alive) => {
@@ -45,7 +45,7 @@ export default function Trips() {
         <ul className="mt-6 space-y-2">
           {ids.map((id, i) => (
             <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
-              <span className="font-semibold">{t("Rota", "Trip")} {ids.length - i}</span>
+              <span className="font-semibold">{info[id] ? t(`${info[id].city} rotası`, `${info[id].city} trip`) : `${t("Rota", "Trip")} ${ids.length - i}`}</span>
               {info[id] && <span className="block text-sm text-muted">
                 {new Date(info[id].startDate + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}
                 {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}

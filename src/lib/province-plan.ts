@@ -56,6 +56,22 @@ export function openDays(oh?: string | null): Set<number> | null {
   }
   return open.size ? open : null;
 }
+// The day's opening window in minutes from midnight: false = closed that day, null = can't tell (stays in, unverified).
+export function hoursOn(oh: string | null | undefined, dow: number): { open: number; close: number } | false | null {
+  const days = openDays(oh);
+  if (days) { if (!days.has(dow)) return false; } else if (!oh || !/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(oh.trim())) return null;
+  // Last rule naming this day wins, as in OSM ("Mo-Su 09:00-18:00; Fr 09:00-13:00").
+  let win: { open: number; close: number } | null = null;
+  for (const rule of oh!.split(";").map((r) => r.trim())) {
+    const d = openDays(rule.replace(/\b(off|closed)\b/, "").trim() || null);
+    if (d && !d.has(dow)) continue;
+    const m = rule.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+    if (!m) { win = null; continue; }
+    const open = +m[1] * 60 + +m[2], close = +m[3] * 60 + +m[4];
+    win = { open, close: close <= open ? 24 * 60 : close }; // "10:00-02:00": open till late
+  }
+  return win;
+}
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] ?? 0; };
 
 /** `at` is when the trip was made: a plan for today never starts before that moment (Türkiye is UTC+3 all year). */
@@ -64,17 +80,23 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const local = new Date(at.getTime() + 3 * 3600e3), today = local.toISOString().slice(0, 10);
   const nowMin = Math.ceil((local.getUTCHours() * 60 + local.getUTCMinutes()) / 15) * 15;
   const wanted = activityCats(a), extra = FALLBACK_CATS.filter((c) => !wanted.includes(c));
-  const ok = (p: ProvincePlace) => !(a.skip ?? []).includes(p.id) && p.name.trim().length > 3 && !GENERIC.test(p.name.trim());
-  const acts = places.filter((p) => (wanted.includes(p.category) || extra.includes(p.category)) && ok(p));
+  const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
+  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim());
+  const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
+  // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
+  const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
+  const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
+  const acts = places.filter((p) => kind(p) && ok(p));
+  const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
   const meals = places.filter((p) => MEAL_CATS.includes(p.category));
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
   // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
-  const all = [...acts, ...meals];
+  // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
+  const all = [...places.filter((p) => kind(p) && named(p)), ...meals];
   const hub = all.map((p) => ({ p, n: all.filter((q) => km(p, q) <= 3).length })).sort((x, y) => y.n - x.n)[0]?.p;
   const base = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
   const used = new Set<string>();
   const names: string[] = [];
-  const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
   const seen = (p: ProvincePlace) => used.has(p.id) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
   const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); };
@@ -124,23 +146,29 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     };
     const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7; // 0 = Monday, as in DAYS
     // Only places open this day (when their hours can be read) that still fit before `until`, nearest first.
+    const win = (p: ProvincePlace) => hoursOn(p.openingHours, dow) || null;
+    // When it can start: on arrival, but not before it opens (nor before `floor`).
+    const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p)?.open ?? 0);
+    const endBy = (p: ProvincePlace, until: number) => Math.min(until, win(p)?.close ?? until);
+    // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && (openDays(p.openingHours)?.has(dow) ?? true))
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hoursOn(p.openingHours, dow) !== false)
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => Math.max(t + leg(pos, x.p).minutes, floor) + Math.min(category(x.p.category)!.minutes, 45) <= until)
+        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     for (let n = 0, idle = 0, reach = FAR_KM; visits < PACE[a.pace] && t < DAY_END - 90; n++) {
-      const round = wanted.length || 1;
+      const round = groups.length || 1;
       if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
-      const cat = wanted[n % round];
-      const lim = visits ? FAR_KM : reach, hit = (cat && pick([cat], lim)) || pick(wanted, lim) || pick(extra, lim);
+      const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
+      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim);
       if (!hit) { idle++; continue; }
-      const c = category(hit.p.category)!, tr = leg(pos, hit.p), start = t + tr.minutes;
-      const len = Math.min(c.minutes, DAY_END - 90 - start); // late in the day a shorter visit beats none; dinner keeps its room
+      const c = category(hit.p.category)!, tr = leg(pos, hit.p), start = startAt(hit.p);
+      const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90) - start); // late in the day a shorter visit beats none; dinner keeps its room
       if (len < Math.min(45, c.minutes)) { idle++; continue; }
       idle = 0;
-      if (!lunch && start >= 12 * 60 && t <= 15 * 60) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
+      // Lunch at noon, or once half the day's stops are done after 11:30, so the afternoon isn't left empty.
+      if (!lunch && t <= 15 * 60 && (start >= 12 * 60 || (visits >= Math.ceil(PACE[a.pace] / 2) && t >= 11 * 60 + 30))) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
       const asked = wanted.includes(hit.p.category);
       items.push(item("visit", hit.p, start, len, tr, asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
       go(tr, hit.p, start + len); visits++;
@@ -151,7 +179,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       // "Akşam yemekten sonra da gezerim": one stop after dinner, if something fits before 22:00.
       if (a.evening) {
         const e = pick(EVENING_CATS, 5, DAY_END, 19 * 60);
-        const tr = e && leg(pos, e.p), start = tr ? Math.max(t + tr.minutes, 19 * 60) : DAY_END, len = e ? Math.min(category(e.p.category)!.minutes, DAY_END - start) : 0;
+        const tr = e && leg(pos, e.p), start = e ? startAt(e.p, 19 * 60) : DAY_END, len = e ? Math.min(category(e.p.category)!.minutes, endBy(e.p, DAY_END) - start) : 0;
         if (e && tr && len >= Math.min(45, category(e.p.category)!.minutes)) { items.push(item("evening", e.p, start, len, tr, tx("Akşam programı istedin.", "You asked for an evening plan."), zone)); go(tr, e.p, start + len); }
         else warnings.push(tx("Akşam yemeğinden sonra 22:00’ye kadar yakında uygun bir yer bulunamadı.", "Nothing nearby fits after dinner before 22:00."));
       }

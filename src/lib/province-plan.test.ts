@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { allCats, planProvince, type ProvincePlace } from "./province-plan";
+import { allCats, hoursOn, planProvince, type ProvincePlace } from "./province-plan";
+const toMin = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3);
 import { AnswersSchema, type Answers } from "./types";
 
 // Same category assignment as overpass.ts snapshot(): the first asked-for category the place has.
@@ -97,5 +98,45 @@ describe("Codex round on 42f7336", () => {
     const q = planProvince(load("TR-06", allCats(late)), late, "Ankara", "tr", new Date("2026-12-16T16:00:00Z")); // 19:00
     expect(q.days[0].items.some((it) => it.kind !== "meal")).toBe(true);
     expect(p.totals.transportTRY === null || p.days[0].items.every((it) => it.travel.mode === "walk")).toBe(true);
+  });
+});
+
+describe("Codex round on ffb82b6", () => {
+  it("reads the day's opening window", async () => {
+    const { hoursOn } = await import("./province-plan");
+    expect(hoursOn("Mo-Su 10:00-22:00", 0)).toEqual({ open: 600, close: 1320 });
+    expect(hoursOn("Mo-Su 09:00-18:00; Fr 09:00-13:00", 4)).toEqual({ open: 540, close: 780 });
+    expect(hoursOn("Tu-Su 09:00-17:00", 0)).toBe(false);
+    expect(hoursOn("08:00-18:00", 3)).toEqual({ open: 480, close: 1080 });
+    expect(hoursOn("10:00-02:00", 3)).toEqual({ open: 600, close: 1440 });
+    expect(hoursOn(null, 3)).toBeNull();
+  });
+  const day = { ...a, startDate: "2027-01-04", days: 1 };
+  it("no visit before its readable opening time", () => {
+    const b = { ...day, city: "Karabük" as const, startTime: "08:00" as const, interests: ["tarih" as const] };
+    const ps = load("TR-78", allCats(b)) as (ProvincePlace & { openingHours?: string })[];
+    const p = planProvince(ps, b, "Karabük");
+    for (const it of p.days[0].items) {
+      const w = hoursOn(ps.find((x) => x.id === it.placeId)?.openingHours, 0);
+      if (w) { expect(toMin(it.start) >= w.open, `${it.name} before opening`).toBe(true); expect(toMin(it.end) <= w.close).toBe(true); }
+    }
+  });
+  it("a swap keeps the trip where it was and never brings back the same place", () => {
+    for (const [iso, city] of [["TR-12", "Bingöl"], ["TR-60", "Tokat"]] as const) {
+      const b = { ...day, city, interests: ["tarih" as const] };
+      const ps = load(iso, allCats(b));
+      const p0 = planProvince(ps, b, city), first = p0.days[0].items.find((it) => it.kind === "visit")!;
+      const p1 = planProvince(ps, { ...b, skip: [first.placeId] }, city);
+      const v1 = p1.days[0].items.filter((it) => it.kind === "visit");
+      expect(v1.some((it) => it.name.toLocaleLowerCase("tr") === first.name.toLocaleLowerCase("tr")), `${city} brought ${first.name} back`).toBe(false);
+      const o0 = p0.days[0].items[0], o1 = v1[0] ?? p1.days[0].items[0];
+      expect(Math.hypot(o0.lat - o1.lat, o0.lng - o1.lng) < 0.15, `${city} moved`).toBe(true); // ~15 km
+    }
+  });
+  it("two interests both get stops", () => {
+    const b = { ...day, city: "Sivas" as const, pace: "relaxed" as const, interests: ["tarih" as const, "doga" as const] };
+    const p = planProvince(load("TR-58", allCats(b)), b, "Sivas");
+    const cats = new Set(p.days[0].items.filter((it) => it.kind === "visit").map((it) => it.reason));
+    expect([...cats].some((r) => /Park|Doğa|Göl|Nature/i.test(r)), [...cats].join(" | ")).toBe(true);
   });
 });

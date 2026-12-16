@@ -40,6 +40,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   let plans;
   try { plans = await plansFor(answers, at, zones); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
+  // A swap never leaves the whole trip without a stop: the saved plan stays as it was.
+  if (!plans.plan.days.some((d) => d.items.some((it) => it.kind !== "meal"))) {
+    return NextResponse.json({ error: t("Bunun yerine konacak başka yer kalmadı; bu durak kalsın ya da geri al.", "There's nothing left to put in its place; keep this stop or undo.") }, { status: 422 });
+  }
   const next = { ...trip, answers, ...plans };
   // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
   if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(id)) {

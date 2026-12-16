@@ -61,6 +61,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [swapping, setSwapping] = useState<string | null>(null);
   const [swapMsg, setSwapMsg] = useState("");
   const [lastSwap, setLastSwap] = useState<{ placeId: string; name: string } | null>(null);
+  useEffect(() => setSwapMsg(""), [lang]); // the message was written in the old language
   async function swap(placeId: string, name: string, undo = false) {
     setSwapping(placeId); setSwapMsg("");
     try {
@@ -143,7 +144,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
-            {lastSwap && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(lastSwap.placeId, lastSwap.name, true)}>{t("Geri al", "Undo")}</button>}
+            {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
           <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
