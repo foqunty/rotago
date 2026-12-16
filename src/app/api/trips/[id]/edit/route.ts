@@ -41,7 +41,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
   if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) return NextResponse.json({ error: t("Bu cevaplarla ilk güne girecek yer kalmadı. Başka bir başlangıç tarihi dene.", "No stop fits the first day with these answers. Try another start date.") }, { status: 422 });
   const next = { ...trip, answers, ...plans };
-  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(trip.id)) {
+  // The student price already paid stays valid if the box is unticked later.
+  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), trip.answers.student || answers.student) > await store.paidTotal(trip.id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; gün sayısını azalt.", "This change adds days beyond what you paid for; choose fewer days.") }, { status: 409 });
   }
   if (!(await store.updatePlan(id, answers, next.plan, next.planEn, trip.packageId, trip.answers))) return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });

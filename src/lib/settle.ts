@@ -62,7 +62,7 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
     await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   }
-  if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId), order.amountTRY, trip.packageId)) {
+  if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId, trip.answers.student), order.amountTRY, trip.packageId)) {
     await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }

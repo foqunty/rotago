@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
 
   const uncertainMsg = t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.");
-  const amountTRY = chargeFor(body.packageId, plannedDays(trip), trip.packageId);
+  const amountTRY = chargeFor(body.packageId, plannedDays(trip), trip.packageId, trip.answers.student);
   // The page showed another price (the plan changed in another tab): never charge what the buyer didn't see.
   if (typeof body.expectedTRY === "number" && body.expectedTRY !== amountTRY) return NextResponse.json({ error: t(`Plan değiştiği için fiyat ${amountTRY} TL oldu. Sayfayı yenileyip yeni fiyatı gör.`, `The plan changed, so the price is now ${amountTRY} TL. Reload the page to see it.`) }, { status: 409 });
   let open = await store.openOrder(tripId, body.packageId);
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   // Re-read just before charging: a payment that settled in another tab, or a swap that changed the price, since this request began.
   const fresh = await store.getTrip(tripId);
   const opened = fresh && (fresh.packageId === body.packageId || fresh.packageId === "tam-takvim");
-  if (!fresh || opened || chargeFor(body.packageId, plannedDays(fresh), fresh.packageId) !== amountTRY) {
+  if (!fresh || opened || chargeFor(body.packageId, plannedDays(fresh), fresh.packageId, fresh.answers.student) !== amountTRY) {
     await store.failOrder(order.id);
     return NextResponse.json({ error: opened ? t("Bu paket zaten açık. Sayfayı yenile.", "This package is already unlocked. Reload the page.") : t("Plan bu arada değişti. Sayfayı yenileyip tekrar dene.", "The plan changed in the meantime. Reload the page and try again.") }, { status: 409 });
   }

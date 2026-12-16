@@ -53,7 +53,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   const next = { ...trip, answers, ...plans };
   // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
-  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(trip.id)) {
+  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), trip.answers.student) > await store.paidTotal(trip.id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });
   }
   // Conditional write: if a payment or another swap landed after we read the trip, nothing is saved and the user retries on the fresh state.

@@ -24,7 +24,7 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     museumCardNote: full ? plan.museumCardNote : null,
     days: full ? plan.days : plan.days.slice(0, 1),
     // Days the catalogue couldn't fill are never sold: they are listed apart and left out of the paywall.
-    prices: { tam: chargeFor("tam", plannedDays(t), t.packageId), "tam-takvim": chargeFor("tam-takvim", plannedDays(t), t.packageId) },
+    prices: { tam: chargeFor("tam", plannedDays(t), t.packageId, t.answers.student), "tam-takvim": chargeFor("tam-takvim", plannedDays(t), t.packageId, t.answers.student) },
     plannedDays: plannedDays(t),
     // Counts only (no names), so the paywall can say what the whole plan is built on before paying.
     proof: ((stops) => ({ stops: stops.length, verified: stops.filter((it) => it.hoursVerified).length }))(plan.days.flatMap((d) => d.items.filter((it) => it.kind !== "meal"))),

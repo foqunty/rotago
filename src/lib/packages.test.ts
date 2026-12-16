@@ -21,3 +21,14 @@ it("a duplicate charge doesn't buy a bigger plan; Tam plus calendar upgrade adds
   expect(sumOnePerPackage([{ packageId: "tam-takvim", amountTRY: 160 }, { packageId: "tam", amountTRY: 140 }])).toBe(160); // across tiers: not 300
   expect(sumOnePerPackage([{ packageId: "tam", amountTRY: 140 }, { packageId: "tam-takvim", amountTRY: 60 }, { packageId: "tam-takvim", amountTRY: 160 }])).toBe(200); // late full-price success keeps the upgrade
 });
+
+describe("student price (17.12)", () => {
+  it("Tam 60, Grup 120, tiers and the +60 upgrade unchanged", () => {
+    expect(packagePrice("tam", 3, true)).toBe(60);
+    expect(packagePrice("tam", 8, true)).toBe(100);
+    expect(packagePrice("tam-takvim", 3, true)).toBe(120);
+    expect(chargeFor("tam-takvim", 12, "tam", true)).toBe(60);
+    expect(chargeFor("tam", 3, null, false)).toBe(100);
+    expect(sumOnePerPackage([{ packageId: "tam", amountTRY: 60 }, { packageId: "tam-takvim", amountTRY: 60 }])).toBe(120);
+  });
+});

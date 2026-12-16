@@ -13,7 +13,7 @@ vi.mock("./store", () => ({ store: {
 vi.mock("./iyzico", () => ({ retrievePayment: async () => ({ ok: true, currency: "TRY", paidPrice: state.paid ?? state.order!.amountTRY, price: state.paid ?? state.order!.amountTRY, paymentId: "p1" }) }));
 import { settle } from "./settle";
 
-const tripWith = (days: number, packageId: string | null = null) => ({ id: "t", packageId, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
+const tripWith = (days: number, packageId: string | null = null, student = false) => ({ id: "t", packageId, answers: { student }, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
 
 describe("settle checks the plan still matches what was paid", () => {
   beforeEach(() => { state.review = 0; state.granted = 0; state.paid = null; state.grant = "new"; });
@@ -81,5 +81,16 @@ describe("settle checks the plan still matches what was paid", () => {
     const r = await settle("tok");
     expect(r.review).toBe(true);
     expect(state.granted).toBe(0);
+  });
+});
+
+describe("settle: student price", () => {
+  it("a student's 60 TL Tam is granted, a non-student's 60 TL is held for review", async () => {
+    state.review = 0; state.granted = 0;
+    state.trip = tripWith(3, null, true); state.order = { id: "o", tripId: "t", packageId: "tam", amountTRY: 60, status: "pending" };
+    expect((await settle("tok")).ok).toBe(true);
+    state.review = 0;
+    state.trip = tripWith(3, null, false); state.order = { id: "o", tripId: "t", packageId: "tam", amountTRY: 60, status: "pending" };
+    await settle("tok"); expect(state.review).toBe(1);
   });
 });
