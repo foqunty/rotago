@@ -1,5 +1,7 @@
 Taslak — yapay zekâ
 
+> Kontrol notu (16.12, kodla karşılaştırıldı): 1. madde büyük ölçüde zaten var. `province-plan.ts` (openOn, satır 179) ve `engine.ts` saati bilinen ve o gün kapalı olan yeri plana koymuyor; saati bilinmeyen yer "doğrulanmadı" etiketiyle giriyor. 2. madde (bayram uyarısı) 7e5290d ile sihirbaza eklendi.
+
 # Rakip eksikleri ve demo öncesi eklemeler (16.12.2026)
 
 Tüm kaynaklara 16.12.2026'da erişildi. Sayılar kaynağındandır, çıkarımlar "Tahmin" diye işaretli, bulunamayan "Bilinmiyor". `rakip-analizi.md`, `rakip-tablosu.csv`, `pazar-raporu.md`, `customer-pain-points.md` tekrarlanmadı. Bu oturumda Reddit kaynağı bulunamadı, Google Play yorumları da okunamadı (sayfa yorumları vermedi).
