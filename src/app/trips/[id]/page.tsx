@@ -125,7 +125,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         )}
       </div>
 
-      {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Katalogdaki yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `Our catalogue ran out of places for ${trip.emptyDays.length} day(s) (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
+      {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Kayıtlı yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `We ran out of listed places for ${trip.emptyDays.length === 1 ? "1 day" : `${trip.emptyDays.length} days`} (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
       {trip.base.recommended && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Konaklama yerini bilmiyordun: rotan en çok ${zl(trip.base.zone)} bölgesinde geçtiği için orada kalmak yolları kısaltır.`, `You weren’t sure where to stay: most of your trip is in ${zl(trip.base.zone)}, so staying there shortens your journeys.`)}</p>}
 
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("Günler", "Days")}>
@@ -199,7 +199,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} stop(s) with unknown prices not included`)}</p>
+          <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}</p>
         </section>
 
         <div id="trip-map" className="order-first scroll-mt-20 md:order-none md:sticky md:top-20 md:self-start">
