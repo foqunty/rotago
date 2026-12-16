@@ -94,7 +94,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
               </select>
             </label>
             <label className="text-sm">{t("İlçe (isteğe bağlı)", "District (optional)")}
-              <input placeholder={t("İlçe adı yaz", "Type a district name")} className="block mt-1 h-11 w-44 rounded-xl border border-field bg-white px-3" value={district} disabled={!!here} onChange={(e) => setDistrict(e.target.value)} />
+              <input placeholder={t("İlçe adı", "District name")} className="block mt-1 h-11 w-44 rounded-xl border border-field bg-white px-3" value={district} disabled={!!here} onChange={(e) => setDistrict(e.target.value)} />
             </label>
             {here
               ? <button className="btn btn-ghost" onClick={() => setHere(null)}>{t("Konumu bırak, şehir seç", "Stop using my location")}</button>

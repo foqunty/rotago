@@ -30,7 +30,7 @@ export function Feedback() {
       <p id="fb-title" className="font-semibold">{t("Anonim mesaj bırak", "Leave an anonymous message")}</p>
       <p className="text-sm text-muted">{t("İsim ya da e-posta istemiyoruz. Ne eksik, ne bozuk, ne işine yaradı?", "We don’t ask for your name or e-mail. What’s missing, broken or useful?")}</p>
       <label htmlFor="fb" className="sr-only">{t("Mesajın", "Your message")}</label>
-      <textarea id="fb" placeholder={t("Mesajını buraya yaz", "Write your message here")} value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={2000}
+      <textarea id="fb" placeholder={t("Mesajın", "Your message")} value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={2000}
         className="w-full rounded-xl border border-line bg-white p-3 text-base" />
       <div className="flex items-center gap-3">
         <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? t("Gönderiliyor", "Sending") : t("Gönder", "Send")}</button>

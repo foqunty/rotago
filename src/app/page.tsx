@@ -59,7 +59,7 @@ export default async function Home() {
             <label htmlFor="hero-q" className="mt-5 block text-sm font-semibold">{t("Yer ya da semt ara", "Search a place or district")}</label>
             <form action="/explore" role="search" className="mt-1 flex items-center gap-2 rounded-full bg-white border-2 border-field focus-within:border-pine focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2 p-1 pl-5">
               
-              <input id="hero-q" name="q" type="search" placeholder={t("Yer, semt ya da tür yaz", "Type a place, district or kind")}
+              <input id="hero-q" name="q" type="search" placeholder={t("Yer, semt ya da tür", "Place, district or kind")}
                 className="min-w-0 flex-1 bg-transparent text-ink h-11 !border-0 focus:outline-none" />
               <button className="btn btn-ghost !min-h-11 !px-5 shrink-0">{t("Ara", "Search")}</button>
             </form>
