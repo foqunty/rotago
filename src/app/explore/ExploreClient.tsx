@@ -132,7 +132,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
       {q.trim().length >= 3 && zone === "all" && cat === "all" && quick.length === 0 && (showElsewhere ? /* İstanbul-only filters (area, verified hours, prices) can't apply to OSM data */ elsewhere.length > 0 && (
         <section className="mt-8" aria-labelledby="elsewhere">
           <h2 id="elsewhere" className="font-display text-2xl font-bold text-pine">{t("Diğer illerde", "In other provinces")}</h2>
-          <p className="text-sm text-muted mt-1">{t("OpenStreetMap’ten; saat ve ücretler doğrulanmadı.", "From OpenStreetMap; hours and prices not verified.")}</p>
+          <p className="text-sm text-muted mt-1">{t("Saat ve ücretler doğrulanmadı.", "Hours and prices not verified.")}</p>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {elsewhere.map((p) => (
               <li key={p.id}><a href={p.osmUrl} target="_blank" rel="noopener noreferrer" className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
