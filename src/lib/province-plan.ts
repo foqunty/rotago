@@ -127,9 +127,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const local = new Date(at.getTime() + 3 * 3600e3), today = local.toISOString().slice(0, 10);
   const nowMin = Math.ceil((local.getUTCHours() * 60 + local.getUTCMinutes()) / 15) * 15;
   const wanted = activityCats(a), extra = FALLBACK_CATS.filter((c) => !wanted.includes(c));
-  const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
+  const memo = <T>(f: (p: ProvincePlace) => T) => { const m = new Map<ProvincePlace, T>(); return (p: ProvincePlace) => { if (!m.has(p)) m.set(p, f(p)); return m.get(p)!; }; }; // seen() asks for each name thousands of times: a 14-day plan spent ~0.6 s in toLocaleLowerCase
+  const nm = memo((p) => p.name.toLocaleLowerCase("tr").trim());
   // Same name without filler words: "… Evi Müzesi" and "… Evi ve Müzesi" are one place (only equality, prefixes would join different museums).
-  const core = (p: ProvincePlace) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, "");
+  const core = memo((p) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, ""));
   const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
   const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
