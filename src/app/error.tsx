@@ -2,10 +2,11 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useT } from "@/components/LangProvider";
+import { reportError } from "@/components/ErrorTrack";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useT();
-  useEffect(() => { console.error(error); }, [error]);
+  useEffect(() => { console.error(error); reportError(error.digest ? `boundary ${error.digest}` : error.message, "boundary"); }, [error]);
   return (
     <section className="mx-auto max-w-xl px-5 py-20">
       <h1 className="font-display text-3xl">{t("Bu sayfa açılamadı", "This page couldn’t load")}</h1>

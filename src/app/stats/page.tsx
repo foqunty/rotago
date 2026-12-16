@@ -40,6 +40,7 @@ export default async function Stats() {
   const fb = (await store.feedback()).slice(-30).reverse();
   const refunds = (await store.refundRequests()).slice().reverse(); // all of them, not cut: each is money to send back
   const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
+  const errs = ev.filter((e) => e.name === "client_error").slice(-30).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">
       <h1 className="font-display text-3xl font-bold text-pine">Funnel (tekil tarayıcı)</h1>
@@ -64,6 +65,15 @@ export default async function Stats() {
             const { seen, went, paid: paidN } = abRow(ev, v);
             return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{went}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
           })}</tbody></table>
+      </section>
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">Tarayıcı hataları (son 30)</h2>
+        {errs.length === 0 ? <p className="text-sm text-muted mt-2">Henüz hata yok.</p> : (
+          <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Zaman</th><th>Sayfa</th><th>Hata</th><th>Yer</th></tr></thead>
+            <tbody>{errs.map((h, i) => <tr key={i} className="border-t border-line">
+              <td>{h.at.slice(0, 19).replace("T", " ")}</td><td>{String(h.props?.path ?? "—")}</td><td>{String(h.props?.msg ?? "—")}</td><td>{`${h.props?.file ?? ""}:${h.props?.line ?? ""}`}</td>
+            </tr>)}</tbody></table>
+        )}
       </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">iyzico bildirimleri (son 20)</h2>

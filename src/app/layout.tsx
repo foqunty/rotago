@@ -5,6 +5,7 @@ import "./globals.css";
 import { SiteHeader, BottomNav } from "@/components/Nav";
 import { Feedback } from "@/components/Feedback";
 import { Offline } from "@/components/Offline";
+import { ErrorTrack } from "@/components/ErrorTrack";
 import Link from "next/link";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
@@ -31,6 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <LangProvider lang={lang}>
         <a href="#icerik" className="skip">{t("İçeriğe geç", "Skip to content")}</a>
         <Offline />
+        <ErrorTrack />
         <SiteHeader />
         <main id="icerik" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <footer className="border-t border-line mt-16">
