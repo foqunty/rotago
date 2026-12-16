@@ -102,7 +102,7 @@ export default async function Home() {
         </div>
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Önce gör, sonra karar ver", "See it first, then decide")}</h2>
-          <p className="mt-2 text-ink/80">{t("İlk günün tamamı ücretsiz. Beğenirsen kalan günleri tek seferlik ödemeyle açarsın. Abonelik yok, otomatik yenileme yok.", "Day one is completely free. If you like it, unlock the remaining days with a one-off payment. No subscription, no auto-renewal.")}</p>
+          <p className="mt-2 text-ink/80">{t("İlk günün tamamı ücretsiz. Beğenirsen kalan günleri tek seferlik ödemeyle açarsın. Abonelik yok, otomatik yenileme yok; ödemeden sonraki 14 gün içinde iade isteyebilirsin.", "Day one is completely free. If you like it, unlock the remaining days with a one-off payment. No subscription, no auto-renewal; you can ask for a refund within 14 days of paying.")}</p>
         </div>
       </section>
 
