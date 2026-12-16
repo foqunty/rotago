@@ -38,7 +38,7 @@ export default async function Stats() {
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
   const fb = (await store.feedback()).slice(-30).reverse();
-  const refunds = ev.filter((e) => e.name === "refund_requested").reverse(); // all of them, not cut: each is money to send back
+  const refunds = (await store.refundRequests()).slice().reverse(); // all of them, not cut: each is money to send back
   const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">

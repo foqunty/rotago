@@ -149,6 +149,10 @@ export const supabaseStore: Store = {
   async addEvent(e) {
     must(await db().from("analytics_events").insert({ name: e.name, sid: e.sid, at: e.at, props: e.props ?? null }));
   },
+  async refundRequests() {
+    // Own query by name, no row cap from the newest-20k window: client events can't push these out of sight.
+    return must(await db().from("analytics_events").select("name, sid, at, props").eq("name", "refund_requested").order("at", { ascending: true })) as EventRow[];
+  },
   async events() {
     // PostgREST returns at most 1000 rows per request; page through the newest 20k for the stats page.
     const out: EventRow[] = [];

@@ -21,8 +21,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/refu
   if (!order?.paidAt) return NextResponse.json({ error: en ? "No payment found for this plan." : "Bu plan için ödeme bulunamadı." }, { status: 404 });
   if (Date.now() - Date.parse(order.paidAt) >= REFUND_DAYS * 86_400_000) return NextResponse.json({ error: en ? `The ${REFUND_DAYS}-day refund window has passed.` : `${REFUND_DAYS} günlük iade süresi geçti.` }, { status: 410 });
   const sid = `order:${order.id}`;
-  // shortcut: duplicate check scans events (a double click can still race in); a refunded flag on the order needs a migration.
-  if (!(await store.events()).some((e) => e.name === "refund_requested" && e.sid === sid)) {
+  // shortcut: a double click can still race in a second row; a unique refunded flag on the order needs a migration.
+  if (!(await store.refundRequests()).some((e) => e.sid === sid)) {
     await store.addEvent({ name: "refund_requested", sid, at: new Date().toISOString(), props: { packageId: order.packageId, amountTRY: order.amountTRY, paymentId: order.paymentId ?? "", paidAt: order.paidAt } });
   }
   return NextResponse.json({ ok: true });

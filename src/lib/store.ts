@@ -161,7 +161,9 @@ const fileStore = {
       if (sid) db.events = db.events.filter((e) => e.sid !== sid);
       return n;
     }),
-  addEvent: (e: EventRow) => tx((db) => { db.events.push(e); if (db.events.length > 50000) db.events.splice(0, 10000); }),
+  // Pruning drops old analytics only; refund requests are money owed and must survive a flood of events.
+  addEvent: (e: EventRow) => tx((db) => { db.events.push(e); if (db.events.length > 50000) { const keep = db.events.slice(0, 10000).filter((x) => x.name === "refund_requested"); db.events.splice(0, 10000, ...keep); } }),
+  refundRequests: () => load().events.filter((e) => e.name === "refund_requested"),
   events: () => load().events,
   addFeedback: (message: string) => tx((db) => void db.feedback.push({ at: new Date().toISOString(), message })),
   feedback: () => load().feedback,
