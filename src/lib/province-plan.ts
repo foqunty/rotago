@@ -28,6 +28,8 @@ export const activityCats = (a: Pick<Answers, "interests">) => [...new Set(a.int
 // Asked-for interests come first; when nothing nearby fits them, these keep the day from going empty (said in the stop's reason).
 export const FALLBACK_CATS = ["museum", "historic", "park", "viewpoint", "mall", "worship", "culturecentre", "nature", "lake", "gallery"];
 export const allCats = (a: Pick<Answers, "interests">) => [...new Set([...activityCats(a), ...FALLBACK_CATS, ...MEAL_CATS])];
+// Without readable hours: cinemas and stages don't run in the morning, nobody wants ice cream at 9.
+const EARLIEST: Record<string, number> = { cinema: 12 * 60, theatre: 17 * 60, dessert: 11 * 60 };
 const EVENING_CATS = ["viewpoint", "livemusic", "theatre", "cinema", "park", "mall"];
 
 const PACE = { relaxed: 3, normal: 4, packed: 5 };
@@ -36,7 +38,9 @@ const FILL_UNTIL = { relaxed: 15 * 60 + 30, normal: 16 * 60 + 30, packed: 17 * 6
 const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low: 4, medium: 8, high: 14 }; // same limits as the İstanbul engine
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25; // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
-const GENERIC = /^(anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?)$/i;
+// Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
+const NOT_A_SIGHT = /\b(migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu)\b/i;
+const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
 const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
@@ -122,7 +126,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
   // Same name without filler words: "… Evi Müzesi" and "… Evi ve Müzesi" are one place (only equality, prefixes would join different museums).
   const core = (p: ProvincePlace) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, "");
-  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim());
+  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name);
   const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
   const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
@@ -139,8 +143,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const used = new Set<string>();
   const names: string[] = [], cores = new Set<string>();
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
-  const seen = (p: ProvincePlace) => used.has(p.id) || (core(p).length >= 4 && cores.has(core(p))) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
-  const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); cores.add(core(p)); };
+  const seen = (p: ProvincePlace) => used.has(p.id) || (p.category === "museum" && taken.some((q) => q.category === "museum" && km(p, q) < 0.15)) || (core(p).length >= 4 && cores.has(core(p))) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
+  const taken: ProvincePlace[] = [];
+  const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); cores.add(core(p)); taken.push(p); };
   // OSM restaurants carry no price level, so "Fark etmez" (3 = any price is fine) is estimated as mid-range, not as fine dining.
   const mealPer = MEAL_ESTIMATE_TRY[Math.min(a.foodLevel, 2) as 1 | 2], mealCost = mealPer * a.people;
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is
@@ -150,9 +155,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     cost: kind === "meal"
       ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
+      : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
-    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [tx("İbadet saatlerinde turist ziyaretine kapanabilir (camilerde özellikle Cuma öğlen namazı); omuz ve diz örtülü gir.", "May close to visitors during prayer or services (mosques especially at Friday noon prayer); cover shoulders and knees.")] : [])], reason,
+    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [/cami|mescit|mosque/i.test(p.name) ? tx("Namaz vakitlerinde, özellikle Cuma öğlen namazında turist ziyaretine kapanabilir; omuz ve diz örtülü gir.", "May close to visitors at prayer times, especially Friday noon prayer; cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
     ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
   });
   // What the official page says about the ticket when no TL price is listed for Turkish citizens.
@@ -171,7 +177,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
 
   const days: PlanDay[] = [];
   for (let i = 0; i < a.days; i++) {
-    const date = addDays(a.startDate, i);
+    const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
     let pos = base, t = toMin(a.startTime), walked = 0, visits = 0, lunch = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
@@ -206,9 +212,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false)
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && /aqua|su ?park|water ?park/i.test(p.name)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, floor); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 60 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -220,8 +226,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
       const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim);
       if (!hit) { idle++; continue; }
-      const c = category(hit.p.category)!, tr = leg(pos, hit.p), start = startAt(hit.p);
-      const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90) - start); // late in the day a shorter visit beats none; dinner keeps its room
+      const c = category(hit.p.category)!, tr = leg(pos, hit.p), f = EARLIEST[hit.p.category] ?? 0, start = startAt(hit.p, f);
+      const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90, f) - start); // late in the day a shorter visit beats none; dinner keeps its room
       if (len < Math.min(45, c.minutes)) { idle++; continue; }
       idle = 0;
       // Lunch at noon, or once half the day's stops are done after 11:30, so the afternoon isn't left empty.

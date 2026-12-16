@@ -241,8 +241,19 @@ it("muze.gov.tr matches: verified hours with source, last entry respected, free 
     expect(it.start <= "16:30").toBe(true);
     expect(it.flags).toContain("Son giriş 16:30.");
     if (o.free) expect(it.cost).toMatchObject({ total: 0, status: "dogrulandi" });
-    else { expect(it.cost.status).toBe("bilinmiyor"); expect(it.cost.note).toBe("Yabancı ziyaretçi: 15 € (resmî sayfa)."); }
+    else { expect(it.cost).toMatchObject({ total: null, status: "dogrulandi" }); expect(it.cost.note).toBe("Yabancı ziyaretçi: kişi başı 15 € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi."); } // a known € price is not "unknown"; TL totals leave it out
   }
   const unofficial = plan.days.flatMap((d) => d.items).filter((it) => it.kind !== "meal" && !ps.find((p) => p.id === it.placeId)?.official);
   expect(unofficial.every((it) => !it.hoursVerified && !it.hoursSource)).toBe(true);
+});
+
+it("no morning cinema or dessert, no supermarket or placeholder name as a stop (Çorum, Kırıkkale, Samsun in the 80-province run)", () => {
+  for (const [iso, city] of [["TR-19", "Çorum"], ["TR-71", "Kırıkkale"], ["TR-55", "Samsun"]] as const) {
+    const b: Answers = { ...a, city, interests: ["eglence", "yemek", "alisveris"], evening: true };
+    const its = planProvince(load(iso, allCats(b)), b, city).days.flatMap((d) => d.items).filter((it) => it.kind !== "meal");
+    const cat = (id: string) => load(iso, allCats(b)).find((p) => p.id === id)?.category;
+    expect(its.filter((it) => cat(it.placeId) === "cinema").every((it) => it.start >= "12:00")).toBe(true);
+    expect(its.filter((it) => cat(it.placeId) === "dessert").every((it) => it.start >= "11:00")).toBe(true);
+    expect(its.some((it) => /migros|ev yaşam|^(pastry|main|sinema)$/i.test(it.name))).toBe(false);
+  }
 });
