@@ -13,7 +13,7 @@ import { OrderConflict } from "@/lib/order-conflict";
 export async function POST(req: Request) {
   const lang = await getLang();
   const t = pick(lang);
-  const blocked = limited(req, "checkout", 10, 10 * 60_000, t("Çok fazla ödeme denemesi. Birkaç dakika sonra tekrar dene.", "Too many payment attempts. Try again in a few minutes."));
+  const blocked = limited(req, "checkout", 30, 10 * 60_000, t("Çok fazla ödeme denemesi. Birkaç dakika sonra tekrar dene.", "Too many payment attempts. Try again in a few minutes."));
   if (blocked) return blocked;
   if (!paymentsEnabled()) return NextResponse.json({ error: t("Ödeme şu an kapalı.", "Payments are currently closed.") }, { status: 503 });
   const body = await req.json().catch(() => null);

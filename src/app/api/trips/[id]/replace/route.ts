@@ -12,7 +12,7 @@ import { limited } from "@/lib/ratelimit";
 /** Swap a stop: the place is skipped and the whole plan is rebuilt, so times, travel and budget stay consistent. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const t = pick(await getLang());
-  const blocked = limited(req, "replace", 30, 10 * 60_000, t("Çok sık değişiklik yaptın. Birkaç dakika sonra tekrar dene.", "Too many changes. Try again in a few minutes."));
+  const blocked = limited(req, "replace", 60, 10 * 60_000, t("Çok sık değişiklik yaptın. Birkaç dakika sonra tekrar dene.", "Too many changes. Try again in a few minutes."));
   if (blocked) return blocked;
   const { id } = await ctx.params;
   const owner = await getOwnerHash();

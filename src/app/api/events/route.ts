@@ -11,7 +11,7 @@ const ALLOWED = new Set([
 ]);
 
 export async function POST(req: Request) {
-  const blocked = limited(req, "events", 120, 60_000, "Too many events.");
+  const blocked = limited(req, "events", 300, 60_000, "Too many events.");
   if (blocked) return blocked;
   const b = await req.json().catch(() => null);
   if (!b || !ALLOWED.has(b.name) || typeof b.sid !== "string" || b.sid.length > 64) return NextResponse.json({ ok: false }, { status: 400 });

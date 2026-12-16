@@ -14,7 +14,7 @@ const inTurkey = (lat: number, lng: number) => lat >= 35.5 && lat <= 42.5 && lng
 /** GET /api/places?city=Gaziantep[&district=Şahinbey]&cats=cafe,bowling  or  ?lat=..&lng=..&radius=3000&cats=… */
 export async function GET(req: Request) {
   const t = pick(await getLang());
-  const blocked = limited(req, "places", 30, 60_000, t("Çok fazla arama yaptın. Bir dakika sonra tekrar dene.", "Too many searches. Try again in a minute."));
+  const blocked = limited(req, "places", 90, 60_000, t("Çok fazla arama yaptın. Bir dakika sonra tekrar dene.", "Too many searches. Try again in a minute."));
   if (blocked) return blocked;
   const p = new URL(req.url).searchParams;
   const cats = [...new Set((p.get("cats") ?? "").split(",").filter(isCategory))].slice(0, 12);
