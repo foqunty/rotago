@@ -47,7 +47,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   if (!plans.plan.days.find((d) => d.date >= todayTR)?.items.some((it) => it.kind !== "meal")) return NextResponse.json({ error: t("Bu cevaplarla ilk güne girecek yer kalmadı. Başka bir başlangıç tarihi dene.", "No stop fits the first day with these answers. Try another start date.") }, { status: 422 });
   const next = { ...trip, answers, ...plans };
   // The student price already paid stays valid if the box is unticked later.
-  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), studentPrice(trip.answers) || studentPrice(answers)) > await store.paidTotal(trip.id)) {
+  // Past days of a started trip come back empty but were paid for: count them, or a 3-day plan could grow to 5 for free.
+  const counted = plannedDays(next) + next.plan.days.filter((d) => d.date < todayTR && !d.items.some((it) => it.kind !== "meal")).length;
+  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, counted, studentPrice(trip.answers) || studentPrice(answers)) > await store.paidTotal(trip.id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; gün sayısını azalt.", "This change adds days beyond what you paid for; choose fewer days.") }, { status: 409 });
   }
   if (!(await store.updatePlan(id, answers, next.plan, next.planEn, trip.packageId, trip.answers))) return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });
