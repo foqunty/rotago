@@ -19,11 +19,15 @@ type Opt = { id: string; name: string; zone: Zone };
 const KEY = "rg_onboarding";
 
 const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Istanbul is UTC+3
+// Editing a trip that has already started: its own start date stays allowed (the server accepts it too).
+let editStart = "";
+const minStart = () => (editStart && editStart < today() ? editStart : today());
+const PROOF_KEY = "rg_student_proof"; // 24-hour school-email proof, bound to this browser; kept so a reload keeps the student price
 
 type T = (tr: string, en: string) => string;
 // Ten screens; each one asks what it needs and everything else starts on a sensible default.
 const steps = (t: T) => [
-  { title: t("Ne zaman başlıyorsun?", "When do you start?"), valid: (d: Draft) => !!d.startDate && d.startDate >= today() },
+  { title: t("Ne zaman başlıyorsun?", "When do you start?"), valid: (d: Draft) => !!d.startDate && d.startDate >= minStart() },
   { title: t("Kaç kişisiniz?", "How many of you?"), valid: (d: Draft) => !!d.people && (d.people === 1 || !!d.group) },
   { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => d.budgetTRY != null },
   { title: t("Nereye gidiyorsun?", "Where are you going?"), valid: (d: Draft) => !!d.city && (d.city !== "İstanbul" || !!d.stay) },
@@ -116,11 +120,12 @@ export function Wizard({ options }: { options: Opt[] }) {
   const s = STEPS[step];
 
   const restoreDraft = () => {
+    try { const pr = localStorage.getItem(PROOF_KEY); if (pr && Number(pr.split(".")[0]) > Date.now()) setProof(pr); } catch {}
     try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } else if (lang === "en") setD((x) => ({ ...x, visitor: "foreign", museumCard: false })); } catch {} // English UI: don't price a tourist as a citizen by default // an old or broken draft must not crash a step
   };
   useEffect(() => {
     if (editId) {
-      fetch(`/api/trips/${editId}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { setD({ ...DEFAULTS, ...j.answers, city: j.answers.city ?? "İstanbul" }); setConsent(true); setLoaded(true); }) // older İstanbul trips have no city
+      fetch(`/api/trips/${editId}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { editStart = j.answers.startDate ?? ""; setD({ ...DEFAULTS, ...j.answers, city: j.answers.city ?? "İstanbul" }); setConsent(true); setLoaded(true); }) // older İstanbul trips have no city
         .catch(() => { restoreDraft(); setEditFailed(true); setError(t("Bu plan açılamadı; yeni bir rota oluşturabilirsin.", "Couldn’t open this plan; you can make a new trip.")); router.replace(`/onboarding?s=${ORDER[0]}`); setLoaded(true); }); // not this browser's plan: a new trip, consent box back
       return;
     }
@@ -251,10 +256,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 { v: "unknown" as const, label: t("Henüz bilmiyorum", "Not sure yet") }]} />
             </>) : (
               <>
-                {/* Outside İstanbul only this matters: museums with an official page show the foreign-visitor price */}
-                <Label>{t("Gidecek herkes T.C. vatandaşı mı?", "Is everyone travelling a Turkish citizen?")}</Label>
-                <Choice cols={3} label={t("Vatandaşlık", "Citizenship")} value={d.visitor} onChange={(v) => setD((x) => ({ ...x, visitor: v, museumCard: v === "local" && x.museumCard }))} options={[
-                  { v: "local" as const, label: t("Evet", "Yes") }, { v: "foreign" as const, label: t("Hayır", "No") }]} />
+                {/* Citizenship is asked on the next step ("Sana uyanları seç"), now shown in every province */}
                 <p className="mt-4 text-sm text-muted">{t("Bakanlık sayfasında saati olan müzeler “Resmî saat” diye işaretlenir; diğer yerlerin saat ve ücretlerini gitmeden kontrol et.", "Museums with hours on the Ministry site are marked “Official hours”; check hours and prices for other places before you go.")}</p>
               </>
             )}
@@ -265,7 +267,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{(d.people ?? 1) > 1 ? t("Grubun hepsi öğrenci", "Everyone in the group is a student") : t("Öğrenciyim", "I’m a student")}</Toggle>
-            {d.student && <StudentEmail verified={!!proof || !!d.studentEdu} onProof={setProof} />}
+            {d.student && <StudentEmail verified={!!proof || !!d.studentEdu} onProof={(p) => { setProof(p); try { localStorage.setItem(PROOF_KEY, p); } catch {} }} />}
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
@@ -380,7 +382,7 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
   const t = pick(lang);
   const [text, setText] = useState(value ? value.split("-").reverse().join("/") : "");
   const iso = parseDate(text);
-  const past = iso != null && iso < today();
+  const past = iso != null && iso < minStart();
   const error = text.length === 10 && (iso == null ? t("Böyle bir tarih yok.", "That date doesn’t exist.") : past ? t("Geçmiş bir tarih seçemezsin.", "Pick a date that isn’t in the past.") : "");
   const shift = (n: number) => new Date(Date.parse(today() + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   // Dates are worked out on click too: a screen left open past midnight must not pick yesterday.
@@ -395,7 +397,7 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
       <label htmlFor="start-date" className="block text-sm text-muted">{t("Ya da gün / ay / yıl yaz", "Or type day / month / year")}</label>
       <input id="start-date" inputMode="numeric" placeholder={t("gün/ay/yıl", "dd/mm/yyyy")} autoComplete="off" value={text}
         aria-invalid={!!error} aria-describedby="start-date-hint"
-        onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= today() ? ok : undefined); }}
+        onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= minStart() ? ok : undefined); }}
         className="mt-1 h-14 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4 text-lg tnum tracking-wide" />
       <p id="start-date-hint" className={`mt-2 text-sm ${error ? "text-signal" : "text-muted"}`} aria-live="polite">
         {error || (iso && !past ? new Date(iso + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : t("Eğik çizgiler kendiliğinden eklenir.", "Slashes are added for you."))}

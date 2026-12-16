@@ -14,7 +14,7 @@ export function DeleteData() {
       if (!r.ok) throw new Error();
       const j = await r.json();
       setN(j.deletedTrips); // the server part is done; a failing browser cleanup below must not say "couldn't delete"
-      ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));
+      ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid", "rg_student_proof"].forEach((k) => localStorage.removeItem(k));
       // Offline copies of the deleted plans go too.
       // Each step on its own: a failing cache delete must not skip unregistering the worker, and is said out loud.
       let ok = true;

@@ -25,7 +25,11 @@ export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
           ? <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice ? t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`) : ""}</>
           : p.openingHours ? <>{hoursText(p.openingHours, lang)} <span className="tag tag-unk">{t("doğrulanmadı, gitmeden kontrol et", "unverified, check before you go")}</span></>
           : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
-        <p><span className="font-semibold">{t("Giriş ücreti", "Entry fee")}: </span><span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span></p>
+        <p><span className="font-semibold">{t("Giriş ücreti", "Entry fee")}: </span>{p.official?.free
+          ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {t("Ücretsiz", "Free")}</>
+          : p.official?.priceEUR != null
+            ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {t(`Yabancı ziyaretçi ${p.official.priceEUR} €; T.C. vatandaşı fiyatı bilinmiyor`, `Foreign visitors €${p.official.priceEUR}; Turkish citizen price unknown`)}{p.official.museumCard ? t(" · Müzekart geçerli", " · Müzekart valid") : ""}</>
+            : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
         {p.phone && <p><span className="font-semibold">{t("Telefon", "Phone")}: </span><a className="underline" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a></p>}
         {site && <p><a className="underline inline-flex min-h-11 items-center" href={site} target="_blank" rel="noopener noreferrer nofollow">{p.official ? t("Bakanlık sayfası", "Ministry page") : t("Web sitesi", "Website")}</a></p>}
       </div>

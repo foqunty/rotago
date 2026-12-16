@@ -32,7 +32,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   const city = trip.answers.city ?? "İstanbul";
   if ((parsed.data.city ?? "İstanbul") !== city) return NextResponse.json({ error: t(`Bu plan ${city} için; başka il için yeni bir rota oluştur.`, `This plan is for ${city}; make a new trip for another province.`) }, { status: 400 });
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  if (parsed.data.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
+  // A trip already under way may keep its own start date; any other date must be today or later.
+  if (parsed.data.startDate < todayTR && parsed.data.startDate !== trip.answers.startDate) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
   const istanbul = city === "İstanbul";
   const known = new Set(getPlaces().map((p) => p.id));
   // A school email checked once stays checked for this plan; unticking "Öğrenciyim" drops it.
@@ -42,7 +43,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   let plans;
   try { plans = await plansFor(answers, new Date()); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
-  if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) return NextResponse.json({ error: t("Bu cevaplarla ilk güne girecek yer kalmadı. Başka bir başlangıç tarihi dene.", "No stop fits the first day with these answers. Try another start date.") }, { status: 422 });
+  // Started trip: past days come back empty, so the first day still ahead must have a stop.
+  if (!plans.plan.days.find((d) => d.date >= todayTR)?.items.some((it) => it.kind !== "meal")) return NextResponse.json({ error: t("Bu cevaplarla ilk güne girecek yer kalmadı. Başka bir başlangıç tarihi dene.", "No stop fits the first day with these answers. Try another start date.") }, { status: 422 });
   const next = { ...trip, answers, ...plans };
   // The student price already paid stays valid if the box is unticked later.
   if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), studentPrice(trip.answers) || studentPrice(answers)) > await store.paidTotal(trip.id)) {

@@ -192,7 +192,7 @@ function pickZones(places: Place[], a: Answers, scores: Map<string, number>): Zo
   return out;
 }
 
-interface Ctx { a: Answers; fares: Fares; used: Set<string>; excluded: Set<string>; places: Place[]; scores: Map<string, number>; now: { date: string; min: number } }
+interface Ctx { a: Answers; fares: Fares; used: Set<string>; eveningWarned?: boolean; excluded: Set<string>; places: Place[]; scores: Map<string, number>; now: { date: string; min: number } }
 
 function canVisit(p: Place, day: DayKey, arrive: number, minutes: number) {
   const w = openWindow(p, day);
@@ -360,7 +360,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
         items.push(makeItem("evening", ev.p, v.start, tr, a, date, [], tx("Akşam programı istedin.", "You asked for an evening plan."), Math.min(ev.p.visitMinutes, 90)));
         ctx.used.add(ev.p.id); if (tr.mode === "walk") walked += tr.km;
       }
-    } else warnings.push(tx("Akşam için açık olduğu doğrulanmış uygun bir yer bulunamadı.", "No suitable place verified open in the evening."));
+    } else if (!ctx.eveningWarned) { ctx.eveningWarned = true; warnings.push(tx("Akşam için açık olduğu doğrulanmış başka uygun yer kalmadı; sonraki akşamlar serbest.", "No other suitable place is verified open in the evening; the following evenings are free.")); } // once per plan, not every day
   }
 
   if (walked > WALK_CAP_KM[a.walking]) warnings.push(tx(`Yürüme ${walked.toFixed(1)} km; seçtiğin sınır ${WALK_CAP_KM[a.walking]} km.`, `Walking ${walked.toFixed(1)} km; your limit is ${WALK_CAP_KM[a.walking]} km.`));
