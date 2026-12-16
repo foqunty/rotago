@@ -1,0 +1,1626 @@
+{
+ "source": "muze.gov.tr",
+ "checkedAt": "2026-12-16",
+ "sites": {
+  "osm-node-12092510814": {
+   "openingHours": "Tu-Su 08:30-17:00",
+   "official": {
+    "name": "Adana Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ATA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-15552863": {
+   "openingHours": "off",
+   "official": {
+    "name": "Adıyaman Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ADM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2428195154": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Arsemeia Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ARS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-9854965906": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Perre Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=PRN02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1370713107": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Afyonkarahisar Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AFM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 4,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-499528118": {
+   "openingHours": "Mo-Su 08:15-17:00",
+   "official": {
+    "name": "Amasya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AMS02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-5363404321": {
+   "openingHours": "off",
+   "official": {
+    "name": "Hazeranlar Konağı",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=HAZ01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-363095473": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Anadolu Medeniyetleri Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=AMM&SectionId=AMM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": 12,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-217483084": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Ankara Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AET02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 4,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-318274938": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Ankara Resim Heykel Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ARE02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 4,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-419393082": {
+   "openingHours": "off",
+   "official": {
+    "name": "Cumhuriyet Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CUM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 6,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-3223333": {
+   "openingHours": "Mo-Su 09:00-18:00",
+   "official": {
+    "name": "Gordion Müzesi ve Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GOR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-419393108": {
+   "openingHours": "off",
+   "official": {
+    "name": "Kurtuluş Savaşı Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CUM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 6,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-363095481": {
+   "openingHours": "Mo-Su 08:30-17:00",
+   "official": {
+    "name": "Roma Hamamı",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ROM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-485953102": {
+   "openingHours": "off",
+   "official": {
+    "name": "Alanya Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ATM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-475024457": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Alanya Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=ALN&SectionId=ALN01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 12,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-432156876": {
+   "openingHours": "Mo-Su 08:30-19:00",
+   "official": {
+    "name": "Antalya Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AAE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1452438262": {
+   "openingHours": "Mo-Su 08:30-19:00",
+   "official": {
+    "name": "Antalya Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AEN01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-9978802317": {
+   "openingHours": "Mo-Su 08:30-19:00",
+   "official": {
+    "name": "Antalya Mevlevihane Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AME01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1452372826": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Antalya Nekropol müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NKR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-93621665": {
+   "openingHours": "Mo-Su 08:00-19:00",
+   "official": {
+    "name": "Arykanda Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ARY01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-131469472": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Aspendos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=ASP&SectionId=ASP01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 15,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-501429197": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Likya Uygarlıkları Müzesi ve Andriake Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DAL02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-28320690": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Myra Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MYR&SectionId=MYR01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 13,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-114278851": {
+   "openingHours": "Mo-Su 08:00-18:30",
+   "official": {
+    "name": "Syedra Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ASY03",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-18919096": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Afrodisyas Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=AFR&SectionId=AFR01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 12,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-116960340": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Alabanda Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ALA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-517638951": {
+   "openingHours": "off",
+   "official": {
+    "name": "Aydın Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AYD02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-32255827": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Milet Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MLT&SectionId=MLT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-1482502689": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Nysa Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NYS02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-267142600": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Taksiyarhis Anıt Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=TAM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1058263325": {
+   "openingHours": "off",
+   "official": {
+    "name": "Bitlis Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BET01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-598840585": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Bolu Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BOL02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1195605141": {
+   "openingHours": "Mo-Su 09:00-17:30",
+   "official": {
+    "name": "Burdur Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BUR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-5731766721": {
+   "openingHours": "Tu-Su 09:00-17:30",
+   "official": {
+    "name": "Doğa Tarihi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DTM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2248515658": {
+   "openingHours": "Mo-Su 08:00-19:00",
+   "official": {
+    "name": "Kibyra Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BKO02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-172796805": {
+   "openingHours": "Mo-Su 09:00-17:30",
+   "official": {
+    "name": "Sagalassos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SAG01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 8,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2794515664": {
+   "openingHours": "off",
+   "official": {
+    "name": "Bursa Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BAR01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2794515662": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Bursa Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BAE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-407484818": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Bursa Türk-İslam Eserleri Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BTI02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-463271712": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Mudanya Mütareke Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MUD02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-12875025174": {
+   "openingHours": "off",
+   "official": {
+    "name": "Osmanlı Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BOS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-13388465316": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "İznik Göl Bazilikası",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BIG03",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1271253817": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "İznik Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BIZ01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-350088064": {
+   "openingHours": "Mo-Su 08:30-20:00",
+   "official": {
+    "name": "Alexandria Troas Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CAL01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "19:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-875872272": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Assos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=ASS&SectionId=ASS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 11,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-10216826112": {
+   "openingHours": "Tu-Su 09:00-17:00",
+   "official": {
+    "name": "Hamidiye Tabyası ve Çanakkale Savaşları Tarihi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CHT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-7330312": {
+   "openingHours": "Tu-Su 09:00-19:00",
+   "official": {
+    "name": "Kilitbahir Kale Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CKK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2605564781": {
+   "openingHours": "Mo,We-Su 09:00-17:00",
+   "official": {
+    "name": "Çanakkale Destanı Tanıtım Merkezi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CDT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-303662236": {
+   "openingHours": "Tu-Su 09:00-17:00",
+   "official": {
+    "name": "Çankırı Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CNM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-126601204": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Boğazköy Hattuşa Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=BGO02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-100647354": {
+   "openingHours": "Mo-Su 08:30-17:00",
+   "official": {
+    "name": "Çorum Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=COR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-4346936690": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Denizli Atatürk Evi ve Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DAT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-519357353": {
+   "openingHours": "Tu-Su 08:30-18:00",
+   "official": {
+    "name": "Denizli Kent Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DEK02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-52287241": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Hierapolis (Pamukkale) Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DHA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 30,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-183386552": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Tripolis Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DTO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-8250864317": {
+   "openingHours": "Tu-Su 08:30-17:00",
+   "official": {
+    "name": "Cahit Sıtkı Tarancı Evi Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DCS02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-8836322687": {
+   "openingHours": "Tu-Su 08:30-19:00",
+   "official": {
+    "name": "Diyarbakır Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DBA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-699975100": {
+   "openingHours": "Tu-Su 08:30-17:00",
+   "official": {
+    "name": "Diyarbakır Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=DAE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2181137651": {
+   "openingHours": "Mo-Su 09:00-19:00",
+   "official": {
+    "name": "Edirne Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=EEM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-655487472": {
+   "openingHours": "Mo-Su 09:00-19:00",
+   "official": {
+    "name": "Hıdırlık Tabya Balkan Tarihi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=HTB02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-97700117": {
+   "openingHours": "Mo-Su 08:00-19:00",
+   "official": {
+    "name": "Harput Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=HPK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1592322208": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Erzurum Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=EAT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-15310579": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Erzurum Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ERZ02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-273507558": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Eskişehir Eti Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ETI02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-29487496": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Midas Yazılıkaya Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=EMO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-237058550": {
+   "openingHours": "off",
+   "official": {
+    "name": "Gaziantep Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GKL01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-322631331": {
+   "openingHours": "Mo-Su 08:30-17:00",
+   "official": {
+    "name": "Gaziantep Zeugma Mozaik Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=GZN&SectionId=GZN01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 12,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-174944218": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Yesemek Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GYO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2351822486": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Meryem Ana Manastırı",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GMA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1039441368": {
+   "openingHours": "off",
+   "official": {
+    "name": "Hatay Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=HTY&SectionId=HTY01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 11,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-12840609718": {
+   "openingHours": "Mo-Su 08:30-17:00",
+   "official": {
+    "name": "Necmi Asfuroğlu Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NAM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 8,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-173069876": {
+   "openingHours": "Mo-Su 08:15-17:00",
+   "official": {
+    "name": "Alahan Manastırı",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MSA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-way-473703078": {
+   "openingHours": "off",
+   "official": {
+    "name": "Mersin Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MRA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-3254468506": {
+   "openingHours": "off",
+   "official": {
+    "name": "Adam Mickiewicz Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=IDM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-11867279469": {
+   "openingHours": "Mo-Su 09:00-20:00",
+   "official": {
+    "name": "Ayasofya Tarih ve Deneyim Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=YSM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "19:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-23236783": {
+   "openingHours": "Mo-Su 08:30-18:30",
+   "official": {
+    "name": "Galata Kulesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=GLT04",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:14",
+    "priceEUR": 30,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-335374188": {
+   "openingHours": "Mo-Su 09:00-18:30",
+   "official": {
+    "name": "İstanbul Arkeoloji Müzeleri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=IAR&SectionId=IAR01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": 15,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-8071687535": {
+   "openingHours": "Mo-Su 08:30-19:00",
+   "official": {
+    "name": "İstanbul Havalimanı Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=IHM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": 13,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-5113500256": {
+   "openingHours": "Mo-Su 09:00-18:30",
+   "official": {
+    "name": "İstanbul Türk ve İslam Eserleri Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=TIE&SectionId=TIE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": 17,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1411430425": {
+   "openingHours": "Mo-Su 08:00-18:00",
+   "official": {
+    "name": "Efes Deneyim Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS03",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-183275604": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Metropolis Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=IME01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-4167431689": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "İzmir Atatürk Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=IAT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1167760456": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "İzmir Kültür Sanat Fabrikası",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ITK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 10,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1058901042": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Kafkas Cephesi Harp Tarihi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KCH02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-455450081": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Kars Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KAS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-12025416061": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Kayseri Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KAR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:15",
+    "priceEUR": 4,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-407744366": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Kayseri Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KAT01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-13858887": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Kültepe Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KKO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:15",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-584248875": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Kırklareli Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KRK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1080801378": {
+   "openingHours": "Tu-Su 09:00-17:00",
+   "official": {
+    "name": "Atatürk ve Redif Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KCA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-441675118": {
+   "openingHours": "Tu-Su 08:00-16:50",
+   "official": {
+    "name": "Batı Cephesi Karargahı Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KAB01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:20",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-366780475": {
+   "openingHours": "off",
+   "official": {
+    "name": "Konya Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KAM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-290648759": {
+   "openingHours": "Tu-Su 09:00-17:00",
+   "official": {
+    "name": "Konya Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KTE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:40",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2654297042": {
+   "openingHours": "off",
+   "official": {
+    "name": "Konya Ereğli Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KOE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-287702175": {
+   "openingHours": "off",
+   "official": {
+    "name": "Konya Etnografya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KEM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-2967996766": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Kossuth Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KKH01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-192214686": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Çini Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KCM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-729254849": {
+   "openingHours": "off",
+   "official": {
+    "name": "Malatya Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MLY02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-1516504211": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Aigai Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MNA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1411083878": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Akhisar Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AKH02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-137723136": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Sardes Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SAR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:45",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-11980754538": {
+   "openingHours": "off",
+   "official": {
+    "name": "Mardin Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MRD03",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 7,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-4942649709": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Bodrum Zeki Müren Sanat Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ZEK02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 4,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-599846748": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Euromos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MME02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-183321146": {
+   "openingHours": "Mo-Su 08:30-18:00",
+   "official": {
+    "name": "Knidos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=KND&SectionId=KND01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": 5,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-257975372": {
+   "openingHours": "Mo-Su 09:00-20:00",
+   "official": {
+    "name": "Lagina Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MLG01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "19:30",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-6532291920": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Marmaris Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MRM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 6,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-9685368": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Muğla Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=MUM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-281777097": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Derinkuyu Yeraltı Şehri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=DKY&SectionId=DKY01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": 13,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-3217976316": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Hacıbektaş Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NHA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-27151654": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Kaymaklı Yeraltı Şehri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=KYY&SectionId=KYY01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": 13,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-233586090": {
+   "openingHours": "off",
+   "official": {
+    "name": "Nevşehir Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NVM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-144468459": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Sobessos Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SBS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-1628116735": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Özkonak Yeraltı Şehri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=OZK&SectionId=OZK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:15",
+    "priceEUR": 6,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-4911455287": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Andaval Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=NAO02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-1223946040": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Rize Atatürk Evi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=RAM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-way-497867612": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Gazi Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SGM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-node-2179955797": {
+   "openingHours": "Mo,We-Su 08:00-17:00",
+   "official": {
+    "name": "Sinop Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SIN02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-11763662": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Sinop Tarihi Cezaevi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SCE01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 6,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-443114316": {
+   "openingHours": "Tu-Su 08:00-17:00",
+   "official": {
+    "name": "Sivas Arkeoloji Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SIV02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-856740625": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Sümela Manastırı",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SML01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 20,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-relation-6680755": {
+   "openingHours": "Mo-Su 08:00-17:30",
+   "official": {
+    "name": "Tunceli Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=TUM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-188882056": {
+   "openingHours": "off",
+   "official": {
+    "name": "Şanlıurfa Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=SUK01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-135564251": {
+   "openingHours": "Mo-Su 08:30-17:30",
+   "official": {
+    "name": "Van Kalesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=VKA02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:00",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-895580700": {
+   "openingHours": "off",
+   "official": {
+    "name": "Van Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=VNM01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-375464877": {
+   "openingHours": "off",
+   "official": {
+    "name": "Filyos Tios Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=FLO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": null,
+    "priceEUR": null,
+    "free": true,
+    "museumCard": null
+   }
+  },
+  "osm-way-1303447544": {
+   "openingHours": "Tu-Su 08:30-17:30",
+   "official": {
+    "name": "Maden müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ZMM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-359634500": {
+   "openingHours": "Tu-Su 09:00-16:30",
+   "official": {
+    "name": "Aksaray Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AMU01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:00",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-3090482562": {
+   "openingHours": "Mo-Su 08:30-19:00",
+   "official": {
+    "name": "Saratlı Kırkgöz Yeraltı Şehri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AKS01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "18:30",
+    "priceEUR": 3,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-998973655": {
+   "openingHours": "Tu-Su 08:30-17:00",
+   "official": {
+    "name": "Karaman Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KRA01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-637850711": {
+   "openingHours": "Mo-Su 08:30-17:00",
+   "official": {
+    "name": "Hasankeyf Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=HKM02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": 5,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-way-370875212": {
+   "openingHours": "Tu-Su 08:30-20:00",
+   "official": {
+    "name": "Amasra Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AMR02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "19:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-1461413594": {
+   "openingHours": "Mo-Su 08:00-17:00",
+   "official": {
+    "name": "Hadrianopolis Örenyeri",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=HPO01",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "16:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  },
+  "osm-node-723107094": {
+   "openingHours": "Mo-Su 09:00-18:00",
+   "official": {
+    "name": "Karatepe Aslantaş Müzesi",
+    "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OKA02",
+    "checkedAt": "2026-12-16",
+    "boxOffice": "17:30",
+    "priceEUR": null,
+    "free": null,
+    "museumCard": null
+   }
+  }
+ }
+}

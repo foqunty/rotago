@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CATEGORIES, category, categorize, categorizeAll, safeWebsite } from "../taxonomy";
 import { isoCode, type Province } from "../provinces";
+import type { OfficialSite } from "../province-plan";
 
 // OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
 // Fair-use policy: few, cached queries. Public instances tried in order: the main one answers 502 at once when full,
@@ -15,9 +16,12 @@ const MAX = 300;
 export interface Place {
   id: string; name: string; lat: number; lng: number; category: string;
   address: string | null; phone: string | null; website: string | null; openingHours: string | null; categories?: string[];
-  osmUrl: string;
+  osmUrl: string; official?: OfficialSite;
 }
 export type Where = { city: Province; district?: string } | { lat: number; lng: number; radius: number };
+// muze.gov.tr pages matched to OSM ids by scripts/official-sites.mjs: their official hours replace the OSM ones.
+const OFFICIAL: Record<string, { openingHours: string; official: OfficialSite }> = (() => { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "official-sites.json"), "utf8")).sites; } catch { return {}; } })();
+const withOfficial = <T extends Place>(p: T): T => (OFFICIAL[p.id] ? { ...p, ...OFFICIAL[p.id] } : p);
 export interface PlacesResult { places: Place[]; provider: "openstreetmap"; fetchedAt: string; cached: boolean; snapshot?: boolean }
 
 // shortcut: in-memory per server instance; a Supabase table would share the cache across instances when traffic grows.
@@ -82,7 +86,7 @@ function snapshot(city: Province, cats: string[]): PlacesResult | null {
   try {
     const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
     const rows = f.places as (Place & { categories?: string[] })[];
-    const places = rows.flatMap(({ categories, ...p }) => { const own = categories ?? [p.category], c = cats.find((k) => own.includes(k)); /* asked-for order, like live search */ return c ? [{ ...p, category: c, categories: own }] : []; }); // all memberships: museums stay opt-in in the planner
+    const places = rows.flatMap(({ categories, ...p }) => { const own = categories ?? [p.category], c = cats.find((k) => own.includes(k)); /* asked-for order, like live search */ return c ? [withOfficial({ ...p, category: c, categories: own })] : []; }); // all memberships: museums stay opt-in in the planner
     return { places, provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
   } catch { return null; }
 }
@@ -93,10 +97,10 @@ export async function findPlaces(where: Where, cats: string[]): Promise<PlacesRe
   const query = buildQuery(where, cats);
   const hit = cache.get(query);
   const ttl = "city" in where ? TTL : 10 * 60_000; // a location query is held at most 10 minutes (privacy page)
-  if (hit && Date.now() - hit.at < ttl) return { places: await hit.data, provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };
+  if (hit && Date.now() - hit.at < ttl) return { places: (await hit.data).map(withOfficial), provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };
   const entry = { at: Date.now(), data: run(query, cats) }; // concurrent identical requests share one call
   cache.set(query, entry);
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
-  try { return { places: await entry.data, provider: "openstreetmap", fetchedAt: new Date(entry.at).toISOString(), cached: false }; }
+  try { return { places: (await entry.data).map(withOfficial), provider: "openstreetmap", fetchedAt: new Date(entry.at).toISOString(), cached: false }; }
   catch (e) { cache.delete(query); throw e; }
 }
