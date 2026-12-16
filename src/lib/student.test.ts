@@ -9,7 +9,7 @@ it("only .edu / .edu.xx school addresses", () => {
   for (const no of ["ali@gmail.com", "x@edu.com", "x@school.education", "x@foo.edu.tr.evil.com", "nope", "", null]) expect(isEdu(no)).toBe(false);
 });
 it("code: right code passes, wrong code / other address / expired fail", () => {
-  const now = 1_000_000;
+  const now = 1_800_000_000_000;
   const { code, token } = issueCode("Ali@itu.edu.tr", "o1", now);
   expect(code).toMatch(/^\d{8}$/);
   expect(checkCode("ali@itu.edu.tr", code, token, "o1", now + 1000)).toBe(true);
@@ -17,6 +17,7 @@ it("code: right code passes, wrong code / other address / expired fail", () => {
   expect(checkCode("veli@itu.edu.tr", code, token, "o1", now)).toBe(false);
   expect(checkCode("ali@itu.edu.tr", code, token, "o2", now)).toBe(false); // another browser
   expect(checkCode("ali@itu.edu.tr", code, token, "o1", now + 16 * 60_000)).toBe(false);
+  expect(checkCode("ali@itu.edu.tr", code, token + ".x", "o1", now)).toBe(false); // padded token: not accepted, so no fresh rate-limit key
 });
 it("proof is tied to one browser and expires", () => {
   const p = issueProof("owner-a", 0);

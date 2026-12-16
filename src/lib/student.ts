@@ -14,8 +14,11 @@ export function issueCode(email: string, ownerHash: string, now = Date.now()) {
   const code = String(crypto.randomInt(0, 100_000_000)).padStart(8, "0"), exp = now + CODE_MS;
   return { code, token: `${exp}.${sign(`stu-code:${ownerHash}|${email.trim().toLowerCase()}|${code}|${exp}`)}` };
 }
+/** The token exactly as issueCode makes it (13-digit expiry, 64-hex MAC), or null: rate limits key on this mac, so no padded variant can reset them. */
+export const tokenMac = (token: unknown) => (typeof token === "string" && /^\d{13}\.[a-f0-9]{64}$/.test(token) ? token.slice(14) : null);
 export function checkCode(email: string, code: string, token: string, ownerHash: string, now = Date.now()) {
-  const [exp, mac] = String(token).split(".");
+  if (!tokenMac(token)) return false;
+  const [exp, mac] = token.split(".");
   return Number(exp) > now && !!mac && /^\d{8}$/.test(code) && safeEqual(mac, sign(`stu-code:${ownerHash}|${email.trim().toLowerCase()}|${code}|${exp}`));
 }
 
