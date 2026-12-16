@@ -424,7 +424,8 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares, now: Ctx["now
       const pr = places.find((p) => p.id === it.placeId)?.price;
       return s + (it.cost.total == null && pr?.adultForeignEUR ? pr.adultForeignEUR * a.people : 0);
     }, 0);
-    if (eur > 0) adjustments.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eur} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi; kurla hesaplayıp bütçene ekle.`, `Some tickets are priced only in euros: ${eur} € in total (${a.people} people). This isn't in the TL budget; convert it and add it yourself.`));
+    // In warnings, not adjustments, so the free preview shows it too (adjustments are paid-only).
+    if (eur > 0 && r.days[0]) r.days[0].warnings.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eur} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi; kurla hesaplayıp bütçene ekle.`, `Some tickets are priced only in euros: ${eur} € in total (${a.people} people). This isn't in the TL budget; convert it and add it yourself.`));
   }
 
   // A must-see that didn't make it (other zone, closed, no time) is said out loud, never dropped silently.
