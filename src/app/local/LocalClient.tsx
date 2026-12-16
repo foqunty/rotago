@@ -30,6 +30,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const [who, setWho] = useState<Who>(shared.who ?? "friends");
   const [group, setGroup] = useState<Group>(shared.group ?? (preset && preset !== "surprise" ? preset : "food"));
   const [wants, setWants] = useState<string[]>(shared.wants ?? []);
+  const [pickedGroup, setPickedGroup] = useState(false); // a group chosen on the surprise page means "plan this", not a surprise
   const [budget, setBudget] = useState<0 | 1 | 2 | 3>(shared.budget ?? 2);
   const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>(shared.time ?? "3h");
   const [usedSeed, setUsedSeed] = useState<number | undefined>(); // the surprise behind the plan on screen, for the share link
@@ -132,7 +133,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="font-display text-4xl">{stayMode ? t("Nerede kalsam?", "Where should I stay?") : preset === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : preset === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?")}</h1>
-      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces, data date below); check hours and prices before you go.")}</p>
+      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces); check hours and prices before you go.")}</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <fieldset className="min-w-0">
@@ -161,12 +162,12 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
         </fieldset>}
 
         <fieldset className="min-w-0 lg:col-span-2">
-          <legend className="font-semibold">{t("3. Ne yapmak istersin?", "3. What do you want to do?")}</legend>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => { if ((g.key === "stay") !== stayMode) setWants([]); setGroup(g.key); }}>{t(g.tr, g.en)}</button>)}</div>
+          <legend className="font-semibold">{stayMode ? t("2. Ne arıyorsun?", "2. What are you looking for?") : t("3. Ne yapmak istersin?", "3. What do you want to do?")}</legend>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{GROUPS.map((g) => <button key={g.key} className="chip shrink-0" aria-pressed={group === g.key} onClick={() => { if ((g.key === "stay") !== stayMode) setWants([]); setGroup(g.key); setPickedGroup(true); }}>{t(g.tr, g.en)}</button>)}</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.group === group).map((c) => <button key={c.key} className="chip" aria-pressed={wants.includes(c.key)} onClick={() => toggle(c.key)}>{t(c.tr, c.en)}</button>)}
           </div>
-          <p className="text-sm text-muted mt-2">{t("Birden fazla grubu karıştırabilirsin; seçtiklerin kalır. ", "You can mix groups; your picks stay. ")}{wants.length > 0 && t(`Seçili: ${wants.map((k) => category(k)!.tr).join(", ")}`, `Picked: ${wants.map((k) => category(k)!.en).join(", ")}`)}</p>
+          <p className="text-sm text-muted mt-2">{stayMode ? t("Konaklama ayrı listelenir; başka gruba geçince seçimin sıfırlanır. ", "Stays are listed on their own; switching group clears your picks. ") : t("Birden fazla grubu karıştırabilirsin (konaklama hariç); en fazla 6 seçim. ", "You can mix groups (except stays); up to 6 picks. ")}{wants.length > 0 && t(`Seçili: ${wants.map((k) => category(k)!.tr).join(", ")}`, `Picked: ${wants.map((k) => category(k)!.en).join(", ")}`)}</p>
           {group === "fun" && <p className="text-sm text-muted mt-1">{t(NO_DATA.tr, NO_DATA.en)}</p>}
         </fieldset>
 
@@ -184,7 +185,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(preset === "surprise" && !wants.length)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
+        <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(preset === "surprise" && !pickedGroup && !wants.length)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
         {!stayMode && <button className="btn btn-ghost" disabled={state === "loading"} onClick={() => go(true)}>{t("Bana sürpriz yap", "Surprise me")}</button>}
       </div>
       {state === "loading" && <p role="status" className="mt-3 text-sm text-muted">{t("OpenStreetMap yoğun günlerde 1 dakikaya kadar sürebilir.", "OpenStreetMap can take up to a minute on busy days.")}</p>}
