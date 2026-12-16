@@ -1,6 +1,6 @@
 # Soru → plan etki tablosu (T6)
 
-18 alan 10 ekranda soruluyor (ilerleme çubuğu 1/10 … 10/10). 7–10. ekranlar "Gerisini atla" ile geçilebilir; kontrol adımı yok, son ekrandaki "Rotamı oluştur" planı hemen kurar. Rota oluşunca cevaplar silinir, yeni rota boş sorularla başlar. Gün sayısı 1–14 (hızlı seçim ya da "2 hafta" gibi serbest yazı, `parseDuration`). "—" olan alanlar zorunlu. Her soru planda ölçülebilir bir şeyi değiştirir. Kod karşılığı `src/lib/engine.ts`. Kanıt: `src/lib/engine.test.ts` içindeki "10 personas give 10 different plans" testi.
+18 alan İstanbul'da 11, diğer illerde 10 ekranda soruluyor (16.12: "Ne zaman, kaç gün?" ekranı tarih ve gün sayısı olarak ikiye bölündü; indirim ekranı yalnız İstanbul'da ayrı, diğer illerde şehir ekranında). Tarih bir bayram ya da resmî tatile denk gelirse gün sayısı ekranında uyarı çıkar (`src/lib/holidays.ts`, Diyanet 2027 listesi). 7–10. ekranlar "Gerisini atla" ile geçilebilir; kontrol adımı yok, son ekrandaki "Rotamı oluştur" planı hemen kurar. Rota oluşunca cevaplar silinir, yeni rota boş sorularla başlar. Gün sayısı 1–14 (hızlı seçim ya da "2 hafta" gibi serbest yazı, `parseDuration`). "—" olan alanlar zorunlu. Her soru planda ölçülebilir bir şeyi değiştirir. Kod karşılığı `src/lib/engine.ts`. Kanıt: `src/lib/engine.test.ts` içindeki "10 personas give 10 different plans" testi.
 
 | # | Ekran | Soru | Alan | Atlanırsa / varsayılan | Planda neyi değiştirir | Kod |
 |---|---|------|------|------|------------------------|-----|

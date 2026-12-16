@@ -21,7 +21,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | Genel | Sahiplik ve yapay zekâ izi (slop) kriteri | Tüm dokümanlar | Her dosyada "Taslak — yapay zekâ" başlığı var. Metinler Sedat'ın sesiyle yazılmadı | HUMAN INPUT REQUIRED |
 | T5 | Konumlandırma cümlesi, özellik, fiyat, vazgeçilen 2 fikir | [konumlandirma.md](konumlandirma.md) | Araştırmaya dayalı taslak | PARTIALLY COMPLETE (taslak) |
 | T5 | 5 görüşme (10'ar dk, app anlatılmadan) | konumlandirma.md, soru listesi ve boş not şablonu | Görüşme yapılmadı; içerik uydurulmadı | HUMAN INPUT REQUIRED |
-| T6 | 10–20 adım, ilerleme çubuğu, geri, mobil | `src/app/onboarding/Wizard.tsx` | İstanbul 10 adım, diğer iller 9 (indirim adımı şehir adımına katıldı; brief alt sınırı 10, sunumda gerekçelendir). Önce şehir, ilerleme çubuğu, geri, son adımda cevap özeti, plan sonrası "Cevaplarını değiştir" | COMPLETE (il dışı 9 adım: alt sınırın 1 altında, Sedat karar versin) |
+| T6 | 10–20 adım, ilerleme çubuğu, geri, mobil | `src/app/onboarding/Wizard.tsx` | İstanbul 11 adım, diğer iller 10 (tarih ve gün sayısı ayrı ekran; indirimler il dışında şehir ekranında). Önce şehir, ilerleme çubuğu, geri, son adımda cevap özeti, plan sonrası "Cevaplarını değiştir" | COMPLETE |
 | T6 | Her soru planı değiştiriyor, tablo | [soru-etki-tablosu.md](soru-etki-tablosu.md) | Ekran ve varsayılan sütunlarıyla yeni akışa göre güncel | COMPLETE |
 | T6 | E-posta/hesap adımı yeri için T3 gerekçesi | README "E-posta / hesap adımı yok" | Layla ve Roadtrippers hesap duvarı ekranlarına bağlı | COMPLETE |
 | T7 | Sayılar veriden, model uydurmaz | `src/lib/engine.ts`, `src/data/*.json` | Her saat/ücret kaynak + tarih taşıyor (`data.test.ts`) | COMPLETE |

@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
-import { STEP_COUNT, STEP_ORDER as ORDER } from "@/lib/onboarding";
+import { holidaysIn } from "@/lib/holidays";
+import { LAST_STEP, STEP_COUNT, STEP_ORDER as ORDER } from "@/lib/onboarding";
 import { PROVINCES, isProvince } from "@/lib/provinces";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
@@ -21,7 +22,7 @@ const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)
 type T = (tr: string, en: string) => string;
 // Ten screens; each one asks what it needs and everything else starts on a sensible default.
 const steps = (t: T) => [
-  { title: t("Ne zaman, kaç gün?", "When, and for how long?"), valid: (d: Draft) => !!d.startDate && d.startDate >= today() && !!d.days },
+  { title: t("Ne zaman başlıyorsun?", "When do you start?"), valid: (d: Draft) => !!d.startDate && d.startDate >= today() },
   { title: t("Kaç kişisiniz?", "How many of you?"), valid: (d: Draft) => !!d.people && (d.people === 1 || !!d.group) },
   { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => d.budgetTRY != null },
   { title: t("Nereye gidiyorsun?", "Where are you going?"), valid: (d: Draft) => !!d.city && (d.city !== "İstanbul" || !!d.stay) },
@@ -31,6 +32,7 @@ const steps = (t: T) => [
   { title: t("Nasıl gezmek istersin?", "How do you like to get around?"), skip: true, valid: () => true },
   { title: t("Günün temposu", "Pace of the day"), skip: true, valid: () => true },
   { title: t("Mutlaka görmek istediğin yer var mı?", "Anywhere you must see?"), skip: true, valid: () => true },
+  { title: t("Kaç gün kalacaksın?", "How many days?"), valid: (d: Draft) => !!d.days },
 ];
 
 const DEFAULTS: Draft = {
@@ -140,12 +142,12 @@ export function Wizard({ options }: { options: Opt[] }) {
   const firstInvalid = firstInvalidPos === -1 ? -1 : order[firstInvalidPos];
   useEffect(() => {
     if (loaded && firstInvalidPos !== -1 && firstInvalidPos < pos) router.replace(`/onboarding?s=${firstInvalid}${sfx}`);
-    else if (loaded && !order.includes(step)) router.replace(`/onboarding?s=${ORDER.slice(ORDER.indexOf(step) + 1).find((i) => order.includes(i)) ?? STEP_COUNT - 1}${sfx}`); // a step this city doesn't need: the next one
+    else if (loaded && !order.includes(step)) router.replace(`/onboarding?s=${ORDER.slice(ORDER.indexOf(step) + 1).find((i) => order.includes(i)) ?? LAST_STEP}${sfx}`); // a step this city doesn't need: the next one
   }, [loaded, firstInvalidPos, firstInvalid, pos, step, order, router, sfx]);
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => setD((x) => ({ ...x, [k]: v }));
   const go = (n: number) => router.push(`/onboarding?s=${n}${sfx}`, { scroll: true });
-  const last = step === STEP_COUNT - 1;
+  const last = step === LAST_STEP;
   const next = () => {
     if (!s.valid(d)) return;
     track("onboarding_step_completed", { step });
@@ -186,8 +188,13 @@ export function Wizard({ options }: { options: Opt[] }) {
         return (<>
           <Label>{t("Başlangıç tarihi", "Start date")}</Label>
           <DateField lang={lang} value={d.startDate} onChange={(v) => setD((x) => ({ ...x, startDate: v }))} />
-          <Label>{t("Kaç gün?", "How many days?")}</Label>
+        </>);
+      case 10:
+        return (<>
           <DaysField lang={lang} city={d.city} value={d.days} onChange={(v) => setD((x) => ({ ...x, days: v }))} />
+          {d.startDate && d.days && holidaysIn(d.startDate, d.days).length > 0 && <p role="status" className="mt-4 rounded-2xl bg-white border border-line p-4 text-sm">
+            {t(`Gezin ${holidaysIn(d.startDate, d.days).map((h) => h[0]).join(", ")} tatiline denk geliyor. Bazı müze ve dükkânlar kapalı ya da farklı saatte olabilir; gitmeden kontrol et.`,
+              `Your trip falls on ${holidaysIn(d.startDate, d.days).map((h) => h[1]).join(", ")}. Some museums and shops may be closed or keep different hours; check before you go.`)}</p>}
         </>);
       case 1:
         return (<>
@@ -348,9 +355,9 @@ export function Wizard({ options }: { options: Opt[] }) {
         {pos > 0 && <button className="btn btn-ghost" disabled={sending} onClick={() => go(order[pos - 1])}>{t("Geri", "Back")}</button>}
         {!last ? (<>
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{t("Devam", "Continue")}</button>
-          {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(STEP_COUNT - 1)}>{t("Son adıma geç", "Go to the last step")}</button>}
+          {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(LAST_STEP)}>{t("Son adıma geç", "Go to the last step")}</button>}
         </>) : (
-          <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid !== STEP_COUNT - 1} onClick={submit}>
+          <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid !== LAST_STEP} onClick={submit}>
             {sending ? t("Rotan hazırlanıyor", "Building your trip") : editId ? t("Planı güncelle", "Update the plan") : t("Rotanı planla", "Plan your trip")}
           </button>
         )}
