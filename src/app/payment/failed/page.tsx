@@ -2,6 +2,9 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import Link from "next/link";
 import { Track } from "@/components/Track";
+import { store } from "@/lib/store";
+import { getOwnerHash, safeEqual } from "@/lib/session";
+import { hasFull } from "@/lib/packages";
 export async function generateMetadata() { return { title: pick(await getLang())("Ödeme tamamlanmadı", "Payment not completed") }; }
 export default async function Failed(props: PageProps<"/payment/failed">) {
   const { trip, r } = await props.searchParams;
@@ -10,6 +13,9 @@ export default async function Failed(props: PageProps<"/payment/failed">) {
   const pending = r === "pending";
   const t = pick(await getLang());
   const id = typeof trip === "string" && /^[0-9a-f-]{36}$/.test(trip) ? trip : null;
+  // The +20 TL calendar upgrade failed: the plan itself is already open, so "free day one" and #paywall would be wrong.
+  const owner = id ? await getOwnerHash() : null, saved = id ? await store.getTrip(id) : null;
+  const upgrade = !!(saved && owner && safeEqual(saved.ownerHash, owner) && hasFull(saved.packageId));
   return (
     <div className="mx-auto max-w-xl px-5 pt-16 text-center">
       <Track name="payment_failed" />
@@ -17,13 +23,14 @@ export default async function Failed(props: PageProps<"/payment/failed">) {
       <p className="mt-3 text-ink/80">{duplicate
         ? t("Bu plan başka bir ödemeyle zaten açılmıştı. Bu ikinci ödeme iade için incelemeye alındı; tekrar ödeme yapma.", "This plan was already unlocked by another payment. This second payment is held for a refund review; don’t pay again.")
         : pending
-        ? t("iyzico’dan kesin cevap alamadık. Kartından çekildiyse plan birkaç dakika içinde kendiliğinden açılır; çift ödeme olmaması için şimdi tekrar deneme.", "We didn’t get a final answer from iyzico. If your card was charged, the plan unlocks by itself within minutes; don’t retry now to avoid paying twice.")
+        ? t("iyzico’dan kesin cevap alamadık. Planını açtığında ödeme iyzico’ya yeniden sorulur; kartından çekildiyse kilit kendiliğinden açılır. Çift ödeme olmaması için şimdi tekrar deneme.", "We didn’t get a final answer from iyzico. When you open your plan, we ask iyzico again; if your card was charged, it unlocks by itself. Don’t retry now, to avoid paying twice.")
         : review
         ? t("Bu ödeme incelemeye alındı (iyzico güvenlik kontrolü ya da plan/tutar uyuşmazlığı). Sonuç gelene kadar plan kilitli kalır ve tekrar ödeme alınmaz. Tekrar deneme.", "This payment is under review (an iyzico security check, or a plan/amount mismatch). The plan stays locked until there’s a result, and no second payment is taken. Don’t retry.")
+        : upgrade ? t("Takvim paketi açılmadı; planın açık kalır. Ödeme sayfasından vazgeçtiysen ya da kart reddedildiyse plan sayfasından tekrar deneyebilirsin.", "The calendar package wasn’t added; your plan stays open. If you left the payment page or the card was declined, you can try again from the plan page.")
         : t("Plan kilidi açılmadı. Ödeme sayfasından vazgeçtiysen ya da kart reddedildiyse tekrar deneyebilirsin. İlk gün ücretsiz olarak açık kalır.", "The plan wasn’t unlocked. If you left the payment page or the card was declined, you can try again. Day one stays free.")}</p>
       <div className="mt-6 flex justify-center gap-3">
-        {id && !review && !pending && <Link href={`/trips/${id}#paywall`} className="btn btn-accent">{t("Tekrar dene", "Try again")}</Link>}
-        {id && <Link href={`/trips/${id}`} className="btn btn-ghost">{duplicate ? t("Planına git", "Go to your plan") : t("Ücretsiz ilk güne dön", "Back to free day one")}</Link>}
+        {id && !review && !pending && !upgrade && <Link href={`/trips/${id}#paywall`} className="btn btn-accent">{t("Tekrar dene", "Try again")}</Link>}
+        {id && <Link href={`/trips/${id}`} className="btn btn-ghost">{duplicate || upgrade ? t("Planına git", "Go to your plan") : t("Ücretsiz ilk güne dön", "Back to free day one")}</Link>}
         {!id && <Link href="/trips" className="btn btn-primary">{t("Rotalarım", "My trips")}</Link>}
       </div>
     </div>

@@ -79,6 +79,14 @@ export const supabaseStore: Store = {
     const r = must(await db().rpc("grant_order", { p_order_id: orderId, p_payment_id: paymentId, p_event_key: eventKey })) as string;
     return r === "new" ? ("new" as const) : r === "already" ? ("already" as const) : r === "duplicate" ? ("duplicate" as const) : (false as const);
   },
+  async attachCheckout(orderId, ownerHash, token, paymentPageUrl) {
+    const rows = must(await db().from("payment_orders").update({ token, payment_page_url: paymentPageUrl }).eq("id", orderId).eq("owner_hash", ownerHash).eq("status", "pending").select("id")) as { id: string }[];
+    return rows.length > 0;
+  },
+  async pendingTokens(tripId) {
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("status", "pending").not("token", "is", null).order("created_at", { ascending: false }).limit(3)) as OrderRow[];
+    return rows.map(toOrder);
+  },
   async retireCheckout(orderId) {
     must(await db().from("payment_orders").update({ payment_page_url: null }).eq("id", orderId));
   },

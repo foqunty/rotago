@@ -1,3 +1,4 @@
+import { settleIfPaid } from "@/lib/settle";
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
     id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: body.packageId, amountTRY,
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
+  // A page left open past 30 minutes may still have been paid (no webhook, buyer never came back): ask iyzico before closing it.
+  for (const o of await store.pendingTokens(tripId)) if (Date.now() - Date.parse(o.createdAt) > 30 * 60_000) await Promise.race([settleIfPaid(o.token!, o.id).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   await store.expireStalePending(tripId); // an abandoned page from yesterday must not block today's checkout
   try { await store.saveOrder(order); }
   catch (e) {
@@ -61,13 +64,21 @@ export async function POST(req: Request) {
     await store.failOrder(order.id);
     return NextResponse.json({ error: t("Ödeme başka bir sekmede açılıyor. O sekmeden devam et.", "Payment is opening in another tab. Continue there.") }, { status: 409 });
   }
+  // Re-read just before charging: a payment that settled in another tab, or a swap that changed the price, since this request began.
+  const fresh = await store.getTrip(tripId);
+  const opened = fresh && (fresh.packageId === body.packageId || fresh.packageId === "tam-takvim");
+  if (!fresh || opened || chargeFor(body.packageId, plannedDays(fresh), fresh.packageId) !== amountTRY) {
+    await store.failOrder(order.id);
+    return NextResponse.json({ error: opened ? t("Bu paket zaten açık. Sayfayı yenile.", "This package is already unlocked. Reload the page.") : t("Plan bu arada değişti. Sayfayı yenileyip tekrar dene.", "The plan changed in the meantime. Reload the page and try again.") }, { status: 409 });
+  }
   try {
     const { paymentPageUrl, token } = await initCheckout({
-      orderId: order.id, amountTRY, itemName: `RotaGo ${pkg.name}`, lang,
+      orderId: order.id, amountTRY, itemName: `RotaGo ${lang === "en" ? pkg.nameEn : pkg.name}`, lang,
       callbackUrl: `${appUrl}/api/payment/callback`,
       ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
     });
-    await store.saveOrder({ ...order, token, paymentPageUrl });
+    // Only the payment fields, and only if the order is still this owner's: "Verimi sil" during this call must stay done.
+    if (!await store.attachCheckout(order.id, owner, token, paymentPageUrl)) return NextResponse.json({ error: t("Bu plan artık yok.", "This plan no longer exists.") }, { status: 410 });
     return NextResponse.json({ url: paymentPageUrl, orderId: order.id });
   } catch (e) {
     console.error("checkout init", e);

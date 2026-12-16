@@ -48,6 +48,8 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
     await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }
+  // The plan was deleted while paying: held for a refund review, not recorded as an ordinary sale nobody can see.
+  if (!trip && order.status !== "paid") { await store.markReview(order.id, v.paymentId); return { ok: false, tripId: order.tripId, reason: "plan silinmiş, ödeme iade incelemesinde", attempted: true, review: true }; }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
   if (g === "duplicate") return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   // The plan was deleted while paying: the charge is recorded for accounting and held for a refund, never "try again".

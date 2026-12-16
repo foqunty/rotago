@@ -117,6 +117,15 @@ const fileStore = {
     }),
   /** After a non-final failure the order can still be paid by a late verified success, but its payment page is not offered again. */
   retireCheckout: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o) delete o.paymentPageUrl; }),
+  /** Adds iyzico's token and page to an order only if it is still pending and still this owner's: a deletion during checkout must not be undone. */
+  attachCheckout: (orderId: string, ownerHash: string, token: string, paymentPageUrl: string) => tx((db) => {
+    const o = db.orders[orderId];
+    if (!o || o.status !== "pending" || o.ownerHash !== ownerHash) return false;
+    o.token = token; o.paymentPageUrl = paymentPageUrl; return true;
+  }),
+  /** Pending orders with a token, newest first, whatever their age: a card charged on a page nobody came back from. */
+  pendingTokens: (tripId: string) => Object.values(load().orders).filter((o) => o.tripId === tripId && o.status === "pending" && !!o.token)
+    .sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 3),
   markReview: (orderId: string, paymentId?: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "failed")) { o.status = "review"; if (paymentId) o.paymentId = paymentId; } }), // a "failed" link that later charged must not be lost
   /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
   openOrder: (tripId: string, packageId: string) =>

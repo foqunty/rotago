@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
@@ -31,7 +31,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => {
     let live = true; // a late answer in the previous language must not overwrite the new one
     const load = () => fetch(`/api/trips/${id}`, { cache: "no-store" })
-      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else setTrip(j); })
+      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else { setErr(null); setTrip(j); } })
       .catch(() => { if (live) setErr("error"); });
     load();
     // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
@@ -39,6 +39,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     window.addEventListener("pageshow", onShow);
     return () => { live = false; window.removeEventListener("pageshow", onShow); };
   }, [id, lang]); // the API answers in the cookie language, so a language switch refetches the plan text
+  const viewedRef = useRef(false);
   const tripId = trip?.id, unlocked = trip?.unlocked;
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
@@ -243,8 +244,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
       {!trip.unlocked && (trip.lockedDays.length > 0 || trip.days[0]?.items.some((i) => i.kind !== "meal")) && (
         <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-pine text-sage p-6 md:p-8" ref={(el) => {
-          if (!el) return;
-          const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("paywall_viewed", { from: "scroll", ab: shown }); io.disconnect(); } }, { threshold: 0.15 });
+          if (!el || viewedRef.current) return; // once per page: the ref callback runs again on every re-render (the clock ticks each minute)
+          const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !viewedRef.current) { viewedRef.current = true; track("paywall_viewed", { from: "scroll", ab: shown }); io.disconnect(); } }, { threshold: 0.15 });
           io.observe(el);
           return () => io.disconnect();
         }}>
@@ -258,7 +259,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
-                <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen durakların listesi", "Meal budget estimate and a list of stops with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
+                <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).filter((f) => trip.lockedDays.length > 0 || !/Bütün günlerin|Her günün haritası|every day|each day/i.test(f)) /* a one-day plan already shows its only day */.map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen durak sayısı", "Meal budget estimate and the number of stops with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
                 <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
                 {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
                 <p className="text-xs text-muted">{t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.")}</p>

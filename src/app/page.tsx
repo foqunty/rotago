@@ -1,6 +1,7 @@
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import Link from "next/link";
+import { isSandbox } from "@/lib/iyzico";
 import { getPlaces } from "@/lib/data";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { Track } from "@/components/Track";
@@ -97,7 +98,7 @@ export default async function Home() {
         </div>
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Cevapların planı değiştirir", "Your answers shape the plan")}</h2>
-          <p className="mt-2 text-ink/80">{t("Öğrenci misin, Müzekart’ın var mı, ne kadar yürürsün, nerede kalıyorsun: her cevap durakları, saatleri ya da fiyatı değiştirir.", "Student or not, Müzekart or not, how far you walk, where you stay: every answer changes the stops, the times or the price.")}</p>
+          <p className="mt-2 text-ink/80">{t("Ne kadar yürürsün, ne seversin, akşam gezer misin: her cevap durakları ve saatleri değiştirir. İstanbul planlarında öğrenci, Müzekart ve kalacağın semt fiyatı ve rotayı da değiştirir.", "How far you walk, what you like, whether you go out at night: every answer changes the stops and the times. In İstanbul plans, student status, Müzekart and where you stay also change the price and the route.")}</p>
         </div>
         <div>
           <h2 className="font-display text-3xl font-bold text-pine">{t("Önce gör, sonra karar ver", "See it first, then decide")}</h2>
@@ -131,8 +132,8 @@ export default async function Home() {
         <div className="mt-4 divide-y divide-line border-y border-line">
           {[
             [t("Şu an hangi şehirler var?", "Which cities are available?"), t("81 ilin hepsinde gezi planı oluşturabilirsin. İstanbul planlarında resmî kaynaktan doğrulanabilen açılış saatleri ve giriş ücretleri kaynağıyla gösterilir, doğrulanamayanlar işaretlenir; diğer illerde yerler OpenStreetMap’ten gelir, saat ve ücretler doğrulanmamıştır ve öyle işaretlenir. Gitmeden kontrol et.", "You can plan a trip in all 81 provinces. Istanbul plans show the opening hours and tickets we could check against an official source, with that source, and mark the rest; elsewhere places come from OpenStreetMap, and hours and prices are not verified and are marked as such. Check before you go.")],
-            [t("Fiyatlar güncel mi?", "Are prices up to date?"), t("Her giriş ücretinin yanında kaynağı ve kontrol tarihi yazar. Yemek tutarları menü fiyatı değil, fiyat seviyesine göre tahmindir ve öyle işaretlenir.", "Every ticket price shows its source and check date. Meal amounts are estimates by price level, not menu prices, and are marked as such.")],
-            [t("Ödeme gerçek mi?", "Is the payment real?"), t("Şu an iyzico test ortamı (sandbox) kullanılıyor; gerçek kart ve gerçek para yok.", "It currently uses the iyzico test environment (sandbox): no real card, no real money.")],
+            [t("Fiyatlar güncel mi?", "Are prices up to date?"), t("Doğrulanmış her giriş ücretinin kaynağı ve kontrol tarihi yerin sayfasında yazar; doğrulanamayanlar “Bilinmiyor” diye işaretlenir. Yemek tutarları menü fiyatı değil, fiyat seviyesine göre tahmindir ve öyle işaretlenir.", "Every verified ticket price shows its source and check date on the place’s page; unverified ones are marked “Unknown”. Meal amounts are estimates by price level, not menu prices, and are marked as such.")],
+            [t("Ödeme gerçek mi?", "Is the payment real?"), (isSandbox() ? t("Şu an iyzico test ortamı (sandbox) kullanılıyor; gerçek kart ve gerçek para yok.", "It currently uses the iyzico test environment (sandbox): no real card, no real money.") : t("Ödeme iyzico’nun ödeme sayfasında alınır; kart bilgin bize gelmez.", "Payment is taken on iyzico’s payment page; your card details never reach us."))],
             [t("Verimi nasıl silerim?", "How do I delete my data?"), t("KVKK sayfasındaki “Verimi sil” düğmesi bu tarayıcıyla oluşturduğun bütün planları siler.", "The “Delete my data” button on the privacy page deletes every plan created in this browser.")],
           ].map(([q, a]) => (
             <details key={q} className="py-4 group">

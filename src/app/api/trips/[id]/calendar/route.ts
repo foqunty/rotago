@@ -13,9 +13,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
   const { id } = await ctx.params;
   const owner = await getOwnerHash();
   const trip = await store.getTrip(id);
-  if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response("Bulunamadı", { status: 404 });
-  if (!hasCalendar(trip.packageId)) return new Response("Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
   const en = (await getLang()) === "en";
+  if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response(en ? "Not found" : "Bulunamadı", { status: 404 });
+  if (!hasCalendar(trip.packageId)) return new Response(en ? "This is part of the Full Trip + Calendar package." : "Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
   const plan = en && trip.planEn ? trip.planEn : trip.plan;
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const events = plan.days.flatMap((d) => d.items.map((it, i) => [

@@ -48,6 +48,8 @@ export async function POST(req: Request) {
     createdAt: createdAt.toISOString(), packageId: null,
     consent: { at: new Date().toISOString(), version: "kvkk-2026-12-15" },
   };
+  // Checked again after the (possibly slow) plan build: two tabs submitting together must not make a fourth plan.
+  if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun.", "You made 3 plans with this browser in the last 24 hours.") }, { status: 429 });
   await store.saveTrip(trip);
   return NextResponse.json(tripView(trip, await getLang()), { status: 201 });
 }

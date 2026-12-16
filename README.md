@@ -1,6 +1,6 @@
 # RotaGo
 
-İstanbul’a gelen biri için 10 ekranlık (18 alanlı, son dördü atlanabilir) bir akıştan sonra saatleri, giriş ücretleri ve bütçesi kaynaklı bir gezi planı hazırlayan web uygulaması. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
+Türkiye’nin 81 ili için 10 ekranlık bir akıştan sonra gezi planı hazırlayan web uygulaması. İstanbul planlarında açılış saatleri ve giriş ücretleri resmî kaynaktan, kaynak linki ve kontrol tarihiyle gösterilir; diğer illerde yerler OpenStreetMap’ten gelir ve doğrulanmamış diye işaretlenir. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: _henüz yok (deploy bekliyor)_
 

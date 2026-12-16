@@ -18,7 +18,7 @@ export function DeleteData() {
       // Offline copies of the deleted plans go too.
       // Each step on its own: a failing cache delete must not skip unregistering the worker, and is said out loud.
       let ok = true;
-      if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k.startsWith("rotago-")).map((k) => caches.delete(k))).catch(() => { ok = false; });
+      if ("caches" in window) await caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("rotago-")).map((k) => caches.delete(k)))).catch(() => { ok = false; });
       if ("serviceWorker" in navigator) await navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.filter((r) => r.active?.scriptURL.endsWith("/sw.js")).map((r) => r.unregister()))).catch(() => { ok = false; });
       setLeftover(!ok);
       localStorage.setItem("rg_optout", "1"); // don't start a new analytics id right after deletion
