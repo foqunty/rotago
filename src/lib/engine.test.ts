@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generatePlan, openWindow, priceFor, weekdayOf } from "./engine";
+import { generatePlan, openWindow, priceFor, travel, weekdayOf } from "./engine";
 import type { Answers, Fares, Place } from "./types";
 
 // Test fixture only — invented values, never shipped to users.
@@ -164,5 +164,43 @@ describe("Codex findings", () => {
       const plan = generatePlan(places, { ...base, days: d, evening: true, pace: "relaxed" }, fares);
       for (const it of plan.days.flatMap((x) => x.items).filter((i) => i.kind === "evening")) expect(it.start >= "19:00").toBe(true);
     }
+  });
+
+  it("a place closed on a religious holiday is not planned that day", () => {
+    const bayram = places.map((p) => p.id === "m1" ? { ...p, hours: { ...p.hours!, closedOn: ["ramazan-1"] } } : p);
+    const on = (d: string) => generatePlan(bayram, { ...base, startDate: d, days: 1, mustSee: ["m1"] }, fares).days[0].items.some((i) => i.placeId === "m1");
+    expect(on("2027-03-09")).toBe(false); // Ramazan Bayramı 1. gün (Diyanet)
+    expect(on("2027-03-12")).toBe(true);
+  });
+
+  it("a trip that starts today late in the evening never schedules the past", () => {
+    const at = new Date("2026-12-21T17:30:00Z"); // 20:30 in Istanbul
+    const d0 = generatePlan(places, base, fares, "tr", undefined, at).days[0];
+    expect(d0.items.every((i) => i.start >= "21:00")).toBe(true);
+    expect(d0.warnings.join(" ")).toMatch(/geç/);
+  });
+
+  it("a long late-morning visit doesn't swallow lunch", () => {
+    const long = places.map((p) => p.id === "m1" ? { ...p, visitMinutes: 180 } : p);
+    const d0 = generatePlan(long, { ...base, startTime: "11:00", pace: "relaxed", days: 1, mustSee: ["m1"] }, fares).days[0];
+    expect(d0.items.some((i) => i.kind === "meal" && i.start <= "15:30")).toBe(true);
+  });
+
+  it("crossing the Bosphorus is never a walk", () => {
+    const eu = { lat: 41.0230, lng: 29.0050, zone: "besiktas" as const }, asia = { lat: 41.0220, lng: 29.0120, zone: "kadikoy-uskudar" as const };
+    expect(travel(eu, asia, base, fares, false).mode).not.toBe("walk");
+    expect(travel(eu, { ...asia, zone: "besiktas" }, base, fares, false).mode).toBe("walk");
+  });
+
+  it("budget summary transport equals the sum of the rounded days", () => {
+    const f = { ...fares, istanbulkartFullTRY: 30.7 };
+    const plan = generatePlan(places, { ...base, walking: "low", days: 3 }, f);
+    const days = plan.days.reduce((s, d) => s + Math.round(d.items.reduce((x, i) => x + (i.travel.costTotal ?? 0), 0)), 0);
+    expect(plan.totals.transportTRY).toBe(days);
+  });
+
+  it("a must-see whose district falls on its closed day moves to an open day", () => {
+    const plan = generatePlan(places, { ...base, startDate: "2026-12-22", days: 2, mustSee: ["m2"] }, fares); // m2 closed on Tuesday
+    expect(plan.days.some((d) => d.items.some((i) => i.placeId === "m2"))).toBe(true);
   });
 });

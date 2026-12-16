@@ -74,7 +74,7 @@ export interface Place {
   } & {
     lastEntryMinutesBeforeClose?: number | null;
     season?: string | null;
-    /** Fixed-date closures as MM-DD (e.g. 01-01). Movable religious holidays are only in notes. */
+    /** Closures: fixed dates as MM-DD (01-01) and movable holidays as "ramazan-1", "kurban-2" (dates in engine.ts). */
     closedOn?: string[];
     source: string;
     checkedAt: string;

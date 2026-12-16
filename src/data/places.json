@@ -89,7 +89,8 @@
       "source": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
       "checkedAt": "2026-12-15",
       "closedOn": [
-        "01-01"
+        "01-01",
+        "ramazan-1"
       ]
     },
     "price": {
@@ -128,7 +129,41 @@
     "vegetarian": null,
     "priceLevel": null,
     "visitMinutes": 45,
-    "hours": null,
+    "hours": {
+      "mon": [
+        "09:00",
+        "18:00"
+      ],
+      "tue": [
+        "09:00",
+        "18:00"
+      ],
+      "wed": [
+        "09:00",
+        "18:00"
+      ],
+      "thu": [
+        "09:00",
+        "18:00"
+      ],
+      "fri": [
+        "09:00",
+        "18:00"
+      ],
+      "sat": [
+        "09:00",
+        "18:00"
+      ],
+      "sun": [
+        "09:00",
+        "18:00"
+      ],
+      "lastEntryMinutesBeforeClose": null,
+      "season": null,
+      "source": "https://yerebatansarnici.gov.tr/tr/bilet-satin-al/",
+      "checkedAt": "2026-12-15",
+      "closedOn": []
+    },
     "price": {
       "free": false,
       "adultLocalTRY": null,
@@ -487,7 +522,9 @@
       "source": "https://www.istanbulmodern.org/ziyaret/muze",
       "checkedAt": "2026-12-15",
       "closedOn": [
-        "01-01"
+        "01-01",
+        "ramazan-1",
+        "kurban-1"
       ]
     },
     "price": {
@@ -557,7 +594,9 @@
       "source": "https://www.peramuzesi.org.tr/ziyaret",
       "checkedAt": "2026-12-15",
       "closedOn": [
-        "01-01"
+        "01-01",
+        "ramazan-1",
+        "kurban-1"
       ]
     },
     "price": {
@@ -667,7 +706,11 @@
       "checkedAt": "2026-12-15",
       "closedOn": [
         "01-01",
-        "05-01"
+        "05-01",
+        "ramazan-1",
+        "ramazan-2",
+        "kurban-1",
+        "kurban-2"
       ]
     },
     "price": {
@@ -738,7 +781,9 @@
       "source": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
       "checkedAt": "2026-12-15",
       "closedOn": [
-        "01-01"
+        "01-01",
+        "ramazan-1",
+        "kurban-1"
       ]
     },
     "price": {
