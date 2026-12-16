@@ -74,6 +74,7 @@ export const AnswersSchema = z.object({
   transport: z.enum(["public", "taxi"]),
   visitor: z.enum(["local", "foreign"]),
   student: z.boolean(),
+  studentEdu: z.boolean().optional(), // set by the server only (school email code checked), never taken from the request
   museumCard: z.boolean(),
   interests: z.array(z.enum(INTERESTS)).min(1).max(INTERESTS.length),
   foodLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]),

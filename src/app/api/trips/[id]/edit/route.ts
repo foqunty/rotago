@@ -7,7 +7,8 @@ import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual, shareKey } from "@/lib/session";
 import { plannedDays, tripView } from "@/lib/view";
-import { hasFull, hasGroup, packagePrice } from "@/lib/packages";
+import { hasFull, hasGroup, packagePrice, studentPrice } from "@/lib/packages";
+import { validProof } from "@/lib/student";
 import { limited } from "@/lib/ratelimit";
 
 /** "Cevaplarını değiştir": the same trip rebuilt from new answers, without using one of the day's three plans.
@@ -34,7 +35,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   if (parsed.data.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
   const istanbul = city === "İstanbul";
   const known = new Set(getPlaces().map((p) => p.id));
-  const answers = { ...parsed.data, skip: trip.answers.skip, edits, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group,
+  // A school email checked once stays checked for this plan; unticking "Öğrenciyim" drops it.
+  const studentEdu = parsed.data.student && (trip.answers.studentEdu === true || validProof(body?.studentProof, trip.ownerHash));
+  const answers = { ...parsed.data, studentEdu, skip: trip.answers.skip, edits, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group,
     stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((x) => known.has(x)) : [] };
   let plans;
   try { plans = await plansFor(answers, new Date()); }
@@ -42,7 +45,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) return NextResponse.json({ error: t("Bu cevaplarla ilk güne girecek yer kalmadı. Başka bir başlangıç tarihi dene.", "No stop fits the first day with these answers. Try another start date.") }, { status: 422 });
   const next = { ...trip, answers, ...plans };
   // The student price already paid stays valid if the box is unticked later.
-  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), trip.answers.student || answers.student) > await store.paidTotal(trip.id)) {
+  if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next), studentPrice(trip.answers) || studentPrice(answers)) > await store.paidTotal(trip.id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; gün sayısını azalt.", "This change adds days beyond what you paid for; choose fewer days.") }, { status: 409 });
   }
   if (!(await store.updatePlan(id, answers, next.plan, next.planEn, trip.packageId, trip.answers))) return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });

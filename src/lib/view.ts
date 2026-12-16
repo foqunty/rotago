@@ -1,6 +1,6 @@
 import type { Lang } from "./lang";
 import type { Trip } from "./store";
-import { chargeFor, hasCalendar, hasFull } from "./packages";
+import { chargeFor, hasCalendar, hasFull, studentPrice } from "./packages";
 
 // A day with only a meal (no visit or evening stop) is not a planned day.
 const hasStops = (d: { items: { kind: string }[] }) => d.items.some((i) => i.kind !== "meal");
@@ -24,7 +24,7 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     museumCardNote: full ? plan.museumCardNote : null,
     days: full ? plan.days : plan.days.slice(0, 1),
     // Days the catalogue couldn't fill are never sold: they are listed apart and left out of the paywall.
-    prices: { tam: chargeFor("tam", plannedDays(t), t.packageId, t.answers.student), "tam-takvim": chargeFor("tam-takvim", plannedDays(t), t.packageId, t.answers.student) },
+    prices: { tam: chargeFor("tam", plannedDays(t), t.packageId, studentPrice(t.answers)), "tam-takvim": chargeFor("tam-takvim", plannedDays(t), t.packageId, studentPrice(t.answers)) },
     plannedDays: plannedDays(t),
     // Counts only (no names), so the paywall can say what the whole plan is built on before paying.
     proof: ((stops) => ({ stops: stops.length, verified: stops.filter((it) => it.hoursVerified).length }))(plan.days.flatMap((d) => d.items.filter((it) => it.kind !== "meal"))),

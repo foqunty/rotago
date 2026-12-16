@@ -23,6 +23,8 @@ export const PACKAGES: Record<PackageId, { name: string; nameEn: string; priceTR
 export const PRICE_TIERS = [{ maxDays: 5, addTRY: 0 }, { maxDays: 10, addTRY: 40 }, { maxDays: 14, addTRY: 80 }] as const;
 /** Students (self-declared in the wizard, not verified: Sedat's decision 17.12) pay 40 TL less: Tam 60, Grup 120; the day tiers and the +60 upgrade stay. */
 export const STUDENT_OFF_TRY = 40;
+/** The student price needs a verified school email (studentEdu), not just the wizard's "Öğrenciyim" box. */
+export const studentPrice = (a: { student?: boolean; studentEdu?: boolean }) => a.student === true && a.studentEdu === true;
 export function packagePrice(id: PackageId, plannedDays: number, student = false) {
   const tier = PRICE_TIERS.find((x) => plannedDays <= x.maxDays) ?? PRICE_TIERS[PRICE_TIERS.length - 1];
   return PACKAGES[id].priceTRY + tier.addTRY - (student ? STUDENT_OFF_TRY : 0);

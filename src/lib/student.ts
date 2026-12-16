@@ -1,0 +1,27 @@
+import "server-only";
+import crypto from "node:crypto";
+import { safeEqual } from "./session";
+
+/** Student price needs a school address: anything ending in .edu or .edu.xx (.edu.tr, .edu.au). Sedat's decision 17.12. */
+export const isEdu = (v: unknown): v is string => typeof v === "string" && v.length <= 120 && /^[^\s@]+@([a-z0-9-]+\.)+edu(\.[a-z]{2})?$/i.test(v.trim());
+
+const sign = (s: string) => crypto.createHmac("sha256", process.env.APP_SECRET ?? "").update(s).digest("hex");
+const CODE_MS = 15 * 60_000, PROOF_MS = 24 * 3600_000;
+
+/** A 6-digit code and a token that proves it was issued for this address; nothing is stored, the address is not kept. */
+export function issueCode(email: string, now = Date.now()) {
+  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0"), exp = now + CODE_MS;
+  return { code, token: `${exp}.${sign(`stu-code:${email.trim().toLowerCase()}|${code}|${exp}`)}` };
+}
+export function checkCode(email: string, code: string, token: string, now = Date.now()) {
+  const [exp, mac] = String(token).split(".");
+  return Number(exp) > now && !!mac && /^\d{6}$/.test(code) && safeEqual(mac, sign(`stu-code:${email.trim().toLowerCase()}|${code}|${exp}`));
+}
+
+/** After a right code: a proof tied to this browser's owner hash, so it can't be passed to another browser. */
+export const issueProof = (ownerHash: string, now = Date.now()) => { const exp = now + PROOF_MS; return `${exp}.${sign(`stu-ok:${ownerHash}|${exp}`)}`; };
+export function validProof(proof: unknown, ownerHash: string, now = Date.now()) {
+  if (typeof proof !== "string") return false;
+  const [exp, mac] = proof.split(".");
+  return Number(exp) > now && !!mac && safeEqual(mac, sign(`stu-ok:${ownerHash}|${exp}`));
+}

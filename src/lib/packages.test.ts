@@ -32,3 +32,12 @@ describe("student price (17.12)", () => {
     expect(sumOnePerPackage([{ packageId: "tam", amountTRY: 60 }, { packageId: "tam-takvim", amountTRY: 60 }])).toBe(120);
   });
 });
+
+describe("studentPrice needs a verified school email", () => {
+  it("box alone is not enough", async () => {
+    const { studentPrice } = await import("./packages");
+    expect(studentPrice({ student: true })).toBe(false);
+    expect(studentPrice({ student: true, studentEdu: true })).toBe(true);
+    expect(studentPrice({ student: false, studentEdu: true })).toBe(false);
+  });
+});

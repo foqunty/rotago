@@ -1,0 +1,16 @@
+import { NextResponse } from "next/server";
+import { getLang } from "@/lib/lang-server";
+import { pick } from "@/lib/lang";
+import { limited } from "@/lib/ratelimit";
+import { checkCode, isEdu, issueProof } from "@/lib/student";
+import { getOrCreateOwnerHash } from "@/lib/session";
+
+/** Checks the code; a right one returns a proof the plan request carries (tied to this browser, valid 24 h). */
+export async function POST(req: Request) {
+  const t = pick(await getLang());
+  const blocked = limited(req, "student-verify", 10, 10 * 60_000, t("Çok fazla deneme. 10 dakika sonra tekrar dene.", "Too many tries. Try again in 10 minutes."));
+  if (blocked) return blocked;
+  const b = await req.json().catch(() => null);
+  if (!isEdu(b?.email) || !checkCode(b.email, String(b?.code ?? "").trim(), String(b?.token ?? ""))) return NextResponse.json({ error: t("Kod yanlış ya da süresi doldu.", "The code is wrong or has expired.") }, { status: 400 });
+  return NextResponse.json({ proof: issueProof(await getOrCreateOwnerHash()) });
+}

@@ -13,7 +13,7 @@ vi.mock("./store", () => ({ store: {
 vi.mock("./iyzico", () => ({ retrievePayment: async () => ({ ok: true, currency: "TRY", paidPrice: state.paid ?? state.order!.amountTRY, price: state.paid ?? state.order!.amountTRY, paymentId: "p1" }) }));
 import { settle } from "./settle";
 
-const tripWith = (days: number, packageId: string | null = null, student = false) => ({ id: "t", packageId, answers: { student }, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
+const tripWith = (days: number, packageId: string | null = null, student = false) => ({ id: "t", packageId, answers: { student, studentEdu: student }, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
 
 describe("settle checks the plan still matches what was paid", () => {
   beforeEach(() => { state.review = 0; state.granted = 0; state.paid = null; state.grant = "new"; });

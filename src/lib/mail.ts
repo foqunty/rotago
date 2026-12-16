@@ -20,3 +20,19 @@ export async function forwardMessage(text: string, replyTo?: string): Promise<bo
 /** A plausible reply address or undefined: one line, no spaces, one @, a dot in the domain. */
 export const replyAddress = (v: unknown) =>
   typeof v === "string" && v.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? v.trim() : undefined;
+
+/** Mail to a visitor (student code). Needs a sender on a domain verified in Resend (MAIL_FROM, e.g. "RotaGo <kod@rotago.app>"):
+ * Resend's test sender can only mail the account's own address. Without it: false, and the caller says the feature is off. */
+export const mailReady = () => !!process.env.RESEND_API_KEY && !!process.env.MAIL_FROM;
+export async function sendMail(to: string, subject: string, text: string): Promise<boolean> {
+  if (!mailReady()) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, text }),
+      signal: AbortSignal.timeout(5000),
+    });
+    return r.ok;
+  } catch { return false; }
+}

@@ -1,0 +1,25 @@
+import { expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {} }) }));
+process.env.APP_SECRET ??= "x".repeat(40);
+const { isEdu, issueCode, checkCode, issueProof, validProof } = await import("./student");
+
+it("only .edu / .edu.xx school addresses", () => {
+  for (const ok of ["ali@std.yildiz.edu.tr", "a.b@ogr.itu.edu.tr", "x@mit.edu", "y@uni.edu.au"]) expect(isEdu(ok)).toBe(true);
+  for (const no of ["ali@gmail.com", "x@edu.com", "x@school.education", "x@foo.edu.tr.evil.com", "nope", "", null]) expect(isEdu(no)).toBe(false);
+});
+it("code: right code passes, wrong code / other address / expired fail", () => {
+  const now = 1_000_000;
+  const { code, token } = issueCode("Ali@itu.edu.tr", now);
+  expect(checkCode("ali@itu.edu.tr", code, token, now + 1000)).toBe(true);
+  expect(checkCode("ali@itu.edu.tr", code === "000000" ? "000001" : "000000", token, now)).toBe(false);
+  expect(checkCode("veli@itu.edu.tr", code, token, now)).toBe(false);
+  expect(checkCode("ali@itu.edu.tr", code, token, now + 16 * 60_000)).toBe(false);
+});
+it("proof is tied to one browser and expires", () => {
+  const p = issueProof("owner-a", 0);
+  expect(validProof(p, "owner-a", 1000)).toBe(true);
+  expect(validProof(p, "owner-b", 1000)).toBe(false);
+  expect(validProof(p, "owner-a", 25 * 3600_000)).toBe(false);
+  expect(validProof("123.abc", "owner-a", 0)).toBe(false);
+});

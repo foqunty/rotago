@@ -1,7 +1,7 @@
 import "server-only";
 import { store } from "./store";
 import { retrievePayment } from "./iyzico";
-import { chargeFor, REFUND_DAYS } from "./packages";
+import { chargeFor, REFUND_DAYS, studentPrice } from "./packages";
 import { plannedDays } from "./view";
 
 /** Purchases still inside the 14-day refund window (each order on its own: an upgrade doesn't restart the first one). */
@@ -62,7 +62,7 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
     await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   }
-  if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId, trip.answers.student), order.amountTRY, trip.packageId)) {
+  if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId, studentPrice(trip.answers)), order.amountTRY, trip.packageId)) {
     await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }

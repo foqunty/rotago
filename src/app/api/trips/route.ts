@@ -9,6 +9,7 @@ import { store } from "@/lib/store";
 import { getOrCreateOwnerHash } from "@/lib/session";
 import { tripView } from "@/lib/view";
 import { limited } from "@/lib/ratelimit";
+import { validProof } from "@/lib/student";
 
 export async function POST(req: Request) {
   const t = pick(await getLang());
@@ -24,13 +25,14 @@ export async function POST(req: Request) {
   const known = new Set(places.map((p) => p.id));
   // Must-see ids are İstanbul places; another province has none to pick.
   const istanbul = (parsed.data.city ?? "İstanbul") === "İstanbul";
-  const answers = { ...parsed.data, skip: undefined, edits: undefined, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group, // people and group can't disagree (the planner scores by group)
+  const answers = { ...parsed.data, studentEdu: false, skip: undefined, edits: undefined, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group, // people and group can't disagree (the planner scores by group)
     interests: [...new Set(parsed.data.interests)], stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((id) => known.has(id)) : [] };
   // A new plan can't start in the past (Türkiye date, UTC+3); older saved trips with past dates are still swapped elsewhere.
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   if (answers.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
   const T0 = performance.now();
   const ownerHash = await getOrCreateOwnerHash();
+  answers.studentEdu = answers.student && validProof(body.studentProof, ownerHash); // never from the request body
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
   // The quota query runs while the plan is built (the plan is CPU, the query is network); its answer is checked before saving.
   const quota = store.recentTrips(ownerHash); quota.catch(() => {}); let Tq = 0; quota.then(() => { Tq = performance.now(); }, () => {}); // awaited below; this only keeps an early 503 return from leaving it unhandled

@@ -42,7 +42,7 @@ const DEFAULTS: Draft = {
 };
 const QUICK_DAYS = [1, 2, 3, 4, 5, 7];
 // The city comes first (budget and the rest depend on it). Outside İstanbul step 4 (discounts) is folded into the city step.
-const flow = (d: Draft) => (d.city && d.city !== "İstanbul" ? ORDER.filter((i) => i !== 4) : ORDER);
+const flow = (d: Draft) => (void d, ORDER); // step 4 (citizen / student / Müzekart) in every province since 17.12: student price and euro tickets need it
 
 function Choice<T extends string | number | boolean>({ value, options, onChange, cols = 2, label }: {
   value: T | undefined; options: { v: T; label: string }[]; onChange: (v: T) => void; cols?: number; label?: string;
@@ -103,6 +103,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [error, setError] = useState("");
   const [quota, setQuota] = useState(false); // hit the 3-plans-a-day limit: point to the plans already made
   const [sending, setSending] = useState(false);
+  const [proof, setProof] = useState(""); // school email checked: the server gives the student price only with this
   // "Cevaplarını değiştir" on a plan: the same trip rebuilt from its answers, no new plan and no draft overwritten.
   const [editFailed, setEditFailed] = useState(false);
   const editId = editFailed ? null : params.get("edit")?.match(/^[0-9a-f-]{36}$/i)?.[0] ?? null;
@@ -166,7 +167,7 @@ export function Wizard({ options }: { options: Opt[] }) {
     // One person travels solo; the engine still needs a group.
     const answers = { ...d, stay: d.stay ?? "unknown", vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
-      const r = await fetch(editId ? `/api/trips/${editId}/edit` : "/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
+      const r = await fetch(editId ? `/api/trips/${editId}/edit` : "/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent, studentProof: proof || undefined }) });
       const j = await r.json();
       if (r.status === 429) try { setQuota(JSON.parse(localStorage.getItem("rg_trips") ?? "[]").length > 0); } catch {} // only when there are plans to go to
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
@@ -264,6 +265,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{(d.people ?? 1) > 1 ? t("Grubun hepsi öğrenci", "Everyone in the group is a student") : t("Öğrenciyim", "I’m a student")}</Toggle>
+            {d.student && <StudentEmail verified={!!proof || !!d.studentEdu} onProof={setProof} />}
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
@@ -339,7 +341,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <span className="text-sm">{t("Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.", "I give explicit consent for my answers to be processed to create a plan and stored linked to this browser.")}
               <Link href="/privacy" className="underline ml-1" target="_blank">{t("KVKK aydınlatma metni", "Privacy notice (KVKK)")}</Link>. {t("İstediğim zaman “Verimi sil” ile silebilirim.", "I can delete it any time with “Delete my data”.")}</span>
           </label>}
-          <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan, plandaki dolu gün sayısına göre 5 güne kadar tek seferlik ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0))} TL (6–10 gün ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[2].addTRY} TL), abonelik yok.`, `Day 1 is free; the full plan is a one-off ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0))} TL for up to 5 days with stops (6–10 days ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[1].addTRY} TL, 11–14 days ${(PACKAGES.tam.priceTRY - (d.student ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[2].addTRY} TL), no subscription.`)}</p>
+          <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan, plandaki dolu gün sayısına göre 5 güne kadar tek seferlik ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0))} TL (6–10 gün ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[2].addTRY} TL), abonelik yok.`, `Day 1 is free; the full plan is a one-off ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0))} TL for up to 5 days with stops (6–10 days ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[1].addTRY} TL, 11–14 days ${(PACKAGES.tam.priceTRY - (d.student && (proof || d.studentEdu) ? STUDENT_OFF_TRY : 0)) + PRICE_TIERS[2].addTRY} TL), no subscription.`)}</p>
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}{quota && <> <Link href="/trips" className="underline">{t("Rotalarım’a git", "Go to My trips")}</Link></>}</p>}
         </>);
     }
@@ -398,6 +400,35 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
       <p id="start-date-hint" className={`mt-2 text-sm ${error ? "text-signal" : "text-muted"}`} aria-live="polite">
         {error || (iso && !past ? new Date(iso + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : t("Eğik çizgiler kendiliğinden eklenir.", "Slashes are added for you."))}
       </p>
+    </div>
+  );
+}
+
+/** "Öğrenciyim" + a school email (.edu / .edu.tr) code: opens the student price. Optional: museums' student prices apply either way. */
+function StudentEmail({ verified, onProof }: { verified: boolean; onProof: (p: string) => void }) {
+  const t = pick(useLang());
+  const [email, setEmail] = useState(""), [code, setCode] = useState(""), [token, setToken] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const post = async (url: string, body: object) => { setBusy(true); setMsg(""); try { const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) setMsg(j.error ?? t("Bir sorun oldu.", "Something went wrong.")); return r.ok ? j : null; } catch { setMsg(t("Bağlantı yok.", "No connection.")); return null; } finally { setBusy(false); } };
+  if (verified) return <p className="basis-full text-sm font-semibold text-pine">{t("Okul e-postan doğrulandı: öğrenci fiyatı açık.", "School email verified: student price on.")}</p>;
+  return (
+    <div className="basis-full mt-1 rounded-[10px] border border-line p-3">
+      <p className="text-sm">{t("Öğrenci fiyatı için okul e-postanı (.edu ya da .edu.tr) doğrula. E-postan saklanmaz; doğrulamasan da müzelerin öğrenci fiyatları planda kalır.", "Verify your school email (.edu or .edu.tr) for the student price. Your email isn't stored; museums' student prices stay in the plan either way.")}</p>
+      {!token ? (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <label className="sr-only" htmlFor="edu-email">{t("Okul e-postası", "School email")}</label>
+          <input id="edu-email" type="email" inputMode="email" autoComplete="email" placeholder="ad@ogr.universite.edu.tr" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 flex-1 min-w-56 rounded-[10px] border-2 border-field bg-white px-3 text-base" />
+          <button type="button" className="btn btn-ghost" disabled={busy || !/\.edu(\.[a-z]{2})?$/i.test(email.trim())} onClick={async () => { const j = await post("/api/student/code", { email }); if (j?.token) setToken(j.token); }}>{t("Kod gönder", "Send code")}</button>
+        </div>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <label className="sr-only" htmlFor="edu-code">{t("E-postadaki 6 haneli kod", "6-digit code from the email")}</label>
+          <input id="edu-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-11 w-36 rounded-[10px] border-2 border-field bg-white px-3 text-base tracking-widest" />
+          <button type="button" className="btn btn-ghost" disabled={busy || code.length !== 6} onClick={async () => { const j = await post("/api/student/verify", { email, code, token }); if (j?.proof) onProof(j.proof); }}>{t("Doğrula", "Verify")}</button>
+          <button type="button" className="text-sm underline" onClick={() => { setToken(""); setCode(""); }}>{t("Adresi değiştir", "Change address")}</button>
+        </div>
+      )}
+      {token && !msg && <p className="mt-2 text-sm text-sage">{t(`Kod ${email} adresine gönderildi (15 dakika geçerli).`, `Code sent to ${email} (valid 15 minutes).`)}</p>}
+      {msg && <p role="alert" className="mt-2 text-sm font-semibold text-signal-ink">{msg}</p>}
     </div>
   );
 }
