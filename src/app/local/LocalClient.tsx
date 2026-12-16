@@ -71,7 +71,11 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
       // Readable OSM hours are respected: closed today, or not open at the planned time, means not in the plan.
-      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), dow = (now.getDay() + 6) % 7; // hoursOn: 0 = Monday
+      const now = new Date(), today = (now.getDay() + 6) % 7; // hoursOn: 0 = Monday
+      // "Hafta sonu" means Saturday and Sunday: from now if today is Saturday, otherwise the coming Saturday from 10:00.
+      const weekend = "days" in opt;
+      const dow = weekend ? 5 : today;
+      const nowMin = weekend && today !== 5 ? 10 * 60 : now.getHours() * 60 + now.getMinutes();
       const open = (p: LocalPlace, day: number, startMin: number, minutes: number) => {
         const w = hoursOn(p.openingHours, (dow + day) % 7);
         if (w === false) return false;
@@ -99,7 +103,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="font-display text-4xl">{stayMode ? t("Nerede kalsam?", "Where should I stay?") : preset === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : preset === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?")}</h1>
-      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il, kayıt tarihi aşağıda); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces, data date below); check hours and prices before you go.")}</p>
+      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces, data date below); check hours and prices before you go.")}</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <fieldset className="min-w-0">
@@ -151,7 +155,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(false)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
+        <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(preset === "surprise" && !wants.length)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
         {!stayMode && <button className="btn btn-ghost" disabled={state === "loading"} onClick={() => go(true)}>{t("Bana sürpriz yap", "Surprise me")}</button>}
       </div>
       {state === "loading" && <p role="status" className="mt-3 text-sm text-muted">{t("OpenStreetMap yoğun günlerde 1 dakikaya kadar sürebilir.", "OpenStreetMap can take up to a minute on busy days.")}</p>}
@@ -167,11 +171,11 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
               {(plan ? plan.stops.map((s) => ({ s, p: full(s.place.id)! })) : places.slice(0, 40).map((p) => ({ s: null, p }))).map(({ s, p }, i) => (
                 <li key={p.id} className="rounded-2xl border border-line bg-white p-5">
                   {s && (i === 0 || plan!.stops[i - 1].day !== s.day) && plan!.usedMinutes.length > 1 && <p className="font-display text-xl mb-2">{s.day ? t("2. gün", "Day 2") : t("1. gün", "Day 1")}</p>}
-                  {s && s.travelMin > 0 && <p className="text-sm text-muted mb-2">{s.travel === "walk" ? t(`Yürüyerek ~${s.travelMin} dk`, `~${s.travelMin} min walk`) : t(`Araçla ~${s.travelMin} dk`, `~${s.travelMin} min by car/taxi`)} · {s.km} km <span className="tag tag-est">{t("tahmin", "estimate")}</span></p>}
+                  {s && s.travelMin > 0 && <p className="text-sm text-muted mb-2">{s.travel === "walk" ? t(`Yürüyerek ~${s.travelMin} dk`, `~${s.travelMin} min walk`) : t(`Araçla ~${s.travelMin} dk`, `~${s.travelMin} min by car/taxi`)} · {s.km} km <span className="tag tag-est">{t("Tahmin", "Estimate")}</span></p>}
                   <p className="text-sm text-muted">{t(category(p.category)!.tr, category(p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
                   <h2 className="font-display text-2xl">{i + 1}. {p.name}</h2>
                   {p.address && <p className="text-sm mt-1">{p.address}</p>}
-                  <p className="text-sm mt-1">{p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {p.openingHours} <span className="tag tag-unk">{t("doğrulanmadı", "unverified")}</span></> : <span className="tag tag-unk">{t("Saat bilgisi yok", "No hours listed")}</span>}</p>
+                  <p className="text-sm mt-1">{p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {p.openingHours} <span className="tag tag-unk">{t("doğrulanmadı", "unverified")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a className="btn btn-ghost" href={directionsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi", "Directions")}</a>
                     <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>{t("Apple Haritalar", "Apple Maps")}</a>

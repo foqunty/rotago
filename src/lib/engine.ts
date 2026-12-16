@@ -464,4 +464,4 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares, now: Ctx["now
   return { ...r, adjustments, museumCardNote };
 }
 
-export const STATUS_LABEL: Record<CostStatus, string> = { dogrulandi: "doğrulandı", tahmin: "tahmin", bilinmiyor: "bilinmiyor" };
+export const STATUS_LABEL: Record<CostStatus, string> = { dogrulandi: "Doğrulandı", tahmin: "Tahmin", bilinmiyor: "Bilinmiyor" }; // owner rule: "Bilinmiyor" / "Tahmin"
