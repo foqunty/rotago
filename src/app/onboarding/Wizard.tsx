@@ -309,7 +309,8 @@ export function Wizard({ options }: { options: Opt[] }) {
           </button>
         )}
         {/* Say why the button is disabled instead of leaving it silently grey. */}
-        {!last && !s.valid(d) && <p className="w-full text-sm text-muted" aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
+        {/* The line keeps its space once answered, so the bar doesn't jump and a second tap can't land on another option. */}
+        {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
         {last && !consent && <p className="w-full text-sm text-muted" aria-live="polite">{t("Rotayı oluşturmak için yukarıdaki onay kutusunu işaretle.", "Tick the consent box above to create your trip.")}</p>}
       </div>
     </div>
