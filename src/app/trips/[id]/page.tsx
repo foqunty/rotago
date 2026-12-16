@@ -26,6 +26,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [err, setErr] = useState<"notfound" | "error" | null>(null);
   const [day, setDay] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
+  const [refund, setRefund] = useState<Record<string, "sending" | "done" | string>>({});
   const [paying, setPaying] = useState<string | null>(null);
   const [payErr, setPayErr] = useState("");
 
@@ -137,6 +138,20 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             {payErr && <p role="alert" className="self-center text-sm text-signal-ink">{payErr}</p>}
           </div>
         )}
+        {(trip.refundable ?? []).map((o) => (
+          <p key={o.id} className="no-print w-full text-sm text-muted" aria-live="polite">
+            {refund[o.id] === "done" ? (trip.sandbox ? t("İade isteğin kaydedildi. Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "Your refund request is recorded. This was a test payment: no real money was taken, so nothing to refund.")
+              : t("İade isteğin kaydedildi. İncelendikten sonra onaylanan iade ödeme yaptığın karta gönderilir.", "Your refund request is recorded. Once reviewed, an approved refund goes back to the card you paid with."))
+              : <>{t(`${o.amountTRY} TL ödemen için ${new Date(o.paidAt).toLocaleDateString(loc, { timeZone: "Europe/Istanbul" })} tarihinden sonraki 14 gün içinde iade isteyebilirsin.`, `You can ask for a refund of your ${o.amountTRY} TL payment within 14 days of ${new Date(o.paidAt).toLocaleDateString(loc, { timeZone: "Europe/Istanbul" })}.`)}{" "}
+                <button type="button" className="font-semibold underline" disabled={refund[o.id] === "sending"} onClick={async () => {
+                  setRefund((r) => ({ ...r, [o.id]: "sending" }));
+                  const res = await fetch(`/api/trips/${id}/refund`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: o.id }) }).catch(() => null);
+                  const msg = res?.ok ? "done" : (await res?.json().catch(() => null))?.error ?? t("İstek gönderilemedi, tekrar dene.", "Couldn’t send the request, try again.");
+                  setRefund((r) => ({ ...r, [o.id]: msg }));
+                }}>{refund[o.id] === "sending" ? t("Gönderiliyor…", "Sending…") : t("İade iste", "Ask for a refund")}</button>
+                {refund[o.id] && refund[o.id] !== "sending" && <span role="alert" className="block text-signal-ink">{refund[o.id]}</span>}</>}
+          </p>
+        ))}
       </div>
 
       {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Kayıtlı yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `We ran out of listed places for ${trip.emptyDays.length === 1 ? "1 day" : `${trip.emptyDays.length} days`} (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
@@ -276,7 +291,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).filter((f) => trip.lockedDays.length > 0 || !/Bütün günlerin|Her günün haritası|every day|each day/i.test(f)) /* a one-day plan already shows its only day */.map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen kalem sayısı", "Meal budget estimate and the number of items with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
                 <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
                 {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
-                <p className="text-xs text-muted">{t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok. Ödemeden sonraki 14 gün içinde iade isteyebilirsin.", "Total for the whole plan. One-off payment; no subscription or auto-renewal. You can ask for a refund within 14 days of paying.")}</p>
+                <p className="text-xs text-muted">{(trip.sandbox ? t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.") : t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok. Ödemeden sonraki 14 gün içinde bu sayfadaki “İade iste” ile iade isteyebilirsin.", "Total for the whole plan. One-off payment; no subscription or auto-renewal. Within 14 days of paying you can ask for a refund with “Ask for a refund” on this page."))}</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
                   {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
                 </button>

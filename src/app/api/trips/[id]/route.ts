@@ -5,6 +5,7 @@ import { getOwnerHash, safeEqual } from "@/lib/session";
 import { tripView } from "@/lib/view";
 import { isSandbox } from "@/lib/iyzico";
 import { settle, settleIfPaid } from "@/lib/settle";
+import { REFUND_DAYS } from "@/lib/packages";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const { id } = await ctx.params;
@@ -21,5 +22,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const stale = unsure || open ? null : (await store.pendingTokens(trip.id))[0];
   const check = unsure?.token ? settle(unsure.token) : open?.token ? settleIfPaid(open.token, open.id) : stale?.token ? settleIfPaid(stale.token, stale.id) : null;
   if (check) { await Promise.race([check.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); const fresh = await store.getTrip(id); if (!fresh) return NextResponse.json({ error: await getLang() === "en" ? "Plan not found." : "Plan bulunamadı." }, { status: 404 }); trip = fresh; } // deleted meanwhile: never hand back (or cache offline) the old copy
-  return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox() }, { headers: { "Cache-Control": "private, no-store" } });
+  // Purchases still inside the 14-day refund window (each order on its own: an upgrade doesn't restart the first one).
+  const refundable = (await store.paidOrders(trip.id)).filter((o) => o.paidAt && Date.now() - Date.parse(o.paidAt) < REFUND_DAYS * 86_400_000)
+    .map((o) => ({ id: o.id, packageId: o.packageId, amountTRY: o.amountTRY, paidAt: o.paidAt! }));
+  return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox(), refundable }, { headers: { "Cache-Control": "private, no-store" } });
 }

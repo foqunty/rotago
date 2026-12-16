@@ -129,6 +129,10 @@ export const supabaseStore: Store = {
       .not("token", "is", null).is("payment_page_url", null).gte("created_at", ago(30 * 60_000)).limit(1)) as OrderRow[];
     return rows[0] ? toOrder(rows[0]) : null;
   },
+  async paidOrders(tripId) {
+    const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("status", "paid")) as OrderRow[];
+    return rows.map(toOrder);
+  },
   async paidTotal(tripId) {
     const rows = must(await db().from("payment_orders").select("package_id, amount_try").eq("trip_id", tripId).eq("status", "paid")) as { package_id: string; amount_try: number | string }[];
     return sumOnePerPackage(rows.map((r) => ({ packageId: r.package_id, amountTRY: Number(r.amount_try) })));

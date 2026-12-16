@@ -44,3 +44,6 @@ export function sumOnePerPackage(orders: { packageId: string; amountTRY: number 
   const cal = amounts("tam-takvim"), fullCal = Math.max(0, ...cal.filter((a) => a !== upgrade));
   return Math.max(fullCal, tam + (cal.includes(upgrade) ? upgrade : 0));
 }
+
+/** Refund window promised on the paywall and home page (Sedat's decision); requests are refunded by hand in the iyzico panel. */
+export const REFUND_DAYS = 14;

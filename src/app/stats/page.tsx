@@ -38,6 +38,7 @@ export default async function Stats() {
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
   const fb = (await store.feedback()).slice(-30).reverse();
+  const refunds = ev.filter((e) => e.name === "refund_requested").reverse(); // all of them, not cut: each is money to send back
   const hooks = ev.filter((e) => e.name === "webhook_received").slice(-20).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">
@@ -73,6 +74,11 @@ export default async function Stats() {
               <td className={h.props?.valid ? "text-pine font-semibold" : "text-signal-ink font-semibold"}>{h.props?.valid ? "V3 geçerli" : h.props?.signed ? "imza hatalı" : "imza yok"}</td>
             </tr>)}</tbody></table>
         )}
+      </section>
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">İade istekleri ({refunds.length})</h2>
+        <p className="text-sm text-muted">Sunucu yazar, sahibi ve 14 gün kontrol edilmiştir. İadeyi iyzico panelinden ödeme numarasıyla yap.</p>
+        <ul className="mt-2 space-y-2 text-sm">{refunds.map((r) => <li key={r.sid} className="rounded-xl bg-white border border-line p-3"><span className="text-muted">{r.at.slice(0, 16)}</span> {r.sid} · {String(r.props?.packageId)} · {String(r.props?.amountTRY)} TL · iyzico {String(r.props?.paymentId)} · ödeme {String(r.props?.paidAt).slice(0, 10)}</li>)}</ul>
       </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Son anonim mesajlar</h2>
