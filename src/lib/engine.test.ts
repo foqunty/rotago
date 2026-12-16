@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { generatePlan, openWindow, priceFor, travel, weekdayOf } from "./engine";
 import type { Answers, Fares, Place } from "./types";
 
@@ -40,6 +40,10 @@ const base: Answers = {
 };
 
 const sig = (a: Answers) => { const p = generatePlan(places, a, fares); return JSON.stringify([p.days.map((d) => d.items.map((i) => `${i.placeId}@${i.start}`)), p.totals]); };
+
+// Plans skip the past when a trip starts today: freeze the clock before every fixture date.
+beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-01T06:00:00Z")); });
+afterAll(() => { vi.useRealTimers(); });
 
 describe("engine", () => {
   it("never schedules a place on its closed weekday", () => {
@@ -177,7 +181,14 @@ describe("Codex findings", () => {
     const at = new Date("2026-12-21T17:30:00Z"); // 20:30 in Istanbul
     const d0 = generatePlan(places, base, fares, "tr", undefined, at).days[0];
     expect(d0.items.every((i) => i.start >= "21:00")).toBe(true);
+    expect(d0.items.every((i) => i.end <= "22:00")).toBe(true); // nothing runs past the day end, no lunch at midnight
     expect(d0.warnings.join(" ")).toMatch(/geç/);
+  });
+
+  it("planned at 16:00 today: no lunch and no missing-lunch warning", () => {
+    const d0 = generatePlan(places, base, fares, "tr", undefined, new Date("2026-12-21T13:00:00Z")).days[0]; // 16:00 Istanbul
+    expect(d0.items.some((i) => i.kind === "meal" && i.start < "17:00")).toBe(false);
+    expect(d0.warnings.join(" ")).not.toMatch(/öğle/i);
   });
 
   it("a long late-morning visit doesn't swallow lunch", () => {

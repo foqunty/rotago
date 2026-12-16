@@ -89,7 +89,7 @@ const MOVABLE: Record<string, string> = {
   "2027-05-16": "kurban-1", "2027-05-17": "kurban-2", "2027-05-18": "kurban-3", "2027-05-19": "kurban-4",
 };
 /** closedOn holds fixed dates (MM-DD) and movable holidays ("ramazan-1", "kurban-2"). */
-export const closedOnDate = (p: Place, isoDate: string) => {
+export const closedOnDate = (p: Pick<Place, "hours">, isoDate: string) => {
   const c = p.hours?.closedOn;
   return !!c && (c.includes(isoDate.slice(5)) || (MOVABLE[isoDate] != null && c.includes(MOVABLE[isoDate])));
 };
@@ -239,6 +239,7 @@ function findMealIn(ctx: Ctx, pos: { lat: number; lng: number; zone?: Zone }, da
 
 const DAY_TR: Record<DayKey, string> = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
 const DAY_EN: Record<DayKey, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+const LUNCH_UNTIL = 15 * 60 + 30; // the latest a meal is still called lunch
 const EVENING_FROM = 19 * 60; // an "evening" stop never lands in the morning when the day ran short
 
 function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng: number; zone: Zone }): PlanDay {
@@ -272,6 +273,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     const earliest = Math.ceil((ctx.now.min + 30) / 15) * 15;
     if (earliest > t) {
       t = earliest;
+      if (t > LUNCH_UNTIL) lunch = true; // planned after lunchtime today: no lunch, and no "no room for lunch" warning
       warnings.push(earliest >= 21 * 60
         ? tx("Bugün için saat geç; bu güne yer sığmayabilir.", "It's late today; few or no stops may fit.")
         : tx(`Bugün saat ${toHHMM(earliest)}'den başlıyor.`, `Today starts at ${toHHMM(earliest)}.`));
@@ -279,14 +281,19 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   }
   const tryLunch = () => {
     lunch = true;
-    const m = findMeal(ctx, pos, day, t, 60, mealsToday);
+    const found = findMeal(ctx, pos, day, t, 60, mealsToday);
+    const m = found && found.start + 60 <= DAY_END ? found : null;
     if (!m) { warnings.push(tx("Öğle yemeği için tercihine uyan, doğrulanmış yakın bir yer bulunamadı.", "No verified place nearby fits your lunch preferences.")); return; }
     items.push(makeItem("meal", m.p, m.start, m.tr, a, m.flag ? [m.flag] : [], tx("Öğle yemeği: rotana en yakın, tercihine uyan yer.", "Lunch: the closest place on your route that fits your preferences."), 60));
     ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 60; pos = m.p;
   };
 
   while (visits < target && candidates.length) {
-    if (!lunch && t >= 12 * 60) { tryLunch(); continue; }
+    if (!lunch && t >= 12 * 60) {
+      if (t <= LUNCH_UNTIL) tryLunch();
+      else { lunch = true; if (t < 18 * 60) warnings.push(tx("Bu günün akışında öğle yemeğine yer kalmadı; aralarda bir şey yemeyi planla.", "No room for lunch in this day's plan; plan a snack between stops.")); }
+      continue;
+    }
     // nearest candidate first, must-see wins ties
     candidates.sort((x, y) =>
       (a.mustSee.includes(y.id) ? 1 : 0) - (a.mustSee.includes(x.id) ? 1 : 0) || haversineKm(pos, x) - haversineKm(pos, y));
@@ -308,7 +315,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   }
 
   if (!lunch && t >= 12 * 60) {
-    if (t <= 15 * 60 + 30) tryLunch();
+    if (t <= LUNCH_UNTIL) tryLunch();
     else warnings.push(tx("Bu günün akışında öğle yemeğine yer kalmadı; aralarda bir şey yemeyi planla.", "No room for lunch in this day's plan; plan a snack between stops."));
   }
 

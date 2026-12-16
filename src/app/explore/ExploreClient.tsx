@@ -6,6 +6,7 @@ import { categoryLabel, pick, zoneLabel } from "@/lib/lang";
 import { useLang } from "@/components/LangProvider";
 import Image from "next/image";
 import { norm, track } from "@/lib/client";
+import { closedOnDate } from "@/lib/engine";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
   free: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
@@ -14,8 +15,8 @@ type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "inte
 function openNow(p: Lite): boolean | null {
   if (!p.hours) return null;
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
-  const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  if (p.hours.closedOn?.includes(mmdd)) return false;
+  const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (closedOnDate(p, iso)) return false; // fixed dates and bayram days, same rule as the planner
   const w = p.hours[DAY_KEYS[now.getDay()]];
   if (w === undefined) return null;
   if (w === null) return false;
@@ -70,7 +71,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
   return (
     <div className="mt-6">
       <label htmlFor="q" className="block mb-1 text-sm font-semibold">{t("Yer, semt ya da kategori ara", "Search a place, district or category")}</label>
-      <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+      <input id="q" type="search" placeholder={t("Yer, semt ya da kategori", "Place, district or category")} value={q} onChange={(e) => setQ(e.target.value)}
         className="w-full md:max-w-xl h-12 rounded-full border border-line bg-white px-5" />
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Semt", "District")}>
         <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Tüm bölgeler", "All areas")}</button>
