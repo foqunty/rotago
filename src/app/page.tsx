@@ -117,7 +117,7 @@ export default async function Home() {
             </ul>
           </div>
           {Object.entries(PACKAGES).map(([id, p]) => (
-            <div key={id} className="ticket p-6 border-t-[6px] border-t-sun">
+            <div key={id} className="ticket p-6 border-t-[6px] border-t-pine">
               <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
               <p className="font-display text-5xl font-bold mt-2 tnum text-pine">{p.priceTRY} TL</p>
               <p className="text-sm text-muted">{t(`Plandaki dolu gün sayısına göre: 5 güne kadar. 6–10 gün ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. Tek seferlik ödeme, abonelik değil.`, `By days with stops in your plan: up to 5 days. 6–10 days ${p.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${p.priceTRY + PRICE_TIERS[2].addTRY} TL. One-off payment, not a subscription.`)}</p>

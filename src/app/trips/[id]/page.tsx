@@ -29,6 +29,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [refund, setRefund] = useState<Record<string, "sending" | "done" | string>>({});
   const [paying, setPaying] = useState<string | null>(null);
   const [payErr, setPayErr] = useState("");
+  const [cal, setCal] = useState(false);
 
   // Every load and every swap takes a number; only the newest may write the plan, so a slow refresh can't undo a swap.
   const langRef = useRef(lang); langRef.current = lang;
@@ -160,7 +161,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
         ))}
       </div>
 
-      {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Kayıtlı yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `We ran out of listed places for ${trip.emptyDays.length === 1 ? "1 day" : `${trip.emptyDays.length} days`} (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
+      {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Kayıtlı yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). ${trip.emptyDays.length === 1 ? "Bu gün" : "Bu günler"} serbest ve ücrete dahil değil.`, `We ran out of listed places for ${trip.emptyDays.length === 1 ? "1 day" : `${trip.emptyDays.length} days`} (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
       {trip.base.recommended && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Konaklama yerini bilmiyordun: rotan en çok ${zl(trip.base.zone)} bölgesinde geçtiği için orada kalmak yolları kısaltır.`, `You weren’t sure where to stay: most of your trip is in ${zl(trip.base.zone)}, so staying there shortens your journeys.`)}</p>}
 
       <div className={`mt-5 flex gap-2 pb-1 ${allDays.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`} role="group" aria-label={t("Günler", "Days")}>
@@ -169,7 +170,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("paywall-title")?.focus({ preventScroll: true }); if (!viewedRef.current) { viewedRef.current = true; track("paywall_viewed", { from: "tab", ab: shown }); } } else { setDay(x.index); setSel(null); } }}
             className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
             <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : !x.locked && x.index === todayIdx ? t("· bugün", "· today") : ""}</span>
-            <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}</span>
+            <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}{"stops" in x ? t(` · ${x.stops} durak hazır`, ` · ${x.stops} stop${x.stops === 1 ? "" : "s"} ready`) : ""}</span>
           </button>
         ))}
       </div>
@@ -181,16 +182,27 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
             {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
-          <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
-            <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
-            <ul className="mt-1 space-y-1">
+          {d.items.length > 0 && (
+            <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-pine p-4 text-sage tnum">
+              <div><dt className="text-xs text-sage/75">{t("Çıkış", "Start")}</dt><dd className="font-display text-2xl font-bold text-sun">{d.items[0].start}</dd></div>
+              <div><dt className="text-xs text-sage/75">{t("Bitiş", "Finish")}</dt><dd className="font-display text-2xl font-bold text-sun">{d.items.at(-1)!.end}</dd></div>
+              <div><dt className="text-xs text-sage/75">{t("Durak · yürüme", "Stops · walking")}</dt><dd className="font-display text-2xl font-bold">{d.items.length} · {d.walkedKm.toLocaleString(loc)} km</dd></div>
+              <div><dt className="text-xs text-sage/75">{t("Tahmini toplam", "Estimated total")}</dt><dd className="font-display text-2xl font-bold">{dayCost === 0 && priceUnknown > 0 ? t("hesaplanamadı", "not known") : `${Math.round(dayCost).toLocaleString(loc)} TL`}</dd></div>
+            </dl>
+          )}
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer min-h-11 flex items-center gap-2 text-muted">
+              <span>{d.items.some((i) => i.hoursVerified) ? t(`${d.items.filter((i) => i.hoursVerified).length}/${d.items.length} durağın saati resmî kaynaktan`, `${d.items.filter((i) => i.hoursVerified).length}/${d.items.length} stops have official hours`) : t("Saatler doğrulanmadı", "Hours not verified")}{priceUnknown > 0 && t(` · ${priceUnknown} durakta ücret bilinmiyor`, ` · ${priceUnknown} unknown ${priceUnknown === 1 ? "price" : "prices"}`)}</span>
+              <span className="font-semibold text-pine underline">{t("neden?", "why?")}</span>
+            </summary>
+            <ul className="mt-2 space-y-1 rounded-xl bg-white p-4 text-muted">
               <li>{d.items.some((i) => i.hoursVerified) ? <>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</> : t("Bu günün hiçbir durağının açılış saati resmî kaynaktan doğrulanmadı; gitmeden kontrol et.", "No stop on this day has opening hours checked against an official source; check before you go.")}</li>
-              {hoursUnchecked > 0 && d.items.some((i) => i.hoursVerified) && <li className="text-signal-ink">{t(`Kalan ${hoursUnchecked} durağın saati doğrulanmadı; gitmeden kontrol et.`, `The other ${hoursUnchecked} ${hoursUnchecked === 1 ? "stop has" : "stops have"} unchecked hours; check before you go.`)}</li>}
-              {priceUnknown > 0 && <li className="text-signal-ink">{t(`${priceUnknown} durakta ücret bilinmiyor.`, `${priceUnknown} ${priceUnknown === 1 ? "stop has" : "stops have"} an unknown price.`)}</li>}
+              {hoursUnchecked > 0 && d.items.some((i) => i.hoursVerified) && <li>{t(`Kalan ${hoursUnchecked} durağın saati doğrulanmadı; gitmeden kontrol et.`, `The other ${hoursUnchecked} ${hoursUnchecked === 1 ? "stop has" : "stops have"} unchecked hours; check before you go.`)}</li>}
+              {priceUnknown > 0 && <li>{t(`${priceUnknown} durakta ücret bilinmiyor.`, `${priceUnknown} ${priceUnknown === 1 ? "stop has" : "stops have"} an unknown price.`)}</li>}
               <li>{t(`Yürüme: ${d.walkedKm.toLocaleString("tr-TR")} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
-              {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
+              {d.warnings.map((w) => <li key={w}>{w}</li>)}
             </ul>
-          </div>
+          </details>
 
           {!d.items.some((i) => i.kind !== "meal") && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
           <ol className="mt-4 space-y-3">
@@ -199,7 +211,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 {it.travel.minutes > 0 && (
                   <p className="text-sm text-muted mb-2 pl-[5.5rem] flex flex-wrap items-center gap-x-1.5">
                     <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-moss mr-1" />
-                    {MODE[it.travel.mode]} ~{it.travel.minutes} {t("dk", "min")} · {it.travel.km.toLocaleString(lang === "en" ? "en-GB" : "tr-TR")} km
+                    {MODE[it.travel.mode]} ~{it.travel.minutes} {t("dk", "min")} · {it.travel.km < 0.1 ? "<100 m" : `${it.travel.km.toLocaleString(lang === "en" ? "en-GB" : "tr-TR")} km`}
                     {it.travel.mode !== "walk" && (it.travel.costTotal != null ? ` · ${it.travel.costTotal} TL` : t(" · ücret bilinmiyor", " · fare unknown"))}
                     <span className="tag tag-est">{t("tahmin", "estimate")}</span>
                   </p>
@@ -224,13 +236,13 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     </p>
                     {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
                     {it.hoursVerified && it.hoursSource ? <p className="text-xs text-muted mt-1"><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("kaynak", "source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>
-                      : !it.flags.some((f) => /saatleri doğrulanmadı|hours not verified/i.test(f)) && <p className="text-xs text-signal-ink mt-1">{t("Saati gitmeden kontrol et.", "Check the hours before you go.")}</p>}
-                    {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
+                      : !it.flags.some((f) => /saatleri doğrulanmadı|hours not verified/i.test(f)) && <p className="text-sm text-muted mt-1">{t("Saati gitmeden kontrol et.", "Check the hours before you go.")}</p>}
+                    {it.flags.map((f) => <p key={f} className="text-sm text-muted mt-1">{f}</p>)}
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <a className="btn btn-primary !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
                         onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
-                      <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada göster", "Show on map")}</button>
-                      {it.kind !== "meal" && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Bunu değiştir", "Swap this stop")}</button>}
+                      <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada", "On map")}</button>
+                      {it.kind !== "meal" && <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Değiştir", "Swap")}</button>}
                     </div>
                   </div>
                 </div>
@@ -290,20 +302,22 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           </p>
           <p className="mt-2 text-sm text-sage/85">{t(`Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; takvimli paket ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; the calendar package is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays} ${trip.plannedDays === 1 ? "day" : "days"}.`)}</p>
           {trip.sandbox === true && <p className="mt-4 inline-block rounded-lg bg-sun/90 px-3 py-1 text-sm font-semibold text-ink">{t("Test ödemesi: gerçek para çekilmez.", "Test payment: no real money is charged.")}</p>}
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (
-              <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
-                <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
-                <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).filter((f) => trip.lockedDays.length > 0 || !/Bütün günlerin|Her günün haritası|every day|each day/i.test(f)) /* a one-day plan already shows its only day */.map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen kalem sayısı", "Meal budget estimate and the number of items with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
-                <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
-                {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
-                <p className="text-xs text-muted">{(trip.sandbox ? t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.") : t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok. Ödemeden sonraki 14 gün içinde bu sayfadaki “İade iste” ile iade isteyebilirsin.", "Total for the whole plan. One-off payment; no subscription or auto-renewal. Within 14 days of paying you can ask for a refund with “Ask for a refund” on this page."))}</p>
-                <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
-                  {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
-                </button>
-              </div>
-            );})}
-          </div>
+          {((pid: "tam" | "tam-takvim") => { const p = PACKAGES.tam, price = trip.prices[pid], extra = trip.prices["tam-takvim"] - trip.prices.tam; return (
+            <div className="mt-6 ticket text-ink p-5 flex flex-col max-w-xl">
+              <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
+              <ul className="mt-2 text-sm space-y-1 list-disc pl-5">{(lang === "en" ? p.featuresEn : p.features).filter((f) => trip.lockedDays.length > 0 || !/Bütün günlerin|Her günün haritası|every day|each day/i.test(f)) /* a one-day plan already shows its only day */.map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen kalem sayısı", "Meal budget estimate and the number of items with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
+              <label className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border-2 border-line px-3 py-2 text-sm cursor-pointer has-[:checked]:border-pine">
+                <input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={cal} disabled={!!paying} onChange={(e) => setCal(e.target.checked)} />
+                <span>{t(`Takvime ekleme de olsun (+${extra} TL): her durak saatiyle telefon takvimine`, `Add to calendar too (+${extra} TL): every stop with its time in your phone calendar`)}</span>
+              </label>
+              <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
+              {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
+              <p className="text-xs text-muted">{(trip.sandbox ? t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.") : t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok. Ödemeden sonraki 14 gün içinde bu sayfadaki “İade iste” ile iade isteyebilirsin.", "Total for the whole plan. One-off payment; no subscription or auto-renewal. Within 14 days of paying you can ask for a refund with “Ask for a refund” on this page."))}</p>
+              <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
+                {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
+              </button>
+            </div>
+          );})(cal ? "tam-takvim" : "tam")}
           {payErr && <p role="alert" className="mt-4 font-semibold text-[#ffb4a3]">{payErr}</p>}
                   </section>
       )}
