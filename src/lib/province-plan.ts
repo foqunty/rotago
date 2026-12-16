@@ -214,7 +214,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= shortLeg))
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || p.category === "themepark" || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
