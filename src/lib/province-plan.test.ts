@@ -140,3 +140,28 @@ describe("Codex round on ffb82b6", () => {
     expect([...cats].some((r) => /Park|Doğa|Göl|Nature/i.test(r)), [...cats].join(" | ")).toBe(true);
   });
 });
+
+describe("opening_hours edge cases (Codex round 2)", () => {
+  it("reads off/closed, PH rules and comma-separated rules", () => {
+    expect(hoursOn("off", 2)).toBe(false);
+    expect(hoursOn("closed", 2)).toBe(false);
+    expect(hoursOn("Tu-Sa 09:00-18:00; PH off", 0)).toBe(false);
+    expect(hoursOn("Tu-Sa 09:00-18:00; PH off", 1)).toEqual({ open: 540, close: 1080 });
+    expect(hoursOn("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00", 6)).toEqual({ open: 480, close: 1140 });
+    expect(hoursOn("Mo-Sa", 6)).toBe(false);
+    expect(hoursOn("sunrise-sunset", 3)).toBeNull();
+  });
+  it("a late plan never puts a 09:00-16:00 museum at 19:28, nor a restaurant outside its hours", () => {
+    const b = { ...a, city: "Ankara" as const, startDate: "2026-12-16", days: 2, interests: ["kultur" as const] };
+    const ps = load("TR-06", allCats(b)) as (ProvincePlace & { openingHours?: string })[];
+    const p = planProvince(ps, b, "Ankara", "tr", new Date("2026-12-16T16:15:00Z")); // 19:15
+    p.days.forEach((d, i) => {
+      const dow = (new Date(d.date + "T12:00:00Z").getUTCDay() + 6) % 7;
+      for (const it of d.items) {
+        const w = hoursOn(ps.find((x) => x.id === it.placeId)?.openingHours, dow);
+        expect(w, `${it.name} closed on day ${i + 1}`).not.toBe(false);
+        if (w) expect(toMin(it.start) >= w.open && toMin(it.end) <= w.close, `${it.name} ${it.start}-${it.end}`).toBe(true);
+      }
+    });
+  });
+});
