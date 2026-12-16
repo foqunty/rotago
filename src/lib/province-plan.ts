@@ -190,7 +190,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       // Not on a day it is closed, nor outside its readable hours (rough: the walk there is under ~30 min).
       const open = (p: ProvincePlace) => { const w = hours(p); if (w === false) return false; if (!w) return true; const arrive = Math.max(t + leg(pos, p).minutes, when); return (w.parts ?? [w]).some((x) => Math.max(arrive, x.open) - arrive <= 60 && Math.max(arrive, x.open) + 75 <= Math.min(x.close, DAY_END)); }; // a later-opening one would push the meal past the day's end
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
-      if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
+      if (!m) { warnings.push(tx(`${what} için yakında kayıtlı restoran yok.`, `No listed restaurant nearby for ${meal}.`)); return; }
       const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && (w.parts ?? [w]).find((x) => Math.max(arrive, x.open) + 75 <= x.close), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
       if ((w && !part) || start + 75 > DAY_END) return; // no window it fits in
       const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
@@ -247,14 +247,14 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     } else {
       items.length = 0; // no visit fits: a lone lunch would still count in the budget of a "free day"
       if (t >= DAY_END - 90 && date <= today) warnings.push(tx("Bu gün için vakit kalmadı.", "No time left for this day."));
-      else warnings.push(tx("Bu gün için OpenStreetMap’te kayıtlı yeni bir yer kalmadı; serbest gün.", "No more places on OpenStreetMap for this day; it's a free day."));
+      else warnings.push(tx("Bu gün için kayıtlı yeni bir yer kalmadı; serbest gün.", "No more listed places for this day; it's a free day."));
     }
     items.sort((x, y) => toMin(x.start) - toMin(y.start));
     days.push({ index: i, date, weekday: weekdayOf(date), zone: label(zone), items, walkedKm: Math.round(walked * 10) / 10, warnings });
   }
 
   // On day 1, not in adjustments: the free preview must say it too.
-  days[0]?.warnings.unshift(tx(`${city} için yerler OpenStreetMap’ten geldi: “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `Places in ${city} come from OpenStreetMap: unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
+  days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
   // Unknown tickets and every ride's unknown fare are both left out of the sum, and both are counted.
   const unknown = days.flatMap((d) => d.items).filter((it) => it.cost.status === "bilinmiyor").length
