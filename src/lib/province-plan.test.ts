@@ -58,3 +58,22 @@ describe("planProvince", () => {
     expect(r.success && r.data.city).toBe(undefined);
   });
 });
+
+describe("every province", () => {
+  it("gets stops on day 1 with no overlap, no repeated stop and nothing past 22:00, for each kind of interest", async () => {
+    const { PROVINCES, isoCode } = await import("./provinces");
+    for (const city of PROVINCES.filter((c) => c !== "İstanbul")) {
+      for (const interests of [["tarih"], ["doga", "manzara"], ["yemek"], ["eglence", "alisveris"]] as Answers["interests"][]) {
+        const b = { ...a, city, interests, evening: true };
+        const p = planProvince(load(isoCode(city), allCats(b)), b, city);
+        const visits = p.days.flatMap((d) => d.items).filter((it) => it.kind !== "meal");
+        expect(p.days[0].items.some((it) => it.kind !== "meal"), `${city} ${interests}`).toBe(true);
+        expect(new Set(visits.map((it) => it.placeId)).size, `${city} repeats a stop`).toBe(visits.length);
+        for (const d of p.days) d.items.forEach((it, k) => {
+          expect(it.end <= "22:00", `${city} ends late`).toBe(true);
+          if (k) expect(it.start >= d.items[k - 1].end, `${city} overlap`).toBe(true);
+        });
+      }
+    }
+  });
+});

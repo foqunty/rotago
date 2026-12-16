@@ -53,7 +53,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const acts = places.filter((p) => (wanted.includes(p.category) || extra.includes(p.category)) && ok(p));
   const meals = places.filter((p) => MEAL_CATS.includes(p.category));
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
-  const all = acts.length ? acts : places;
+  // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
+  const all = [...acts, ...meals];
   const hub = all.map((p) => ({ p, n: all.filter((q) => km(p, q) <= 3).length })).sort((x, y) => y.n - x.n)[0]?.p;
   const base = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
   const used = new Set<string>();
@@ -72,13 +73,19 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx("Giriş ücreti bilinmiyor; gitmeden kontrol et.", "Admission unknown; check before you go.") },
     hoursVerified: false, flags: [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")], reason,
   });
-  const nearestMeal = (pos: { lat: number; lng: number }) =>
-    meals.filter((p) => !seen(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= 5).sort((x, y) => x.d - y.d)[0]?.p;
+  // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
+  const nearestMeal = (pos: { lat: number; lng: number }, today: Set<string>) => {
+    const near = (ok: (p: ProvincePlace) => boolean, r: number) => meals.filter(ok).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= r).sort((x, y) => x.d - y.d)[0]?.p;
+    const fresh = near((p) => !seen(p), 5) ?? near((p) => !seen(p), 10);
+    if (fresh) return { m: fresh, again: false };
+    const again = near((p) => !today.has(p.id), 10);
+    return again ? { m: again, again: true } : null;
+  };
 
   const days: PlanDay[] = [];
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i);
-    const items: PlanItem[] = [], warnings: string[] = [];
+    const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
     let pos = base, t = toMin(a.startTime), walked = 0, visits = 0, lunch = false, zone = city;
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -90,12 +97,14 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; pos = p; };
     const eat = (when: number, meal: "lunch" | "dinner") => {
       const what = meal === "lunch" ? tx("Öğle yemeği", "Lunch") : tx("Akşam yemeği", "Dinner");
-      const m = nearestMeal(pos);
+      const found = nearestMeal(pos, mealsToday), m = found?.m;
       if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
       const tr = leg(pos, m), start = Math.max(t + tr.minutes, when);
       if (start + 75 > DAY_END) return;
-      items.push(item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone));
-      go(tr, m, start + 75);
+      const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
+      if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
+      items.push(it); mealsToday.add(m.id);
+      if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; pos = m; } else go(tr, m, start + 75);
     };
     const pick = (cats: string[], maxKm: number) =>
       acts.filter((p) => cats.includes(p.category) && !seen(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm).sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
