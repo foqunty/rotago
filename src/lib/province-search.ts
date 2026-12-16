@@ -21,8 +21,11 @@ export function searchProvinces(q: string, limit = 24): ProvinceHit[] {
     } catch { return []; }
   });
   const seen = new Set<string>();
+  // Best matches first: the province itself, then names starting with the query, then a word in the name, then anywhere.
+  const rank = (p: Row) => { const n = norm(p.name); return norm(p.city) === nq ? 0 : n.startsWith(nq) ? 1 : n.includes(` ${nq}`) ? 2 : 3; };
   return cache
     .filter((p) => { const k = `${norm(p.name)}|${p.city}`; return norm(`${p.name} ${p.city}`).includes(nq) && !seen.has(k) && !!seen.add(k); }) // one row per name and city: OSM has many places twice
+    .map((p) => ({ p, r: rank(p) })).sort((x, y) => x.r - y.r).map((x) => x.p)
     .slice(0, limit)
     .map((p) => ({ ...p, categoryTr: category(p.category)?.tr ?? p.category, categoryEn: category(p.category)?.en ?? p.category }));
 }

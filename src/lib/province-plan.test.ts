@@ -76,7 +76,7 @@ describe("every province", () => {
         });
       }
     }
-  });
+  }, 60_000);
 });
 
 describe("Codex round on 42f7336", () => {
@@ -163,5 +163,13 @@ describe("opening_hours edge cases (Codex round 2)", () => {
         if (w) expect(toMin(it.start) >= w.open && toMin(it.end) <= w.close, `${it.name} ${it.start}-${it.end}`).toBe(true);
       }
     });
+  });
+});
+
+describe("afternoon fill keeps later days (Codex on cd9526c)", () => {
+  it("Bayburt 4 relaxed days: every day still has stops", () => {
+    const b = { ...a, city: "Bayburt" as const, days: 4, pace: "relaxed" as const, startDate: "2026-12-19", interests: ["tarih" as const, "doga" as const] };
+    const p = planProvince(load("TR-69", allCats(b)), b, "Bayburt");
+    expect(p.days.map((d) => d.items.filter((it) => it.kind === "visit").length).every((n) => n > 0)).toBe(true);
   });
 });

@@ -172,7 +172,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
         .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
-    for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3)) && t < DAY_END - 90; n++) {
+    // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
+    // Counted near the start point with a margin: far-off or duplicate-named places rarely make it into a later day.
+    const spare = () => acts.filter((p) => km(base, p) <= FAR_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2);
+    for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3 && spare())) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
       if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
