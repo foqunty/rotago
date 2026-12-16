@@ -1,18 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useT } from "@/components/LangProvider";
+import { useLang, useT } from "@/components/LangProvider";
 
 export default function Trips() {
   const t = useT();
+  const lang = useLang();
   const [ids, setIds] = useState<string[] | null>(null);
+  const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean }>>({});
   useEffect(() => {
     let list: string[] = [];
     try { list = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
     setIds(list);
     // Expired (90 days) or no-longer-owned trips answer 404: drop them so the list never links to a dead page.
     // Network errors keep the entry; only a definite 404 removes it.
-    Promise.all(list.map((id) => fetch(`/api/trips/${id}`, { cache: "no-store" }).then((r) => r.status !== 404, () => true)))
+    Promise.all(list.map((id) => fetch(`/api/trips/${id}`, { cache: "no-store" }).then(async (r) => {
+      if (r.status === 404) return false;
+      // The same answer gives the list a date and length, so "Trip 2" can be told apart from "Trip 1".
+      const v = r.ok ? await r.json().catch(() => null) : null;
+      if (v?.answers) setInfo((m) => ({ ...m, [id]: { startDate: v.answers.startDate, days: v.answers.days, people: v.answers.people, unlocked: !!v.unlocked } }));
+      return true;
+    }, () => true)))
       .then((alive) => {
         const keep = list.filter((_, i) => alive[i]);
         if (keep.length === list.length) return;
@@ -32,7 +40,15 @@ export default function Trips() {
       ) : (
         <ul className="mt-6 space-y-2">
           {ids.map((id, i) => (
-            <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 font-semibold hover:border-pine">{t("Rota", "Trip")} {ids.length - i}</Link></li>
+            <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
+              <span className="font-semibold">{t("Rota", "Trip")} {ids.length - i}</span>
+              {info[id] && <span className="block text-sm text-muted">
+                {new Date(info[id].startDate + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}
+                {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}
+                {" · "}{t(`${info[id].people} kişi`, `${info[id].people} ${info[id].people === 1 ? "person" : "people"}`)}
+                {" · "}{info[id].unlocked ? t("Tam plan açık", "Full plan unlocked") : t("1. gün ücretsiz", "Day 1 free")}
+              </span>}
+            </Link></li>
           ))}
         </ul>
       )}
