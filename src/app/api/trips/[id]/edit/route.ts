@@ -5,9 +5,9 @@ import { AnswersSchema } from "@/lib/types";
 import { getPlaces } from "@/lib/data";
 import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
-import { getOwnerHash, safeEqual } from "@/lib/session";
+import { getOwnerHash, safeEqual, shareKey } from "@/lib/session";
 import { plannedDays, tripView } from "@/lib/view";
-import { hasFull, packagePrice } from "@/lib/packages";
+import { hasFull, hasGroup, packagePrice } from "@/lib/packages";
 import { limited } from "@/lib/ratelimit";
 
 /** "Cevaplarını değiştir": the same trip rebuilt from new answers, without using one of the day's three plans.
@@ -45,5 +45,6 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; gün sayısını azalt.", "This change adds days beyond what you paid for; choose fewer days.") }, { status: 409 });
   }
   if (!(await store.updatePlan(id, answers, next.plan, next.planEn, trip.packageId, trip.answers))) return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });
-  return NextResponse.json(tripView((await store.getTrip(id)) ?? next, await getLang()), { headers: { "Cache-Control": "private, no-store" } });
+  const saved = (await store.getTrip(id)) ?? next;
+  return NextResponse.json({ ...tripView(saved, await getLang()), ...(hasGroup(saved.packageId) ? { shareKey: shareKey(id) } : {}) }, { headers: { "Cache-Control": "private, no-store" } });
 }
