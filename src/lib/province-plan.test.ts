@@ -127,6 +127,8 @@ describe("Codex round on ffb82b6", () => {
     expect(hoursOn("Mo-PH 09:00-17:00", 0)).toBeNull(); // used to loop forever
     // Codex 9
     expect(hoursOn("09:00-17:00; Mo 09:00-11:00 off", 0)).toBeNull(); // a trailing modifier is not silently dropped
+    expect(hoursOn('Tu-Fr 08:30-19:00 "Summer"; Tu-Fr 08:30-17:00 "Winter"', 0)).toBe(false); // comments are fine, Monday stays closed
+    expect(hoursOn("Mo-Su 10:00-18:00 open", 2)).toEqual({ open: 600, close: 1080 });
     expect(hoursOn("09:00-10:00,".repeat(150000) + "11:00-12:00", 0)).toMatchObject({ open: 540, close: 720 }); // no stack overflow
     expect(hoursOn("PH-Fr 09:00-17:00", 0)).toBeNull();
     expect(hoursOn("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00", 5)).toEqual({ open: 480, close: 1140 }); // Saturday is not cut off as its own rule

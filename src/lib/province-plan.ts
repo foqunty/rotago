@@ -77,7 +77,8 @@ function rules(oh?: string | null): Rule[] | null {
     const t = rest.match(/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*/);
     let win: Rule["win"];
     if (/^(off|closed)$/.test(rest)) win = false;
-    else if (t && rest.slice(t[0].length).trim()) return null; // "09:00-11:00 off", "10:00-18:00 open": a modifier this reader doesn't know
+    // A quoted comment ("Summer") or a plain "open" after the times changes nothing; any other modifier ("off", "+") makes it unreadable.
+    else if (t && rest.slice(t[0].length).replace(/"[^"]*"/g, "").trim().replace(/^open$/, "")) return null;
     else if (t) {
       const parts = [...t[0].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)].map((x) => {
         const open = +x[1] * 60 + +x[2], close = +x[3] * 60 + +x[4];
@@ -174,7 +175,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const eat = (when: number, meal: "lunch" | "dinner") => {
       const what = meal === "lunch" ? tx("Öğle yemeği", "Lunch") : tx("Akşam yemeği", "Dinner");
       // Not on a day it is closed, nor outside its readable hours (rough: the walk there is under ~30 min).
-      const open = (p: ProvincePlace) => { const w = hours(p); if (w === false) return false; if (!w) return true; const arrive = Math.max(t + leg(pos, p).minutes, when); return (w.parts ?? [w]).some((x) => Math.max(arrive, x.open) - arrive <= 60 && Math.max(arrive, x.open) + 75 <= x.close); };
+      const open = (p: ProvincePlace) => { const w = hours(p); if (w === false) return false; if (!w) return true; const arrive = Math.max(t + leg(pos, p).minutes, when); return (w.parts ?? [w]).some((x) => Math.max(arrive, x.open) - arrive <= 60 && Math.max(arrive, x.open) + 75 <= Math.min(x.close, DAY_END)); }; // a later-opening one would push the meal past the day's end
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
       if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
       const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && (w.parts ?? [w]).find((x) => Math.max(arrive, x.open) + 75 <= x.close), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)

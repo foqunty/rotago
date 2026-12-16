@@ -15,6 +15,7 @@ export function DeleteData() {
       const j = await r.json();
       setN(j.deletedTrips); // the server part is done; a failing browser cleanup below must not say "couldn't delete"
       ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem("rg_deleted", String(Date.now())); // tells other open tabs (the plan wizard) to drop what they hold, even on a second deletion
       // Offline copies of the deleted plans go too.
       // Each step on its own: a failing cache delete must not skip unregistering the worker, and is said out loud.
       let ok = true;

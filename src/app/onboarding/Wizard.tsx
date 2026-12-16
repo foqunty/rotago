@@ -110,8 +110,8 @@ export function Wizard({ options }: { options: Opt[] }) {
   }, []);
   // "Verimi sil" in another tab removes the draft: start over here too, so the next keystroke can't write the old answers back.
   useEffect(() => {
-    // Only a real deletion (it also removes rg_sid), not another tab finishing its own plan; reload so every field and the consent box start empty.
-    const sync = (e: StorageEvent) => { if ((e.key === "rg_sid" || e.key === null) && e.newValue === null) location.reload(); };
+    // Only a real deletion ("Verimi sil" writes rg_deleted every time), not another tab finishing its own plan; reload so every field and the consent box start empty.
+    const sync = (e: StorageEvent) => { if (e.key === "rg_deleted" || e.key === null) location.reload(); };
     addEventListener("storage", sync);
     return () => removeEventListener("storage", sync);
   }, []);
