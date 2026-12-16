@@ -10,6 +10,8 @@ import { priceVerified } from "@/lib/engine";
 import Link from "next/link";
 import { Transport } from "./Transport";
 import { Venues } from "./Venues";
+import { ProvinceExplore } from "./ProvinceExplore";
+import { PROVINCES, isProvince } from "@/lib/provinces";
 
 const TABS = [["yerler", "Gezilecek yerler", "Places"], ["yeme", "Yeme-içme & eğlence", "Food & nightlife"], ["konaklama", "Konaklama", "Stay"], ["ulasim", "Ulaşım", "Getting around"]] as const;
 
@@ -28,10 +30,28 @@ export default async function Explore(props: PageProps<"/explore">) {
     familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
     photo: photo(p.id)?.src ?? null,
   }));
+  const il = isProvince(sp.il) ? sp.il : "İstanbul";
+  const picker = (
+    <form action="/explore" className="mt-3 flex flex-wrap items-end gap-2">
+      <label className="text-sm font-semibold">{t("İl", "Province")}
+        <select name="il" defaultValue={il} className="block mt-1 h-11 rounded-[10px] border-2 border-field bg-white px-3 text-base">
+          {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </label>
+      <button className="btn btn-ghost !min-h-11">{t("Göster", "Show")}</button>
+    </form>
+  );
+  if (il !== "İstanbul") return (
+    <div className="mx-auto max-w-6xl px-5 pt-8">
+      <h1 className="font-display text-4xl font-bold text-pine">{t(`Keşfet: ${il}`, `Explore: ${il}`)}</h1>
+      {picker}
+      <ProvinceExplore lang={lang} city={il} group={typeof sp.g === "string" ? sp.g : undefined} cat={typeof sp.cat === "string" ? sp.cat : undefined} />
+    </div>
+  );
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
-      <h1 className="font-display text-4xl font-bold text-pine">{t("İstanbul’u keşfet", "Explore İstanbul")}</h1>
-      <p className="mt-1 text-sm text-muted">{t("Diğer illerde ne yapacağını bulmak için ", "For the other provinces, use ")}<Link className="underline" href="/local">{t("Bugün ne yapsak?", "What shall we do today?")}</Link></p>
+      <h1 className="font-display text-4xl font-bold text-pine">{t("Keşfet: İstanbul", "Explore: İstanbul")}</h1>
+      {picker}
       <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
       </nav>

@@ -81,6 +81,14 @@ async function run(query: string, cats: string[]): Promise<Place[]> {
   throw last ?? new Error("overpass unavailable");
 }
 
+/** Every place of a province's weekly snapshot, official hours merged in (Keşfet outside İstanbul). Missing file = []. */
+export function provincePlaces(city: Province): (Place & { categories?: string[] })[] {
+  try {
+    const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
+    return (f.places as (Place & { categories?: string[] })[]).map((p) => withOfficial(p)); // categories kept: a pizzeria is also a restaurant
+  } catch { return []; }
+}
+
 // Weekly snapshot from scripts/refresh-places.mjs; a whole province is too slow to ask live on a busy day.
 function snapshot(city: Province, cats: string[]): PlacesResult | null {
   try {
