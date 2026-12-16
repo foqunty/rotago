@@ -26,15 +26,16 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   }
   const { answers } = trip;
   const plan = lang === "en" && trip.planEn ? trip.planEn : trip.plan;
+  const created = new Date(trip.createdAt).toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }); // YYYY-MM-DD in Türkiye, not UTC
   const status = { dogrulandi: t("doğrulandı", "verified"), tahmin: t("tahmin", "estimate"), bilinmiyor: t("bilinmiyor", "unknown") };
   return (
     <div className="mx-auto max-w-3xl px-6 py-8 bg-white">
       <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}`} className="underline">{t("Planına dön", "Back to your plan")}</Link><PrintButton /></div>
       <h1 className="font-display text-3xl font-bold text-pine">{t(`RotaGo · ${answers.city ?? "İstanbul"} rotası`, `RotaGo · ${answers.city ?? "Istanbul"} trip`)}</h1>
-      <p className="text-sm mt-1">{t(`${answers.days} gün, ${answers.people} kişi · başlangıç ${plan.base.label} · oluşturma ${trip.createdAt.slice(0, 10)}`, `${answers.days} day${answers.days === 1 ? "" : "s"}, ${answers.people} ${answers.people === 1 ? "person" : "people"} · start ${plan.base.label} · created ${trip.createdAt.slice(0, 10)}`)}</p>
+      <p className="text-sm mt-1">{t(`${answers.days} gün, ${answers.people} kişi · başlangıç ${plan.base.label} · oluşturma ${created}`, `${answers.days} day${answers.days === 1 ? "" : "s"}, ${answers.people} ${answers.people === 1 ? "person" : "people"} · start ${plan.base.label} · created ${created}`)}</p>
       {plan.days.map((d) => (
         <section key={d.index} className="mt-8 break-inside-avoid-page">
-          <h2 className="font-display text-xl font-bold border-b-2 border-pine pb-1">{t(`${d.index + 1}. gün`, `Day ${d.index + 1}`)} · {new Date(d.date + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" })} · {zoneLabel(lang, d.zone)}</h2>
+          <h2 className="font-display text-xl font-bold border-b-2 border-pine pb-1">{t(`${d.index + 1}. gün`, `Day ${d.index + 1}`)} · {new Date(d.date + "T12:00:00Z").toLocaleDateString(locale(lang), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })} · {zoneLabel(lang, d.zone)}</h2>
           <table className="w-full text-sm mt-2 tnum">
             <tbody>
               {d.items.map((it, i) => (

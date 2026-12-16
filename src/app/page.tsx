@@ -80,7 +80,7 @@ export default async function Home() {
             </form>
             <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
-              {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
+              {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { timeZone: "UTC", day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { timeZone: "UTC", day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
             </p>
           </div>
         </div>

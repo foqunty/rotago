@@ -90,12 +90,12 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
         {QUICK.map((f) => <button key={f.id} className="chip shrink-0" aria-pressed={quick.includes(f.id)} onClick={() => toggle(f.id)}>{t(f.label, f.en)}</button>)}
       </div>
 
-      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}</p>
+      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}{showElsewhere && elsewhere.length > 0 && t(` İstanbul’da · diğer illerde ${elsewhere.length}`, ` in İstanbul · ${elsewhere.length} in other provinces`)}</p>
       {list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">{showElsewhere && elsewhere.length ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
-          <p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
-          <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button>
+          {!(showElsewhere && elsewhere.length) && <><p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
+          <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button></>}
         </div>
       ) : (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

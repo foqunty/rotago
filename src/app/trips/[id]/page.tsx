@@ -19,7 +19,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const t = pick(lang);
   const loc = locale(lang);
   const MODE = { walk: t("Yürüyerek", "Walk"), public: t("Toplu taşıma", "Public transport"), taxi: t("Taksi", "Taxi") };
-  const fmtDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+  const fmtDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(loc, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
   const zl = (z: Parameters<typeof zoneLabel>[1]) => zoneLabel(lang, z);
   const [trip, setTrip] = useState<TripView | null>(null);
   const [err, setErr] = useState<"notfound" | "error" | null>(null);

@@ -60,10 +60,11 @@ function rules(oh?: string | null): Rule[] | null {
       }
     }
     const rest = rule.slice(m ? m[0].length : 0).trim();
-    const t = rest.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+    const t = rest.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*(\d{1,2}):(\d{2}))*/);
     let win: Rule["win"];
     if (/^(off|closed)$/.test(rest)) win = false;
-    else if (t) { const open = +t[1] * 60 + +t[2], close = +t[3] * 60 + +t[4]; win = { open, close: close <= open ? 24 * 60 : close }; } // "10:00-02:00": open till late
+    // shortcut: "09:30-12:00,14:00-17:00" is read as 09:30-17:00 (a midday break is ignored); hours are shown unverified anyway
+    else if (t) { const open = +t[1] * 60 + +t[2], close = t[5] ? +t[5] * 60 + +t[6] : +t[3] * 60 + +t[4]; win = { open, close: close <= open ? 24 * 60 : close }; } // "10:00-02:00": open till late
     else if (!rest && days) win = null; // "Mo-Fr": open those days, hours unknown
     else return null;
     out.push({ days, win });
@@ -154,7 +155,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const open = (p: ProvincePlace) => { const w = hoursOn(p.openingHours, dow); return w === false ? false : !w || (w.open <= at + 30 && at + 105 <= w.close); };
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
       if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
-      const tr = leg(pos, m), start = Math.max(t + tr.minutes, when);
+      const w = hoursOn(m.openingHours, dow), tr = leg(pos, m), start = Math.max(t + tr.minutes, when, w ? w.open : 0); // not before it opens
       if (start + 75 > DAY_END) return;
       const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
@@ -202,8 +203,11 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
         if (e && tr && len >= Math.min(45, category(e.p.category)!.minutes)) { items.push(item("evening", e.p, start, len, tr, tx("Akşam programı istedin.", "You asked for an evening plan."), zone)); go(tr, e.p, start + len); }
         else warnings.push(tx("Akşam yemeğinden sonra 22:00’ye kadar yakında uygun bir yer bulunamadı.", "Nothing nearby fits after dinner before 22:00."));
       }
-    } else if (t >= DAY_END - 90 && date <= today) warnings.push(tx("Bu gün için vakit kalmadı.", "No time left for this day."));
-    else warnings.push(tx("Bu gün için OpenStreetMap’te kayıtlı yeni bir yer kalmadı; serbest gün.", "No more places on OpenStreetMap for this day; it's a free day."));
+    } else {
+      items.length = 0; // no visit fits: a lone lunch would still count in the budget of a "free day"
+      if (t >= DAY_END - 90 && date <= today) warnings.push(tx("Bu gün için vakit kalmadı.", "No time left for this day."));
+      else warnings.push(tx("Bu gün için OpenStreetMap’te kayıtlı yeni bir yer kalmadı; serbest gün.", "No more places on OpenStreetMap for this day; it's a free day."));
+    }
     items.sort((x, y) => toMin(x.start) - toMin(y.start));
     days.push({ index: i, date, weekday: weekdayOf(date), zone: label(zone), items, walkedKm: Math.round(walked * 10) / 10, warnings });
   }

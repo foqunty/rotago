@@ -108,6 +108,7 @@ describe("Codex round on ffb82b6", () => {
     expect(hoursOn("Mo-Su 09:00-18:00; Fr 09:00-13:00", 4)).toEqual({ open: 540, close: 780 });
     expect(hoursOn("Tu-Su 09:00-17:00", 0)).toBe(false);
     expect(hoursOn("08:00-18:00", 3)).toEqual({ open: 480, close: 1080 });
+    expect(hoursOn("Mo-Fr 09:30-12:00,14:00-17:00", 0)).toEqual({ open: 570, close: 1020 }); // midday break: whole span, not just the morning
     expect(hoursOn("10:00-02:00", 3)).toEqual({ open: 600, close: 1440 });
     expect(hoursOn(null, 3)).toBeNull();
   });
