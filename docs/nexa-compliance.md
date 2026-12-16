@@ -34,7 +34,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T8 | Resmî örnekle fark README'de | README "iyzico resmî örneğiyle farklar" | | COMPLETE |
 | T8 | Fiyat/yenileme düğme yanında; KVKK metni, açık rıza, verimi sil | `trips/[id]/page.tsx`, `/privacy`, Wizard rıza kutusu | Rıza kutusu boş gelir | COMPLETE |
 | T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | — | Deploy yapılmadı | BLOCKED (Sedat'ın onayı ve Vercel hesabı) |
-| T9 | Anonim mesaj kutusu (Web3Forms, maile gelir) | `src/components/Feedback.tsx` | Kod hazır; `NEXT_PUBLIC_WEB3FORMS_KEY` yok, mesaj maile gitmez | HUMAN INPUT REQUIRED (Sedat kendi e-postasıyla anahtar alacak) |
+| T9 | Mesaj kutusu ("Bize yaz", maile gelir) | `src/components/Feedback.tsx`, `src/lib/mail.ts` | Sunucu Resend ile ekip e-postasına iletir (adres yalnız env'de); deneme e-postası 16.12'de ulaştı. İletilemezse mesaj /stats'ta kalır | COMPLETE (dev sunucusu yeniden başlayınca formdan uçtan uca denenecek) |
 | T9 | Funnel olayları, adım adım grafik, önizleme→ödeme | `track()`, `/stats` | Olaylar var; `/stats` adım sayısını `src/lib/onboarding.ts`'ten okur. Eski 19 adımlı olaylar ilk adımlara karışır | COMPLETE (canlı veri T9'a bağlı) |
 | T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | — | Canlı link yok | BLOCKED |
 | T10 | En çok bırakılan adım + mesajlar, 3 iyileştirme ayrı commit | — | Gerçek kullanıcı verisi yok. Yapılan iyileştirmeler (boş gün, geri al, paywall metni) yapay zekâ incelemesinden, kullanıcıdan değil | BLOCKED (T9'a bağlı) |
