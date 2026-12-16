@@ -12,6 +12,7 @@ import { Track } from "@/components/Track";
 import Image from "next/image";
 import { photo } from "@/lib/photos";
 import { PhotoCredit } from "@/components/PhotoCredit";
+import { placeText } from "@/lib/place-en";
 
 const DAY_TR: Record<string, string> = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
 const DAY_EN: Record<string, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
@@ -48,8 +49,8 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
           <figcaption className="mt-1.5 text-xs text-muted"><PhotoCredit p={ph} label={t("Fotoğraf", "Photo")} /></figcaption>
         </figure>
       )}
-      <p lang="tr" className="mt-4 text-lg text-ink/85 max-w-2xl">{p.description}</p>
-      <p className="mt-2 text-xs text-muted">{t("Bu açıklama RotaGo tarafından yazıldı.", "Written by RotaGo, in Turkish.")}</p>
+      {(() => { const d = placeText(lang, p.id, "description", p.description); return <p lang={d.lang} className="mt-4 text-lg text-ink/85 max-w-2xl">{d.text}</p>; })()}
+      <p className="mt-2 text-xs text-muted">{t("Bu açıklama RotaGo tarafından yazıldı.", "Written by RotaGo.")}</p>
 
       <div className="mt-6 flex flex-wrap gap-2">
         <SaveButton id={p.id} />
@@ -77,7 +78,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
                 </tbody>
               </table>
               {p.hours.lastEntryMinutesBeforeClose ? <p className="text-sm mt-2">{t(`Son giriş kapanıştan ${p.hours.lastEntryMinutesBeforeClose} dk önce.`, `Last entry ${p.hours.lastEntryMinutesBeforeClose} min before closing.`)}</p> : null}
-              {p.hours.season && <p lang="tr" className="text-sm mt-1">{p.hours.season}</p>}
+              {p.hours.season && (() => { const s = placeText(lang, p.id, "season", p.hours.season); return <p lang={s.lang} className="text-sm mt-1">{s.text}</p>; })()}
               <p className="text-xs text-muted mt-3"><span className="tag tag-ok">{t("doğrulandı", "verified")}</span> <a className="underline" href={p.hours.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {p.hours.checkedAt}</p>
             </>
           ) : <p className="mt-2 text-sm"><span className="tag tag-unk">{t("bilinmiyor", "unknown")}</span> {t("Saatleri resmî bir kaynaktan doğrulayamadık. Gitmeden önce kontrol et.", "We couldn’t verify the hours from an official source. Check before you go.")}</p>}
@@ -97,7 +98,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
                   <dt>Müzekart</dt><dd className="font-semibold">{pr.museumCardValid === true ? t("Geçerli", "Valid") : pr.museumCardValid === false ? t("Geçmez", "Not valid") : unk}</dd>
                 </>}
               </dl>
-              {pr.studentCondition && <p className="text-sm mt-2">{t("Öğrenci koşulu", "Student condition")}: <span lang="tr">{pr.studentCondition}</span></p>}
+              {pr.studentCondition && <p className="text-sm mt-2">{t("Öğrenci koşulu", "Student condition")}: {(() => { const c = placeText(lang, p.id, "studentCondition", pr.studentCondition); return <span lang={c.lang}>{c.text}</span>; })()}</p>}
               <p className="text-xs text-muted mt-3">{priceVerified(pr) ? <span className="tag tag-ok">{t("doğrulandı", "verified")}</span> : <span className="tag tag-est">{t("ücret resmî kaynakta doğrulanmadı", "price not confirmed officially")}</span>} <a className="underline" href={pr.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {pr.checkedAt}</p>
             </>
           )}

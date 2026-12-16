@@ -8,6 +8,7 @@ import Image from "next/image";
 import { norm, track } from "@/lib/client";
 import { closedOnDate } from "@/lib/engine";
 import type { ProvinceHit } from "@/lib/province-search";
+import { placeText } from "@/lib/place-en";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
   free: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
@@ -112,7 +113,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
                     {open === false && <span className="tag tag-unk">{t("Kapalı", "Closed")}</span>}
                   </div>
                   <p className="font-display text-xl font-bold mt-2 leading-tight">{p.name}</p>
-                  <p lang="tr" className="text-sm text-ink/75 mt-2 line-clamp-2">{p.description}</p>
+                  {(() => { const d = placeText(lang, p.id, "description", p.description); return <p lang={d.lang} className="text-sm text-ink/75 mt-2 line-clamp-2">{d.text}</p>; })()}
                   <p className="mt-3 flex flex-wrap gap-1.5">
                     {p.free && <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span>}
                     {p.studentPrice && <span className="tag tag-ok">{t("Öğrenci fiyatı", "Student price")}</span>}
