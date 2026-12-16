@@ -110,11 +110,13 @@ export function Wizard({ options }: { options: Opt[] }) {
   }, []);
   // "Verimi sil" in another tab removes the draft: start over here too, so the next keystroke can't write the old answers back.
   useEffect(() => {
-    const sync = (e: StorageEvent) => { if ((e.key === KEY || e.key === null) && e.newValue === null) setD(DEFAULTS); };
+    // Only a real deletion (it also removes rg_sid), not another tab finishing its own plan; reload so every field and the consent box start empty.
+    const sync = (e: StorageEvent) => { if ((e.key === "rg_sid" || e.key === null) && e.newValue === null) location.reload(); };
     addEventListener("storage", sync);
     return () => removeEventListener("storage", sync);
   }, []);
-  useEffect(() => { if (loaded) try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded]);
+  // Nothing answered yet (or just reset by "Verimi sil" in another tab): keep no draft, so the deleted key stays deleted.
+  useEffect(() => { if (loaded) try { if (JSON.stringify(d) === JSON.stringify(DEFAULTS)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded]);
 
   // Never land on a step whose earlier steps are unanswered (e.g. a shared ?s=5 link).
   const firstInvalid = STEPS.findIndex((x) => !x.valid(d));

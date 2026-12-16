@@ -125,6 +125,9 @@ describe("Codex round on ffb82b6", () => {
     expect(hoursOn("Apr-Oct: Tu-Su 09:00-19:00", 0, 6)).toBe(false);
     expect(hoursOn("Apr 01-Oct 31 09:00-19:00", 3)).toBeNull(); // dates: unreadable, stays unverified
     expect(hoursOn("Mo-PH 09:00-17:00", 0)).toBeNull(); // used to loop forever
+    // Codex 9
+    expect(hoursOn("09:00-17:00; Mo 09:00-11:00 off", 0)).toBeNull(); // a trailing modifier is not silently dropped
+    expect(hoursOn("09:00-10:00,".repeat(150000) + "11:00-12:00", 0)).toMatchObject({ open: 540, close: 720 }); // no stack overflow
     expect(hoursOn("PH-Fr 09:00-17:00", 0)).toBeNull();
     expect(hoursOn("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00", 5)).toEqual({ open: 480, close: 1140 }); // Saturday is not cut off as its own rule
   });
@@ -188,5 +191,22 @@ describe("afternoon fill keeps later days (Codex on cd9526c)", () => {
     const b = { ...a, city: "Bayburt" as const, days: 4, pace: "relaxed" as const, startDate: "2026-12-19", interests: ["tarih" as const, "doga" as const] };
     const p = planProvince(load("TR-69", allCats(b)), b, "Bayburt");
     expect(p.days.map((d) => d.items.filter((it) => it.kind === "visit").length).every((n) => n > 0)).toBe(true);
+  });
+});
+
+describe("opening hours in real plans", () => {
+  // Every stop with readable OSM hours sits inside one opening window on its day (no closed days, no midday break, no running past closing).
+  it.each([["TR-06", "Ankara"], ["TR-72", "Batman"], ["TR-48", "Muğla"], ["TR-27", "Gaziantep"], ["TR-35", "İzmir"]])("%s %s", (iso, city) => {
+    const q: Answers = { ...a, city: city as Answers["city"], days: 3, interests: ["tarih", "doga", "yemek", "kultur"], evening: true };
+    const ps = load(iso, allCats(q));
+    const plan = planProvince(ps, q, city, "tr", new Date("2026-12-16T09:00:00Z"));
+    for (const d of plan.days) {
+      const dow = (new Date(d.date + "T12:00:00Z").getUTCDay() + 6) % 7, month = +d.date.slice(5, 7) - 1;
+      for (const it of d.items) {
+        const w = hoursOn(ps.find((x) => x.id === it.placeId)?.openingHours, dow, month);
+        expect(w, `${it.name} ${d.date}`).not.toBe(false);
+        if (w) expect(fits(w, toMin(it.start), toMin(it.end) - toMin(it.start)), `${it.name} ${it.start}-${it.end}`).toBe(true);
+      }
+    }
   });
 });

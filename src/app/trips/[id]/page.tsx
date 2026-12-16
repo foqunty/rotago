@@ -185,7 +185,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
-                    {it.cost.note && it.cost.status !== "bilinmiyor" && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
+                    {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
                     {it.hoursSource && <p className="text-xs text-muted mt-1">{t("Saatler", "Hours")}: <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("resmî kaynak", "official source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>}
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-muted">{t("Bu günün tahmini toplamı:", "Estimated day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
+          <p className="mt-3 text-sm text-muted">{t("Bu günün tahmini toplamı:", "Estimated day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {d.items.some((it) => it.kind === "meal" && it.cost.total != null) && t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
         </section>
 
         <div id="trip-map" className="order-first scroll-mt-20 md:order-none md:sticky md:top-20 md:self-start">
@@ -253,7 +253,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => <li key={f}>{f}</li>)}</ul>
                 {shown === "B" ? (
                   // Variant B: per-day price first. Rounded up so it never looks cheaper than it is; the total stays on the button.
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{Math.ceil(price / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
+                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price % nPaid ? "≈ " : ""}{Math.ceil(price / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
                     <span className="block font-sans text-base font-semibold text-ink">{t(`Kalan ${nPaid} gün için toplam ${price} TL`, `${price} TL in total for the remaining ${nPaid} days`)}</span></p>
                 ) : (
                   <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>

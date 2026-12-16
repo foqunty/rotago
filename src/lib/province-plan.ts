@@ -77,12 +77,13 @@ function rules(oh?: string | null): Rule[] | null {
     const t = rest.match(/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*/);
     let win: Rule["win"];
     if (/^(off|closed)$/.test(rest)) win = false;
+    else if (t && rest.slice(t[0].length).trim()) return null; // "09:00-11:00 off", "10:00-18:00 open": a modifier this reader doesn't know
     else if (t) {
       const parts = [...t[0].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)].map((x) => {
         const open = +x[1] * 60 + +x[2], close = +x[3] * 60 + +x[4];
         return { open, close: close <= open ? close + 1440 : close }; // "18:00-02:00": till 2 at night
       });
-      win = { open: parts[0].open, close: Math.max(...parts.map((x) => x.close)), ...(parts.length > 1 ? { parts } : {}) };
+      win = { open: parts[0].open, close: parts.reduce((m, x) => Math.max(m, x.close), 0), ...(parts.length > 1 ? { parts } : {}) };
     } else if (!rest && (days || months)) win = null; // "Mo-Fr": open those days, hours unknown
     else return null;
     out.push({ days, months, win });
@@ -142,7 +143,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     kind, placeId: p.id, name: p.name, zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
       ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
-      : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx("Giriş ücreti bilinmiyor; gitmeden kontrol et.", "Admission unknown; check before you go.") },
+      : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: "" }, // the "unknown" tag and the day's reality check already say it
     hoursVerified: false, flags: [], reason, // every OSM stop is unverified: the day's reality check says so once, not each card
   });
   // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
@@ -172,21 +173,20 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const hours = (p: ProvincePlace) => hoursOn(p.openingHours, dow, month);
     const eat = (when: number, meal: "lunch" | "dinner") => {
       const what = meal === "lunch" ? tx("Öğle yemeği", "Lunch") : tx("Akşam yemeği", "Dinner");
-      const at = Math.max(t, when);
       // Not on a day it is closed, nor outside its readable hours (rough: the walk there is under ~30 min).
-      const open = (p: ProvincePlace) => { const w = hours(p); return w === false ? false : !w || (w.parts ?? [w]).some((x) => x.open <= at + 30 && at + 105 <= x.close); };
+      const open = (p: ProvincePlace) => { const w = hours(p); if (w === false) return false; if (!w) return true; const arrive = Math.max(t + leg(pos, p).minutes, when); return (w.parts ?? [w]).some((x) => Math.max(arrive, x.open) - arrive <= 60 && Math.max(arrive, x.open) + 75 <= x.close); };
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
       if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
-      const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && ((w.parts ?? [w]).find((x) => x.close >= arrive + 75) ?? w), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
-      if (start + 75 > DAY_END) return;
+      const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && (w.parts ?? [w]).find((x) => Math.max(arrive, x.open) + 75 <= x.close), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
+      if ((w && !part) || start + 75 > DAY_END) return; // no window it fits in
       const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
       items.push(it); mealsToday.add(m.id);
       if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; pos = m; } else go(tr, m, start + 75);
     };
     // Only places open this day (when their hours can be read) that still fit before `until`, nearest first.
-    // The opening window a visit arriving now can use: with a midday break, the first one with 45 minutes left after arrival.
-    const win = (p: ProvincePlace, floor = 0) => { const w = hours(p); if (!w) return null; const arrive = Math.max(t + leg(pos, p).minutes, floor), ps = w.parts ?? [w]; return ps.find((x) => x.close >= Math.max(arrive, x.open) + 45) ?? ps[ps.length - 1]; };
+    // The opening window a visit arriving now can use: with a midday break, the first one with room for the visit (up to 45 min) after arrival.
+    const win = (p: ProvincePlace, floor = 0) => { const w = hours(p); if (!w) return null; const arrive = Math.max(t + leg(pos, p).minutes, floor), ps = w.parts ?? [w], need = Math.min(category(p.category)?.minutes ?? 45, 45); return ps.find((x) => x.close >= Math.max(arrive, x.open) + need) ?? ps[ps.length - 1]; };
     // When it can start: on arrival, but not before it opens (nor before `floor`).
     const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p, floor)?.open ?? 0);
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
