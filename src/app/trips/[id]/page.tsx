@@ -110,7 +110,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
 
   const allDays = [...trip.days.map((x) => ({ index: x.index, date: x.date, zone: x.zone, locked: false })), ...trip.lockedDays.map((x) => ({ ...x, locked: true }))];
   const dayCost = d.items.reduce((s, it) => s + (it.cost.total ?? 0) + (it.travel.costTotal ?? 0), 0);
-  const unverified = d.items.filter((it) => !it.hoursVerified || it.cost.status === "bilinmiyor").length;
+  // Counted apart: "2/6 hours checked" next to "6 stops unverified hours or price" read as a contradiction.
+  const hoursUnchecked = d.items.filter((it) => !it.hoursVerified).length, priceUnknown = d.items.filter((it) => it.cost.status === "bilinmiyor").length;
   const nextIdx = day === todayIdx && now ? d.items.findIndex((it) => it.end > now.time) : -1;
 
   return (
@@ -155,7 +156,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
             <ul className="mt-1 space-y-1">
               <li>{d.items.some((i) => i.hoursVerified) ? <>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</> : t("Bu günün hiçbir durağının açılış saati resmî kaynaktan doğrulanmadı; gitmeden kontrol et.", "No stop on this day has opening hours checked against an official source; check before you go.")}</li>
-              {unverified > 0 && <li className="text-signal-ink">{t(`${unverified} durakta saat ya da ücret doğrulanmadı; gitmeden kontrol et.`, `${unverified} ${unverified === 1 ? "stop has" : "stops have"} unverified hours or prices; check before you go.`)}</li>}
+              {hoursUnchecked > 0 && d.items.some((i) => i.hoursVerified) && <li className="text-signal-ink">{t(`Kalan ${hoursUnchecked} durağın saati doğrulanmadı; gitmeden kontrol et.`, `The other ${hoursUnchecked} ${hoursUnchecked === 1 ? "stop has" : "stops have"} unchecked hours; check before you go.`)}</li>}
+              {priceUnknown > 0 && <li className="text-signal-ink">{t(`${priceUnknown} durakta giriş ücreti bilinmiyor.`, `${priceUnknown} ${priceUnknown === 1 ? "stop has" : "stops have"} an unknown ticket price.`)}</li>}
               <li>{t(`Yürüme: ${d.walkedKm.toLocaleString("tr-TR")} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
               {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
             </ul>
@@ -176,9 +178,10 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 {/* Ferry-ticket card: time stub | perforation | details */}
                 <div className={`ticket ticket-notch grid grid-cols-[5.5rem_minmax(0,1fr)] transition-shadow ${sel === i ? "ring-2 ring-pine" : ""}`}>
                   <div className="p-3 pr-2 text-center">
-                    <span className="mx-auto grid size-7 place-items-center rounded-full text-white text-sm font-bold" style={{ background: DAY_COLORS[day % 5] }}>{i + 1}</span>
-                    <span className="mt-1 block font-display text-[1.7rem] font-bold leading-none tnum text-pine">{it.start}</span>
-                    <span className="block text-xs text-muted tnum mt-0.5">{it.end}</span>
+                    <span className="sr-only">{t(`Durak ${i + 1}, ${it.start}–${it.end}`, `Stop ${i + 1}, ${it.start}–${it.end}`)}</span>
+                    <span aria-hidden="true" className="mx-auto grid size-7 place-items-center rounded-full text-white text-sm font-bold" style={{ background: DAY_COLORS[day % 5] }}>{i + 1}</span>
+                    <span aria-hidden="true" className="mt-1 block font-display text-[1.7rem] font-bold leading-none tnum text-pine">{it.start}</span>
+                    <span aria-hidden="true" className="block text-xs text-muted tnum mt-0.5">{it.end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
                     <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{t("Sıradaki", "Up next")}</span>}</p>
