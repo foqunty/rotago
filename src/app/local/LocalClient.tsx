@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
 import { PROVINCES, isProvince } from "@/lib/provinces";
-import { CATEGORIES, GROUPS, NO_DATA, category, type Group, type Who } from "@/lib/taxonomy";
+import { CATEGORIES, GROUPS, NO_DATA, category, safeWebsite, type Group, type Who } from "@/lib/taxonomy";
 import { planLocal, surprise, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 
@@ -158,7 +158,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
                     <a className="btn btn-ghost" href={directionsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi", "Directions")}</a>
                     <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>{t("Apple Haritalar", "Apple Maps")}</a>
                     {p.phone && <a className="btn btn-ghost" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{t("Telefonla ara", "Call")}</a>}
-                    {p.website && /^https?:\/\//i.test(p.website) && <a className="btn btn-ghost" href={p.website} target="_blank" rel="noopener noreferrer nofollow">{t("Web sitesi", "Website")}</a>}
+                    {safeWebsite(p.website) && <a className="btn btn-ghost" href={safeWebsite(p.website)!} target="_blank" rel="noopener noreferrer nofollow">{t("Web sitesi", "Website")}</a>}
                   </div>
                   <p className="text-xs text-muted mt-2"><a className="underline" href={p.osmUrl} target="_blank" rel="noopener noreferrer">{t("Kaynak: OpenStreetMap", "Source: OpenStreetMap")}</a></p>
                 </li>

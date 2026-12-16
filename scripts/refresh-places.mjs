@@ -3,7 +3,7 @@
 // Run: npm run places:refresh  [-- Gaziantep Mardin …]   (re-run weekly; a province that fails keeps its old file)
 import fs from "node:fs";
 import { PROVINCES, isoCode } from "../src/lib/provinces.ts";
-import { CATEGORIES, categorizeAll } from "../src/lib/taxonomy.ts";
+import { CATEGORIES, categorizeAll, safeWebsite } from "../src/lib/taxonomy.ts";
 
 const ENDPOINTS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"];
 const PER_CATEGORY = 40;
@@ -37,10 +37,10 @@ for (const p of todo) {
   const edges = border.members.filter((m) => m.role === "outer" && m.geometry).flatMap((m) => m.geometry.slice(1).map((q, i) => [m.geometry[i], q]));
   const inside = (lat, lng) => edges.reduce((ins, [a, b]) => ((a.lat > lat) !== (b.lat > lat)) && lng < ((b.lon - a.lon) * (lat - a.lat)) / (b.lat - a.lat) + a.lon ? !ins : ins, false);
   const { minlat, minlon, maxlat, maxlon } = border.bounds, bbox = `${minlat},${minlon},${maxlat},${maxlon}`;
-  // One query per group, one statement per selector with its own cap, so cafés can't crowd out bowling alleys.
+  // One small query per category: a whole group in one query times out (~180 s) on big provinces.
   let els = [];
-  for (const g of [...new Set(cats.map((c) => c.group))]) {
-    const body = cats.filter((c) => c.group === g).flatMap((c) => c.osm).map((s) => `nwr${s}["name"](${bbox});out center tags;`).join("");
+  for (const c of cats) {
+    const body = c.osm.map((s) => `nwr${s}["name"](${bbox});out center tags;`).join("");
     const part = await overpass(`[out:json][timeout:180];${body}`);
     if (!part) { els = null; break; }
     els.push(...part.filter((e) => { const lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon; return lat != null && inside(lat, lng); }));
@@ -59,7 +59,7 @@ for (const p of todo) {
     rows.push({
       id: `osm-${e.type}-${e.id}`, name: t.name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), category: cats[0], categories: cats,
       address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
-      phone: t.phone ?? t["contact:phone"] ?? null, website: /^https?:\/\//.test(web) ? web : null,
+      phone: t.phone ?? t["contact:phone"] ?? null, website: safeWebsite(web),
       openingHours: t.opening_hours ?? null, osmUrl: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
   }

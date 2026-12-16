@@ -78,6 +78,8 @@ export function matches(tags: Record<string, string>, selector: string): boolean
   }
   return true;
 }
+/** A real http(s) web address: no "user@host" e-mail typed into the website tag, host must have a dot. */
+export const safeWebsite = (u?: string | null) => { try { const x = new URL(u ?? ""); return /^https?:$/.test(x.protocol) && !x.username && !x.password && x.hostname.includes(".") ? x.href : null; } catch { return null; } };
 /** Every category (of the ones asked for) that this element belongs to. */
 export const categorizeAll = (tags: Record<string, string>, keys: string[]) => keys.filter((k) => BY_KEY.get(k)!.osm.some((s) => matches(tags, s)));
 /** First category (of the ones asked for) that this element belongs to. */

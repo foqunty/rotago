@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { category, categorize } from "../taxonomy";
+import { category, categorize, safeWebsite } from "../taxonomy";
 import { isoCode, type Province } from "../provinces";
 
 // OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
@@ -50,7 +50,7 @@ function normalize(els: { type: string; id: number; lat?: number; lon?: number; 
       id: `osm-${e.type}-${e.id}`, name: t.name, lat, lng, category: cat,
       address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
       phone: t.phone ?? t["contact:phone"] ?? null,
-      website: /^https?:\/\//.test(t.website ?? t["contact:website"] ?? "") ? (t.website ?? t["contact:website"])! : null,
+      website: safeWebsite(t.website ?? t["contact:website"]),
       openingHours: t.opening_hours ?? null,
       osmUrl: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });

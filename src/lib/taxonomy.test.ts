@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { categorize, matches, CATEGORIES } from "./taxonomy";
+import { categorize, matches, CATEGORIES, safeWebsite } from "./taxonomy";
 import { isoCode, PROVINCES } from "./provinces";
 
+describe("safeWebsite", () => {
+  it("drops e-mails and non-http links", () => {
+    expect(safeWebsite("https://x@outlook.com")).toBeNull();
+    expect(safeWebsite("javascript:alert(1)")).toBeNull();
+    expect(safeWebsite("https://localhost")).toBeNull();
+    expect(safeWebsite("https://ornek.com.tr/a")).toBe("https://ornek.com.tr/a");
+  });
+});
 describe("taxonomy", () => {
   it("matches OSM tags to the chosen categories only", () => {
     expect(categorize({ amenity: "cafe", name: "X" }, ["cafe", "park"])).toBe("cafe");
