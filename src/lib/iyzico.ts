@@ -2,6 +2,9 @@ import "server-only";
 import crypto from "node:crypto";
 // @ts-expect-error iyzipay ships no types
 import Iyzipay from "iyzipay";
+// iyzipay loads lib/resources/* with a dynamic require the build tracer misses; this static import lets it follow
+// IyzipayResource -> postman-request and its dependencies (next.config ships lib/resources itself).
+import "iyzipay/lib/IyzipayResource";
 import { safeEqual } from "./session";
 
 export const isSandbox = () => (process.env.IYZICO_BASE_URL ?? "https://sandbox-api.iyzipay.com").includes("sandbox");
