@@ -122,9 +122,6 @@ export function openDays(oh?: string | null): Set<number> | null {
 }
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] ?? 0; };
 
-/** Answers the wizard may add: where they sleep, and saved places to include (read only when present). */
-export type PlanExtras = { base?: { lat: number; lng: number; name: string }; mustSeeIds?: string[] };
-
 /** `at` is when the trip was made: a plan for today never starts before that moment (Türkiye is UTC+3 all year). */
 export function planProvince(places: ProvincePlace[], a: Answers, city: string, lang: Lang = "tr", at = new Date(), fx: { rate: number; date: string } | null = null): Plan {
   const tx = (tr: string, en: string) => (lang === "en" ? en : tr);
@@ -150,10 +147,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const hub = all.map((p) => ({ p, n: all.filter((q) => km(p, q) <= 3).length })).sort((x, y) => y.n - x.n)[0]?.p;
   const centre = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
   // Where the traveller sleeps, when they said: every day starts there (a pick from another province is ignored).
-  const ax = a as Answers & PlanExtras, stay = ax.base && km(ax.base, centre) <= TRIP_KM ? ax.base : null;
+  const stay = a.base && km(a.base, centre) <= TRIP_KM ? a.base : null;
   const base = stay ? { lat: stay.lat, lng: stay.lng } : centre;
   // Places the traveller saved go first on the first day they are open and within reach.
-  const wish = (ax.mustSeeIds ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category));
+  const wish = (a.mustSee ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category));
   const used = new Set<string>();
   const names: string[] = [], cores = new Set<string>();
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
@@ -281,7 +278,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
 
   // On day 1, not in adjustments: the free preview must say it too.
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
-  const missing = [...(ax.mustSeeIds ?? []).filter((id) => !wish.some((p) => p.id === id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
+  const missing = [...(a.mustSee ?? []).filter((id) => !wish.some((p) => p.id === id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
   if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`));
   const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
   // No exchange rate: euro-only tickets stay out of the TL total, so say their sum where the budget verdict is read.
