@@ -13,7 +13,7 @@ export interface LocalInput {
   start?: { lat: number; lng: number } | null;
   seed?: number;
   /** Is the place open for this visit? day 0 = today, startMin = minutes into the plan. Missing = no hours check. */
-  open?: (p: LocalPlace, day: number, startMin: number, minutes: number) => boolean;
+  open?: (p: LocalPlace, day: number, startMin: number, minutes: number, cat?: string) => boolean;
 }
 export interface LocalStop { place: LocalPlace; day: number; startMin: number; minutes: number; travelMin: number; travel: "walk" | "ride"; km: number }
 export interface LocalPlan { stops: LocalStop[]; usedMinutes: number[]; wants: string[]; dropped: string[] }
@@ -81,7 +81,7 @@ export function planLocal(i: LocalInput): LocalPlan {
           // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
           const len = first ? Math.min(c.minutes, left) : c.minutes;
           const far = (!first || i.start) && d > 25; // the area's average point isn't a real place to measure from
-          return { p, d, tr, len, ok: !far && len >= Math.min(15, c.minutes) && len <= left && (!i.open || i.open(p, day, t + tr.minutes, len)) };
+          return { p, d, tr, len, ok: !far && len >= Math.min(15, c.minutes) && len <= left && (!i.open || i.open(p, day, t + tr.minutes, len, cat)) };
         }).filter((x) => x.ok).sort((a, b) => a.tr.minutes - b.tr.minutes)[0];
       if (!pick) { idle++; continue; }
       const { tr, len } = pick, best = { p: { ...pick.p, category: cat }, d: pick.d };

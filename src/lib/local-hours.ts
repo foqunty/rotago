@@ -21,8 +21,9 @@ export function localHours(now: Date, weekend: boolean) {
     const roll = Math.floor(abs / 1440), off = lead + day + roll;
     return { dow: (dow + day + roll) % 7, month: month(off), prevMonth: month(off - 1), min: abs % 1440, roll };
   };
-  const open = (pl: LocalPlace, day: number, startMin: number, minutes: number) => {
+  const open = (pl: LocalPlace, day: number, startMin: number, minutes: number, cat?: string) => {
     const w0 = when(day, startMin);
+    if (cat === "breakfast" && (w0.min < 6 * 60 || w0.min >= 12 * 60)) return false; // a "Kahvaltı" stop after dinner contradicts its label
     const box = pl.official?.boxOffice; // muze.gov.tr's last entry: no visit starts after it
     if (box && w0.min > +box.slice(0, 2) * 60 + +box.slice(3)) return false;
     // Always also yesterday's window: at 00:30 an "11:00-04:00" place is still open from the evening before.

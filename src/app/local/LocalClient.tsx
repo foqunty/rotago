@@ -25,6 +25,9 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const preset = INTENT[intent];
   const [city, setCity] = useState(shared.city ?? (isProvince(initialCity) ? initialCity : "İstanbul"));
   const [district, setDistrict] = useState(shared.district ?? "");
+  // The last city is remembered on this device, unless the link names one.
+  useEffect(() => { const c = localStorage.getItem("rg_local_city"); if (!shared.city && !isProvince(initialCity) && c && isProvince(c)) setCity(c); }, [shared.city, initialCity]);
+  useEffect(() => { localStorage.setItem("rg_local_city", city); }, [city]);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [geoMsg, setGeoMsg] = useState("");
   const [who, setWho] = useState<Who>(shared.who ?? "friends");

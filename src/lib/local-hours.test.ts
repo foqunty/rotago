@@ -9,6 +9,12 @@ const P = (openingHours: string): LocalPlace => ({ id: "x", name: "x", lat: 0, l
 const at = (iso: string) => new Date(iso + "+03:00");
 
 describe("localHours", () => {
+  it("never starts a breakfast stop in the evening, even at an all-day place", () => {
+    const { open } = localHours(at("2027-01-13T19:30:00"), false);
+    expect(open(P("Mo-Su 08:00-23:00"), 0, 30, 75, "breakfast")).toBe(false);
+    expect(open(P("Mo-Su 08:00-23:00"), 0, 30, 75, "cafe")).toBe(true);
+    expect(localHours(at("2027-01-13T09:00:00"), false).open(P("Mo-Su 08:00-23:00"), 0, 0, 75, "breakfast")).toBe(true);
+  });
   it("refuses a visit across a lunch break", () => {
     const { open } = localHours(at("2027-01-13T11:30:00"), false);
     expect(open(P("Mo-Fr 09:30-12:00,14:00-17:00"), 0, 0, 90)).toBe(false);
