@@ -280,6 +280,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
             <div><dt className="text-sm text-muted">{t("Yemek (tahmin)", "Food (estimate)")}</dt><dd className="font-display text-2xl">{trip.totals.estimatedTRY.toLocaleString(loc)} TL</dd></div>
             <div><dt className="text-sm text-muted">{t("Ulaşım (tahmin)", "Transport (estimate)")}</dt><dd className="font-display text-2xl">{trip.totals.transportTRY == null ? t("bilinmiyor", "unknown") : `${trip.totals.transportTRY.toLocaleString(loc)} TL`}</dd></div>
           </dl>
+          {(trip.shared || trip.shareKey) && trip.answers.people > 1 && ((sum) => <p className="mt-3 text-sm">{t(`Kişi başı yaklaşık ${Math.round(sum / trip.answers.people).toLocaleString(loc)} TL (tahmin; ücreti bilinmeyen kalemler dahil değil)`, `About ${Math.round(sum / trip.answers.people).toLocaleString(loc)} TL per person (estimate; items with unknown prices not included)`)}</p>)(trip.totals.verifiedTRY + trip.totals.estimatedTRY + (trip.totals.transportTRY ?? 0))}
           <p className="mt-3 text-sm">
             {trip.totals.overBudget ? <span className="text-signal-ink font-semibold">{t("Tahmini harcama bütçeni aşıyor. ", "Estimated spending exceeds your budget. ")}</span>
               : trip.totals.unknownCount > 0 ? <span className="font-semibold">{t("Bilinen kalemler bütçen içinde; ücreti bilinmeyenler eklenince aşabilir. ", "Known items fit your budget; unknown prices could push it over. ")}</span>
