@@ -99,7 +99,7 @@ function Card({ v, lang }: { v: Venue; lang: Lang }) {
       <p className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {v.website && <a className="underline" href={v.website} target="_blank" rel="noopener noreferrer">{v.kind === "stay" ? t("Fiyat: otelin sitesinde", "Price: on the hotel’s site") : t("Web sitesi", "Website")}</a>}
         {v.kind === "stay" && !v.website && <span className="tag tag-unk">{t("Fiyat: bilinmiyor", "Price: unknown")}</span>}
-        <a className="underline" href={map} target="_blank" rel="noopener noreferrer">{t("Haritada gör", "See on the map")}</a>
+        <a className="underline inline-flex min-h-11 items-center" href={map} target="_blank" rel="noopener noreferrer">{t("Haritada gör", "See on the map")}</a>
         {v.ktb && <span className="tag tag-ok">{t("Bakanlık belgeli", "Ministry licensed")}</span>}
         {v.alcohol && <span className="tag tag-est">{t("Alkollü", "Alcohol")}</span>}
       </p>
