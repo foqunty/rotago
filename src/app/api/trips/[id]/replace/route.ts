@@ -8,6 +8,7 @@ import { plannedDays, tripView } from "@/lib/view";
 import { isSandbox } from "@/lib/iyzico";
 import { hasFull, packagePrice } from "@/lib/packages";
 import { limited } from "@/lib/ratelimit";
+import { refundable } from "@/lib/settle";
 
 /** Swap a stop: the place is skipped and the whole plan is rebuilt, so times, travel and budget stay consistent. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -60,5 +61,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ error: t("Planın bu sırada güncellendi; sayfayı yenileyip tekrar dene.", "Your plan changed meanwhile; reload and try again.") }, { status: 409 });
   }
   const fresh = await store.getTrip(id);
-  return NextResponse.json({ ...tripView(fresh ?? next, await getLang()), sandbox: isSandbox() }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ ...tripView(fresh ?? next, await getLang()), sandbox: isSandbox(), refundable: await refundable(id) }, // same shape as GET: the refund lines stay after a swap
+    { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -209,7 +209,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 ...ZONES.map((z) => ({ v: z as Answers["stay"], label: zoneLabel(lang, z) })),
                 { v: "unknown" as const, label: t("Henüz bilmiyorum", "Not sure yet") }]} />
             </>) : (
-              <p className="mt-4 rounded-xl bg-tint p-4 text-sm">{t("Bu ildeki yerler OpenStreetMap’ten gelir. Saatli ve fiyatı doğrulanmış plan şimdilik yalnızca İstanbul’da; burada saat ve ücretleri gitmeden kontrol et.", "Places in this province come from OpenStreetMap. Plans with verified hours and prices are Istanbul-only for now; check hours and prices here before you go.")}</p>
+              <p className="mt-4 rounded-xl bg-tint p-4 text-sm">{t("Bu ildeki yerler OpenStreetMap’ten gelir. Bakanlık sayfasında saati olan müzeler “Resmî saat” diye işaretlenir; diğer yerlerin saat ve ücretlerini gitmeden kontrol et.", "Places in this province come from OpenStreetMap. Museums with hours on the Ministry site are marked “Official hours”; check hours and prices for the other places before you go.")}</p>
             )}
           </>
         );

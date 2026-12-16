@@ -65,7 +65,7 @@ Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekt
 
 ## Paywall deneyi (T10)
 
-- **Değişen tek şey:** fiyat sunumu. İki sürümde de büyük yazan rakam, çekilecek toplam tutardır. A: yalnız toplam. B: toplamın altında küçük "kilitli gün başına yaklaşık … TL" satırı. Tek kilitli günü olan planda iki sürüm aynı görünür, A sayılır. (16.12.2026 öğlene kadar B gün başına fiyatı büyük gösteriyordu; toplamla çeliştiği için değiştirildi, o tarihten önceki B verisi ayrı okunmalı.)
+- **Değişen tek şey:** fiyat sunumu. İki sürümde de büyük yazan rakam, çekilecek toplam tutardır. A: yalnız toplam. B: toplamın altında küçük "kilitli gün başına yaklaşık … TL" satırı. Tek kilitli günü olan planda iki sürüm aynı görünür; bu planlar `ab: "none"` diye kaydedilir ve deneye sayılmaz. (16.12.2026 öğlene kadar B gün başına fiyatı büyük gösteriyordu; toplamla çeliştiği için değiştirildi, o tarihten önceki B verisi ayrı okunmalı.)
 - **Atama:** tarayıcı kimliğinin (`rg_sid`) ilk karakterine göre yarı yarıya, tarayıcı başına sabit (`abVariant`, `src/lib/client.ts`). Her olay `ab` etiketi taşır.
 - **Ölçüm:** `/stats` → "Paywall deneyi": paywall gören, ödemeye geçen, ödeme sonrası sayfayı gören tekil tarayıcı.
 - **Sonuç:** _doldurulacak_. Örneklem küçük, sonuç "ipucu"dur.
