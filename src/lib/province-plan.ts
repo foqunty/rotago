@@ -38,47 +38,65 @@ const GENERIC = /^(anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzar
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 const weight = (p: ProvincePlace, d: number) => (p.website || p.openingHours ? d * 0.6 : d);
 
-// OSM opening_hours, read only as far as it is safe: day ranges, "HH:MM-HH:MM", "off"/"closed"; holiday rules (PH, SH) are skipped.
-// Anything else ("sunrise-sunset", week numbers…) makes the whole string unreadable: the place stays in, marked "not verified".
+// OSM opening_hours, read only as far as it is safe: month ranges ("Apr-Oct"), day ranges, one or more "HH:MM-HH:MM" windows, "off"/"closed";
+// holiday selectors (PH, SH) are dropped ("Mo,PH off" = closed on Mondays). Anything else (dates, "sunrise-sunset", week numbers…)
+// makes the whole string unreadable: the place stays in, marked "not verified".
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-type Win = { open: number; close: number };
-type Rule = { days: Set<number> | null; win: Win | false | null };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Minutes from midnight; `close` past 1440 means it runs past midnight. `parts` lists the windows when there is a break. */
+export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
+type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
+const D = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)", M = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+const SPLIT = new RegExp(`;|(?<=\\d)\\s*,\\s*(?=${D})`), MONTH_SPEC = new RegExp(`^(${M}(?:\\s*[-,]\\s*${M})*)(?::|\\s|$)`), DAY_SPEC = new RegExp(`^(${D}(?:\\s*[-,]\\s*${D})*)(?::|\\s|$)`);
+const range = (spec: string, names: string[]) => {
+  const out = new Set<number>();
+  for (const part of spec.split(",").map((x) => x.trim())) {
+    if (part === "PH" || part === "SH") continue;
+    const [from, to] = part.split("-").map((x) => names.indexOf(x.trim()));
+    for (let d = from; ; d = (d + 1) % names.length) { out.add(d); if (to == null || d === to) break; }
+  }
+  return out;
+};
 function rules(oh?: string | null): Rule[] | null {
   if (!oh || /24\/7/.test(oh)) return null;
   const out: Rule[] = [];
-  // ";" separates rules; so does a comma that starts a new day spec ("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00").
-  for (const raw of oh.split(/;|,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)[a-z,\s-]*\d)/)) {
-    const rule = raw.trim();
-    if (!rule || /^(PH|SH)\b/.test(rule)) continue;
-    const m = rule.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))*)(?:\s|$)/);
-    let days: Set<number> | null = null;
-    if (m) {
-      days = new Set<number>();
-      for (const part of m[1].split(",").map((x) => x.trim())) {
-        const [from, to] = part.split("-").map((x) => DAYS.indexOf(x.trim()));
-        for (let d = from; ; d = (d + 1) % 7) { days.add(d); if (to == null || d === to) break; }
-      }
-    }
+  // ";" separates rules; so does a comma after a time that starts a new day spec ("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00").
+  for (const raw of oh.split(SPLIT)) {
+    let rule = raw.trim();
+    if (!rule) continue;
+    const mo = rule.match(MONTH_SPEC);
+    const months = mo ? range(mo[1], MONTHS) : null;
+    if (mo) rule = rule.slice(mo[0].length).trim();
+    const m = rule.match(DAY_SPEC);
+    const days = m ? range(m[1], DAYS) : null;
+    if (m && !days!.size) continue; // a holiday-only rule ("PH off"): holidays aren't known here
     const rest = rule.slice(m ? m[0].length : 0).trim();
-    const t = rest.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*(\d{1,2}):(\d{2}))*/);
+    const t = rest.match(/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*/);
     let win: Rule["win"];
     if (/^(off|closed)$/.test(rest)) win = false;
-    // shortcut: "09:30-12:00,14:00-17:00" is read as 09:30-17:00 (a midday break is ignored); hours are shown unverified anyway
-    else if (t) { const open = +t[1] * 60 + +t[2], close = t[5] ? +t[5] * 60 + +t[6] : +t[3] * 60 + +t[4]; win = { open, close: close <= open ? 24 * 60 : close }; } // "10:00-02:00": open till late
-    else if (!rest && days) win = null; // "Mo-Fr": open those days, hours unknown
+    else if (t) {
+      const parts = [...t[0].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)].map((x) => {
+        const open = +x[1] * 60 + +x[2], close = +x[3] * 60 + +x[4];
+        return { open, close: close <= open ? close + 1440 : close }; // "18:00-02:00": till 2 at night
+      });
+      win = { open: parts[0].open, close: Math.max(...parts.map((x) => x.close)), ...(parts.length > 1 ? { parts } : {}) };
+    } else if (!rest && (days || months)) win = null; // "Mo-Fr": open those days, hours unknown
     else return null;
-    out.push({ days, win });
+    out.push({ days, months, win });
   }
   return out.length ? out : null;
 }
-// The day's opening window in minutes from midnight: false = closed that day, null = open or unknown (stays in, unverified).
-export function hoursOn(oh: string | null | undefined, dow: number): Win | false | null {
+/** The day's opening hours: false = closed that day, null = open or unknown (stays in, unverified). dow: 0 = Monday; month: 0 = January.
+ *  shortcut: without a month, the current UTC month is used (off by a few hours at a month's turn), pass it when the date is known. */
+export function hoursOn(oh: string | null | undefined, dow: number, month = new Date().getUTCMonth()): Win | false | null {
   const rs = rules(oh);
   if (!rs) return null;
   let found: Rule["win"] | undefined;
-  for (const r of rs) if (!r.days || r.days.has(dow)) found = r.win; // the last rule naming the day wins, as in OSM
+  for (const r of rs) if ((!r.days || r.days.has(dow)) && (!r.months || r.months.has(month))) found = r.win; // the last matching rule wins, as in OSM
   return found === undefined ? false : found; // a day no rule names is closed
 }
+/** Does a stay of `len` minutes from `start` fit inside one window (not across a midday break)? */
+export const fits = (w: Win, start: number, len: number) => (w.parts ?? [w]).some((x) => x.open <= start && start + len <= x.close);
 // Days the place is open, or null when every day is (or it can't be read).
 export function openDays(oh?: string | null): Set<number> | null {
   if (!rules(oh)) return null;
@@ -147,15 +165,16 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((street / 20) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
     };
     const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; pos = p; };
-    const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7; // 0 = Monday, as in DAYS
+    const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7, month = +date.slice(5, 7) - 1; // 0 = Monday, as in DAYS
+    const hours = (p: ProvincePlace) => hoursOn(p.openingHours, dow, month);
     const eat = (when: number, meal: "lunch" | "dinner") => {
       const what = meal === "lunch" ? tx("Öğle yemeği", "Lunch") : tx("Akşam yemeği", "Dinner");
       const at = Math.max(t, when);
       // Not on a day it is closed, nor outside its readable hours (rough: the walk there is under ~30 min).
-      const open = (p: ProvincePlace) => { const w = hoursOn(p.openingHours, dow); return w === false ? false : !w || (w.open <= at + 30 && at + 105 <= w.close); };
+      const open = (p: ProvincePlace) => { const w = hours(p); return w === false ? false : !w || (w.parts ?? [w]).some((x) => x.open <= at + 30 && at + 105 <= x.close); };
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
       if (!m) { warnings.push(tx(`${what} için yakında OpenStreetMap’te kayıtlı restoran yok.`, `No restaurant on OpenStreetMap nearby for ${meal}.`)); return; }
-      const w = hoursOn(m.openingHours, dow), tr = leg(pos, m), start = Math.max(t + tr.minutes, when, w ? w.open : 0); // not before it opens
+      const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && ((w.parts ?? [w]).find((x) => x.close >= arrive + 75) ?? w), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
       if (start + 75 > DAY_END) return;
       const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
@@ -163,15 +182,16 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; pos = m; } else go(tr, m, start + 75);
     };
     // Only places open this day (when their hours can be read) that still fit before `until`, nearest first.
-    const win = (p: ProvincePlace) => hoursOn(p.openingHours, dow) || null;
+    // The opening window a visit arriving now can use: with a midday break, the first one with 45 minutes left after arrival.
+    const win = (p: ProvincePlace, floor = 0) => { const w = hours(p); if (!w) return null; const arrive = Math.max(t + leg(pos, p).minutes, floor), ps = w.parts ?? [w]; return ps.find((x) => x.close >= Math.max(arrive, x.open) + 45) ?? ps[ps.length - 1]; };
     // When it can start: on arrival, but not before it opens (nor before `floor`).
-    const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p)?.open ?? 0);
-    const endBy = (p: ProvincePlace, until: number) => Math.min(until, win(p)?.close ?? until);
+    const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p, floor)?.open ?? 0);
+    const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hoursOn(p.openingHours, dow) !== false)
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false)
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until); })
+        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, floor); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -199,7 +219,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       // "Akşam yemekten sonra da gezerim": one stop after dinner, if something fits before 22:00.
       if (a.evening) {
         const e = pick(EVENING_CATS, 5, DAY_END, 19 * 60);
-        const tr = e && leg(pos, e.p), start = e ? startAt(e.p, 19 * 60) : DAY_END, len = e ? Math.min(category(e.p.category)!.minutes, endBy(e.p, DAY_END) - start) : 0;
+        const tr = e && leg(pos, e.p), start = e ? startAt(e.p, 19 * 60) : DAY_END, len = e ? Math.min(category(e.p.category)!.minutes, endBy(e.p, DAY_END, 19 * 60) - start) : 0;
         if (e && tr && len >= Math.min(45, category(e.p.category)!.minutes)) { items.push(item("evening", e.p, start, len, tr, tx("Akşam programı istedin.", "You asked for an evening plan."), zone)); go(tr, e.p, start + len); }
         else warnings.push(tx("Akşam yemeğinden sonra 22:00’ye kadar yakında uygun bir yer bulunamadı.", "Nothing nearby fits after dinner before 22:00."));
       }

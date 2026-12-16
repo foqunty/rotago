@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { allCats, hoursOn, planProvince, type ProvincePlace } from "./province-plan";
+import { allCats, fits, hoursOn, planProvince, type ProvincePlace } from "./province-plan";
 const toMin = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3);
 import { AnswersSchema, type Answers } from "./types";
 
@@ -108,9 +108,23 @@ describe("Codex round on ffb82b6", () => {
     expect(hoursOn("Mo-Su 09:00-18:00; Fr 09:00-13:00", 4)).toEqual({ open: 540, close: 780 });
     expect(hoursOn("Tu-Su 09:00-17:00", 0)).toBe(false);
     expect(hoursOn("08:00-18:00", 3)).toEqual({ open: 480, close: 1080 });
-    expect(hoursOn("Mo-Fr 09:30-12:00,14:00-17:00", 0)).toEqual({ open: 570, close: 1020 }); // midday break: whole span, not just the morning
-    expect(hoursOn("10:00-02:00", 3)).toEqual({ open: 600, close: 1440 });
+    expect(hoursOn("Mo-Fr 09:30-12:00,14:00-17:00", 0)).toMatchObject({ open: 570, close: 1020 }); // midday break: whole span, not just the morning
+    expect(hoursOn("10:00-02:00", 3)).toEqual({ open: 600, close: 1560 });
     expect(hoursOn(null, 3)).toBeNull();
+    // Codex 8: past midnight, midday breaks, holiday selectors mixed with days, seasons.
+    expect(hoursOn("Mo-Su 18:00-02:00", 3)).toEqual({ open: 1080, close: 1560 });
+    const lunchBreak = hoursOn("Tu-Su 08:00-12:00, 13:00-17:00", 2) as Exclude<ReturnType<typeof hoursOn>, false | null>;
+    expect(fits(lunchBreak, 11 * 60, 60)).toBe(true);
+    expect(fits(lunchBreak, 11 * 60 + 30, 60)).toBe(false); // would run into the break
+    expect(hoursOn("Tu-Su 08:00-12:00, 13:00-17:00", 0)).toBe(false);
+    expect(hoursOn("Mo,PH off; Tu-Su 10:00-22:00", 0)).toBe(false); // read in either order
+    expect(hoursOn("Mo-Su 10:00-22:00; Mo,PH off", 0)).toBe(false);
+    expect(hoursOn("Mo-Su 10:00-22:00; Mo,PH off", 1)).toEqual({ open: 600, close: 1320 });
+    expect(hoursOn("Apr-Oct 08:30-19:30; Nov-Mar 08:30-17:30", 3, 11)).toEqual({ open: 510, close: 1050 });
+    expect(hoursOn("Apr-Oct 08:30-19:30; Nov-Mar 08:30-17:30", 3, 6)).toEqual({ open: 510, close: 1170 });
+    expect(hoursOn("Apr-Oct: Tu-Su 09:00-19:00", 0, 6)).toBe(false);
+    expect(hoursOn("Apr 01-Oct 31 09:00-19:00", 3)).toBeNull(); // dates: unreadable, stays unverified
+    expect(hoursOn("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00", 5)).toEqual({ open: 480, close: 1140 }); // Saturday is not cut off as its own rule
   });
   const day = { ...a, startDate: "2027-01-04", days: 1 };
   it("no visit before its readable opening time", () => {
