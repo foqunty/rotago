@@ -122,7 +122,7 @@ export function openDays(oh?: string | null): Set<number> | null {
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] ?? 0; };
 
 /** `at` is when the trip was made: a plan for today never starts before that moment (Türkiye is UTC+3 all year). */
-export function planProvince(places: ProvincePlace[], a: Answers, city: string, lang: Lang = "tr", at = new Date()): Plan {
+export function planProvince(places: ProvincePlace[], a: Answers, city: string, lang: Lang = "tr", at = new Date(), fx: { rate: number; date: string } | null = null): Plan {
   const tx = (tr: string, en: string) => (lang === "en" ? en : tr);
   const local = new Date(at.getTime() + 3 * 3600e3), today = local.toISOString().slice(0, 10);
   const nowMin = Math.ceil((local.getUTCHours() * 60 + local.getUTCMinutes()) / 15) * 15;
@@ -160,6 +160,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     cost: kind === "meal"
       ? { perPerson: mealPer(p), total: mealPer(p) * a.people, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı mekân türüne ve seçtiğin fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by kind of place and your price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
+      : a.visitor === "foreign" && p.official?.priceEUR != null && fx ? ((tl) => ({ perPerson: tl, total: tl * a.people, status: "tahmin" as const, savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official!.priceEUR} € (resmî sayfa) ≈ ${tl.toLocaleString("tr-TR")} TL, TCMB ${fx.date} satış kuruyla (${fx.rate.toLocaleString("tr-TR")}). Gişede kur farklı olabilir.`, `Foreign visitors: €${p.official!.priceEUR} per person (official page) ≈ ${tl.toLocaleString("en-US")} TL at the TCMB selling rate of ${fx.date} (${fx.rate}). The rate at the ticket office may differ.`) }))(Math.round(p.official.priceEUR * fx.rate))
       : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.

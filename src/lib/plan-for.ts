@@ -4,6 +4,7 @@ import { getFares, getPlaces } from "./data";
 import { findPlaces, provincePlaces } from "./providers/overpass";
 import { allCats, planProvince, type ProvincePlace } from "./province-plan";
 import { getVenues } from "./venues";
+import { eurTry } from "./fx";
 import type { Answers, Plan, Zone } from "./types";
 
 /** Both language versions of a plan: the reviewed İstanbul engine, or the OpenStreetMap planner for any other province. */
@@ -24,5 +25,6 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
     .map((v) => ({ id: v.osm ? `osm-${v.osm.replace("/", "-")}` : `venue-${v.id}`, name: v.name.trim(), lat: v.lat!, lng: v.lng!, category: "restaurant", fastFood: v.type === "Fast food" }))
     .filter((v) => !have.has(v.id));
   const all: ProvincePlace[] = [...places, ...food];
-  return { plan: planProvince(all, answers, city, "tr", at), planEn: planProvince(all, answers, city, "en", at) };
+  const fx = answers.visitor === "foreign" ? await eurTry() : null; // only foreign visitors see euro prices
+  return { plan: planProvince(all, answers, city, "tr", at, fx), planEn: planProvince(all, answers, city, "en", at, fx) };
 }

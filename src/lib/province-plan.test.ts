@@ -42,6 +42,16 @@ describe("planProvince", () => {
     expect(bad).toEqual([]);
   });
 
+  it("converts official euro tickets for foreign visitors with the TCMB rate and adds them to the estimate", () => {
+    const m: ProvincePlace = { id: "osm-way-1", name: "Kent Müzesi", category: "museum", lat: 39.93, lng: 32.85, openingHours: "Tu-Su 09:00-17:00", osmUrl: "",
+      official: { name: "Kent Müzesi", source: "https://muze.gov.tr/x", checkedAt: "2026-12-16", boxOffice: null, priceEUR: 12, free: null, museumCard: null } } as ProvincePlace;
+    const fo = { ...a, days: 1, visitor: "foreign" as const, interests: ["tarih" as const] };
+    const it = planProvince([m], fo, "Ankara", "tr", new Date(), { rate: 50, date: "16.12.2026" }).days[0].items.find((x) => x.placeId === m.id)!;
+    expect(it.cost).toMatchObject({ perPerson: 600, total: 1200, status: "tahmin" });
+    expect(it.cost.note).toMatch(/TCMB 16\.12\.2026/);
+    expect(planProvince([m], fo, "Ankara").days[0].items.find((x) => x.placeId === m.id)!.cost.total).toBeNull(); // no rate: stays out of the TL total
+  });
+
   it("skips a swapped-out stop", () => {
     const first = plan.days[0].items.find((it) => it.kind === "visit")!;
     const again = planProvince(load("TR-06", cats), { ...a, skip: [first.placeId] }, "Ankara");
