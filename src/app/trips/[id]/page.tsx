@@ -30,11 +30,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [paying, setPaying] = useState<string | null>(null);
   const [payErr, setPayErr] = useState("");
 
+  // Every load and every swap takes a number; only the newest may write the plan, so a slow refresh can't undo a swap.
+  const langRef = useRef(lang); langRef.current = lang;
+  const gen = useRef(0);
   useEffect(() => {
     let live = true; // a late answer in the previous language must not overwrite the new one
-    const load = () => fetch(`/api/trips/${id}`, { cache: "no-store" })
-      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else { setErr(null); setTrip(j); } })
-      .catch(() => { if (live) setErr("error"); });
+    const load = () => { const g = ++gen.current; return fetch(`/api/trips/${id}`, { cache: "no-store" })
+      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live || g !== gen.current) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else { setErr(null); setTrip(j); } })
+      .catch(() => { if (live && g === gen.current) setErr("error"); }); };
     load();
     // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
@@ -74,11 +77,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => setSwapMsg(""), [lang]); // the message was written in the old language
   async function swap(placeId: string, name: string, undo = false) {
     setSwapping(placeId); setSwapMsg("");
+    const g = ++gen.current, startLang = lang;
     try {
-      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true } : { placeId }) });
+      // Undo names the stop it expects to bring back: if another tab swapped since, the server refuses instead of undoing that one.
+      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true, expect: placeId || trip?.answers.skip?.at(-1) } : { placeId }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
-      setTrip(j); setSel(null);
+      if (g !== gen.current || startLang !== langRef.current) { const f = await fetch(`/api/trips/${id}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null); if (f) setTrip(f); } else setTrip(j); // language switched meanwhile: take the current-language copy
+      setSel(null);
       fetch(`/api/trips/${id}`, { cache: "no-store" }).catch(() => {}); // refreshes the offline copy kept by the service worker
       setSwapMsg(undo ? t(`${name} geri geldi.`, `${name} is back.`) : t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
       setLastSwap(undo ? null : { placeId, name });

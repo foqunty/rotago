@@ -29,6 +29,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (body?.undo === true) {
     // Undo the last swap: the place comes back and the plan is rebuilt as before.
     if (!prev.length) return NextResponse.json({ error: t("Geri alınacak değişiklik yok.", "Nothing to undo.") }, { status: 400 });
+    if (typeof body.expect === "string" && body.expect !== prev.at(-1)) return NextResponse.json({ error: t("Plan başka bir sekmede değişti; sayfayı yenileyip tekrar dene.", "The plan changed in another tab; reload and try again.") }, { status: 409 });
     skip = prev.slice(0, -1);
   } else {
     const placeId = typeof body?.placeId === "string" ? body.placeId : "";
