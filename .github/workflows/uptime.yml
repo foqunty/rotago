@@ -1,0 +1,18 @@
+# Uptime check (instead of UptimeRobot, no extra account): every 10 minutes the live health endpoint must answer ok,
+# with the database and payments up. A failed run makes GitHub email the repo owner.
+name: uptime
+on:
+  schedule: [{ cron: "*/10 * * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          for i in 1 2 3; do
+            body=$(curl -sS --max-time 20 https://rotago-six.vercel.app/api/health) && echo "$body" | grep -q '"ok":true' && echo "$body" | grep -q '"db":true' && echo "$body" | grep -q '"payments":true' && { echo "up: $body"; exit 0; }
+            echo "try $i failed: ${body:-no answer}"; sleep 20
+          done
+          exit 1
