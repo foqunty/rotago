@@ -29,10 +29,11 @@ export async function POST(req: Request) {
   // A new plan can't start in the past (Türkiye date, UTC+3); older saved trips with past dates are still swapped elsewhere.
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   if (answers.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
+  const T0 = performance.now();
   const ownerHash = await getOrCreateOwnerHash();
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
   if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun. İlki 24 saati doldurunca yenisini oluşturabilirsin; şimdilik mevcut planlarını açabilirsin.", "You’ve created 3 plans in this browser in the last 24 hours. You can make a new one once the first is 24 hours old; for now, open your existing plans.") }, { status: 429 });
-  const createdAt = new Date();
+  const T1 = performance.now(), createdAt = new Date();
   let plans;
   try { plans = await plansFor(answers, createdAt); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
   if (!plans.plan.days.some((d) => d.items.some((it) => it.kind !== "meal"))) {
     return NextResponse.json({ error: t("Bu seçimlerle plana girecek yer bulunamadı. Başka bir başlangıç tarihi ya da il dene.", "No places fit these choices. Try another start date or province.") }, { status: 422 });
   }
+  const T2 = performance.now();
   const trip = {
     id: crypto.randomUUID(), ownerHash, answers, ...plans,
     createdAt: createdAt.toISOString(), packageId: null,
@@ -56,5 +58,6 @@ export async function POST(req: Request) {
   if (!(await store.saveTrip(trip, 3))) {
     return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun.", "You made 3 plans with this browser in the last 24 hours.") }, { status: 429 });
   }
-  return NextResponse.json(tripView(trip, await getLang()), { status: 201 });
+  const T3 = performance.now(); // Server-Timing: which part of plan creation is slow (browser devtools shows it)
+  return NextResponse.json(tripView(trip, await getLang()), { status: 201, headers: { "Server-Timing": `quota;dur=${Math.round(T1 - T0)}, plan;dur=${Math.round(T2 - T1)}, save;dur=${Math.round(T3 - T2)}` } });
 }
