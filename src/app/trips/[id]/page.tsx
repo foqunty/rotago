@@ -151,7 +151,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <ul className="mt-1 space-y-1">
               <li>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</li>
               {unverified > 0 && <li className="text-signal-ink">{t(`${unverified} durakta saat ya da ücret doğrulanmadı; gitmeden kontrol et.`, `${unverified} ${unverified === 1 ? "stop has" : "stops have"} unverified hours or prices; check before you go.`)}</li>}
-              <li>{t(`Yürüme: ${d.walkedKm} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
+              <li>{t(`Yürüme: ${d.walkedKm.toLocaleString("tr-TR")} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
               {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
             </ul>
           </div>
@@ -163,7 +163,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 {it.travel.minutes > 0 && (
                   <p className="text-sm text-muted mb-2 pl-[5.5rem] flex flex-wrap items-center gap-x-1.5">
                     <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-moss mr-1" />
-                    {MODE[it.travel.mode]} ~{it.travel.minutes} {t("dk", "min")} · {it.travel.km} km
+                    {MODE[it.travel.mode]} ~{it.travel.minutes} {t("dk", "min")} · {it.travel.km.toLocaleString(lang === "en" ? "en-GB" : "tr-TR")} km
                     {it.travel.mode !== "walk" && (it.travel.costTotal != null ? ` · ${it.travel.costTotal} TL` : t(" · ücret bilinmiyor", " · fare unknown"))}
                     <span className="tag tag-est">{t("tahmin", "estimate")}</span>
                   </p>

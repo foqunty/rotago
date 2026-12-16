@@ -69,6 +69,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
     });
   }, [places, q, zone, cat, quick, tick]); // eslint-disable-line react-hooks/exhaustive-deps -- tick only re-runs the clock check
 
+  const showElsewhere = q === initialQ && zone === "all" && cat === "all" && quick.length === 0; // same rule for the note and the section
   const toggle = (id: string) => setQuick((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const clear = () => { setQ(""); setZone("all"); setCat("all"); setQuick([]); };
 
@@ -92,7 +93,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
       <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}</p>
       {list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-          <p className="font-semibold">{elsewhere.length && q === initialQ ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
+          <p className="font-semibold">{showElsewhere && elsewhere.length ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
           <p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
           <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button>
         </div>
@@ -126,7 +127,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
         </ul>
       )}
       {/* Other provinces: OSM snapshots, searched on the server for the query the page was opened with. */}
-      {q.trim().length >= 3 && zone === "all" && cat === "all" && quick.length === 0 && (q === initialQ ? /* İstanbul-only filters (area, verified hours, prices) can't apply to OSM data */ elsewhere.length > 0 && (
+      {q.trim().length >= 3 && zone === "all" && cat === "all" && quick.length === 0 && (showElsewhere ? /* İstanbul-only filters (area, verified hours, prices) can't apply to OSM data */ elsewhere.length > 0 && (
         <section className="mt-8" aria-labelledby="elsewhere">
           <h2 id="elsewhere" className="font-display text-2xl font-bold text-pine">{t("Diğer illerde", "In other provinces")}</h2>
           <p className="text-sm text-muted mt-1">{t("OpenStreetMap’ten; saat ve ücretler doğrulanmadı.", "From OpenStreetMap; hours and prices not verified.")}</p>
