@@ -9,10 +9,10 @@ const KTB = "https://www.ktb.gov.tr/genel/searchhotelgenel.aspx?lang=tr";
 const OVERPASS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const OUT = new URL("../src/data/venues.json", import.meta.url);
 const today = new Date().toISOString().slice(0, 10);
-// OSM website tags are free text ("http://:www.x.com", two URLs glued together): keep only a single valid http(s) URL.
+// OSM website tags are free text ("http://:www.x.com", two URLs glued together, e-mail addresses): keep only a single valid http(s) URL.
 const cleanUrl = (w) => {
   if (!w) return null;
-  try { const u = new URL(/^https?:\/\//.test(w) ? w : `https://${w}`); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") && !/\s|https?:\/\/.*https?:\/\//.test(w) ? u.href : null; } catch { return null; }
+  try { const u = new URL(/^https?:\/\//.test(w) ? w : `https://${w}`); return /^https?:$/.test(u.protocol) && !u.username && !u.password && /^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(u.hostname) && !/\s|https?:\/\/.*https?:\/\//.test(w) ? u.href : null; } catch { return null; }
 };
 
 const up = (s) => s.toLocaleUpperCase("tr");
@@ -131,14 +131,21 @@ for (const k of ktb) {
 
 for (const v of venues) delete v._n;
 // The same place mapped twice (node + building) or once per source: same name within ~150 m and same kind is one place.
-const keep = new Map();
+// Keeps every script's letters (Arabic, Cyrillic) so different names never fold to the same empty key.
+const nameKey = (x) => up(x).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]/gu, "");
+const metres = (a, b) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) * 111320;
+const grid = new Map(), kept = [], ktbSeen = new Set();
 for (const v of venues) {
-  if (v.lat == null) { keep.set(`k${v.ktb}`, v); continue; }
-  const k = `${v.kind}|${fold(v.name)}|${Math.round(v.lat * 700)}|${Math.round(v.lng * 550)}`;
-  const o = keep.get(k);
-  if (!o) keep.set(k, v); else { o.ktb ??= v.ktb; o.website ??= v.website; o.stars ??= v.stars; o.alcohol ??= v.alcohol; }
+  const n = nameKey(v.name);
+  if (v.lat == null || !n) { if (v.lat != null || !ktbSeen.has(v.ktb)) kept.push(v); ktbSeen.add(v.ktb); continue; }
+  const cx = Math.floor(v.lat * 700), cy = Math.floor(v.lng * 550); // cells are ≥150 m in Türkiye, so the 3×3 around holds every match
+  let o;
+  for (let dx = -1; dx <= 1 && !o; dx++) for (let dy = -1; dy <= 1 && !o; dy++) o = grid.get(`${v.kind}|${n}|${cx + dx}|${cy + dy}`)?.find((w) => metres(w, v) < 150);
+  if (o) { o.ktb ??= v.ktb; o.website ??= v.website; o.stars ??= v.stars; o.alcohol ??= v.alcohol; continue; }
+  const k = `${v.kind}|${n}|${cx}|${cy}`;
+  grid.set(k, [...(grid.get(k) ?? []), v]); kept.push(v);
 }
-venues.length = 0; venues.push(...keep.values());
+venues.length = 0; venues.push(...kept);
 // "Kâğıthane" (OSM) and "Kağıthane" (Ministry) are one district: use the most common spelling per city.
 const spell = new Map();
 for (const v of venues) if (v.district) { const k = `${v.city}|${fold(v.district)}`, m = spell.get(k) ?? new Map(); m.set(v.district, (m.get(v.district) ?? 0) + 1); spell.set(k, m); }

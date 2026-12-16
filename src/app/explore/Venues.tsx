@@ -32,7 +32,7 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
   const page = Math.min(Math.max(1, Number(str(sp.sayfa)) || 1), pages);
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   // Our own reviewed restaurants (with hours and prices) lead the food list on the first page.
-  const oursAll = kind === "food" && city === "İstanbul" && !type && !alcohol && !stars
+  const oursAll = kind === "food" && (city === "İstanbul" || allCities) && !type && !alcohol && !stars
     ? getPlaces().filter((p) => (p.category === "food" || p.category === "cafe") && (!nq || norm(p.name).includes(nq)) && (!ilce || p.district === ilce)) : [];
   const ours = page === 1 ? oursAll : []; // shown on page 1, counted on every page
   const href = (n: number) => `/explore?${new URLSearchParams({ ...Object.fromEntries(Object.entries({ tab, il: city === "İstanbul" ? "" : city, q, ilce, tur: type, yildiz: stars, alkol: alcohol ? "1" : "" }).filter(([, v]) => v)), sayfa: String(n) })}`;
