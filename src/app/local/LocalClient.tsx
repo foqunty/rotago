@@ -119,6 +119,9 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B", selected: i === sel })) : places.slice(0, 40).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B", selected: i === sel }))), [sel, plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);
   // Tapping a numbered pin highlights its card and scrolls to it (the map and the list are the same places).
+  // The result opens below the fold (under the phone's bottom menu): bring it into view and move focus there, so it is seen and announced.
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (state === "done") { resultRef.current?.scrollIntoView({ block: "start" }); resultRef.current?.focus({ preventScroll: true }); } }, [state]);
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
   // The weekend button names its days: next Saturday–Sunday, or "today" on a Sunday.
   const weekendLabel = useMemo(() => {
@@ -192,7 +195,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
       {state === "error" && <p role="alert" className="mt-3 text-signal-ink">{err}</p>}
 
       {state === "done" && (
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_minmax(0,520px)]">
+        <div ref={resultRef} tabIndex={-1} aria-label={t("Sonuçlar", "Results")} className="mt-10 grid scroll-mt-20 gap-8 outline-none lg:grid-cols-[1fr_minmax(0,520px)]">
           <div>
             {plan && plan.dropped.length > 0 && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Bütçen için pahalı olabileceği için plana eklenmedi: ${plan.dropped.map((k) => category(k)!.tr).join(", ")}.`, `Left out as likely over budget: ${plan.dropped.map((k) => category(k)!.en).join(", ")}.`)}</p>}
             {plan && plan.stops.length === 0 && places.length > 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu seçimlerle süreye sığan yer bulunamadı. Başka kategori ekle, süreyi uzat ya da ilçeyi boş bırak.", "Nothing matched in this time. Add a category, allow more time or clear the district.")}</p>}
