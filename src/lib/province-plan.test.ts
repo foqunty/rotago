@@ -254,6 +254,6 @@ it("no morning cinema or dessert, no supermarket or placeholder name as a stop (
     const cat = (id: string) => load(iso, allCats(b)).find((p) => p.id === id)?.category;
     expect(its.filter((it) => cat(it.placeId) === "cinema").every((it) => it.start >= "12:00")).toBe(true);
     expect(its.filter((it) => cat(it.placeId) === "dessert").every((it) => it.start >= "11:00")).toBe(true);
-    expect(its.some((it) => /migros|ev yaşam|^(pastry|main|sinema)$/i.test(it.name))).toBe(false);
+    expect(its.some((it) => /migros|ev yaşam|^(pastry|main|sinema)$/i.test(it.name.toLocaleLowerCase("tr")))).toBe(false);
   }
 });

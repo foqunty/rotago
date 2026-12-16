@@ -126,7 +126,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
   // Same name without filler words: "… Evi Müzesi" and "… Evi ve Müzesi" are one place (only equality, prefixes would join different museums).
   const core = (p: ProvincePlace) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, "");
-  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name);
+  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
   const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
   const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
