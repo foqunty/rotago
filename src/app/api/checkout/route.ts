@@ -17,18 +17,20 @@ export async function POST(req: Request) {
   if (blocked) return blocked;
   if (!paymentsEnabled()) return NextResponse.json({ error: t("Ödeme şu an kapalı.", "Payments are currently closed.") }, { status: 503 });
   const body = await req.json().catch(() => null);
-  const tripId = typeof body?.tripId === "string" ? body.tripId : "";
+  const bodyTripId = typeof body?.tripId === "string" ? body.tripId : "";
   if (!isPackageId(body?.packageId)) return NextResponse.json({ error: t("Paket geçersiz.", "Invalid package.") }, { status: 400 });
   const owner = await getOrCreateOwnerHash(); // renews the cookie; a missing one gets a fresh id that matches no trip (404)
-  const trip = await store.getTrip(tripId);
+  const trip = await store.getTrip(bodyTripId);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
+  const tripId = trip.id; // the stored spelling: an upper-case UUID must not dodge the one-pending-order lock
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
 
+  const uncertainMsg = t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.");
   const amountTRY = chargeFor(body.packageId, plannedDays(trip), trip.packageId);
   let open = await store.openOrder(tripId, body.packageId);
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
-  if (await store.uncertainOrder(tripId)) return NextResponse.json({ error: t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.") }, { status: 409 });
+  if (await store.uncertainOrder(tripId)) return NextResponse.json({ error: uncertainMsg }, { status: 409 });
   // The other package's payment page still open (another tab): paying both would charge 220 TL for a 120 TL plan.
   const other = await store.openOrder(tripId, body.packageId === "tam" ? "tam-takvim" : "tam");
   if (other?.status === "pending") return NextResponse.json({ error: t("Diğer paket için açık bir ödeme sayfan var. Önce onu tamamla ya da 25 dakika sonra tekrar dene.", "A payment page for the other package is still open. Finish it first, or try again in 25 minutes.") }, { status: 409 });
@@ -45,6 +47,8 @@ export async function POST(req: Request) {
   await store.expireStalePending(tripId); // an abandoned page from yesterday must not block today's checkout
   try { await store.saveOrder(order); }
   catch (e) {
+    // The other page may have just been retired as uncertain: say so, not "finish the open page".
+    if (e instanceof OrderConflict && await store.uncertainOrder(tripId)) return NextResponse.json({ error: uncertainMsg }, { status: 409 });
     if (e instanceof OrderConflict) return NextResponse.json({ error: t("Bu plan için açık bir ödeme sayfası var (başka bir sekmede ya da pakette). Önce onu tamamla ya da 30 dakika sonra tekrar dene.", "A payment page for this plan is already open (another tab or package). Finish it first, or try again in 30 minutes.") }, { status: 409 });
     throw e;
   }

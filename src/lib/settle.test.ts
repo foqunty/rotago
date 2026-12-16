@@ -5,6 +5,7 @@ const state = { trip: null as null | Record<string, unknown>, order: null as nul
 vi.mock("./store", () => ({ store: {
   getOrderByToken: async () => state.order,
   getTrip: async () => state.trip,
+  getOrder: async () => state.order,
   markReview: async () => { state.review++; },
   failOrder: async () => {}, retireCheckout: async () => {}, addEvent: async () => {},
   grant: async () => { state.granted++; return "new"; },
@@ -41,8 +42,14 @@ describe("settle checks the plan still matches what was paid", () => {
   it("calendar upgrade pays the difference and a repeated callback isn't sent to review", async () => {
     state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 20, status: "pending" };
     expect((await settle("tok")).ok).toBe(true);
-    state.trip = tripWith(5, "tam-takvim");
+    state.trip = tripWith(5, "tam-takvim"); state.order = { ...state.order, status: "paid" };
     expect((await settle("tok")).ok).toBe(true);
     expect(state.review).toBe(0);
+  });
+  it("a second order paid after the package is already open goes to review, not a silent grant", async () => {
+    state.trip = tripWith(5, "tam"); state.order = { id: "o2", tripId: "t", packageId: "tam", amountTRY: 100, status: "failed" };
+    const r = await settle("tok");
+    expect(r.review).toBe(true);
+    expect(state.granted).toBe(0);
   });
 });

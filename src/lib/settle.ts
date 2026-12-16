@@ -31,6 +31,11 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   // The plan may have changed since the link was opened (swap/undo): never unlock more days than were paid for.
   const trip = await store.getTrip(order.tripId);
   const alreadyGranted = !!trip && (trip.packageId === order.packageId || trip.packageId === "tam-takvim");
+  // Already open through ANOTHER order (callback and webhook of this one race too, so re-read it): a second charge waits for a refund review.
+  if (alreadyGranted && order.status !== "paid" && (await store.getOrder(order.id))?.status !== "paid") {
+    await store.markReview(order.id);
+    return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true };
+  }
   if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId), order.amountTRY, trip.packageId)) {
     await store.markReview(order.id);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
