@@ -64,7 +64,7 @@ it("all 81 provinces: every planned stop is open when visited (7 weekdays × 4 s
           const w = h.when(s.day, s.startMin);
           const prev = w.roll ? hoursOn(s.place.openingHours, (w.dow + 6) % 7, w.prevMonth) : null;
           const cur = hoursOn(s.place.openingHours, w.dow, w.month);
-          const ok = (prev && !(prev.parts ?? [prev]).some((x) => x.close > 1800) && fits(prev, w.min + 1440, s.minutes)) || cur === null || (cur !== false && fits(cur, w.min, s.minutes));
+          const ok = (prev && !(prev.parts ?? [prev]).some((x) => x.close - x.open > 1200) && fits(prev, w.min + 1440, s.minutes)) || cur === null || (cur !== false && fits(cur, w.min, s.minutes));
           if (!ok) bad.push(`${f} ${hh} d${d} ${s.place.name} (${s.place.openingHours})`);
         }
       }

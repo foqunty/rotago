@@ -33,7 +33,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T8 | Sunucu kilidi | README T11 ön test | 11 deneme, sızıntı yok | COMPLETE |
 | T8 | Resmî örnekle fark README'de | README "iyzico resmî örneğiyle farklar" | | COMPLETE |
 | T8 | Fiyat/yenileme düğme yanında; KVKK metni, açık rıza, verimi sil | `trips/[id]/page.tsx`, `/privacy`, Wizard rıza kutusu | Rıza kutusu boş gelir | COMPLETE |
-| T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | — | Deploy yapılmadı | BLOCKED (Sedat'ın onayı ve Vercel hesabı) |
+| T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | https://rotago-six.vercel.app | 16.12 akşamı yayında; canlıda plan oluşturma ve ödeme butonundan iyzico sandbox sayfasına geçiş denendi, veri Supabase'de | PARTIALLY COMPLETE (linki WhatsApp grubuna Sedat atacak) |
 | T9 | Mesaj kutusu ("Bize yaz", maile gelir) | `src/components/Feedback.tsx`, `src/lib/mail.ts` | Brief Web3Forms diyor; biz Resend kullandık (aynı iş: anonim mesaj maile gelir). Deneme e-postası 16.12'de ulaştı. İletilemezse mesaj yalnız yönetici anahtarıyla açılan /stats'ta kalır | PARTIALLY COMPLETE (formdan uçtan uca gönderim Sedat'ın onayıyla denenecek; Web3Forms yerine Resend sunumda söylenmeli) |
 | T9 | Funnel olayları, adım adım grafik, önizleme→ödeme | `track()`, `/stats` | Olaylar var; `/stats` adım sayısını `src/lib/onboarding.ts`'ten okur. Eski 19 adımlı olaylar ilk adımlara karışır | COMPLETE (canlı veri T9'a bağlı) |
 | T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | — | Canlı link yok | BLOCKED |

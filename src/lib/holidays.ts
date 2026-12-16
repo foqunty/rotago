@@ -13,6 +13,7 @@ const FIXED: Record<string, [string, string]> = {
 /** Holiday names (tr, en) falling inside a trip, first day included. Dates as YYYY-MM-DD. */
 export function holidaysIn(start: string, days: number): [string, string][] {
   const out = new Map<string, [string, string]>();
+  if (Number.isNaN(Date.parse(start + "T12:00:00Z"))) return []; // a broken draft date ("2027-13-01") must not crash the step
   for (let i = 0; i < days; i++) {
     const d = new Date(start + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i);
     const iso = d.toISOString().slice(0, 10), m = MOVABLE[iso];

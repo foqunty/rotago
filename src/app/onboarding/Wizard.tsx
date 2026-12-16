@@ -113,13 +113,16 @@ export function Wizard({ options }: { options: Opt[] }) {
   useEffect(() => { if (firstStep.current) { firstStep.current = false; return; } window.scrollTo(0, 0); titleRef.current?.focus({ preventScroll: true }); }, [step]);
   const s = STEPS[step];
 
+  const restoreDraft = () => {
+    try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } else if (lang === "en") setD((x) => ({ ...x, visitor: "foreign", museumCard: false })); } catch {} // English UI: don't price a tourist as a citizen by default // an old or broken draft must not crash a step
+  };
   useEffect(() => {
     if (editId) {
       fetch(`/api/trips/${editId}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { setD({ ...DEFAULTS, ...j.answers, city: j.answers.city ?? "İstanbul" }); setConsent(true); setLoaded(true); }) // older İstanbul trips have no city
-        .catch(() => { setEditFailed(true); setError(t("Bu plan açılamadı; yeni bir rota oluşturabilirsin.", "Couldn’t open this plan; you can make a new trip.")); router.replace(`/onboarding?s=${ORDER[0]}`); setLoaded(true); }); // not this browser's plan: a new trip, consent box back
+        .catch(() => { restoreDraft(); setEditFailed(true); setError(t("Bu plan açılamadı; yeni bir rota oluşturabilirsin.", "Couldn’t open this plan; you can make a new trip.")); router.replace(`/onboarding?s=${ORDER[0]}`); setLoaded(true); }); // not this browser's plan: a new trip, consent box back
       return;
     }
-    try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } else if (lang === "en") setD((x) => ({ ...x, visitor: "foreign", museumCard: false })); } catch {} // English UI: don't price a tourist as a citizen by default // an old or broken draft must not crash a step
+    restoreDraft();
     const c = params.get("city"); // "Rotanı planla" from a city page or the home form
     if (c && isProvince(c)) setD((x) => ({ ...x, city: c as Answers["city"] }));
     setLoaded(true);

@@ -41,11 +41,11 @@ export function travel(d: number): { minutes: number; mode: "walk" | "ride" } {
   return street <= 2 ? { minutes: Math.round((street / 4.5) * 60), mode: "walk" } : { minutes: Math.round((street / 20) * 60) + 8, mode: "ride" };
 }
 
-/** "Bu akşam": from now until 23:00 Istanbul time, at least an hour. */
+/** "Bu akşam": from now until 23:00 Istanbul time (at least 15 minutes, so the label stays true). */
 export function tonightMinutes(now = new Date()): number {
   const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
   if (h < 6) return 60; // after midnight "tonight" is over: one more hour at most
-  return Math.max(60, 23 * 60 - (h * 60 + m));
+  return Math.max(15, 23 * 60 - (h * 60 + m));
 }
 
 /** The middle of where places are: the median point sits in the town centre, unlike the mean, which outliers (an airport road) pull away. */
@@ -88,19 +88,20 @@ export function planLocal(i: LocalInput): LocalPlan {
       const c = category(cat)!;
       const first = !stops.length || stops[stops.length - 1].day !== day;
       const from = here;
-      // 12 km around the centre when anything wanted is there; otherwise (beaches 40 km out) the nearest is fine.
-      const reach = first && !i.start && from && pool.some((p) => cats(p).includes(cat) && km(from, p) <= 12) ? 12 : Infinity;
       // The nearest few by travel time; the first that fits the time left (and is open then) wins, not only the very nearest.
-      const pick = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
+      const cands = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
         .map((p) => ({ p, d: km(from, p) }))
         .map(({ p, d }) => {
           const tr = !first || i.start ? travel(d) : { minutes: 0, mode: "walk" as const };
           const left = i.minutes - t - tr.minutes;
           // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
           const len = first ? Math.min(c.minutes, left) : c.minutes;
-          const far = first && !i.start ? d > reach : d > 25; // no location given: start in the town centre, not 24 km out
+          const far = !first || i.start ? d > 25 : false;
           return { p, d, tr, len, ok: !far && len >= Math.min(15, c.minutes) && len <= left && (!i.open || i.open(p, day, t + tr.minutes, len, cat)) };
-        }).filter((x) => x.ok).sort((a, b) => a.tr.minutes - b.tr.minutes || a.d - b.d)[0]; // equal travel (the first stop): nearest the centre
+        }).filter((x) => x.ok);
+      // No location given: start within 12 km of the centre when an open fit is there; otherwise (beaches 40 km out) the nearest is fine.
+      const near = first && !i.start && cands.some((x) => x.d <= 12) ? cands.filter((x) => x.d <= 12) : cands;
+      const pick = near.sort((a, b) => a.tr.minutes - b.tr.minutes || a.d - b.d)[0]; // equal travel (the first stop): nearest the centre
       if (!pick) { idle++; continue; }
       const { tr, len } = pick, best = { p: { ...pick.p, category: cat }, d: pick.d };
       idle = 0;

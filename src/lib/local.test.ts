@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planLocal, surprise, travel } from "./local";
+import { planLocal, surprise, travel, tonightMinutes } from "./local";
 
 const P = (id: string, category: string, lat: number, lng: number) => ({ id, name: id, category, lat, lng });
 // Small made-up grid around Gaziantep's centre (test fixture, not real places).
@@ -104,5 +104,12 @@ describe("planLocal centre and missing", () => {
     // Nothing wanted near the centre (beaches far out): the nearest still makes a plan instead of an empty one.
     const only = planLocal({ places: [far, ...town], wants: ["restaurant"], who: "friends", budget: 3, minutes: 180, seed: 1 });
     expect(only.stops[0]?.place.id).toBe("far");
+  });
+});
+
+describe("tonightMinutes", () => {
+  it("never runs past 23:00 except for a 15-minute floor", () => {
+    expect(tonightMinutes(new Date("2026-12-16T19:45:00Z"))).toBe(15); // 22:45 Istanbul
+    expect(tonightMinutes(new Date("2026-12-16T15:00:00Z"))).toBe(300); // 18:00 Istanbul
   });
 });
