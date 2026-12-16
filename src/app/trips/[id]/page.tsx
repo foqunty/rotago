@@ -8,6 +8,7 @@ import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { locale, pick, zoneLabel } from "@/lib/lang";
 import { abVariant, directionsUrl, track } from "@/lib/client";
+import { routeUrls } from "@/lib/local-share";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
 
@@ -214,6 +215,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             ))}
           </ol>
           <p className="mt-3 text-sm text-muted">{t("Bu günün tahmini toplamı:", "Estimated day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {d.items.some((it) => it.kind === "meal" && it.cost.total != null) && t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
+          {/* Google Maps can't do transit with stops, so public-transport plans open as a walking route */}
+          {d.items.length > 1 && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">{((u) => u.map((url, k) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{t("Günün rotası · Google Haritalar", "Day route · Google Maps")}{u.length > 1 ? ` (${k + 1}/${u.length})` : ""}</a>))(routeUrls(d.items, trip.answers.transport !== "taxi"))}</p>}
         </section>
 
         <div id="trip-map" className="order-first scroll-mt-20 md:order-none md:sticky md:top-20 md:self-start">
