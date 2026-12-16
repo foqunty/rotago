@@ -32,6 +32,8 @@ execFileSync("osmium", ["export", "--overwrite", "-f", "geojsonseq", "--format-o
 // Province borders (admin_level 4 with a TR-xx code) and candidate places.
 const iso = new Map(PROVINCES.map((p) => [isoCode(p), p]));
 const borders = [], pois = [];
+const inRing = (r, x, y) => r.reduce((ins, a, i) => { const b = r[(i + 1) % r.length]; return ((a[1] > y) !== (b[1] > y)) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0] ? !ins : ins; }, false);
+const inPoly = (poly, x, y) => inRing(poly[0], x, y) && !poly.slice(1).some((h) => inRing(h, x, y)); // outer ring minus holes
 const rings = (g) => (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []);
 for await (const line of readline.createInterface({ input: fs.createReadStream(seq) })) {
   if (!line.trim()) continue;
@@ -47,14 +49,17 @@ for await (const line of readline.createInterface({ input: fs.createReadStream(s
   if (!c.length) continue;
   let lng, lat;
   if (f.geometry.type === "Point") [lng, lat] = f.geometry.coordinates;
-  else { const r = rings(f.geometry)[0]?.[0]; if (!r) continue; lng = r.reduce((s, p) => s + p[0], 0) / r.length; lat = r.reduce((s, p) => s + p[1], 0) / r.length; }
+  else {
+    const polys = rings(f.geometry), r = polys[0]?.[0]; if (!r) continue;
+    lng = r.reduce((s, p) => s + p[0], 0) / r.length; lat = r.reduce((s, p) => s + p[1], 0) / r.length;
+    if (!polys.some((p) => inPoly(p, lng, lat))) [lng, lat] = r[0]; // concave/holed shape: a corner is on the place, the average may not be
+  }
   pois.push({ t, c, lat, lng, type: t["@type"], id: t["@id"] });
 }
-const inRing = (r, x, y) => r.reduce((ins, a, i) => { const b = r[(i + 1) % r.length]; return ((a[1] > y) !== (b[1] > y)) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0] ? !ins : ins; }, false);
-const inPoly = (poly, x, y) => inRing(poly[0], x, y) && !poly.slice(1).some((h) => inRing(h, x, y)); // outer ring minus holes
 const province = (x, y) => borders.find((b) => x >= b.box[0] && x <= b.box[2] && y >= b.box[1] && y <= b.box[3] && b.polys.some((p) => inPoly(p, x, y)))?.iso;
 console.log(`${borders.length} il sınırı, ${pois.length} aday yer`);
-if (borders.length !== 81) { console.error("81 il sınırı bekleniyordu; dosyalar yazılmadı"); process.exit(1); }
+const missing = [...iso.keys()].filter((k) => !borders.some((b) => b.iso === k));
+if (missing.length) { console.error(`il sınırı eksik: ${missing.join(", ")}; dosyalar yazılmadı`); process.exit(1); }
 
 // Richer entries first (website, hours, phone), so the per-category cap keeps the most useful places.
 const score = ({ t }) => !!(t.website ?? t["contact:website"]) + !!t.opening_hours + !!(t.phone ?? t["contact:phone"]) + !!t.wikidata;
@@ -71,12 +76,13 @@ for (const [code, name] of iso) {
     seen.add(dup); for (const k of open) perCat.set(k, (perCat.get(k) ?? 0) + 1);
     const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
     rows.push({
-      id: `osm-${type}-${id}`, name: t.name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), category: c[0], categories: c,
+      id: `osm-${type}-${id}`, name: t.name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), category: open[0], categories: open,
       address: [street, t["addr:district"] ?? t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
       phone: t.phone ?? t["contact:phone"] ?? null, website: safeWebsite(t.website ?? t["contact:website"]),
       openingHours: t.opening_hours ?? null, osmUrl: `https://www.openstreetmap.org/${type}/${id}`,
     });
   }
+  if (!rows.length) { console.error(`${name}: 0 yer, eski dosya duruyor`); continue; } // an empty file would count as "no places here"
   fs.writeFileSync(new URL(`${code}.json`, OUT), JSON.stringify({ province: name, fetchedAt, places: rows }));
   console.log(`${name}: ${rows.length} yer`);
 }
