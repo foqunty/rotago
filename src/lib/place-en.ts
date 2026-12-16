@@ -1,4 +1,4 @@
-import EN from "@/data/places-en.json";
+import EN from "../data/places-en.json"; // relative: vitest has no @ alias
 
 type Field = "description" | "season" | "studentCondition";
 /** The place text in the chosen language; English falls back to Turkish where no translation exists. Returns the text and its language (for lang=""). */
