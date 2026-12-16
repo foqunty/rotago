@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { store } from "@/lib/store";
-import { getOwnerHash, safeEqual } from "@/lib/session";
-import { hasFull } from "@/lib/packages";
+import { getOwnerHash, safeEqual, validShareKey } from "@/lib/session";
+import { hasFull, hasGroup } from "@/lib/packages";
 import { getLang } from "@/lib/lang-server";
 import { locale, pick, zoneLabel } from "@/lib/lang";
 import { PrintButton } from "@/components/PrintButton";
@@ -15,7 +15,9 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   const trip = await store.getTrip(id);
   const lang = await getLang();
   const t = pick(lang);
-  if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) notFound();
+  const k = (await props.searchParams).k;
+  const shared = !!trip && hasGroup(trip.packageId) && validShareKey(trip.id, typeof k === "string" ? k : null); // Group share link
+  if (!trip || (!shared && (!owner || !safeEqual(trip.ownerHash, owner)))) notFound();
   if (!hasFull(trip.packageId)) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-16 text-center">
@@ -30,7 +32,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
   const status = { dogrulandi: t("doğrulandı", "verified"), tahmin: t("tahmin", "estimate"), bilinmiyor: t("bilinmiyor", "unknown") };
   return (
     <div className="mx-auto max-w-3xl px-6 py-8 bg-white">
-      <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}`} className="underline">{t("Planına dön", "Back to your plan")}</Link><PrintButton /></div>
+      <div className="flex items-center justify-between no-print mb-6"><Link href={`/trips/${id}${shared ? `?k=${k}` : ""}`} className="underline">{t("Planına dön", "Back to your plan")}</Link><PrintButton /></div>
       <h1 className="font-display text-3xl font-bold text-pine">{t(`RotaGo · ${answers.city ?? "İstanbul"} rotası`, `RotaGo · ${answers.city ?? "Istanbul"} trip`)}</h1>
       <p className="text-sm mt-1">{t(`${answers.days} gün, ${answers.people} kişi · başlangıç ${plan.base.label} · oluşturma ${created}`, `${answers.days} day${answers.days === 1 ? "" : "s"}, ${answers.people} ${answers.people === 1 ? "person" : "people"} · start ${plan.base.label} · created ${created}`)}</p>
       {plan.days.map((d) => (

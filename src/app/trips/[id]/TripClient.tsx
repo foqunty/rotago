@@ -142,7 +142,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
         </div>
         {trip.unlocked && (
           <div className="flex flex-wrap gap-2 no-print [&_.btn]:whitespace-nowrap">
-            <Link className="btn btn-ghost" href={`/trips/${id}/print`} onClick={() => track("print_opened")}>{t("Yazdır / PDF", "Print / PDF")}</Link>
+            <Link className="btn btn-ghost" href={`/trips/${id}/print${q}`} onClick={() => track("print_opened")}>{t("Yazdır / PDF", "Print / PDF")}</Link>
             {trip.calendar && <a className="btn btn-ghost" href={`/api/trips/${id}/calendar${q}`} onClick={() => track("calendar_downloaded")}>{t("Takvime ekle", "Add to calendar")}</a>}
             {!trip.shared && !trip.shareKey && <button className="btn btn-ghost" disabled={!!paying} onClick={() => buy("tam-takvim")}>{paying ? t("Açılıyor…", "Opening…") : t(`Paylaşım linki +${trip.prices["tam-takvim"]} TL`, `Share link +${trip.prices["tam-takvim"]} TL`)}</button>}
             {payErr && <p role="alert" className="self-center text-sm text-signal-ink">{payErr}</p>}
