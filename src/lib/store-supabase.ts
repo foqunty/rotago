@@ -86,8 +86,9 @@ export const supabaseStore: Store = {
     must(await db().from("payment_orders").update({ status: "review", ...(paymentId ? { payment_id: paymentId } : {}) }).eq("id", orderId).in("status", ["pending", "failed"])); // a "failed" link that later charged must not be lost
   },
   async openOrder(tripId, packageId) {
+    // No age limit for review: it blocks a new charge until resolved, however long (the failed page promises that).
     const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).in("status", ["pending", "review"])
-      .gte("created_at", ago(48 * 3600_000)).order("created_at", { ascending: false })) as OrderRow[];
+      .order("created_at", { ascending: false })) as OrderRow[];
     const o = rows.map(toOrder).find((o) => (o.packageId === packageId || o.status === "review")
       && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000)));
     return o ?? null;

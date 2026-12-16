@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   if (await store.uncertainOrder(tripId)) return NextResponse.json({ error: uncertainMsg }, { status: 409 });
   // The other package's payment page still open (another tab): paying both would charge 220 TL for a 120 TL plan.
   const other = await store.openOrder(tripId, body.packageId === "tam" ? "tam-takvim" : "tam");
-  if (other?.status === "pending") return NextResponse.json({ error: t("Diğer paket için açık bir ödeme sayfan var. Önce onu tamamla ya da 25 dakika sonra tekrar dene.", "A payment page for the other package is still open. Finish it first, or try again in 25 minutes.") }, { status: 409 });
+  if (other?.status === "pending") return NextResponse.json({ error: t("Diğer paket için açık bir ödeme sayfan var. Önce onu tamamla ya da 30 dakika sonra tekrar dene.", "A payment page for the other package is still open. Finish it first, or try again in 30 minutes.") }, { status: 409 });
   // A link opened at another price (plan or tier changed since) is never reused.
   if (open && open.amountTRY !== amountTRY) { await store.failOrder(open.id); open = null; }
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });

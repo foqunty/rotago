@@ -13,12 +13,13 @@ export async function POST(req: Request) {
   const header = req.headers.get("x-iyz-signature-v3");
   const valid = verifyHppWebhook(body, header);
   // Evidence log for the demo: did iyzico's notification arrive, and was it signed? Never stores the signature itself.
+  // A failing log write must never stop the payment from being settled.
   await store.addEvent({ name: "webhook_received", sid: "iyzico", at: new Date().toISOString(), props: {
     // Unverified bodies are attacker-controlled: log only fixed booleans for them, and short fields otherwise.
     signed: !!header, valid,
     ...(valid ? { status: String(body.status ?? "").slice(0, 24), eventType: String(body.iyziEventType ?? "").slice(0, 32),
       order: String(body.paymentConversationId ?? "").slice(0, 8) } : {}),
-  } });
+  } }).catch(() => {});
   if (!valid) return NextResponse.json({ error: header ? "invalid signature" : "missing signature" }, { status: 401 });
   // Every verified status goes through settle(): SUCCESS unlocks, FAILURE / fraud rejection closes a review.
   if (typeof body.token === "string") {

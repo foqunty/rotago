@@ -92,7 +92,8 @@ export async function findPlaces(where: Where, cats: string[]): Promise<PlacesRe
   if ("city" in where && !where.district && !cats.some((k) => category(k)?.group === "stay")) { const s = snapshot(where.city, cats); if (s) return s; }
   const query = buildQuery(where, cats);
   const hit = cache.get(query);
-  if (hit && Date.now() - hit.at < TTL) return { places: await hit.data, provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };
+  const ttl = "city" in where ? TTL : 10 * 60_000; // a location query is held at most 10 minutes (privacy page)
+  if (hit && Date.now() - hit.at < ttl) return { places: await hit.data, provider: "openstreetmap", fetchedAt: new Date(hit.at).toISOString(), cached: true };
   const entry = { at: Date.now(), data: run(query, cats) }; // concurrent identical requests share one call
   cache.set(query, entry);
   if (cache.size > 500) cache.delete(cache.keys().next().value!);

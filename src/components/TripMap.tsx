@@ -25,13 +25,15 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
         }).addTo(map.current);
       }
       const m = map.current;
+      // Names come from OSM (anyone can edit them): Leaflet renders tooltip strings as HTML, so pass text nodes only.
+      const text = (s: string) => Object.assign(document.createElement("span"), { textContent: s });
       m.eachLayer((l) => { if (!(l instanceof L.TileLayer)) m.removeLayer(l); });
       m.off("zoomend");
       const markers: L.Marker[] = [];
       const pts: [number, number][] = [];
       if (base) {
         L.circleMarker([base.lat, base.lng], { radius: 7, color: "#1F3D2B", fillColor: "#EEF2EA", fillOpacity: 1, weight: 3 })
-          .bindTooltip(`${t("Başlangıç", "Start")}: ${base.label}`).addTo(m);
+          .bindTooltip(text(`${t("Başlangıç", "Start")}: ${base.label}`)).addTo(m);
         pts.push([base.lat, base.lng]);
       }
       const icon = (p: Pin, dx = 0, dy = 0) => L.divIcon({ className: "", html: `<div class="rg-marker" style="background:${p.color};${p.selected ? "transform:scale(1.25)" : ""}">${p.n}</div>`, iconSize: [44, 44], iconAnchor: [22 - dx, 22 - dy] }); // 44px hit area around the 28px dot
@@ -39,7 +41,7 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
         const mk = L.marker([p.lat, p.lng], { icon: icon(p), title: p.label, keyboard: true, zIndexOffset: p.selected ? 1000 : 0 }).on("click", () => onSelect?.(i)).addTo(m);
         markers.push(mk);
         // Selected stop gets a name chip; the others keep the name in the marker title.
-        if (p.selected) mk.bindTooltip(p.label, { permanent: true, direction: "auto", offset: [14, 0], className: "rg-chip" });
+        if (p.selected) mk.bindTooltip(text(p.label), { permanent: true, direction: "auto", offset: [14, 0], className: "rg-chip" });
         pts.push([p.lat, p.lng]);
       });
       // Straight dashed lines show order only; they are not walking or driving routes.

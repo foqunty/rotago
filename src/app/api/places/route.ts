@@ -33,7 +33,8 @@ export async function GET(req: Request) {
   }
   try {
     const r = await findPlaces(where, cats);
-    return NextResponse.json(r, { headers: { "Cache-Control": "public, max-age=600" } });
+    // A location search never goes into shared caches (CDN, proxies): only city searches are public.
+    return NextResponse.json(r, { headers: { "Cache-Control": "city" in where ? "public, max-age=600" : "private, no-store" } });
   } catch {
     return NextResponse.json({ error: t("Yer verisi şu an alınamadı (OpenStreetMap sunucusu yanıt vermedi). Birkaç dakika sonra tekrar dene.", "Couldn’t load places right now (the OpenStreetMap server didn’t answer). Try again in a few minutes.") }, { status: 503 });
   }

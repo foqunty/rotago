@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
@@ -29,6 +29,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   const [wants, setWants] = useState<string[]>([]);
   const [budget, setBudget] = useState<0 | 1 | 2 | 3>(2);
   const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>("3h");
+  const [sel, setSel] = useState<number | null>(null); // stop picked on the map
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const req = useRef(0);
   const [err, setErr] = useState("");
@@ -60,7 +61,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     const cats = stayMode ? (wants.length ? wants : ["hotel", "hostel", "apartment"]) : chosen;
     if (!cats.length) { setErr(t("En az bir şey seç ya da “Bana sürpriz yap”a bas.", "Pick at least one thing or tap “Surprise me”.")); setState("error"); return; }
     const my = ++req.current; // a newer search (or a place change) makes this answer stale
-    setState("loading"); setErr(""); setPlan(null);
+    setState("loading"); setErr(""); setPlan(null); setSel(null);
     const qs = new URLSearchParams({ cats: cats.join(",") });
     if (here) { qs.set("lat", String(here.lat)); qs.set("lng", String(here.lng)); qs.set("radius", "4000"); }
     else { qs.set("city", city); if (district.trim()) qs.set("district", district.trim()); }
@@ -75,9 +76,10 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       const tz = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
       const today = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(tz.weekday); // hoursOn: 0 = Monday
       // "Hafta sonu" means Saturday and Sunday: from now if today is Saturday, otherwise the coming Saturday from 10:00.
-      const weekend = "days" in opt;
-      const dow = weekend ? 5 : today;
-      const nowMin = weekend && today !== 5 ? 10 * 60 : Number(tz.hour) * 60 + Number(tz.minute);
+      // On Sunday "Hafta sonu" is what is left of today, not next week's (the button says so).
+      const weekend = "days" in opt, sunday = weekend && today === 6;
+      const dow = sunday ? 6 : weekend ? 5 : today;
+      const nowMin = weekend && today !== 5 && !sunday ? 10 * 60 : Number(tz.hour) * 60 + Number(tz.minute);
       const open = (p: LocalPlace, day: number, startMin: number, minutes: number) => {
         const abs = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
         const s = abs % 1440; // past midnight: the next day's hours apply
@@ -86,7 +88,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
         if (!w) return true; // unknown hours: stays in, shown as unverified
         return s >= w.open && s + minutes <= w.close;
       };
-      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed, open }));
+      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: sunday ? 1 : "days" in opt ? opt.days : 1, start: here, seed, open }));
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
@@ -99,8 +101,18 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   // Another city, district or "near me": the old results and pins are for somewhere else, and a pending answer is stale.
   useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); }, [city, district, here, group, budget, time, who, wants]);
 
-  const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places, t]);
+  const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B", selected: i === sel })) : places.slice(0, 40).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B", selected: i === sel }))), [sel, plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);
+  // Tapping a numbered pin highlights its card and scrolls to it (the map and the list are the same places).
+  const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
+  // The weekend button names its days: next Saturday–Sunday, or "today" on a Sunday.
+  const weekendLabel = useMemo(() => {
+    const day = (d: Date) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short" }).format(d);
+    const now = new Date(), dow = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(now));
+    if (dow === 6) return t(`Hafta sonu (bugün, ${day(now)})`, `Weekend (today, ${day(now)})`);
+    const sat = new Date(now.getTime() + (5 - dow) * 86_400_000), sun = new Date(sat.getTime() + 86_400_000);
+    return t(`Hafta sonu (${day(sat)}–${day(sun)})`, `Weekend (${day(sat)}–${day(sun)})`);
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps -- t derives from lang
   const clock = (m: number) => t(`${Math.floor(m / 60)} sa ${m % 60} dk`, `${Math.floor(m / 60)} h ${m % 60} min`);
 
   return (
@@ -125,7 +137,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
               : <button className="btn btn-ghost" onClick={useLocation}>{t("Yakınımdakiler", "Near me")}</button>}
           </div>
           {here && <p role="status" className="text-sm mt-2">{t("Konumunun yaklaşık 4 km çevresi aranıyor.", "Searching about 4 km around you.")}</p>}
-          {!here && <p className="text-xs text-muted mt-2">{t("“Yakınımdakiler”: yaklaşık konumun (1 km’ye yuvarlanır) yer aramak için OpenStreetMap’in Overpass sunucularına gönderilir; RotaGo kaydetmez.", "“Near me”: your rough location (rounded to 1 km) is sent to OpenStreetMap’s Overpass servers to find places; RotaGo doesn’t store it.")}</p>}
+          {!here && <p className="text-xs text-muted mt-2">{t("“Yakınımdakiler”: yaklaşık konumun (1 km’ye yuvarlanır) yer aramak için OpenStreetMap’in Overpass sunucularına gönderilir; veritabanına yazılmaz.", "“Near me”: your rough location (rounded to 1 km) is sent to OpenStreetMap’s Overpass servers to find places; it isn’t saved to a database.")}</p>}
           {geoMsg && <p role="alert" className="text-sm mt-2 text-signal-ink">{geoMsg}</p>}
         </fieldset>
 
@@ -152,7 +164,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
           </fieldset>
           <fieldset className="min-w-0">
             <legend className="font-semibold">{t("5. Ne kadar vaktin var?", "5. How much time?")}</legend>
-            <div className="mt-2 flex flex-wrap gap-2">{TIME_OPTIONS.map((o) => <button key={o.key} className="chip" aria-pressed={time === o.key} onClick={() => setTime(o.key)}>{t(o.tr, o.en)}</button>)}</div>
+            <div className="mt-2 flex flex-wrap gap-2">{TIME_OPTIONS.map((o) => <button key={o.key} className="chip" aria-pressed={time === o.key} onClick={() => setTime(o.key)}>{o.key === "weekend" ? weekendLabel : t(o.tr, o.en)}</button>)}</div>
           </fieldset>
         </>}
       </div>
@@ -172,7 +184,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
             {state === "done" && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Seçtiğin kategorilerde bu bölgede OpenStreetMap’te kayıtlı yer yok. Başka kategori seç ya da komşu ili dene.", "OpenStreetMap has no places in these categories here. Pick another category or try a neighbouring province.")}</p>}
             <ol className="space-y-4">
               {(plan ? plan.stops.map((s) => ({ s, p: full(s.place.id)! })) : places.slice(0, 40).map((p) => ({ s: null, p }))).map(({ s, p }, i) => (
-                <li key={p.id} className="rounded-2xl border border-line bg-white p-5">
+                <li key={p.id} id={`stop-${i}`} className={`rounded-2xl border bg-white p-5 scroll-mt-24 ${sel === i ? "border-forest ring-2 ring-forest" : "border-line"}`}>
                   {s && (i === 0 || plan!.stops[i - 1].day !== s.day) && plan!.usedMinutes.length > 1 && <p className="font-display text-xl mb-2">{s.day ? t("2. gün", "Day 2") : t("1. gün", "Day 1")}</p>}
                   {s && s.travelMin > 0 && <p className="text-sm text-muted mb-2">{s.travel === "walk" ? t(`Yürüyerek ~${s.travelMin} dk`, `~${s.travelMin} min walk`) : t(`Araçla ~${s.travelMin} dk`, `~${s.travelMin} min by car/taxi`)} · {s.km} km <span className="tag tag-est">{t("Tahmin", "Estimate")}</span></p>}
                   <p className="text-sm text-muted">{t(category(s?.place.category ?? p.category)!.tr, category(s?.place.category ?? p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
@@ -191,7 +203,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
             </ol>
           </div>
           <div className="lg:sticky lg:top-24 self-start">
-            <TripMap pins={pins} />
+            <TripMap pins={pins} onSelect={onSelect} />
             {plan && <p className="text-sm mt-3">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
             {meta && <p className="text-xs text-muted mt-2">© {t("OpenStreetMap katkıcıları", "OpenStreetMap contributors")} · {t("veri alındı", "fetched")}: {new Date(meta.fetchedAt).toLocaleString(lang === "en" ? "en-GB" : "tr-TR")}{meta.cached ? t(" (önbellekten)", " (cached)") : ""}</p>}
           </div>

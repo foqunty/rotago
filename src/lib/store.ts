@@ -120,7 +120,7 @@ const fileStore = {
   /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")
-      && ((o.status === "review" && Date.now() - Date.parse(o.createdAt) < 48 * 3600_000) || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
+      && (o.status === "review" /* blocks until resolved, however long (the page promises that) */ || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000))) ?? null,
   /** Pending orders of a trip and package from the last 2 minutes that are being opened or are open (not retired), oldest first: two tabs clicking Pay at once. */
   recentPending: (tripId: string, packageId: string) => Object.values(load().orders)
     .filter((o) => o.tripId === tripId && o.packageId === packageId && o.status === "pending" && !(o.token && !o.paymentPageUrl) && Date.now() - Date.parse(o.createdAt) < 120_000)

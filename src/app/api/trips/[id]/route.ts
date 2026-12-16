@@ -4,7 +4,7 @@ import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { tripView } from "@/lib/view";
 import { isSandbox } from "@/lib/iyzico";
-import { settle } from "@/lib/settle";
+import { settle, settleIfPaid } from "@/lib/settle";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const { id } = await ctx.params;
@@ -15,6 +15,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   // A payment iyzico hadn't confirmed yet: ask again on every visit, so a charged card unlocks without waiting for a webhook.
   const unsure = trip.packageId === "tam-takvim" ? null : await store.uncertainOrder(trip.id);
   // At most 4 s: a hanging iyzico call must never keep a paid plan from loading.
-  if (unsure?.token) { await Promise.race([settle(unsure.token).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); trip = (await store.getTrip(id)) ?? trip; }
+  // A page still open: the buyer may have paid and closed the tab before returning, with no webhook yet.
+  const open = unsure ? null : (await Promise.all(["tam", "tam-takvim"].map((k) => store.openOrder(trip!.id, k)))).find((o) => o?.status === "pending" && o.token);
+  const check = unsure?.token ? settle(unsure.token) : open?.token ? settleIfPaid(open.token, open.id) : null;
+  if (check) { await Promise.race([check.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); trip = (await store.getTrip(id)) ?? trip; }
   return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox() }, { headers: { "Cache-Control": "private, no-store" } });
 }

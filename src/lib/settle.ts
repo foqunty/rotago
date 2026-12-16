@@ -8,6 +8,13 @@ import { plannedDays } from "./view";
 // upgrade whose price dropped because Tam was bought in another tab) waits for review.
 const mismatch = (now: number, paid: number, current: string | null) => now > paid || (now < paid && current !== null);
 
+/** For a checkout page that is still open: read-only ask; only a verified success goes on to settle(). Anything else
+ * leaves the order and its link alone (settle() would retire a link the buyer may still be paying on). */
+export async function settleIfPaid(token: string, orderId: string) {
+  const v = await retrievePayment(token, orderId).catch(() => null);
+  return v?.ok ? settle(token) : null;
+}
+
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */
 export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean; pending?: boolean; duplicate?: boolean }> {
   // The order is found by the token we stored at checkout, never by ids from an unverified body.
@@ -47,6 +54,6 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   if (!trip) return { ok: false, tripId: order.tripId, reason: "plan silinmiş, ödeme iade incelemesinde", attempted: true, review: true };
   const granted = g !== false;
   // One buyer per first purchase: an upgrade (Tam already open) is not a second buyer. No trip id in analytics (deletion promise).
-  if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } });
+  if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } }).catch(() => {}); // the plan is already open: a log failure must not show "payment pending"
   return { ok: granted, tripId: order.tripId, reason: granted ? undefined : "plan bulunamadı" };
 }
