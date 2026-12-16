@@ -86,6 +86,9 @@ h1, h2, h3 { text-wrap: balance; }
   color: #fff; font: 700 13px/1 var(--font-sans); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(22,35,26,.35);
 }
 /* Muted base map so the brand-colored stops and route carry the color */
+/* Phones: the bottom menu and the wizard's sticky "Devam" bar cover ~150px; focus and anchor scrolls stop above them. */
+@media (max-width: 767px) { html { scroll-padding-bottom: 170px; } }
+
 .rg-map .leaflet-tile-pane { filter: grayscale(1) brightness(1.05) contrast(.9); }
 .rg-map-soft .leaflet-tile-pane { opacity: .45; } /* home map: the country and its dots, not the neighbours' labels */
 .rg-chip { background: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font: 600 14px/1.2 var(--font-sans); color: var(--color-ink); box-shadow: 0 4px 14px rgba(22,35,26,.22); }

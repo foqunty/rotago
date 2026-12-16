@@ -122,7 +122,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     cost: kind === "meal"
       ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx("Giriş ücreti bilinmiyor; gitmeden kontrol et.", "Admission unknown; check before you go.") },
-    hoursVerified: false, flags: [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")], reason,
+    hoursVerified: false, flags: [], reason, // every OSM stop is unverified: the day's reality check says so once, not each card
   });
   // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
   const nearestMeal = (pos: { lat: number; lng: number }, today: Set<string>, open: (p: ProvincePlace) => boolean) => {

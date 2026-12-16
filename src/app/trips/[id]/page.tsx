@@ -149,7 +149,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>
             <ul className="mt-1 space-y-1">
-              <li>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</li>
+              <li>{d.items.some((i) => i.hoursVerified) ? <>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</> : t("Bu günün hiçbir durağının açılış saati resmî kaynaktan doğrulanmadı; gitmeden kontrol et.", "No stop on this day has opening hours checked against an official source; check before you go.")}</li>
               {unverified > 0 && <li className="text-signal-ink">{t(`${unverified} durakta saat ya da ücret doğrulanmadı; gitmeden kontrol et.`, `${unverified} ${unverified === 1 ? "stop has" : "stops have"} unverified hours or prices; check before you go.`)}</li>}
               <li>{t(`Yürüme: ${d.walkedKm.toLocaleString("tr-TR")} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
               {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
@@ -199,7 +199,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}</p>
+          <p className="mt-3 text-sm text-muted">{t("Bu günün tahmini toplamı:", "Estimated day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
         </section>
 
         <div id="trip-map" className="order-first scroll-mt-20 md:order-none md:sticky md:top-20 md:self-start">
@@ -245,6 +245,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
           <p className="mt-2 text-sm text-sage/85">{t(`Fiyat plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. Bu plan ${trip.plannedDays} gün.`, `Price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. This plan has ${trip.plannedDays}.`)}</p>
+          {trip.sandbox === true && <p className="mt-4 inline-block rounded-lg bg-sun/90 px-3 py-1 text-sm font-semibold text-ink">{t("Test ödemesi: gerçek para çekilmez.", "Test payment: no real money is charged.")}</p>}
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
@@ -257,7 +258,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                 ) : (
                   <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
                 )}
-                <p className="text-xs text-muted">{t("Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total price. One-off payment; no subscription or auto-renewal.")}</p>
+                <p className="text-xs text-muted">{shown === "B" ? t("Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "One-off payment; no subscription or auto-renewal.") : t("Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total price. One-off payment; no subscription or auto-renewal.")}</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
                   {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
                 </button>
@@ -265,8 +266,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             );})}
           </div>
           {payErr && <p role="alert" className="mt-4 font-semibold text-[#ffb4a3]">{payErr}</p>}
-          {trip.sandbox === true && <p className="mt-4 text-xs text-sage/70">{t("Ödeme iyzico test ortamında (sandbox) alınır, gerçek para çekilmez. Test kartı: iyzico dokümanındaki sandbox kartları.", "Payment runs in the iyzico test environment (sandbox); no real money is charged. Test card: the sandbox cards in the iyzico docs.")}</p>}
-        </section>
+                  </section>
       )}
     </div>
   );

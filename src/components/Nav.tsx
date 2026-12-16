@@ -30,7 +30,7 @@ export function SiteHeader() {
               return (
                 <li key={i.href}>
                   <Link href={i.href} aria-current={active ? "page" : undefined}
-                    className={`px-4 rounded-full font-semibold text-sm min-h-10 inline-flex items-center transition-colors ${active ? "glass-active text-pine font-bold" : "text-ink hover:bg-white/60"}`}>
+                    className={`px-4 rounded-full font-semibold text-sm min-h-11 inline-flex items-center transition-colors ${active ? "glass-active text-pine font-bold" : "text-ink hover:bg-white/60"}`}>
                     {t(i.label[0], i.label[1])}
                   </Link>
                 </li>
@@ -50,14 +50,14 @@ export function BottomNav() {
   const t = useT();
   return (
     <nav aria-label={t("Alt menü", "Bottom menu")}
-      className="md:hidden fixed inset-x-3 z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <ul className={`grid grid-cols-5 gap-1 rounded-[28px] p-1.5 ${GLASS}`}>
+      className="md:hidden fixed inset-x-2 z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <ul className={`grid grid-cols-5 rounded-[28px] p-1 ${GLASS}`}>
         {items.map((i) => {
           const active = path.startsWith(i.href);
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-[22px] text-[11px] leading-tight transition-colors active:scale-95 motion-safe:transition-transform ${active ? "glass-active text-pine font-bold" : "text-ink/75 font-medium active:bg-sage"}`}>
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-[22px] text-xs tracking-tight leading-tight transition-colors active:scale-95 motion-safe:transition-transform ${active ? "glass-active text-pine font-bold" : "text-ink/75 font-medium active:bg-sage"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
                 {t(i.label[0], i.label[1])}
               </Link>
