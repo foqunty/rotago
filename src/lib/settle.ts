@@ -26,7 +26,7 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   }
   if (v.currency !== "TRY" || Math.round(v.paidPrice * 100) !== Math.round(order.amountTRY * 100) || Math.round(v.price * 100) !== Math.round(order.amountTRY * 100)) {
     // iyzico says SUCCESS, so money may have moved: hold for review (no retry button), never a plain failure.
-    await store.markReview(order.id);
+    await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "tutar uyuşmuyor", attempted: true, review: true };
   }
   // The plan may have changed since the link was opened (swap/undo): never unlock more days than were paid for.
@@ -34,15 +34,17 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   const alreadyGranted = !!trip && (trip.packageId === order.packageId || trip.packageId === "tam-takvim");
   // Already open through ANOTHER order (callback and webhook of this one race too, so re-read it): a second charge waits for a refund review.
   if (alreadyGranted && order.status !== "paid" && (await store.getOrder(order.id))?.status !== "paid") {
-    await store.markReview(order.id);
+    await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   }
   if (order.status !== "paid" && trip && !alreadyGranted && mismatch(chargeFor(order.packageId, plannedDays(trip), trip.packageId), order.amountTRY, trip.packageId)) {
-    await store.markReview(order.id);
+    await store.markReview(order.id, v.paymentId);
     return { ok: false, tripId: order.tripId, reason: "plan değişti, fiyat uyuşmuyor", attempted: true, review: true };
   }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
   if (g === "duplicate") return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
+  // The plan was deleted while paying: the charge is recorded for accounting and held for a refund, never "try again".
+  if (!trip) return { ok: false, tripId: order.tripId, reason: "plan silinmiş, ödeme iade incelemesinde", attempted: true, review: true };
   const granted = g !== false;
   // One buyer per first purchase: an upgrade (Tam already open) is not a second buyer. No trip id in analytics (deletion promise).
   if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } });

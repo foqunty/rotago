@@ -27,12 +27,15 @@ create unique index orders_one_pending_per_trip on public.payment_orders (trip_i
 create or replace function public.grant_order(p_order_id uuid, p_payment_id text, p_event_key text)
 returns text language plpgsql security definer set search_path = public as $$
 declare o public.payment_orders; cur text;
+  -- The calendar upgrade price (PACKAGES["tam-takvim"] - PACKAGES.tam in src/lib/packages.ts); keep in step.
+  upgrade constant numeric := 20;
 begin
   select * into o from payment_orders where id = p_order_id for update;
   if not found then return 'none'; end if;
   if o.status = 'paid' then return 'already'; end if;
   select package_id into cur from trips where id::text = o.trip_id for update;
-  if found and (cur = o.package_id or cur = 'tam-takvim') then
+  -- Already open, or Tam opened meanwhile and this is a FULL calendar purchase (not the 20 TL upgrade): second charge.
+  if found and (cur = o.package_id or cur = 'tam-takvim' or (cur = 'tam' and o.package_id = 'tam-takvim' and o.amount_try <> upgrade)) then
     update payment_orders set status = 'review', payment_id = p_payment_id where id = p_order_id;
     return 'duplicate';
   end if;
@@ -47,4 +50,20 @@ begin
 end $$;
 revoke all on function public.grant_order(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.grant_order(uuid, text, text) to service_role;
+
+-- Same lock order as grant_order (orders first, then trips), so a deletion and a payment can't deadlock.
+create or replace function public.delete_owner(p_owner text, p_sid text)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  perform 1 from payment_orders where owner_hash = p_owner order by id for update;
+  delete from trips where owner_hash = p_owner;
+  get diagnostics n = row_count;
+  update payment_orders set owner_hash = 'silindi', trip_id = 'silindi', token = null, payment_page_url = null
+    where owner_hash = p_owner;
+  if p_sid is not null then delete from analytics_events where sid = p_sid; end if;
+  return n;
+end $$;
+revoke all on function public.delete_owner(text, text) from public, anon, authenticated;
+grant execute on function public.delete_owner(text, text) to service_role;
 commit;

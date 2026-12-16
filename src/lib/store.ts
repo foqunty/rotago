@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Answers, Plan } from "./types";
 import { supabaseStore, supabaseConfigured } from "./store-supabase";
-import { sumOnePerPackage } from "./packages";
+import { PACKAGES, sumOnePerPackage } from "./packages";
 import { OrderConflict } from "./order-conflict";
 
 // Local fallback: single JSON file, for development without Supabase. Production requires Supabase (see bottom).
@@ -104,7 +104,8 @@ const fileStore = {
       if (!o) return false as const;
       if (db.processed[eventKey] || o.status === "paid") return o.status === "paid" ? ("already" as const) : (false as const);
       const cur = db.trips[o.tripId]?.packageId; // same rule as grant_order: a second purchase of an open package goes to review
-      if (cur === o.packageId || cur === "tam-takvim") { o.status = "review"; o.paymentId = paymentId; return "duplicate" as const; }
+      const fullCalendarAfterTam = cur === "tam" && o.packageId === "tam-takvim" && o.amountTRY !== PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY;
+      if (cur === o.packageId || cur === "tam-takvim" || fullCalendarAfterTam) { o.status = "review"; o.paymentId = paymentId; return "duplicate" as const; }
       db.processed[eventKey] = new Date().toISOString();
       o.status = "paid";
       o.paymentId = paymentId;
@@ -115,7 +116,7 @@ const fileStore = {
     }),
   /** After a non-final failure the order can still be paid by a late verified success, but its payment page is not offered again. */
   retireCheckout: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o) delete o.paymentPageUrl; }),
-  markReview: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "failed")) o.status = "review"; }), // a "failed" link that later charged must not be lost
+  markReview: (orderId: string, paymentId?: string) => tx((db) => { const o = db.orders[orderId]; if (o && (o.status === "pending" || o.status === "failed")) { o.status = "review"; if (paymentId) o.paymentId = paymentId; } }), // a "failed" link that later charged must not be lost
   /** An open checkout for the same trip+package, so a double click cannot create two payable orders. iyzico tokens live 30 min. */
   openOrder: (tripId: string, packageId: string) =>
     Object.values(load().orders).find((o) => o.tripId === tripId && (o.packageId === packageId || o.status === "review")

@@ -58,6 +58,12 @@ describe("settle checks the plan still matches what was paid", () => {
     expect(r.ok).toBe(false);
     expect(r.duplicate).toBe(true);
   });
+  it("a payment for a plan deleted meanwhile is held for refund, never 'try again'", async () => {
+    state.trip = null; state.order = { id: "o5", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" };
+    const r = await settle("tok");
+    expect(r.ok).toBe(false);
+    expect(r.review).toBe(true);
+  });
   it("a second order paid after the package is already open goes to review, not a silent grant", async () => {
     state.trip = tripWith(5, "tam"); state.order = { id: "o2", tripId: "t", packageId: "tam", amountTRY: 100, status: "failed" };
     const r = await settle("tok");

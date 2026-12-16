@@ -82,8 +82,8 @@ export const supabaseStore: Store = {
   async retireCheckout(orderId) {
     must(await db().from("payment_orders").update({ payment_page_url: null }).eq("id", orderId));
   },
-  async markReview(orderId) {
-    must(await db().from("payment_orders").update({ status: "review" }).eq("id", orderId).in("status", ["pending", "failed"])); // a "failed" link that later charged must not be lost
+  async markReview(orderId, paymentId) {
+    must(await db().from("payment_orders").update({ status: "review", ...(paymentId ? { payment_id: paymentId } : {}) }).eq("id", orderId).in("status", ["pending", "failed"])); // a "failed" link that later charged must not be lost
   },
   async openOrder(tripId, packageId) {
     const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).in("status", ["pending", "review"])
