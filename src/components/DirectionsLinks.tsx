@@ -4,7 +4,7 @@ import { useT } from "./LangProvider";
 
 export function DirectionsLinks({ lat, lng, name, placeId, compact = false }: { lat: number; lng: number; name: string; placeId: string; compact?: boolean }) {
   const t = useT();
-  const go = (app: string) => track("external_navigation_launched", { app, place: placeId });
+  const go = (app: string) => track("external_navigation_launched", { app });
   return (
     <>
       <a className={`btn ${compact ? "btn-ghost !min-h-9 !px-3 !text-sm" : "btn-accent"}`} href={directionsUrl(lat, lng)} target="_blank" rel="noopener noreferrer" onClick={() => go("google")}>

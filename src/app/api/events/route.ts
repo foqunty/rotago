@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   // Only flat, short, non-location props are stored (no coordinates, no free text).
   const props: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(b.props ?? {}).slice(0, 8)) {
-    if (/lat|lng|coord|email|name|place|trip|answer/i.test(k)) continue; // privacy notice: no places, trips or answers in analytics
+    if (/lat|lng|coord|email|name|place|trip|answer|days|people|budget|city|district|interest|date/i.test(k)) continue; // privacy notice: no places, trips or answers in analytics
     if (typeof v === "number" || typeof v === "boolean" || (typeof v === "string" && v.length <= 60)) props[k] = v;
   }
   await store.addEvent({ name: b.name, sid: b.sid, at: new Date().toISOString(), props });

@@ -13,7 +13,7 @@ const MAX = 300;
 
 export interface Place {
   id: string; name: string; lat: number; lng: number; category: string;
-  address: string | null; phone: string | null; website: string | null; openingHours: string | null;
+  address: string | null; phone: string | null; website: string | null; openingHours: string | null; categories?: string[];
   osmUrl: string;
 }
 export type Where = { city: Province; district?: string } | { lat: number; lng: number; radius: number };
@@ -81,7 +81,7 @@ function snapshot(city: Province, cats: string[]): PlacesResult | null {
   try {
     const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
     const rows = f.places as (Place & { categories?: string[] })[];
-    const places = rows.flatMap(({ categories, ...p }) => { const own = categories ?? [p.category], c = cats.find((k) => own.includes(k)); /* asked-for order, like live search */ return c ? [{ ...p, category: c }] : []; });
+    const places = rows.flatMap(({ categories, ...p }) => { const own = categories ?? [p.category], c = cats.find((k) => own.includes(k)); /* asked-for order, like live search */ return c ? [{ ...p, category: c, categories: own }] : []; }); // all memberships: museums stay opt-in in the planner
     return { places, provider: "openstreetmap", fetchedAt: f.fetchedAt, cached: true, snapshot: true };
   } catch { return null; }
 }

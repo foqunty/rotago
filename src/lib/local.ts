@@ -2,7 +2,7 @@
 // Pure and deterministic for a given seed, so it runs in the browser and is easy to test.
 import { category, CATEGORIES, type Who } from "./taxonomy";
 
-export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string }
+export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string; categories?: string[]; openingHours?: string | null }
 export interface LocalInput {
   places: LocalPlace[];
   wants: string[];            // chosen categories; empty = surprise me
@@ -12,6 +12,8 @@ export interface LocalInput {
   days?: 1 | 2;               // weekend = 2
   start?: { lat: number; lng: number } | null;
   seed?: number;
+  /** Is the place open for this visit? day 0 = today, startMin = minutes into the plan. Missing = no hours check. */
+  open?: (p: LocalPlace, day: number, startMin: number, minutes: number) => boolean;
 }
 export interface LocalStop { place: LocalPlace; day: number; startMin: number; minutes: number; travelMin: number; travel: "walk" | "ride"; km: number }
 export interface LocalPlan { stops: LocalStop[]; usedMinutes: number[]; wants: string[]; dropped: string[] }
@@ -52,8 +54,10 @@ export function planLocal(i: LocalInput): LocalPlan {
   const wants = (i.wants.length ? i.wants : surprise(i.who, i.budget, i.seed)).filter((k) => category(k) && category(k)!.group !== "stay");
   const dropped = wants.filter((k) => category(k)!.cost > i.budget); // over budget: said out loud, not silently swapped
   const ok = wants.filter((k) => !dropped.includes(k));
-  // Only what was asked for: a person who didn't pick museums gets no museums.
-  const pool = i.places.filter((p) => ok.includes(p.category));
+  // Only what was asked for: a person who didn't pick museums gets no museums, even one that is also a historic site.
+  // A place in several categories counts for each, so a cheap pizzeria stays in when "restaurant" is also ticked.
+  const cats = (p: LocalPlace) => p.categories ?? [p.category];
+  const pool = i.places.filter((p) => cats(p).some((k) => ok.includes(k)) && !(cats(p).includes("museum") && !ok.includes("museum")));
   const used = new Set<string>();
   const stops: LocalStop[] = [];
   const usedMinutes: number[] = [];
@@ -66,15 +70,21 @@ export function planLocal(i: LocalInput): LocalPlan {
     for (let n = 0; here && idle < order.length; n++) {
       const cat = order[n % order.length];
       const c = category(cat)!;
-      const cands = pool.filter((p) => p.category === cat && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr"))).map((p) => ({ p, d: km(here!, p) })).sort((a, b) => a.d - b.d);
-      const best = cands[0];
       const first = !stops.length || stops[stops.length - 1].day !== day;
-      const tr = best ? (!first || i.start ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
-      // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
-      const left = tr ? i.minutes - t - tr.minutes : 0;
-      const len = first ? Math.min(c.minutes, left) : c.minutes;
-      const far = best && (!first || i.start) && best.d > 25; // the area's average point isn't a real place to measure from
-      if (!best || !tr || len < Math.min(15, c.minutes) || len > left || far) { idle++; continue; }
+      const from = here;
+      // The nearest few by travel time; the first that fits the time left (and is open then) wins, not only the very nearest.
+      const pick = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
+        .map((p) => ({ p, d: km(from, p) })).sort((a, b) => a.d - b.d).slice(0, 12)
+        .map(({ p, d }) => {
+          const tr = !first || i.start ? travel(d) : { minutes: 0, mode: "walk" as const };
+          const left = i.minutes - t - tr.minutes;
+          // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
+          const len = first ? Math.min(c.minutes, left) : c.minutes;
+          const far = (!first || i.start) && d > 25; // the area's average point isn't a real place to measure from
+          return { p, d, tr, len, ok: !far && len >= Math.min(15, c.minutes) && len <= left && (!i.open || i.open(p, day, t + tr.minutes, len)) };
+        }).filter((x) => x.ok).sort((a, b) => a.tr.minutes - b.tr.minutes)[0];
+      if (!pick) { idle++; continue; }
+      const { tr, len } = pick, best = { p: { ...pick.p, category: cat }, d: pick.d };
       idle = 0;
       used.add(best.p.id); used.add(best.p.name.toLocaleLowerCase("tr")); // OSM often has the same place twice (node + area)
       stops.push({ place: best.p, day, startMin: t + tr.minutes, minutes: len, travelMin: tr.minutes, travel: tr.mode, km: Math.round(best.d * 10) / 10 });

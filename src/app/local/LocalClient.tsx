@@ -5,7 +5,8 @@ import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
 import { PROVINCES, isProvince } from "@/lib/provinces";
 import { CATEGORIES, GROUPS, NO_DATA, category, safeWebsite, type Group, type Who } from "@/lib/taxonomy";
-import { planLocal, surprise, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
+import { planLocal, surprise, TIME_OPTIONS, type LocalPlan, type LocalPlace } from "@/lib/local";
+import { hoursOn } from "@/lib/province-plan";
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 rounded-2xl bg-tint animate-pulse" /> });
@@ -69,7 +70,16 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       if (my !== req.current) return;
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
-      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed }));
+      // Readable OSM hours are respected: closed today, or not open at the planned time, means not in the plan.
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), dow = (now.getDay() + 6) % 7; // hoursOn: 0 = Monday
+      const open = (p: LocalPlace, day: number, startMin: number, minutes: number) => {
+        const w = hoursOn(p.openingHours, (dow + day) % 7);
+        if (w === false) return false;
+        if (!w) return true; // unknown hours: stays in, shown as unverified
+        const s = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
+        return s >= w.open && s + minutes <= w.close;
+      };
+      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed, open }));
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
@@ -108,6 +118,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
               : <button className="btn btn-ghost" onClick={useLocation}>{t("Yakınımdakiler", "Near me")}</button>}
           </div>
           {here && <p role="status" className="text-sm mt-2">{t("Konumunun yaklaşık 4 km çevresi aranıyor.", "Searching about 4 km around you.")}</p>}
+          {!here && <p className="text-xs text-muted mt-2">{t("“Yakınımdakiler”: yaklaşık konumun (1 km’ye yuvarlanır) yer aramak için OpenStreetMap’in Overpass sunucularına gönderilir; RotaGo kaydetmez.", "“Near me”: your rough location (rounded to 1 km) is sent to OpenStreetMap’s Overpass servers to find places; RotaGo doesn’t store it.")}</p>}
           {geoMsg && <p role="alert" className="text-sm mt-2 text-signal-ink">{geoMsg}</p>}
         </fieldset>
 

@@ -15,7 +15,7 @@ export function SaveButton({ id }: { id: string }) {
     const list = getSaved();
     if (saved) setSaved(list.filter((s) => s.id !== id));
     else if (list.some((s) => s.id === id)) setS(true); // saved meanwhile in another tab
-    else { setSaved([...list, { id, note: "", savedAt: new Date().toISOString() }]); track("location_saved", { place: id }); }
+    else { setSaved([...list, { id, note: "", savedAt: new Date().toISOString() }]); track("location_saved"); }
   };
   return <button onClick={toggle} className={`btn ${saved ? "btn-primary" : "btn-ghost"}`} aria-pressed={saved}>{saved ? t("Kaydedildi", "Saved") : t("Kaydet", "Save")}</button>;
 }

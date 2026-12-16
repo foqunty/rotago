@@ -70,3 +70,19 @@ describe("planLocal", () => {
     expect(travel(5).mode).toBe("ride");
   });
 });
+
+describe("planLocal with several categories per place and opening hours", () => {
+  const m = (id: string, cats: string[], lat: number, lng: number, openingHours: string | null = null) => ({ id, name: id, category: cats[0], categories: cats, lat, lng, openingHours });
+  it("a museum that is also a historic site stays out unless museums are chosen", () => {
+    const p = planLocal({ places: [m("ship", ["museum", "historic"], 37.06, 37.38), m("castle", ["historic"], 37.061, 37.381)], wants: ["historic"], who: "friends", budget: 0, minutes: 540 });
+    expect(p.stops.map((s) => s.place.id)).toEqual(["castle"]);
+  });
+  it("a cheap pizzeria that is also a restaurant stays in when restaurant is ticked first but over budget", () => {
+    const p = planLocal({ places: [m("pz", ["restaurant", "pizza"], 37.06, 37.38)], wants: ["restaurant", "pizza"], who: "friends", budget: 1, minutes: 120 });
+    expect(p.stops.map((s) => [s.place.id, s.place.category])).toEqual([["pz", "pizza"]]);
+  });
+  it("skips a place the open() check rejects and takes the next one", () => {
+    const p = planLocal({ places: [m("closed", ["park"], 37.06, 37.38), m("open", ["park"], 37.062, 37.382)], wants: ["park"], who: "friends", budget: 0, minutes: 60, open: (pl) => pl.id !== "closed" });
+    expect(p.stops.map((s) => s.place.id)).toEqual(["open"]);
+  });
+});

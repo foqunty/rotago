@@ -4,6 +4,7 @@ import { useT } from "./LangProvider";
 
 export function DeleteData() {
   const [state, setState] = useState<"idle" | "confirm" | "deleting" | "done" | "error">("idle");
+  const [leftover, setLeftover] = useState(false); // offline copies we couldn't remove
   const [n, setN] = useState(0);
   const t = useT();
   async function run() {
@@ -15,15 +16,16 @@ export function DeleteData() {
       setN(j.deletedTrips); // the server part is done; a failing browser cleanup below must not say "couldn't delete"
       ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));
       // Offline copies of the deleted plans go too.
-      await (async () => {
-      if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k.startsWith("rotago-")).map((k) => caches.delete(k)));
-      if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).filter((r) => r.active?.scriptURL.endsWith("/sw.js")).map((r) => r.unregister()));
-      })().catch(() => {});
+      // Each step on its own: a failing cache delete must not skip unregistering the worker, and is said out loud.
+      let ok = true;
+      if ("caches" in window) await Promise.all((await caches.keys()).filter((k) => k.startsWith("rotago-")).map((k) => caches.delete(k))).catch(() => { ok = false; });
+      if ("serviceWorker" in navigator) await navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.filter((r) => r.active?.scriptURL.endsWith("/sw.js")).map((r) => r.unregister()))).catch(() => { ok = false; });
+      setLeftover(!ok);
       localStorage.setItem("rg_optout", "1"); // don't start a new analytics id right after deletion
       setState("done");
     } catch { setState("error"); }
   }
-  if (state === "done") return <p role="status" className="mt-3 font-semibold">{t(`Silindi: ${n} plan ve bu tarayıcıdaki kayıtlar.`, `Deleted: ${n} plan${n === 1 ? "" : "s"} and this browser’s records.`)}</p>;
+  if (state === "done") return <p role="status" className="mt-3 font-semibold">{t(`Silindi: ${n} plan ve bu tarayıcıdaki kayıtlar.`, `Deleted: ${n} plan${n === 1 ? "" : "s"} and this browser’s records.`)}{leftover && <span className="block font-normal text-signal-ink">{t("Çevrimdışı kopyalar silinemedi; tarayıcı ayarlarından bu sitenin verilerini temizle.", "Offline copies couldn’t be removed; clear this site’s data in your browser settings.")}</span>}</p>;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       {state === "deleting" ? <span role="status">{t("Siliniyor…", "Deleting…")}</span> : state !== "confirm" ? (

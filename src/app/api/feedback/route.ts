@@ -3,7 +3,7 @@ import { store } from "@/lib/store";
 import { limited } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
-  const blocked = limited(req, "feedback", 5, 10 * 60_000, "Çok fazla mesaj gönderdin. Birkaç dakika sonra tekrar dene.");
+  const blocked = limited(req, "feedback", 20, 10 * 60_000, /* a class on one Wi-Fi shares an IP */ "Çok fazla mesaj gönderdin. Birkaç dakika sonra tekrar dene.");
   if (blocked) return blocked;
   const b = await req.json().catch(() => null);
   const msg = typeof b?.message === "string" ? b.message.trim().slice(0, 2000) : "";
