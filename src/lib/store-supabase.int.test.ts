@@ -49,7 +49,7 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
   it("one pending checkout per trip; stale ones expire; an uncertain one is found", async () => {
     expect(await s.paidTotal(tripId)).toBe(79);
     const now = Date.now(), at = (ms: number) => new Date(now - ms).toISOString();
-    const base = { tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const };
+    const base = { tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 60, status: "pending" as const, provider: "iyzico" as const };
     const stale = { ...base, id: crypto.randomUUID(), createdAt: at(31 * 60_000) };
     const a = { ...base, id: crypto.randomUUID(), createdAt: at(1000) };
     const b = { ...base, id: crypto.randomUUID(), packageId: "tam" as const, amountTRY: 100, createdAt: at(0) };
@@ -86,7 +86,7 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
 
   it("deleting the owner removes trips and events, anonymises orders", async () => {
     // A payment still open at deletion keeps its token, so iyzico's callback can still settle it (Codex #4).
-    const open = { id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const, token: `tok-${crypto.randomUUID()}`, createdAt: new Date().toISOString() };
+    const open = { id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 60, status: "pending" as const, provider: "iyzico" as const, token: `tok-${crypto.randomUUID()}`, createdAt: new Date().toISOString() };
     extraOrders.push(open.id);
     await s.saveOrder(open);
     expect(await s.deleteOwner(owner, `sid-${owner}`)).toBe(1);

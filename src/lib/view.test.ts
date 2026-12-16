@@ -28,6 +28,6 @@ describe("price by planned days", () => {
   it("counts only days with stops: 3 planned days stay at the 5-day price", () => {
     const v = tripView(trip(null));
     expect(v.plannedDays).toBe(3);
-    expect(v.prices).toEqual({ tam: 100, "tam-takvim": 120 });
+    expect(v.prices).toEqual({ tam: 100, "tam-takvim": 160 });
   });
 });

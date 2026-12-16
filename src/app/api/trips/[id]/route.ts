@@ -1,15 +1,20 @@
 import { getLang } from "@/lib/lang-server";
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
-import { getOwnerHash, safeEqual } from "@/lib/session";
+import { getOwnerHash, safeEqual, shareKey, validShareKey } from "@/lib/session";
+import { hasGroup } from "@/lib/packages";
 import { tripView } from "@/lib/view";
 import { isSandbox } from "@/lib/iyzico";
 import { refundable, settle, settleIfPaid } from "@/lib/settle";
 
-export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
+export async function GET(req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const { id } = await ctx.params;
   const owner = await getOwnerHash();
   let trip = await store.getTrip(id);
+  // Group package share link: read only, no payment state, no owner actions (those routes still check the owner cookie).
+  if (trip && !(owner && safeEqual(trip.ownerHash, owner)) && hasGroup(trip.packageId) && validShareKey(trip.id, new URL(req.url).searchParams.get("k"))) {
+    return NextResponse.json({ ...tripView(trip, await getLang()), shared: true }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   // Same answer for "missing" and "not yours", so ids can't be probed.
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: (await getLang()) === "en" ? "Not found." : "Bulunamadı." }, { status: 404 });
   // A payment iyzico hadn't confirmed yet: ask again on every visit, so a charged card unlocks without waiting for a webhook.
@@ -21,5 +26,5 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   const stale = unsure || open ? null : (await store.pendingTokens(trip.id))[0];
   const check = unsure?.token ? settle(unsure.token) : open?.token ? settleIfPaid(open.token, open.id) : stale?.token ? settleIfPaid(stale.token, stale.id) : null;
   if (check) { await Promise.race([check.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); const fresh = await store.getTrip(id); if (!fresh) return NextResponse.json({ error: await getLang() === "en" ? "Plan not found." : "Plan bulunamadı." }, { status: 404 }); trip = fresh; } // deleted meanwhile: never hand back (or cache offline) the old copy
-  return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox(), refundable: await refundable(trip.id) }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox(), refundable: await refundable(trip.id), ...(hasGroup(trip.packageId) ? { shareKey: shareKey(trip.id) } : {}) }, { headers: { "Cache-Control": "private, no-store" } });
 }

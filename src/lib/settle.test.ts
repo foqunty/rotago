@@ -35,12 +35,12 @@ describe("settle checks the plan still matches what was paid", () => {
     expect(state.review).toBe(0);
   });
   it("a calendar checkout at full price after Tam was bought in another tab goes to review", async () => {
-    state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 120, status: "pending" };
+    state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 160, status: "pending" };
     expect((await settle("tok")).review).toBe(true);
     expect(state.granted).toBe(0);
   });
   it("calendar upgrade pays the difference and a repeated callback isn't sent to review", async () => {
-    state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 20, status: "pending" };
+    state.trip = tripWith(5, "tam"); state.order = { id: "o", tripId: "t", packageId: "tam-takvim", amountTRY: 60, status: "pending" };
     expect((await settle("tok")).ok).toBe(true);
     state.trip = tripWith(5, "tam-takvim"); state.order = { ...state.order, status: "paid" };
     expect((await settle("tok")).ok).toBe(true);

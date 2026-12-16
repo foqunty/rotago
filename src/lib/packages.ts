@@ -6,15 +6,16 @@ export const PACKAGES: Record<PackageId, { name: string; nameEn: string; priceTR
     name: "Tam Rota",
     nameEn: "Full Trip",
     priceTRY: 100,
-    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF"],
-    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan"],
+    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF", "Add to calendar (.ics)"],
+    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan", "Takvime ekleme (.ics)"],
   },
+  // The id stays "tam-takvim" (stored on paid orders); since 16.12 it is the group package and the calendar comes with Tam Rota.
   "tam-takvim": {
-    name: "Tam Rota + Takvim",
-    nameEn: "Full Trip + Calendar",
-    priceTRY: 120,
-    featuresEn: ["Everything in Full Trip", "Add to calendar (.ics): every stop with its time in your phone calendar"],
-    features: ["Tam Rota'daki her şey", "Takvime ekleme (.ics): her durak saatiyle telefon takvimine"],
+    name: "Grup Rotası",
+    nameEn: "Group Trip",
+    priceTRY: 160,
+    featuresEn: ["Everything in Full Trip", "A share link: everyone you send it to sees the full plan and can add it to their calendar, no payment or account", "Cost per person"],
+    features: ["Tam Rota'daki her şey", "Paylaşım linki: gönderdiğin herkes tam planı görür ve takvimine ekler, ödeme ya da hesap gerekmez", "Kişi başı maliyet"],
   },
 };
 
@@ -33,7 +34,8 @@ export function chargeFor(id: PackageId, plannedDays: number, current: PackageId
 
 export const isPackageId = (x: unknown): x is PackageId => x === "tam" || x === "tam-takvim";
 export const hasFull = (p: PackageId | null) => p === "tam" || p === "tam-takvim";
-export const hasCalendar = (p: PackageId | null) => p === "tam-takvim";
+export const hasCalendar = (p: PackageId | null) => hasFull(p); // free with any paid plan since 16.12
+export const hasGroup = (p: PackageId | null) => p === "tam-takvim";
 
 /** What paid orders entitle a plan to: the largest payment per package (a duplicate charge doesn't buy a bigger plan). */
 export function sumOnePerPackage(orders: { packageId: string; amountTRY: number }[]) {

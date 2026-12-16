@@ -1,7 +1,7 @@
 import { getLang } from "@/lib/lang-server";
 import { store } from "@/lib/store";
-import { getOwnerHash, safeEqual } from "@/lib/session";
-import { hasCalendar } from "@/lib/packages";
+import { getOwnerHash, safeEqual, validShareKey } from "@/lib/session";
+import { hasCalendar, hasGroup } from "@/lib/packages";
 import { fold } from "@/lib/ics";
 
 
@@ -9,13 +9,14 @@ const esc = (s: string) => s.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "
 // UTC times: a calendar that can't resolve the "Europe/Istanbul" name still imports the right hour (Türkiye is UTC+3 all year).
 const stamp = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+03:00`).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
 
-export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/calendar">) {
+export async function GET(req: Request, ctx: RouteContext<"/api/trips/[id]/calendar">) {
   const { id } = await ctx.params;
   const owner = await getOwnerHash();
   const trip = await store.getTrip(id);
   const en = (await getLang()) === "en";
-  if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return new Response(en ? "Not found" : "Bulunamadı", { status: 404 });
-  if (!hasCalendar(trip.packageId)) return new Response(en ? "This is part of the Full Trip + Calendar package." : "Bu özellik Tam Rota + Takvim paketinde.", { status: 402 });
+  const shared = !!trip && hasGroup(trip.packageId) && validShareKey(trip.id, new URL(req.url).searchParams.get("k"));
+  if (!trip || (!shared && (!owner || !safeEqual(trip.ownerHash, owner)))) return new Response(en ? "Not found" : "Bulunamadı", { status: 404 });
+  if (!hasCalendar(trip.packageId)) return new Response(en ? "Adding to the calendar opens with the full plan." : "Takvime ekleme tam planla açılır.", { status: 402 });
   const plan = en && trip.planEn ? trip.planEn : trip.plan;
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const events = plan.days.flatMap((d) => d.items.map((it, i) => [

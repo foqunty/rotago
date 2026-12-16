@@ -13,6 +13,10 @@ function secret() {
 /** The guest owner token lives only in an httpOnly cookie; the database stores its HMAC. */
 export const hashOwner = (token: string) => crypto.createHmac("sha256", secret()).update(token).digest("hex");
 
+/** Group package: a read-only link to one plan. An HMAC of the trip id, so it needs no table and dies with the plan. */
+export const shareKey = (tripId: string) => crypto.createHmac("sha256", secret()).update("share:" + tripId).digest("hex").slice(0, 32);
+export const validShareKey = (tripId: string, k: string | null | undefined) => !!k && /^[a-f0-9]{32}$/.test(k) && safeEqual(k, shareKey(tripId));
+
 export async function getOwnerHash(): Promise<string | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   return token && /^[a-f0-9]{64}$/.test(token) ? hashOwner(token) : null;
