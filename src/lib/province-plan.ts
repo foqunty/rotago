@@ -29,6 +29,8 @@ export const allCats = (a: Pick<Answers, "interests">) => [...new Set([...activi
 const EVENING_CATS = ["viewpoint", "livemusic", "theatre", "cinema", "park", "mall"];
 
 const PACE = { relaxed: 3, normal: 4, packed: 5 };
+// OSM stops are short (30–90 min), so a day keeps going until this hour even past the pace count, up to 3 more stops.
+const FILL_UNTIL = { relaxed: 15 * 60 + 30, normal: 16 * 60 + 30, packed: 17 * 60 + 15 };
 const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low: 4, medium: 8, high: 14 }; // same limits as the İstanbul engine
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25; // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
@@ -170,7 +172,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
         .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
-    for (let n = 0, idle = 0, reach = FAR_KM; visits < PACE[a.pace] && t < DAY_END - 90; n++) {
+    for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3)) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
       if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)

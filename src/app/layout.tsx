@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto max-w-6xl px-5 py-10 grid gap-8 md:grid-cols-[1fr_minmax(0,420px)]">
             <div className="text-sm text-muted space-y-2">
               <p className="font-display text-lg text-ink">RotaGo</p>
-              <p className="max-w-md">{t("Saat ve fiyatlar resmî kaynaklardan, kaynak linki ve kontrol tarihiyle gösterilir. Doğrulanamayan bilgi “bilinmiyor” ya da “tahmin” diye işaretlenir.", "Opening hours and prices come from official sources, shown with the source link and check date. Anything we couldn’t verify is marked “unknown” or “estimate”.")}</p>
+              <p className="max-w-md">{t("İstanbul’da saat ve fiyatlar resmî kaynaklardan, kaynak linki ve kontrol tarihiyle gösterilir. Diğer illerde yerler OpenStreetMap’ten gelir, saat ve ücretler doğrulanmamıştır. Doğrulanamayan bilgi “bilinmiyor” ya da “tahmin” diye işaretlenir.", "In İstanbul, opening hours and prices come from official sources, shown with the source link and check date. In other provinces places come from OpenStreetMap and hours and prices are not verified. Anything we couldn’t verify is marked “unknown” or “estimate”.")}</p>
               <p className="flex gap-4 pt-2">
                 <Link className="underline" href="/privacy">{t("KVKK ve gizlilik", "Privacy (KVKK)")}</Link>
                 <Link className="underline" href="/privacy#sil">{t("Verimi sil", "Delete my data")}</Link>

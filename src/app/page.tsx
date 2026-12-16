@@ -52,7 +52,7 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
-              {t("10 adım.", "10 steps.")}<br />{t("81 ilde hazır bir rota.", "A ready plan, in any of 81 provinces.")}
+              {t("10 adım.", "10 steps.")}<br />{t("81 ilde hazır bir rota.", "A ready plan for any of Türkiye’s 81 provinces.")}
             </h1>
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}

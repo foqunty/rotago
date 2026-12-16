@@ -7,6 +7,7 @@ import { useLang } from "@/components/LangProvider";
 import Image from "next/image";
 import { norm, track } from "@/lib/client";
 import { closedOnDate } from "@/lib/engine";
+import type { ProvinceHit } from "@/lib/province-search";
 
 type Lite = Pick<Place, "id" | "name" | "category" | "zone" | "district" | "interests" | "hours" | "familyFriendly" | "indoor" | "description"> & {
   free: boolean; studentPrice: boolean; priceLevel: number | null; photo: string | null;
@@ -33,7 +34,7 @@ const QUICK = [
   { id: "indoor", label: "Kapalı alan", en: "Indoors" },
 ] as const;
 
-export function ExploreClient({ places, initialQ = "", initialZone }: { places: Lite[]; initialQ?: string; initialZone?: Zone }) {
+export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = [] }: { places: Lite[]; initialQ?: string; initialZone?: Zone; elsewhere?: ProvinceHit[] }) {
   const lang = useLang();
   const t = pick(lang);
   const [q, setQ] = useState(initialQ);
@@ -91,7 +92,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
       <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}</p>
       {list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-          <p className="font-semibold">{t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
+          <p className="font-semibold">{elsewhere.length && q === initialQ ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
           <p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>
           <button onClick={clear} className="btn btn-ghost mt-4">{t("Filtreleri temizle", "Clear filters")}</button>
         </div>
@@ -124,6 +125,23 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
           })}
         </ul>
       )}
+      {/* Other provinces: OSM snapshots, searched on the server for the query the page was opened with. */}
+      {q.trim().length >= 3 && (q === initialQ ? elsewhere.length > 0 && (
+        <section className="mt-8" aria-labelledby="elsewhere">
+          <h2 id="elsewhere" className="font-display text-2xl font-bold text-pine">{t("Diğer illerde", "In other provinces")}</h2>
+          <p className="text-sm text-muted mt-1">{t("OpenStreetMap’ten; saat ve ücretler doğrulanmadı.", "From OpenStreetMap; hours and prices not verified.")}</p>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {elsewhere.map((p) => (
+              <li key={p.id}><a href={p.osmUrl} target="_blank" rel="noopener noreferrer" className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
+                <span className="font-semibold">{p.name}</span>
+                <span className="block text-sm text-muted">{p.city} · {t(p.categoryTr, p.categoryEn)}</span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <Link href={`/explore?q=${encodeURIComponent(q.trim())}`} className="btn btn-ghost mt-6">{t("Diğer illerde de ara", "Search other provinces too")}</Link>
+      ))}
     </div>
   );
 }

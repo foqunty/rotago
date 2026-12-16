@@ -131,7 +131,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("Günler", "Days")}>
         {allDays.map((x) => (
           <button key={x.index} role="tab" aria-selected={!x.locked && day === x.index}
-            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
+            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("paywall-title")?.focus({ preventScroll: true }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
             className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
             <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : !x.locked && x.index === todayIdx ? t("· bugün", "· today") : ""}</span>
             <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}</span>
@@ -191,7 +191,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     <div className="mt-3 flex flex-wrap gap-2">
                       <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
                         onClick={() => track("external_navigation_launched", { app: "google", place: it.placeId })}>{t("Yol tarifi al", "Get directions")}</a>
-                      <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => setSel(i)}>{t("Haritada göster", "Show on map")}</button>
+                      <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada göster", "Show on map")}</button>
                       {it.kind !== "meal" && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Bunu değiştir", "Swap this stop")}</button>}
                     </div>
                   </div>
@@ -202,7 +202,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <p className="mt-3 text-sm text-muted">{t("Bu günün toplamı:", "Day total:")} <span className="font-semibold text-ink tnum">{Math.round(dayCost).toLocaleString(loc)} TL</span> {t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} stop(s) with unknown prices not included`)}</p>
         </section>
 
-        <div className="order-first md:order-none md:sticky md:top-20 md:self-start">
+        <div id="trip-map" className="order-first scroll-mt-20 md:order-none md:sticky md:top-20 md:self-start">
           <TripMap pins={pins} base={trip.base} onSelect={onSelect} />
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           io.observe(el);
           return () => io.disconnect();
         }}>
-          <h2 className="font-display text-4xl font-bold">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Bütçe özetini ve yazdırılabilir planı aç", "Unlock the budget summary and printable plan")}</h2>
+          <h2 id="paywall-title" tabIndex={-1} className="font-display text-4xl font-bold outline-none">{trip.lockedDays.length ? t(`Kalan ${trip.lockedDays.length} günü aç`, trip.lockedDays.length === 1 ? "Unlock the remaining day" : `Unlock the remaining ${trip.lockedDays.length} days`) : t("Bütçe özetini ve yazdırılabilir planı aç", "Unlock the budget summary and printable plan")}</h2>
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
