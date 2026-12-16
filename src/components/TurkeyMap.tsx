@@ -15,7 +15,8 @@ export default function TurkeyMap({ provinces }: { provinces: { city: string; la
       const L = (await import("leaflet")).default;
       if (cancelled || !el.current) return;
       map = L.map(el.current, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25 });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>' }).addTo(map);
+      map.attributionControl.setPrefix(false); // no Leaflet link or flag; the OSM tile licence needs only its credit
       const wide = el.current.clientWidth >= 768;
       // Türkiye's extent; on wide screens the card sits on the left, so the country is drawn to its right.
       map.fitBounds([[35.8, 25.7], [42.1, 44.8]], { paddingTopLeft: [wide ? 500 : 8, wide ? 30 : 8], paddingBottomRight: [wide ? 30 : 8, wide ? 30 : 56] });

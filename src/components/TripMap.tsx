@@ -21,8 +21,9 @@ export default function TripMap({ pins, base, onSelect }: { pins: Pin[]; base?: 
         // On touch screens one finger scrolls the page; the map pans with two fingers or the zoom buttons.
         map.current = L.map(el.current, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tapTolerance: 20 });
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19, attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>',
         }).addTo(map.current);
+        map.current.attributionControl.setPrefix(false); // no Leaflet link or flag; the OSM tile licence needs only its credit
       }
       const m = map.current;
       // Names come from OSM (anyone can edit them): Leaflet renders tooltip strings as HTML, so pass text nodes only.

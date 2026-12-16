@@ -88,7 +88,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
       if (my !== req.current) return;
-      setErr(e instanceof DOMException && e.name === "TimeoutError" ? t("Yer verisi 1 dakikada gelmedi (OpenStreetMap yoğun). Biraz sonra tekrar dene ya da ilçe yaz.", "Places took over a minute (OpenStreetMap is busy). Try again shortly or add a district.") : e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
+      setErr(e instanceof DOMException && e.name === "TimeoutError" ? t("Yer verisi 1 dakikada gelmedi (sunucu yoğun). Biraz sonra tekrar dene ya da ilçe yaz.", "Places took over a minute (the server is busy). Try again shortly or add a district.") : e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
       setState("error");
     }
   }
@@ -139,7 +139,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="font-display text-4xl">{stayMode ? t("Nerede kalsam?", "Where should I stay?") : preset === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : preset === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?")}</h1>
-      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces); check hours and prices before you go.")}</p>
+      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez, 81 ilde. Saat ve fiyatı gitmeden kontrol et.", "Free, no account, all 81 provinces. Check hours and prices before you go.")}</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <fieldset className="min-w-0">
@@ -158,7 +158,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
               : <button className="btn btn-ghost" onClick={useLocation}>{t("Yakınımdakiler", "Near me")}</button>}
           </div>
           {here && <p role="status" className="text-sm mt-2">{t("Konumunun yaklaşık 4 km çevresi aranıyor.", "Searching about 4 km around you.")}</p>}
-          {!here && <p className="text-xs text-muted mt-2">{t("“Yakınımdakiler”: yaklaşık konumun (1 km’ye yuvarlanır) yer aramak için OpenStreetMap’in Overpass sunucularına gönderilir; veritabanına yazılmaz.", "“Near me”: your rough location (rounded to 1 km) is sent to OpenStreetMap’s Overpass servers to find places; it isn’t saved to a database.")}</p>}
+          {!here && <p className="text-xs text-muted mt-2">{t("“Yakınımdakiler”: yaklaşık konumun (1 km’ye yuvarlanır) yer aramak için harita veri sunucusuna gönderilir; kaydedilmez.", "“Near me”: your rough location (rounded to 1 km) is sent to the map data server to find places; it isn’t saved.")}</p>}
           {geoMsg && <p role="alert" className="text-sm mt-2 text-signal-ink">{geoMsg}</p>}
         </fieldset>
 
@@ -194,7 +194,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
         <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(preset === "surprise" && !pickedGroup && !wants.length)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
         {!stayMode && <button className="btn btn-ghost" disabled={state === "loading"} onClick={() => go(true)}>{t("Bana sürpriz yap", "Surprise me")}</button>}
       </div>
-      {state === "loading" && <p role="status" className="mt-3 text-sm text-muted">{t("OpenStreetMap yoğun günlerde 1 dakikaya kadar sürebilir.", "OpenStreetMap can take up to a minute on busy days.")}</p>}
+      {state === "loading" && <p role="status" className="mt-3 text-sm text-muted">{t("Yoğun saatlerde 1 dakikaya kadar sürebilir.", "This can take up to a minute at busy times.")}</p>}
       {state === "error" && <p role="alert" className="mt-3 text-signal-ink">{err}</p>}
 
       {state === "done" && (
@@ -202,7 +202,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
           <div>
             {plan && plan.dropped.length > 0 && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Bütçen için pahalı olabileceği için plana eklenmedi: ${plan.dropped.map((k) => category(k)!.tr).join(", ")}.`, `Left out as likely over budget: ${plan.dropped.map((k) => category(k)!.en).join(", ")}.`)}</p>}
             {plan && plan.stops.length === 0 && places.length > 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu seçimlerle süreye sığan yer bulunamadı. Başka kategori ekle, süreyi uzat ya da ilçeyi boş bırak.", "Nothing matched in this time. Add a category, allow more time or clear the district.")}</p>}
-            {state === "done" && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Seçtiğin kategorilerde bu bölgede OpenStreetMap’te kayıtlı yer yok. Başka kategori seç ya da komşu ili dene.", "OpenStreetMap has no places in these categories here. Pick another category or try a neighbouring province.")}</p>}
+            {state === "done" && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Seçtiğin kategorilerde bu bölgede kayıtlı yer yok. Başka kategori seç ya da komşu ili dene.", "No places in these categories here. Pick another category or try a neighbouring province.")}</p>}
             <ol className="space-y-4">
               {(plan ? plan.stops.map((s) => ({ s, p: full(s.place.id)! })) : places.slice(0, 40).map((p) => ({ s: null, p }))).map(({ s, p }, i) => (
                 <li key={p.id} id={`stop-${i}`} className={`rounded-2xl border bg-white p-5 scroll-mt-24 ${sel === i ? "border-forest ring-2 ring-forest" : "border-line"}`}>
@@ -215,14 +215,13 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
                     ? p.openingHours === "off"
                       ? <><span className="tag tag-unk">{t("Ziyarete kapalı", "Closed to visitors")}</span> <a className="underline" href={p.official.source} target="_blank" rel="noopener noreferrer">{t("resmî sayfa", "official page")}</a></>
                       : <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice && t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`)} · <a className="underline" href={p.official.source} target="_blank" rel="noopener noreferrer">muze.gov.tr</a></>
-                    : p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {hoursText(p.openingHours, lang)} <span className="tag tag-unk">{t("doğrulanmadı, gitmeden kontrol et", "unverified, check before you go")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>
+                    : p.openingHours ? <>{t("Saatler", "Hours")}: {hoursText(p.openingHours, lang)} <span className="tag tag-unk">{t("doğrulanmadı, gitmeden kontrol et", "unverified, check before you go")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a className="btn btn-ghost" href={directionsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi", "Directions")}</a>
                     <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>{t("Apple Haritalar", "Apple Maps")}</a>
                     {p.phone && <a className="btn btn-ghost" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{t("Telefonla ara", "Call")}</a>}
                     {safeWebsite(p.website) && <a className="btn btn-ghost" href={safeWebsite(p.website)!} target="_blank" rel="noopener noreferrer nofollow">{t("Web sitesi", "Website")}</a>}
                   </div>
-                  <p className="text-xs text-muted mt-2"><a className="underline" href={p.osmUrl} target="_blank" rel="noopener noreferrer">{t("Kaynak: OpenStreetMap", "Source: OpenStreetMap")}</a></p>
                 </li>
               ))}
             </ol>
@@ -241,7 +240,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
             </div>}
             {copied && <p role="status" className="text-sm mt-2 break-all">{copied}</p>}
             {plan && <p className="text-sm mt-3">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
-            {meta && <p className="text-xs text-muted mt-2">© {t("OpenStreetMap katkıcıları", "OpenStreetMap contributors")} · {t("veri alındı", "fetched")}: {new Date(meta.fetchedAt).toLocaleString(lang === "en" ? "en-GB" : "tr-TR")}{meta.cached ? t(" (önbellekten)", " (cached)") : ""}</p>}
+            {meta && <p className="text-xs text-muted mt-2">{t("Veri tarihi", "Data date")}: {new Date(meta.fetchedAt).toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR")}</p>}
           </div>
         </div>
       )}
