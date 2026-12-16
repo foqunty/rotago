@@ -36,8 +36,11 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     load();
     // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
+    // Paid in another tab, then came back to this one: re-check the lock.
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
     window.addEventListener("pageshow", onShow);
-    return () => { live = false; window.removeEventListener("pageshow", onShow); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible); };
   }, [id, lang]); // the API answers in the cookie language, so a language switch refetches the plan text
   const viewedRef = useRef(false);
   const tripId = trip?.id, unlocked = trip?.unlocked;
@@ -49,7 +52,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     tick(); const iv = setInterval(tick, 60_000); return () => clearInterval(iv);
   }, []);
   const todayIdx = trip && now ? trip.days.findIndex((x) => x.date === now.date) : -1;
-  useEffect(() => { if (todayIdx >= 0) setDay(todayIdx); }, [todayIdx]);
+  // A hidden (unfilled) day is never opened by today mode; the selected stop belongs to the old day.
+  useEffect(() => { if (todayIdx >= 0 && (todayIdx === 0 || !trip?.emptyDays.includes(todayIdx))) { setDay(todayIdx); setSel(null); } }, [todayIdx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = trip?.days[day];
   const [ab, setAb] = useState<"A" | "B">("A");
@@ -151,7 +155,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
           <div id="swap-status" className="mt-2 flex flex-wrap items-center gap-2 scroll-mt-24">
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
-            {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
+            {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
           <div className="mt-3 rounded-xl border-l-4 border-moss bg-white p-4 text-sm">
             <p className="font-semibold">{t("Gerçeklik kontrolü", "Reality check")}</p>

@@ -215,9 +215,11 @@ export function Wizard({ options }: { options: Opt[] }) {
         );
       case 4:
         return (
-          (d.city ?? "İstanbul") !== "İstanbul" ? (
-            <p className="rounded-xl bg-tint p-4 text-sm">{t("Bu sorular yalnızca İstanbul planındaki giriş ücretlerini değiştirir. Bu ilde ücretler bilinmediği için geçebilirsin.", "These questions only change ticket prices in İstanbul plans. Prices aren’t known in this province, so you can skip this step.")}</p>
-          ) : <div className="flex flex-wrap gap-2">
+          (d.city ?? "İstanbul") !== "İstanbul" ? (<>
+            {/* Outside İstanbul only this one matters: museums with an official page show the foreign-visitor price */}
+            <div className="flex flex-wrap gap-2"><Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle></div>
+            <p className="mt-3 rounded-xl bg-tint p-4 text-sm">{t("Bu ilde öğrenci ve Müzekart indirimleri hesaplanmaz. Resmî sayfası olan müzelerde yabancı ziyaretçi ücreti gösterilir.", "Student and Müzekart discounts aren’t calculated in this province. Museums with an official page show the foreign-visitor price.")}</p>
+          </>) : <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Grubun hepsi öğrenci", "Everyone in the group is a student")}</Toggle>
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
