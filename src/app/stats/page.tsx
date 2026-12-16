@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { STEP_COUNT } from "@/lib/onboarding";
+import { STEP_NAMES, STEP_ORDER } from "@/lib/onboarding";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
@@ -34,7 +34,7 @@ export default async function Stats() {
   const ev = (await store.events());
   const users = (name: string, filter?: (p: Record<string, unknown> | undefined) => boolean) =>
     new Set(ev.filter((e) => e.name === name && (!filter || filter(e.props))).map((e) => e.sid)).size;
-  const steps = Array.from({ length: STEP_COUNT - 1 }, (_, i) => ({ i, n: users("onboarding_step_completed", (p) => p?.step === i) }));
+  const steps = STEP_ORDER.slice(0, -1).map((i) => ({ i, n: users("onboarding_step_completed", (p) => p?.step === i) })); // screen order; the last screen submits
   const top = FUNNEL.map((name) => ({ name, n: users(name) }));
   const max = Math.max(1, ...top.map((t) => t.n), ...steps.map((s) => s.n));
   const fb = (await store.feedback()).slice(-30).reverse();
@@ -44,7 +44,7 @@ export default async function Stats() {
     <div className="mx-auto max-w-4xl px-5 pt-8">
       <h1 className="font-display text-3xl font-bold text-pine">Funnel (tekil tarayıcı)</h1>
       <p className="text-sm text-muted">Gerçek olaylardan sayılır; örneklem küçükse sonuçlar ipucudur.</p>
-      {[["Ana akış", top.map((t) => ({ label: t.name, n: t.n }))], ["Onboarding adımları", steps.map((s) => ({ label: `adım ${s.i + 1}`, n: s.n }))]].map(([title, rows]) => (
+      {[["Ana akış", top.map((t) => ({ label: t.name, n: t.n }))], ["Onboarding adımları", steps.map((s) => ({ label: STEP_NAMES[s.i], n: s.n }))]].map(([title, rows]) => (
         <section key={title as string} className="mt-6">
           <h2 className="font-display text-xl font-bold">{title as string}</h2>
           <ul className="mt-2 space-y-1">

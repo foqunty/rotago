@@ -210,7 +210,7 @@ Solid, tall and unmistakable. 48px high, 10px radius, Figtree 700 at 1rem, 1.25r
 Toggle choices (who, budget, categories). 44px high, 10px radius, white with a 2px Line border, Figtree 600. Hover turns the border moss; selected (`aria-pressed`) turns fully pine with white text.
 
 ### Tags
-Small status labels, 4px radius, 0.75rem bold: verified green, estimate amber, unknown grey. "Resmî saat" uses the verified tag.
+Small status labels, 4px radius, 0.75rem bold: verified green, estimate amber, unknown grey. "Resmî saat" uses the verified tag. Attributes and open/closed ("Şu an açık", "Öğrenci fiyatı") use the neutral **info tag** (white, 1px Line ring, ink text), never a status color.
 
 ### Ticket card (signature)
 White card, 1px Line border, 14px radius. Left stub holds the time; a dashed perforation and notches separate it from the body (place, hours, price, tags, directions link).

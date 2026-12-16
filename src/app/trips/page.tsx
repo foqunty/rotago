@@ -39,7 +39,7 @@ export default function Trips() {
       {ids.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">{t("Bu tarayıcıda henüz rota yok.", "No trips in this browser yet.")}</p>
-          <Link href="/onboarding" className="btn btn-accent mt-4">{t("Rotanı oluştur", "Plan my trip")}</Link>
+          <Link href="/onboarding" className="btn btn-accent mt-4">{t("Rotanı planla", "Plan your trip")}</Link>
         </div>
       ) : (
         <ul className="mt-6 space-y-2">

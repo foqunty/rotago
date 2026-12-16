@@ -33,7 +33,7 @@ const QUICK = [
   { id: "free", label: "Ücretsiz", en: "Free" },
   { id: "student", label: "Öğrenci fiyatı var", en: "Student price" },
   { id: "family", label: "Aileye uygun", en: "Family friendly" },
-  { id: "indoor", label: "Kapalı alan", en: "Indoors" },
+  { id: "indoor", label: "İç mekân", en: "Indoors" },
 ] as const;
 
 export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = [] }: { places: Lite[]; initialQ?: string; initialZone?: Zone; elsewhere?: ProvinceHit[] }) {
@@ -110,14 +110,14 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
                   <div className="p-5">
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                     <span>{categoryLabel(lang, p.category)}, {p.district}</span>
-                    {open === true && <span className="tag tag-ok">{t("Açık", "Open")}</span>}
-                    {open === false && <span className="tag tag-unk">{t("Kapalı", "Closed")}</span>}
+                    {open === true && <span className="tag tag-info">{t("Şu an açık", "Open now")}</span>}
+                    {open === false && <span className="tag tag-info">{t("Şu an kapalı", "Closed now")}</span>}
                   </div>
                   <p className="font-display text-xl font-bold mt-2 leading-tight">{p.name}</p>
                   {(() => { const d = placeText(lang, p.id, "description", p.description); return <p lang={d.lang} className="text-sm text-ink/75 mt-2 line-clamp-2">{d.text}</p>; })()}
                   <p className="mt-3 flex flex-wrap gap-1.5">
                     {p.free && (p.freeVerified ? <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span> : <span className="tag tag-est">{t("Ücretsiz (doğrulanmadı)", "Free (unconfirmed)")}</span>)}
-                    {p.studentPrice && <span className="tag tag-ok">{t("Öğrenci fiyatı", "Student price")}</span>}
+                    {p.studentPrice && <span className="tag tag-info">{t("Öğrenci fiyatı", "Student price")}</span>}
                     {p.priceLevel && <span className="tag tag-est" aria-label={t(`Fiyat seviyesi ${p.priceLevel} / 4`, `Price level ${p.priceLevel} of 4`)}>{"₺".repeat(p.priceLevel)}</span>}
                     {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
                   </p>

@@ -38,7 +38,7 @@ export function SiteHeader() {
             })}
           </ul>
           <LangToggle />
-          <Link href="/onboarding" className="btn btn-accent rounded-full">{t("Rotanı oluştur", "Plan my trip")}</Link>
+          <Link href="/onboarding" className="btn btn-accent rounded-full">{t("Rotanı planla", "Plan your trip")}</Link>
         </nav>
       </div>
     </header>

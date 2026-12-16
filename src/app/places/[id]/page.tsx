@@ -113,7 +113,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
         {p.address && <p><span className="font-semibold">{t("Adres", "Address")}:</span> {p.address}</p>}
         <p><span className="font-semibold">{t("Ortalama ziyaret", "Typical visit")}:</span> {p.visitMinutes} {t("dk", "min")} <span className="tag tag-est">{t("tahmin", "estimate")}</span></p>
         <p><span className="font-semibold">{t("İlgi alanı", "Interests")}:</span> {p.interests.map((i) => interestLabel(lang, i)).join(", ")}</p>
-        <p><span className="font-semibold">{t("Mekân", "Setting")}:</span> {p.indoor ? t("Kapalı alan", "Indoors") : t("Açık alan", "Outdoors")}{p.familyFriendly ? t(", aile dostu", ", family friendly") : ""}</p>
+        <p><span className="font-semibold">{t("Mekân", "Setting")}:</span> {p.indoor ? t("İç mekân", "Indoors") : t("Açık hava", "Outdoors")}{p.familyFriendly ? t(", aile dostu", ", family friendly") : ""}</p>
       </section>
 
       <section className="mt-10">
