@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import Iyzipay from "iyzipay";
 import { safeEqual } from "./session";
 
+export const isSandbox = () => (process.env.IYZICO_BASE_URL ?? "https://sandbox-api.iyzipay.com").includes("sandbox");
 export const paymentsEnabled = () => !!(process.env.IYZICO_API_KEY && process.env.IYZICO_SECRET_KEY);
 
 function client() {

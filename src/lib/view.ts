@@ -30,4 +30,4 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     lockedDays: full ? [] : plan.days.slice(1).filter(hasStops).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length })),
   };
 }
-export type TripView = ReturnType<typeof tripView>;
+export type TripView = ReturnType<typeof tripView> & { sandbox?: boolean };

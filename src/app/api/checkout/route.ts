@@ -28,6 +28,9 @@ export async function POST(req: Request) {
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
   if (await store.uncertainOrder(tripId)) return NextResponse.json({ error: t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.") }, { status: 409 });
+  // The other package's payment page still open (another tab): paying both would charge 220 TL for a 120 TL plan.
+  const other = await store.openOrder(tripId, body.packageId === "tam" ? "tam-takvim" : "tam");
+  if (other?.status === "pending") return NextResponse.json({ error: t("Diğer paket için açık bir ödeme sayfan var. Önce onu tamamla ya da 25 dakika sonra tekrar dene.", "A payment page for the other package is still open. Finish it first, or try again in 25 minutes.") }, { status: 409 });
   // A link opened at another price (plan or tier changed since) is never reused.
   if (open && open.amountTRY !== amountTRY) { await store.failOrder(open.id); open = null; }
   if (open?.paymentPageUrl) return NextResponse.json({ url: open.paymentPageUrl, orderId: open.id });
@@ -40,7 +43,8 @@ export async function POST(req: Request) {
   };
   await store.saveOrder(order);
   // Two tabs pressing Pay together: only the oldest order opens a payment page, so one person can't be charged twice.
-  const first = (await store.recentPending(tripId, body.packageId))[0];
+  const first = [...await store.recentPending(tripId, "tam"), ...await store.recentPending(tripId, "tam-takvim")]
+    .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id))[0]; // any package: two tabs, two packages, one charge
   if (first && first.id !== order.id) {
     await store.failOrder(order.id);
     return NextResponse.json({ error: t("Ödeme başka bir sekmede açılıyor. O sekmeden devam et.", "Payment is opening in another tab. Continue there.") }, { status: 409 });

@@ -314,12 +314,13 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     t = v.start + p.visitMinutes; pos = p; visits++;
   }
 
-  if (!lunch && t >= 12 * 60) {
+  // A day with no visit gets no meals either: they'd only add to the budget (Codex: 14-day plan, +5,200 TL of meal-only days).
+  if (!lunch && visits > 0 && t >= 12 * 60) {
     if (t <= LUNCH_UNTIL) tryLunch();
     else warnings.push(tx("Bu günün akışında öğle yemeğine yer kalmadı; aralarda bir şey yemeyi planla.", "No room for lunch in this day's plan; plan a snack between stops."));
   }
 
-  if (!dinner && t < 21 * 60) {
+  if (!dinner && visits > 0 && t < 21 * 60) {
     const dt = Math.max(t, 18 * 60 + 30);
     const m = findMeal(ctx, pos, day, dt, 75, mealsToday);
     if (m && m.start + 75 <= DAY_END) {

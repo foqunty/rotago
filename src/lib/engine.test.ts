@@ -191,6 +191,11 @@ describe("Codex findings", () => {
     expect(d0.warnings.join(" ")).not.toMatch(/öğle/i);
   });
 
+  it("a day without visits gets no meals (they'd only inflate the budget)", () => {
+    const plan = generatePlan(places, { ...base, days: 14 }, fares);
+    for (const d of plan.days) if (!d.items.some((i) => i.kind !== "meal")) expect(d.items).toHaveLength(0);
+  });
+
   it("a long late-morning visit doesn't swallow lunch", () => {
     const long = places.map((p) => p.id === "m1" ? { ...p, visitMinutes: 180 } : p);
     const d0 = generatePlan(long, { ...base, startTime: "11:00", pace: "relaxed", days: 1, mustSee: ["m1"] }, fares).days[0];

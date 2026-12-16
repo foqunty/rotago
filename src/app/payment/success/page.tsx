@@ -2,6 +2,7 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import Link from "next/link";
 import { store } from "@/lib/store";
+import { isSandbox } from "@/lib/iyzico";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasFull } from "@/lib/packages";
 import { Track } from "@/components/Track";
@@ -20,7 +21,7 @@ export default async function Success(props: PageProps<"/payment/success">) {
       {paid && <Track name="payment_success_viewed" />}
       <h1 className="font-display text-4xl font-bold text-pine">{paid ? tr("Ödeme alındı", "Payment received") : tr("Ödeme doğrulanamadı", "Payment not verified")}</h1>
       <p className="mt-3 text-ink/80">{paid
-        ? tr("Ödemeni iyzico’dan doğruladık; planın bütün günleriyle açıldı. (Test ortamı, gerçek para çekilmedi.)", "We verified your payment with iyzico; every day of your plan is unlocked. (Test environment, no real money charged.)")
+        ? tr(`Ödemeni iyzico’dan doğruladık; planın bütün günleriyle açıldı.${isSandbox() ? " (Test ortamı, gerçek para çekilmedi.)" : ""}`, `We verified your payment with iyzico; every day of your plan is unlocked.${isSandbox() ? " (Test environment, no real money charged.)" : ""}`)
         : tr("Bu tarayıcıda bu plana ait doğrulanmış bir ödeme görünmüyor. Planı oluşturduğun tarayıcıdan aç ya da tekrar dene.", "No verified payment for this plan in this browser. Open it from the browser that created it, or try again.")}</p>
       {id ? <Link href={`/trips/${id}`} className="btn btn-accent mt-6">{paid ? tr("Tam planı aç", "Open the full plan") : tr("Planıma dön", "Back to my plan")}</Link> : <Link href="/trips" className="btn btn-primary mt-6">{tr("Rotalarım", "My trips")}</Link>}
     </div>

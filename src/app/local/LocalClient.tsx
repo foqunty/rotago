@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
@@ -29,6 +29,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   const [budget, setBudget] = useState<0 | 1 | 2 | 3>(2);
   const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>("3h");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const req = useRef(0);
   const [err, setErr] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [plan, setPlan] = useState<LocalPlan | null>(null);
@@ -57,6 +58,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     const chosen = surpriseMe ? surprise(who, budget, seed) : wants.length ? wants : groupCats;
     const cats = stayMode ? (wants.length ? wants : ["hotel", "hostel", "apartment"]) : chosen;
     if (!cats.length) { setErr(t("En az bir şey seç ya da “Bana sürpriz yap”a bas.", "Pick at least one thing or tap “Surprise me”.")); setState("error"); return; }
+    const my = ++req.current; // a newer search (or a place change) makes this answer stale
     setState("loading"); setErr(""); setPlan(null);
     const qs = new URLSearchParams({ cats: cats.join(",") });
     if (here) { qs.set("lat", String(here.lat)); qs.set("lng", String(here.lng)); qs.set("radius", "4000"); }
@@ -64,16 +66,21 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     try {
       const r = await fetch(`/api/places?${qs}`, { signal: AbortSignal.timeout(65_000) });
       const j = await r.json();
+      if (my !== req.current) return;
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
       if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: "days" in opt ? opt.days : 1, start: here, seed }));
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
+      if (my !== req.current) return;
       setErr(e instanceof DOMException && e.name === "TimeoutError" ? t("Yer verisi 1 dakikada gelmedi (OpenStreetMap yoğun). Biraz sonra tekrar dene ya da ilçe yaz.", "Places took over a minute (OpenStreetMap is busy). Try again shortly or add a district.") : e instanceof Error && e.message ? e.message : t("Yerler alınamadı. Bağlantını kontrol edip tekrar dene.", "Couldn’t load places. Check your connection and try again."));
       setState("error");
     }
   }
+
+  // Another city, district or "near me": the old results and pins are for somewhere else, and a pending answer is stale.
+  useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); }, [city, district, here]);
 
   const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);
