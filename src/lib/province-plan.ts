@@ -112,13 +112,14 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
   const seen = (p: ProvincePlace) => used.has(p.id) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
   const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); };
-  const mealCost = MEAL_ESTIMATE_TRY[a.foodLevel] * a.people;
+  // OSM restaurants carry no price level, so "Fark etmez" (3 = any price is fine) is estimated as mid-range, not as fine dining.
+  const mealPer = MEAL_ESTIMATE_TRY[Math.min(a.foodLevel, 2) as 1 | 2], mealCost = mealPer * a.people;
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is
 
   const item = (kind: PlanItem["kind"], p: ProvincePlace, start: number, minutes: number, tr: PlanItem["travel"], reason: string, zone: string): PlanItem => ({
     kind, placeId: p.id, name: p.name, zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
-      ? { perPerson: MEAL_ESTIMATE_TRY[a.foodLevel], total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
+      ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx("Giriş ücreti bilinmiyor; gitmeden kontrol et.", "Admission unknown; check before you go.") },
     hoursVerified: false, flags: [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")], reason,
   });
