@@ -213,7 +213,7 @@ function makeItem(
     kind, placeId: p.id, name: p.name, zone: p.zone, lat: p.lat, lng: p.lng,
     start: toHHMM(start), end: toHHMM(start + minutes), travel: { ...tr, km: Math.round(tr.km * 10) / 10 },
     cost: priceFor(p, a, date), hoursVerified: !!p.hours,
-    ...(p.hours ? { hoursSource: p.hours.source, hoursCheckedAt: p.hours.checkedAt } : {}), flags: [...(p.hours ? [] : [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")]), ...extraFlags], reason,
+    ...(p.hours ? { hoursSource: p.hours.source, hoursCheckedAt: p.hours.checkedAt } : {}), flags: [...(p.hours ? [] : [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")]), ...(p.category === "mosque" ? [tx("İbadet saatlerinde turist ziyaretine kapanabilir (camilerde özellikle Cuma öğlen namazı); omuz ve diz örtülü gir.", "May close to visitors during prayer or services (mosques especially at Friday noon prayer); cover shoulders and knees.")] : []), ...extraFlags], reason,
   };
 }
 

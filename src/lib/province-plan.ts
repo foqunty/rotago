@@ -152,7 +152,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
-    hoursVerified: kind !== "meal" && !!p.official, flags: kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : [], reason,
+    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [tx("İbadet saatlerinde turist ziyaretine kapanabilir (camilerde özellikle Cuma öğlen namazı); omuz ve diz örtülü gir.", "May close to visitors during prayer or services (mosques especially at Friday noon prayer); cover shoulders and knees.")] : [])], reason,
     ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
   });
   // What the official page says about the ticket when no TL price is listed for Turkish citizens.
