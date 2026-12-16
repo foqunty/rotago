@@ -76,7 +76,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
         onChange={(e) => { setText(e.target.value); const v = parseDuration(e.target.value); onChange(v && v >= 1 && v <= 14 ? v : undefined); }}
         className="mt-1 h-12 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4" />
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
-        {bad ? t("1 ile 14 gün arası yaz (ör. 2 hafta).", "Type 1 to 14 days (e.g. 2 weeks).") : n ? t(`${n} gün`, `${n} days`) : " "}
+        {bad ? t("1 ile 14 gün arası olmalı.", "It must be 1 to 14 days.") : n ? t(`${n} gün`, `${n} days`) : " "}
         {/* shortcut: the 27-place catalogue fills about 6 days; later days stay free until the catalogue grows */}
         {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("Katalogdaki yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "The catalogue covers about 6 days; later days stay free.")}</span>}
       </p>
@@ -177,7 +177,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         return (<>
           <p className="mb-2 text-sm font-semibold">{t("Konaklama hariç, tüm grup için", "Excluding accommodation, for the whole group")}</p>
           <output className="font-display text-4xl tnum text-pine" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString(locale(lang))} TL</output>
-          <input type="range" min={0} max={50000} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
+          <input type="range" min={0} max={Math.max(50000, d.budgetTRY ?? 0)} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
             aria-label={t("Bütçe", "Budget")} className="w-full mt-3 accent-[#1F3D2B] h-11" />
           <label className="mt-2 flex items-center gap-2 text-sm">{t("Elle yaz:", "Type it:")}
             <input type="number" inputMode="numeric" min={0} max={1000000} value={d.budgetTRY ?? 0}
@@ -299,7 +299,7 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
   const dow = new Date(today() + "T12:00:00Z").getUTCDay();
   const quick: [string, string, string][] = [
     [shift(0), "Bugün", "Today"], [shift(1), "Yarın", "Tomorrow"],
-    [shift(dow === 6 ? 7 : (6 - dow + 7) % 7), "Bu hafta sonu", "This weekend"], // next Saturday (a week ahead on Saturdays)
+    [shift(dow === 0 ? 0 : 6 - dow), "Bu hafta sonu", "This weekend"], // this Saturday; today when it is already Saturday or Sunday
   ];
   const pickDay = (iso: string) => { setText(iso.split("-").reverse().join("/")); onChange(iso); };
   return (
@@ -313,7 +313,7 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
         onChange={(e) => { const v = maskDate(e.target.value); setText(v); const ok = parseDate(v); onChange(ok && ok >= today() ? ok : undefined); }}
         className="mt-1 h-14 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4 text-lg tnum tracking-wide" />
       <p id="start-date-hint" className={`mt-2 text-sm ${error ? "text-signal" : "text-muted"}`} aria-live="polite">
-        {error || (iso && !past ? new Date(iso + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : t("Örnek: 19/12/2026", "Example: 19/12/2026"))}
+        {error || (iso && !past ? new Date(iso + "T12:00:00Z").toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : t("Eğik çizgiler kendiliğinden eklenir.", "Slashes are added for you."))}
       </p>
     </div>
   );

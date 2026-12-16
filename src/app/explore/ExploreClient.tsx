@@ -49,6 +49,9 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
     searched.current = setTimeout(() => track("search_performed", { len: q.length }), 800);
   }, [q]);
 
+  // "Open now" must follow the clock while the page stays open.
+  const [tick, setTick] = useState(0);
+  useEffect(() => { if (!quick.includes("open")) return; const h = setInterval(() => setTick((n) => n + 1), 60_000); return () => clearInterval(h); }, [quick]);
   const cats = useMemo(() => [...new Set(places.map((p) => p.category))], [places]);
   const list = useMemo(() => {
     const nq = norm(q.trim());
@@ -63,7 +66,7 @@ export function ExploreClient({ places, initialQ = "", initialZone }: { places: 
       if (quick.includes("indoor") && !p.indoor) return false;
       return true;
     });
-  }, [places, q, zone, cat, quick]);
+  }, [places, q, zone, cat, quick, tick]); // eslint-disable-line react-hooks/exhaustive-deps -- tick only re-runs the clock check
 
   const toggle = (id: string) => setQuick((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const clear = () => { setQ(""); setZone("all"); setCat("all"); setQuick([]); };

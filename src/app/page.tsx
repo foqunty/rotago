@@ -44,11 +44,12 @@ export default async function Home() {
   return (
     <>
       <Track name="landing_viewed" />
-      <section className="relative border-b border-line">
-        <div className="h-[300px] md:h-[640px] bg-tint">
+      {/* One grid cell for map and card: the section grows with the card, so a tall card never covers the next section. */}
+      <section className="relative border-b border-line md:grid">
+        <div className="h-[300px] md:h-auto md:min-h-[640px] md:[grid-area:1/1] bg-tint">
           <TripMap hero pins={pins} />
         </div>
-        <div className="mx-auto max-w-6xl px-5 pb-10 md:pb-0 md:absolute md:inset-x-0 md:top-12 md:pointer-events-none">
+        <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
               {t("10 adım.", "10 steps.")}<br />{t("Hazır bir İstanbul rotası.", "A ready Istanbul plan.")}

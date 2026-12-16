@@ -30,7 +30,7 @@ export function SavedClient({ places }: { places: P[] }) {
           <li key={s.id} className="rounded-2xl bg-white border border-line p-4">
             <div className="flex items-start justify-between gap-3">
               <Link href={`/places/${p.id}`} className="font-display text-xl font-bold hover:underline">{p.name}</Link>
-              <button className="min-h-11 px-2 text-sm underline text-muted" onClick={() => update(list.filter((x) => x.id !== s.id))}>{t("Kaldır", "Remove")}</button>
+              <button className="min-h-11 px-2 text-sm underline text-muted" onClick={() => update(getSaved().filter((x) => x.id !== s.id))}>{t("Kaldır", "Remove")}</button>
             </div>
             <p className="text-sm text-muted">{p.district}</p>
             <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>{t("Kişisel not", "Personal note")}</label>
@@ -38,7 +38,7 @@ export function SavedClient({ places }: { places: P[] }) {
               onChange={(e) => setSaved(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)))}
               onBlur={(e) => {
                 if (e.target.value === s.note) return;
-                update(list.map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)));
+                update(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x))); // latest list: another tab may have saved a place meanwhile
                 if (e.target.value) track("personal_note_added");
               }}
               className="mt-1 w-full rounded-xl border border-line p-2 text-base" />

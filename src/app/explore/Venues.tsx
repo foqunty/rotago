@@ -52,13 +52,13 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
           <select name="tur" defaultValue={type} className={field}><option value="">{t("Hepsi", "All")}</option>{types.map((d) => <option key={d}>{d}</option>)}</select></label>
         {kind === "stay" && <label className="grid gap-1 text-sm font-semibold">{t("Yıldız", "Stars")}
           <select name="yildiz" defaultValue={stars} className={field}><option value="">{t("Hepsi", "All")}</option>
-            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n} aria-label={t(`${n} yıldız`, `${n} stars`)}>{"★".repeat(n)} {t(`${n} yıldız`, `${n} stars`)}</option>)}<option value="0">{t("Yıldızsız", "No stars")}</option></select></label>}
+            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n} aria-label={t(`${n} yıldız`, `${n} ${n === 1 ? "star" : "stars"}`)}>{"★".repeat(n)} {t(`${n} yıldız`, `${n} ${n === 1 ? "star" : "stars"}`)}</option>)}<option value="0">{t("Yıldızsız", "No stars")}</option></select></label>}
         {kind === "food" && <label className="flex h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" name="alkol" value="1" defaultChecked={alcohol} className="size-5 accent-[#1F3D2B]" />{t("Alkollü", "Serves alcohol")}</label>}
         <button className="btn btn-primary">{t("Filtrele", "Filter")}</button>
         {(q || ilce || type || stars || alcohol || city !== "İstanbul") && <Link href={`/explore?tab=${tab}`} className="min-h-11 px-2 flex items-center underline text-sm">{t("Temizle", "Clear")}</Link>}
       </form>
 
-      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length + oursAll.length} yer`, `${list.length + oursAll.length} places`)}</p>
+      <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length + oursAll.length} yer`, `${list.length + oursAll.length} ${list.length + oursAll.length === 1 ? "place" : "places"}`)}</p>
       {list.length + oursAll.length === 0 && (
         <div className="mt-3 rounded-2xl border border-dashed border-line p-6">
           <p className="font-semibold">{t("Bu filtrelerle yer bulunamadı.", "No places match these filters.")}</p>

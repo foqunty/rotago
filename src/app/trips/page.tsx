@@ -22,8 +22,12 @@ export default function Trips() {
       return true;
     }, () => true)))
       .then((alive) => {
-        const keep = list.filter((_, i) => alive[i]);
-        if (keep.length === list.length) return;
+        const dead = new Set(list.filter((_, i) => !alive[i]));
+        if (!dead.size) return;
+        // Re-read: a trip created in another tab while we checked must not be overwritten.
+        let now: string[] = [];
+        try { now = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
+        const keep = now.filter((id) => !dead.has(id));
         localStorage.setItem("rg_trips", JSON.stringify(keep));
         setIds(keep);
       });

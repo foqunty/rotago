@@ -44,3 +44,13 @@ describe("AnswersSchema startDate", () => {
     expect(AnswersSchema.shape.startDate.safeParse("2026-12-17").success).toBe(true);
   });
 });
+
+describe("parseDuration edge cases", () => {
+  it("reads English numbers past five and rejects ranges", async () => {
+    const { parseDuration } = await import("./date");
+    expect(parseDuration("1 week and six days")).toBe(13);
+    expect(parseDuration("ten days")).toBe(10);
+    expect(parseDuration("3-4 days")).toBeNull();
+    expect(parseDuration("3–4 gün")).toBeNull();
+  });
+});

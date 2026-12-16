@@ -10,13 +10,14 @@ export function parseDate(masked: string): string | null {
   return dt.getUTCDate() === +dd && dt.getUTCMonth() === +mm - 1 ? `${yyyy}-${mm}-${dd}` : null;
 }
 
-const WORD_NUM: Record<string, number> = { bir: 1, iki: 2, "üç": 3, uc: 3, "dört": 4, dort: 4, "beş": 5, bes: 5, "altı": 6, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, one: 1, two: 2, three: 3, four: 4, five: 5, a: 1 };
+const WORD_NUM: Record<string, number> = { bir: 1, iki: 2, "üç": 3, uc: 3, "dört": 4, dort: 4, "beş": 5, bes: 5, "altı": 6, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, a: 1 };
 
 const UNIT = /^(hafta|haftalık|week|weeks|gün|gun|günlük|day|days)$/;
 /** "14", "14 gün", "on iki gün", "2 hafta", "bir hafta 3 gün", "10 days", "2 weeks" → days; null if it can't be read. */
 export function parseDuration(raw: string): number | null {
   const s = raw.toLocaleLowerCase("tr").trim();
   if (!s || /\d[.,]\d/.test(s)) return null; // "1.5 gün" is not a whole number of days
+  if (/\d\s*[-–—]\s*\d/.test(s)) return null; // "3-4 gün" is a range, not 7 days
   if (/^\d+$/.test(s)) return Number(s);
   // Walk the words: consecutive numbers add up ("on iki" = 12) until a unit word applies them.
   let total = 0, hit = false, n = 0;
