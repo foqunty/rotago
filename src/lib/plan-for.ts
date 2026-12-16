@@ -2,7 +2,7 @@ import "server-only";
 import { generatePlan } from "./engine";
 import { getFares, getPlaces } from "./data";
 import { findPlaces, provincePlaces } from "./providers/overpass";
-import { allCats, planProvince, type ProvincePlace } from "./province-plan";
+import { allCats, planProvince, type PlanExtras, type ProvincePlace } from "./province-plan";
 import { getVenues } from "./venues";
 import { eurTry } from "./fx";
 import type { Answers, Plan, Zone } from "./types";
@@ -24,7 +24,10 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
   const food = getVenues().filter((v) => v.city === city && v.kind === "food" && v.type !== "Kafe" && v.lat != null && v.lng != null)
     .map((v) => ({ id: v.osm ? `osm-${v.osm.replace("/", "-")}` : `venue-${v.id}`, name: v.name.trim(), lat: v.lat!, lng: v.lng!, category: "restaurant", fastFood: v.type === "Fast food" }))
     .filter((v) => !have.has(v.id));
-  const all: ProvincePlace[] = [...places, ...food];
+  // A saved place outside the asked-for categories still has to be in the list to be planned.
+  const ids = new Set(places.map((p) => p.id)), wanted = new Set((answers as Answers & PlanExtras).mustSeeIds ?? []);
+  const saved = wanted.size ? provincePlaces(city).filter((p) => wanted.has(p.id) && !ids.has(p.id)) : [];
+  const all: ProvincePlace[] = [...places, ...saved, ...food];
   const fx = answers.visitor === "foreign" ? await eurTry() : null; // only foreign visitors see euro prices
   return { plan: planProvince(all, answers, city, "tr", at, fx), planEn: planProvince(all, answers, city, "en", at, fx) };
 }

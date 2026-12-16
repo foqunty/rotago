@@ -122,6 +122,9 @@ export function openDays(oh?: string | null): Set<number> | null {
 }
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] ?? 0; };
 
+/** Answers the wizard may add: where they sleep, and saved places to include (read only when present). */
+export type PlanExtras = { base?: { lat: number; lng: number; name: string }; mustSeeIds?: string[] };
+
 /** `at` is when the trip was made: a plan for today never starts before that moment (Türkiye is UTC+3 all year). */
 export function planProvince(places: ProvincePlace[], a: Answers, city: string, lang: Lang = "tr", at = new Date(), fx: { rate: number; date: string } | null = null): Plan {
   const tx = (tr: string, en: string) => (lang === "en" ? en : tr);
@@ -145,7 +148,12 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
   const all = [...places.filter((p) => kind(p) && named(p)), ...meals];
   const hub = all.map((p) => ({ p, n: all.filter((q) => km(p, q) <= 3).length })).sort((x, y) => y.n - x.n)[0]?.p;
-  const base = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
+  const centre = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
+  // Where the traveller sleeps, when they said: every day starts there (a pick from another province is ignored).
+  const ax = a as Answers & PlanExtras, stay = ax.base && km(ax.base, centre) <= TRIP_KM ? ax.base : null;
+  const base = stay ? { lat: stay.lat, lng: stay.lng } : centre;
+  // Places the traveller saved go first on the first day they are open and within reach.
+  const wish = (ax.mustSeeIds ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category));
   const used = new Set<string>();
   const names: string[] = [], cores = new Set<string>();
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
@@ -232,7 +240,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const round = groups.length || 1;
       if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
-      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
+      const want = wish.filter((p) => !seen(p) && hours(p) !== false && km(pos, p) <= TRIP_KM && startAt(p, EARLIEST[p.category] ?? 0) + 45 <= endBy(p, DAY_END - 90, EARLIEST[p.category] ?? 0)).map((p) => ({ p, d: km(pos, p) })).sort((x, y) => x.d - y.d)[0];
+      const lim = visits ? FAR_KM : reach, hit = want || (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
       if (!hit) { idle++; continue; }
       const c = category(hit.p.category)!, tr = leg(pos, hit.p), f = EARLIEST[hit.p.category] ?? 0, start = startAt(hit.p, f);
       const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90, f) - start); // late in the day a shorter visit beats none; dinner keeps its room
@@ -240,9 +249,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       idle = 0;
       // Lunch at noon, or once half the day's stops are done after 11:30, so the afternoon isn't left empty.
       if (!lunch && t <= 15 * 60 && (start >= 12 * 60 || (visits >= Math.ceil(PACE[a.pace] / 2) && t >= 11 * 60 + 30))) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
-      const asked = wanted.includes(hit.p.category);
+      const asked = wanted.includes(hit.p.category), saved = hit === want;
       const why = a.interests.find((x) => INTEREST_CATS[x].includes(hit.p.category));
-      items.push(item("visit", hit.p, start, len, tr, asked && why ? tx(`${interestLabel("tr", why)} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${interestLabel("en", why)} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
+      items.push(item("visit", hit.p, start, len, tr, saved ? tx("Kaydettiğin yer.", "A place you saved.") : asked && why ? tx(`${interestLabel("tr", why)} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${interestLabel("en", why)} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
       go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++;
     }
     // Today chosen late: regular visits are over, but an evening stop can still fill the day.
@@ -272,6 +281,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
 
   // On day 1, not in adjustments: the free preview must say it too.
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
+  const missing = [...(ax.mustSeeIds ?? []).filter((id) => !wish.some((p) => p.id === id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
+  if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`));
   const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
   // No exchange rate: euro-only tickets stay out of the TL total, so say their sum where the budget verdict is read.
   const eurOut = a.visitor === "foreign" && !fx ? days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total == null ? (places.find((p) => p.id === it.placeId)?.official?.priceEUR ?? 0) * a.people : 0), 0) : 0;
@@ -281,7 +292,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     + days.flatMap((d) => d.items).filter((it) => it.travel.mode !== "walk" && it.travel.costTotal == null).length;
   return {
     days,
-    base: { ...base, label: city, zone: label(city), recommended: false },
+    base: { ...base, label: stay ? stay.name : city, zone: label(city), recommended: false },
     totals: { budgetTRY: a.budgetTRY, verifiedTRY: 0, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: 0, transportTRY: days.some((d) => d.items.some((it) => it.travel.mode !== "walk")) ? null : 0, overBudget: estimated > a.budgetTRY },
     adjustments: [],
     museumCardNote: null,

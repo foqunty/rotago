@@ -280,3 +280,25 @@ it("no morning cinema or dessert, no supermarket or placeholder name as a stop (
     expect(its.some((it) => /migros|ev yaşam|^(pastry|main|sinema)$/i.test(it.name.toLocaleLowerCase("tr")))).toBe(false);
   }
 });
+
+describe("stay and saved places", () => {
+  const places = load("TR-06", allCats(a));
+  const plain = planProvince(places, a, "Ankara");
+  // A real Ankara place the plain plan never uses, in a category the planner knows.
+  const far = places.find((p) => p.category === "museum" && !plain.days.some((d) => d.items.some((it) => it.placeId === p.id)) && p.name.length > 6)!;
+  it("puts a saved place in the plan and says why", () => {
+    const plan = planProvince(places, { ...a, mustSeeIds: [far.id] } as Answers, "Ankara");
+    const it2 = plan.days.flatMap((d) => d.items).find((x) => x.placeId === far.id);
+    expect(it2?.reason).toBe("Kaydettiğin yer.");
+  });
+  it("warns about a saved place it cannot find", () => {
+    const plan = planProvince(places, { ...a, mustSeeIds: ["osm-node-0"] } as Answers, "Ankara");
+    expect(plan.days[0].warnings.join(" ")).toMatch(/Kaydettiğin 1 yer plana sığmadı/);
+  });
+  it("starts each day from where they stay, and ignores a stay in another province", () => {
+    const stay = { lat: 39.9208, lng: 32.8541, name: "Kızılay'daki otel" };
+    const plan = planProvince(places, { ...a, base: stay } as Answers, "Ankara");
+    expect(plan.base.label).toBe("Kızılay'daki otel");
+    expect(planProvince(places, { ...a, base: { lat: 41.0, lng: 28.97, name: "İstanbul" } } as Answers, "Ankara").base.label).toBe("Ankara");
+  });
+});
