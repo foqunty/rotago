@@ -213,7 +213,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <div><dt className="text-sm text-muted">{t("Bütçen", "Your budget")}</dt><dd className="font-display text-2xl">{trip.totals.budgetTRY.toLocaleString(loc)} TL</dd></div>
             <div><dt className="text-sm text-muted">{t("Doğrulanmış girişler", "Verified tickets")}</dt><dd className="font-display text-2xl">{trip.totals.verifiedTRY.toLocaleString(loc)} TL</dd></div>
             <div><dt className="text-sm text-muted">{t("Yemek (tahmin)", "Food (estimate)")}</dt><dd className="font-display text-2xl">{trip.totals.estimatedTRY.toLocaleString(loc)} TL</dd></div>
-            <div><dt className="text-sm text-muted">{t("Ulaşım (tahmin)", "Transport (estimate)")}</dt><dd className="font-display text-2xl">{trip.totals.transportTRY.toLocaleString(loc)} TL</dd></div>
+            <div><dt className="text-sm text-muted">{t("Ulaşım (tahmin)", "Transport (estimate)")}</dt><dd className="font-display text-2xl">{trip.totals.transportTRY == null ? t("bilinmiyor", "unknown") : `${trip.totals.transportTRY.toLocaleString(loc)} TL`}</dd></div>
           </dl>
           <p className="mt-3 text-sm">
             {trip.totals.overBudget ? <span className="text-signal-ink font-semibold">{t("Tahmini harcama bütçeni aşıyor. ", "Estimated spending exceeds your budget. ")}</span>

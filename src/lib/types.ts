@@ -172,7 +172,7 @@ export interface Plan {
     estimatedTRY: number;
     unknownCount: number;
     savingsTRY: number;
-    transportTRY: number;
+    transportTRY: number | null; // null: rides with unknown fares (province plans)
     overBudget: boolean;
   };
   adjustments: string[];

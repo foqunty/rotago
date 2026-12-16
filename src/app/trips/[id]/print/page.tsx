@@ -55,7 +55,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
       ))}
       <section className="mt-8 text-sm break-inside-avoid">
         <h2 className="font-display text-xl font-bold">{t("Bütçe", "Budget")}</h2>
-        <p>{t(`Bütçe ${plan.totals.budgetTRY} TL · doğrulanmış girişler ${plan.totals.verifiedTRY} TL · yemek tahmini ${plan.totals.estimatedTRY} TL · ulaşım tahmini ${plan.totals.transportTRY} TL · tasarruf ${plan.totals.savingsTRY} TL`, `Budget ${plan.totals.budgetTRY} TL · verified tickets ${plan.totals.verifiedTRY} TL · food estimate ${plan.totals.estimatedTRY} TL · transport estimate ${plan.totals.transportTRY} TL · saved ${plan.totals.savingsTRY} TL`)}</p>
+        <p>{t(`Bütçe ${plan.totals.budgetTRY} TL · doğrulanmış girişler ${plan.totals.verifiedTRY} TL · yemek tahmini ${plan.totals.estimatedTRY} TL · ulaşım tahmini ${plan.totals.transportTRY == null ? "bilinmiyor" : `${plan.totals.transportTRY} TL`} · tasarruf ${plan.totals.savingsTRY} TL`, `Budget ${plan.totals.budgetTRY} TL · verified tickets ${plan.totals.verifiedTRY} TL · food estimate ${plan.totals.estimatedTRY} TL · transport estimate ${plan.totals.transportTRY == null ? "unknown" : `${plan.totals.transportTRY} TL`} · saved ${plan.totals.savingsTRY} TL`)}</p>
         {plan.adjustments.map((a) => <p key={a}>{a}</p>)}
         <p className="mt-3 text-xs text-muted">{t("Saat ve ücretler resmî kaynaklardan kontrol tarihiyle alınmıştır; gitmeden önce yerin sayfasından güncelliğini kontrol et. Yol süreleri kuş uçuşu mesafeye dayalı tahmindir.", "Hours and prices come from official sources with a check date; confirm on the place’s own page before you go. Travel times are estimates based on straight-line distance.")}</p>
       </section>

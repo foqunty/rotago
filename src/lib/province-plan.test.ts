@@ -77,3 +77,25 @@ describe("every province", () => {
     }
   });
 });
+
+describe("Codex round on 42f7336", () => {
+  it("reads OSM opening days", async () => {
+    const { openDays } = await import("./province-plan");
+    expect([...openDays("Tu-Su 09:00-17:00")!].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect([...openDays("Mo-Fr 09:00-17:00; Sa 10:00-14:00; Su off")!].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    expect([...openDays("Fr-Mo 10:00-18:00")!].sort()).toEqual([0, 4, 5, 6]);
+    expect(openDays("08:00-18:00")).toBeNull();
+    expect(openDays("24/7")).toBeNull();
+  });
+  it("never puts a Tu-Su place on a Monday; a late start still gets a short stop; evening fits short places; transport unknown", () => {
+    const b = { ...a, startDate: "2027-01-04", days: 1, interests: ["sanat" as const, "tarih" as const] }; // Monday
+    const p = planProvince(load("TR-06", allCats(b)), b, "Ankara");
+    const placesById = new Map(load("TR-06", allCats(b)).map((x) => [x.id, x as ProvincePlace & { openingHours?: string }]));
+    for (const it of p.days[0].items) { const oh = placesById.get(it.placeId)?.openingHours; if (oh && /^Tu-Su/.test(oh)) throw new Error(`${it.name} closed on Monday`); }
+    expect(p.days[0].zone).toBe("Ankara");
+    const late = { ...a, startDate: "2026-12-16", days: 1, interests: ["alisveris" as const] };
+    const q = planProvince(load("TR-06", allCats(late)), late, "Ankara", "tr", new Date("2026-12-16T16:00:00Z")); // 19:00
+    expect(q.days[0].items.some((it) => it.kind !== "meal")).toBe(true);
+    expect(p.totals.transportTRY === null || p.days[0].items.every((it) => it.travel.mode === "walk")).toBe(true);
+  });
+});
