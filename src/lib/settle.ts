@@ -43,6 +43,7 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
   const granted = g !== false;
-  if (g === "new") await store.addEvent({ name: "payment_completed", sid: `trip:${order.tripId}`, at: new Date().toISOString(), props: { packageId: order.packageId } });
+  // One buyer per first purchase: an upgrade (Tam already open) is not a second buyer. No trip id in analytics (deletion promise).
+  if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } });
   return { ok: granted, tripId: order.tripId, reason: granted ? undefined : "plan bulunamadı" };
 }

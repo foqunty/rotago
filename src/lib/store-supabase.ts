@@ -97,6 +97,10 @@ export const supabaseStore: Store = {
       .gte("created_at", ago(120_000)).order("created_at", { ascending: true }).order("id", { ascending: true })) as OrderRow[];
     return rows.map(toOrder).filter((o) => !(o.token && !o.paymentPageUrl)); // retired checkouts don't count
   },
+  async activeCheckout(tripId) {
+    const rows = must(await db().from("payment_orders").select("id").eq("trip_id", tripId).eq("status", "pending").gte("created_at", ago(30 * 60_000)).limit(1)) as { id: string }[];
+    return rows.length > 0;
+  },
   async uncertainOrder(tripId) {
     const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).eq("status", "pending")
       .not("token", "is", null).is("payment_page_url", null).gte("created_at", ago(30 * 60_000)).limit(1)) as OrderRow[];

@@ -122,6 +122,9 @@ const fileStore = {
   recentPending: (tripId: string, packageId: string) => Object.values(load().orders)
     .filter((o) => o.tripId === tripId && o.packageId === packageId && o.status === "pending" && !(o.token && !o.paymentPageUrl) && Date.now() - Date.parse(o.createdAt) < 120_000)
     .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id)),
+  /** Any checkout that can still be paid (being opened, open or unconfirmed): iyzico tokens live 30 minutes. */
+  activeCheckout: (tripId: string) => Object.values(load().orders)
+    .some((o) => o.tripId === tripId && o.status === "pending" && Date.now() - Date.parse(o.createdAt) < 30 * 60_000),
   /** A checkout whose result iyzico hasn't confirmed yet (retired after a transient answer) in the last 30 minutes: the card may have been charged. */
   uncertainOrder: (tripId: string) => Object.values(load().orders)
     .find((o) => o.tripId === tripId && o.status === "pending" && !!o.token && !o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 30 * 60_000) ?? null,

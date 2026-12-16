@@ -135,7 +135,7 @@ function admission(p: Place, a: Answers, date?: string): PlanItem["cost"] {
     return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: base * n, note: tx("Bugün öğrencilere ücretsiz (öğrenci kimliği gerekir).", "Free for students today (student ID required).") };
   }
   if (a.student && a.visitor === "foreign" && pr.studentForeignTRY != null) {
-    return { perPerson: pr.studentForeignTRY, total: pr.studentForeignTRY * n, status: "dogrulandi", savingsTotal: Math.max(0, base - pr.studentForeignTRY) * n, note: tx("Uluslararası öğrenci fiyatı.", "International student price.") };
+    return { perPerson: pr.studentForeignTRY, total: pr.studentForeignTRY * n, status: "dogrulandi", savingsTotal: Math.max(0, base - pr.studentForeignTRY) * n, note: tx(`Uluslararası öğrenci fiyatı; Türkiye’de ikamet ediyorsan ${pr.studentTRY ?? "indirimli"} TL.`, `International student price; ${pr.studentTRY ?? "less"} TL if you live in Türkiye.`) };
   }
   // Listed student tariffs are for students registered in Türkiye; foreign students pay the foreign tariff.
   if (a.student && a.visitor === "local" && pr.studentTRY != null) {
