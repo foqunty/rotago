@@ -18,7 +18,7 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
   // The Keşfet food list (OSM + KTB) has more restaurants than the activity snapshot: they join as meal options.
   const have = new Set(places.map((p) => p.id));
   const food = getVenues().filter((v) => v.city === city && v.kind === "food" && v.type !== "Kafe" && v.lat != null && v.lng != null)
-    .map((v) => ({ id: v.osm ? `osm-${v.osm.replace("/", "-")}` : `venue-${v.id}`, name: v.name.trim(), lat: v.lat!, lng: v.lng!, category: "restaurant" }))
+    .map((v) => ({ id: v.osm ? `osm-${v.osm.replace("/", "-")}` : `venue-${v.id}`, name: v.name.trim(), lat: v.lat!, lng: v.lng!, category: "restaurant", fastFood: v.type === "Fast food" }))
     .filter((v) => !have.has(v.id));
   const all: ProvincePlace[] = [...places, ...food];
   return { plan: planProvince(all, answers, city, "tr", at), planEn: planProvince(all, answers, city, "en", at) };

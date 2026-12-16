@@ -4,12 +4,12 @@
 import { addDays, MEAL_ESTIMATE_TRY, toHHMM, toMin, weekdayOf } from "./engine";
 import { km } from "./local";
 import { category } from "./taxonomy";
-import type { Answers, Interest, Plan, PlanDay, PlanItem, Zone } from "./types";
+import { INTEREST_LABEL, type Answers, type Interest, type Plan, type PlanDay, type PlanItem, type Zone } from "./types";
 import type { Lang } from "./lang";
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
 export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null }
-export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
+export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; fastFood?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
 
 // Interest → OSM categories (taxonomy.ts keys). Food is handled as meals, not stops.
 export const INTEREST_CATS: Record<Interest, string[]> = {
@@ -30,6 +30,9 @@ export const FALLBACK_CATS = ["museum", "historic", "park", "viewpoint", "mall",
 export const allCats = (a: Pick<Answers, "interests">) => [...new Set([...activityCats(a), ...FALLBACK_CATS, ...MEAL_CATS])];
 // Without readable hours: cinemas and stages don't run in the morning, nobody wants ice cream at 9.
 const EARLIEST: Record<string, number> = { cinema: 12 * 60, theatre: 17 * 60, dessert: 11 * 60 };
+// Global chains: a local place nearby is the better lunch in a province trip (within ~2 km they lose).
+const CHAIN = /\b(mcdonald|burger king|kfc|popeyes|domino|sushico|starbucks|little caesars|pizza hut|subway|arby)/i;
+const INTEREST_EN: Record<Interest, string> = { tarih: "History", kultur: "Culture", sanat: "Art", yemek: "Food", eglence: "Fun", doga: "Nature and parks", alisveris: "Shopping", fotograf: "Photography", manzara: "Views" };
 const EVENING_CATS = ["viewpoint", "livemusic", "theatre", "cinema", "park", "mall"];
 
 const PACE = { relaxed: 3, normal: 4, packed: 5 };
@@ -147,13 +150,13 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const taken: ProvincePlace[] = [];
   const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); cores.add(core(p)); taken.push(p); };
   // OSM restaurants carry no price level, so "Fark etmez" (3 = any price is fine) is estimated as mid-range, not as fine dining.
-  const mealPer = MEAL_ESTIMATE_TRY[Math.min(a.foodLevel, 2) as 1 | 2], mealCost = mealPer * a.people;
+  const mealPer = (p: ProvincePlace) => MEAL_ESTIMATE_TRY[p.fastFood ? 1 : Math.min(a.foodLevel, 2) as 1 | 2];
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is
 
   const item = (kind: PlanItem["kind"], p: ProvincePlace, start: number, minutes: number, tr: PlanItem["travel"], reason: string, zone: string): PlanItem => ({
     kind, placeId: p.id, name: p.name, zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
-      ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
+      ? { perPerson: mealPer(p), total: mealPer(p) * a.people, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı mekân türüne ve seçtiğin fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by kind of place and your price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
       : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
@@ -168,7 +171,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   ].filter(Boolean).join(" ");
   // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
   const nearestMeal = (pos: { lat: number; lng: number }, today: Set<string>, open: (p: ProvincePlace) => boolean) => {
-    const near = (ok: (p: ProvincePlace) => boolean, r: number) => meals.filter((p) => ok(p) && open(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= r).sort((x, y) => x.d - y.d)[0]?.p;
+    const near = (ok: (p: ProvincePlace) => boolean, r: number) => meals.filter((p) => ok(p) && open(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= r).sort((x, y) => x.d + (CHAIN.test(x.p.name) ? 2 : 0) - y.d - (CHAIN.test(y.p.name) ? 2 : 0))[0]?.p;
     const fresh = near((p) => !seen(p), 5) ?? near((p) => !seen(p), 10);
     if (fresh) return { m: fresh, again: false };
     const again = near((p) => !today.has(p.id), 10);
@@ -179,7 +182,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, t = toMin(a.startTime), walked = 0, visits = 0, lunch = false;
+    let pos = base, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lunch = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -196,10 +199,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       // Not on a day it is closed, nor outside its readable hours (rough: the walk there is under ~30 min).
       const open = (p: ProvincePlace) => { const w = hours(p); if (w === false) return false; if (!w) return true; const arrive = Math.max(t + leg(pos, p).minutes, when); return (w.parts ?? [w]).some((x) => Math.max(arrive, x.open) - arrive <= 60 && Math.max(arrive, x.open) + 75 <= Math.min(x.close, DAY_END)); }; // a later-opening one would push the meal past the day's end
       const found = nearestMeal(pos, mealsToday, open), m = found?.m;
-      if (!m) { warnings.push(tx(`${what} için yakında kayıtlı restoran yok.`, `No listed restaurant nearby for ${meal}.`)); return; }
+      if (!m) { warnings.push(tx(`${what} için yakında başka kayıtlı restoran bulunamadı; yeri sen seç.`, `No other listed restaurant nearby for ${meal}; pick a place yourself.`)); return; }
       const w = hours(m), tr = leg(pos, m), arrive = Math.max(t + tr.minutes, when), part = w && (w.parts ?? [w]).find((x) => Math.max(arrive, x.open) + 75 <= x.close), start = Math.max(arrive, part ? part.open : 0); // not before it opens (or reopens after a break)
       if ((w && !part) || start + 75 > DAY_END) return; // no window it fits in
-      const it = item("meal", m, start, 75, tr, tx(`${what}: rotana yakın.`, `${what}: close to your route.`), zone);
+      const it = item("meal", m, start, 75, tr, tr.km < 1 ? tx(`${what}: rotana yakın.`, `${what}: close to your route.`) : tx(`${what}: rotana en yakın kayıtlı yer (${tr.km.toLocaleString("tr-TR")} km).`, `${what}: the nearest listed place on your route (${tr.km} km).`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
       items.push(it); mealsToday.add(m.id);
       if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; pos = m; } else go(tr, m, start + 75);
@@ -212,9 +215,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && /aqua|su ?park|water ?park/i.test(p.name)))
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || (p.category === "themepark" && /luna ?park|aktur ?park/i.test(p.name)))) && (p.category !== "worship" || worship < 2) && (!visits || category(p.category)!.minutes > 45 || leg(pos, p).minutes <= 35))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 60 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -233,14 +236,17 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       // Lunch at noon, or once half the day's stops are done after 11:30, so the afternoon isn't left empty.
       if (!lunch && t <= 15 * 60 && (start >= 12 * 60 || (visits >= Math.ceil(PACE[a.pace] / 2) && t >= 11 * 60 + 30))) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
       const asked = wanted.includes(hit.p.category);
-      items.push(item("visit", hit.p, start, len, tr, asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
-      go(tr, hit.p, start + len); visits++;
+      const why = a.interests.find((x) => INTEREST_CATS[x].includes(hit.p.category));
+      items.push(item("visit", hit.p, start, len, tr, asked && why ? tx(`${INTEREST_LABEL[why]} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${INTEREST_EN[why]} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
+      go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++;
     }
     // Today chosen late: regular visits are over, but an evening stop can still fill the day.
     if (visits || (a.evening && date === today)) {
       if (visits) { // a late empty day goes straight to the evening stop: dinner would take its last hour
         if (!lunch && t <= 15 * 60 + 30) eat(Math.max(t, 12 * 60 + 30), "lunch"); // a short morning still gets lunch
         eat(18 * 60 + 30, "dinner");
+        const last = items.at(-1)!, prev = items.at(-2);
+        if (last.kind === "meal" && prev && toMin(last.start) - last.travel.minutes - toMin(prev.end) >= 180) warnings.push(tx(`${prev.end}–${last.start} arası serbest zaman: yakında plana uyan başka kayıtlı yer kalmadı.`, `${prev.end}–${last.start} is free time: no other listed place nearby fits the plan.`));
       }
       // "Akşam yemekten sonra da gezerim": one stop after dinner, if something fits before 22:00.
       if (a.evening) {
