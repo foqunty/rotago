@@ -4,9 +4,9 @@ Türkiye’nin 81 ili için 10 ekranlık bir akıştan sonra gezi planı hazırl
 
 - Canlı link: _henüz yok (deploy bekliyor)_
 
-![Rota sayfası: bugün modu, gerçeklik kontrolü ve harita](docs/readme-rota.jpg)
+<img src="docs/readme/ana-sayfa.jpg" width="240" alt="Ana sayfa: rotanı planla ya da bugün ne yapsak"> <img src="docs/readme/rota.jpg" width="240" alt="İstanbul rotası: 1. gün açık, 2. gün kilitli, haritada sıra"> <img src="docs/readme/bugun.jpg" width="240" alt="Bugün ne yapsak: Ankara için yerel mod">
 
-_Yerel sunucudan, 15.12.2026._
+_Yerel sunucudan, 390 px telefon genişliğinde, 16.12.2026._
 - Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_
 
 ## Araştırma (Hafta 7, T1–T4)

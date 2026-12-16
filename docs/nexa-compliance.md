@@ -2,7 +2,7 @@
 
 > **Taslak — yapay zekâ.** Bu dosya yapay zekâ ile hazırlandı; Sedat kendi cümleleriyle yeniden yazmalı ve sunumda açıklayabilmeli.
 
-Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-16.
+Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-16 (21:15 güncel).
 
 | Task | Requirement | Deliverable | Evidence | Status |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | Genel | Sahiplik ve yapay zekâ izi (slop) kriteri | Tüm dokümanlar | Her dosyada "Taslak — yapay zekâ" başlığı var. Metinler Sedat'ın sesiyle yazılmadı | HUMAN INPUT REQUIRED |
 | T5 | Konumlandırma cümlesi, özellik, fiyat, vazgeçilen 2 fikir | [konumlandirma.md](konumlandirma.md) | Araştırmaya dayalı taslak | PARTIALLY COMPLETE (taslak) |
 | T5 | 5 görüşme (10'ar dk, app anlatılmadan) | konumlandirma.md, soru listesi ve boş not şablonu | Görüşme yapılmadı; içerik uydurulmadı | HUMAN INPUT REQUIRED |
-| T6 | 10–20 adım, ilerleme çubuğu, geri, mobil | `src/app/onboarding/Wizard.tsx` | 10 adım (5830135), ilerleme çubuğu, adım URL'de, geri tuşu çalışıyor; 7–10. adımlar atlanabilir, varsayılanlar tabloda | COMPLETE |
+| T6 | 10–20 adım, ilerleme çubuğu, geri, mobil | `src/app/onboarding/Wizard.tsx` | İstanbul 10 adım, diğer iller 9 (indirim adımı şehir adımına katıldı; brief alt sınırı 10, sunumda gerekçelendir). Önce şehir, ilerleme çubuğu, geri, son adımda cevap özeti, plan sonrası "Cevaplarını değiştir" | COMPLETE (il dışı 9 adım: alt sınırın 1 altında, Sedat karar versin) |
 | T6 | Her soru planı değiştiriyor, tablo | [soru-etki-tablosu.md](soru-etki-tablosu.md) | Ekran ve varsayılan sütunlarıyla yeni akışa göre güncel | COMPLETE |
 | T6 | E-posta/hesap adımı yeri için T3 gerekçesi | README "E-posta / hesap adımı yok" | Layla ve Roadtrippers hesap duvarı ekranlarına bağlı | COMPLETE |
 | T7 | Sayılar veriden, model uydurmaz | `src/lib/engine.ts`, `src/data/*.json` | Her saat/ücret kaynak + tarih taşıyor (`data.test.ts`) | COMPLETE |
@@ -34,7 +34,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T8 | Resmî örnekle fark README'de | README "iyzico resmî örneğiyle farklar" | | COMPLETE |
 | T8 | Fiyat/yenileme düğme yanında; KVKK metni, açık rıza, verimi sil | `trips/[id]/page.tsx`, `/privacy`, Wizard rıza kutusu | Rıza kutusu boş gelir | COMPLETE |
 | T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | — | Deploy yapılmadı | BLOCKED (Sedat'ın onayı ve Vercel hesabı) |
-| T9 | Mesaj kutusu ("Bize yaz", maile gelir) | `src/components/Feedback.tsx`, `src/lib/mail.ts` | Sunucu Resend ile ekip e-postasına iletir (adres yalnız env'de); deneme e-postası 16.12'de ulaştı. İletilemezse mesaj /stats'ta kalır | COMPLETE (dev sunucusu yeniden başlayınca formdan uçtan uca denenecek) |
+| T9 | Mesaj kutusu ("Bize yaz", maile gelir) | `src/components/Feedback.tsx`, `src/lib/mail.ts` | Brief Web3Forms diyor; biz Resend kullandık (aynı iş: anonim mesaj maile gelir). Deneme e-postası 16.12'de ulaştı. İletilemezse mesaj yalnız yönetici anahtarıyla açılan /stats'ta kalır | PARTIALLY COMPLETE (formdan uçtan uca gönderim Sedat'ın onayıyla denenecek; Web3Forms yerine Resend sunumda söylenmeli) |
 | T9 | Funnel olayları, adım adım grafik, önizleme→ödeme | `track()`, `/stats` | Olaylar var; `/stats` adım sayısını `src/lib/onboarding.ts`'ten okur. Eski 19 adımlı olaylar ilk adımlara karışır | COMPLETE (canlı veri T9'a bağlı) |
 | T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | — | Canlı link yok | BLOCKED |
 | T10 | En çok bırakılan adım + mesajlar, 3 iyileştirme ayrı commit | — | Gerçek kullanıcı verisi yok. Yapılan iyileştirmeler (boş gün, geri al, paywall metni) yapay zekâ incelemesinden, kullanıcıdan değil | BLOCKED (T9'a bağlı) |
@@ -44,7 +44,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T12 | 60 sn demo videosu, no-ai-slop taraması, Pazar canlı demo | — | | HUMAN INPUT REQUIRED |
 
 ## Sedat'ın yapması gerekenler
-0. **Bugün:** Vercel'e deploy onayı + hesap; Web3Forms anahtarı; linki WhatsApp grubuna atmak; 5 görüşme; 3 planı İstanbul'u bilen birine okutmak; Kaan'la kırma testi; W5 modeli kararı; 60 sn video.
+0. **Bugün:** Vercel'e deploy onayı + hesap (Supabase, Resend, iyzico sandbox env değişkenleri Vercel'e girilmeli); linki WhatsApp grubuna atmak; 5 görüşme; 3 planı İstanbul'u bilen birine okutmak; Kaan'la kırma testi; W5 modeli kararı; 60 sn video.
 1. 10 kaynağı kendisi okuyacak ve her notun sonundaki 5 satırı kendi cümleleriyle dolduracak.
 2. Pazar raporunu, rakip analizini ve funnel yorumlarını kendi cümleleriyle yeniden yazacak. Her sayıyı kaynağından kontrol edip sunumda açıklayabilecek hale gelecek.
 3. Yapay zekânın verdiği tema etiketlerinden (review-evidence.csv) 20 tanesini elle kontrol edecek.
