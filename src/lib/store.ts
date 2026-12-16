@@ -141,7 +141,8 @@ const fileStore = {
       for (const [id, t] of Object.entries(db.trips)) if (t.ownerHash === ownerHash) { delete db.trips[id]; n++; }
       // Orders keep only package, amount, date and iyzico payment id for accounting; every link to the person or trip goes.
       for (const o of Object.values(db.orders)) if (o.ownerHash === ownerHash) {
-        o.ownerHash = "silindi"; o.tripId = "silindi"; delete o.token; delete o.paymentPageUrl;
+        o.ownerHash = "silindi"; o.tripId = "silindi"; delete o.paymentPageUrl;
+        if (o.status !== "pending" && o.status !== "review") delete o.token; // an open payment keeps its token so iyzico's callback can still settle it
       }
       if (sid) db.events = db.events.filter((e) => e.sid !== sid);
       return n;
