@@ -50,7 +50,8 @@ export const supabaseStore: Store = {
     return (rows ?? []).length === 1;
   },
   async saveTrip(t, max) {
-    must(await db().from("trips").delete().lt("created_at", ago(TRIP_TTL_MS)));
+    const sweep = Promise.resolve(db().from("trips").delete().lt("created_at", ago(TRIP_TTL_MS))).then(must); // old plans go in parallel with the save: different rows
+    sweep.catch(() => {}); // awaited below
     const row = {
       id: t.id, owner_hash: t.ownerHash, answers: t.answers, plan: t.plan, plan_en: t.planEn ?? null,
       package_id: t.packageId, consent: t.consent ?? null, created_at: t.createdAt,
@@ -58,6 +59,7 @@ export const supabaseStore: Store = {
     if (max != null) {
       // Quota check and insert under one per-browser lock (migration 20261218).
       const r = await db().rpc("insert_trip_capped", { p_row: row, p_max: max });
+      await sweep;
       if (!r.error) return r.data === true;
       if (r.error.code !== "PGRST202") throw new Error(`Supabase: ${r.error.message}`);
       // shortcut: migration not applied yet, so save then recount (the later of two racing plans takes itself back; a rare
@@ -68,6 +70,7 @@ export const supabaseStore: Store = {
       return true; // a failed recount keeps the plan: better one plan too many than a lost one
     }
     must(await db().from("trips").upsert(row));
+    await sweep;
     return true;
   },
   async getOrder(id) {

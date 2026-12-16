@@ -32,11 +32,13 @@ export async function POST(req: Request) {
   const T0 = performance.now();
   const ownerHash = await getOrCreateOwnerHash();
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
-  if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun. İlki 24 saati doldurunca yenisini oluşturabilirsin; şimdilik mevcut planlarını açabilirsin.", "You’ve created 3 plans in this browser in the last 24 hours. You can make a new one once the first is 24 hours old; for now, open your existing plans.") }, { status: 429 });
+  // The quota query runs while the plan is built (the plan is CPU, the query is network); its answer is checked before saving.
+  const quota = store.recentTrips(ownerHash); quota.catch(() => {}); // awaited below; this only keeps an early 503 return from leaving it unhandled
   const T1 = performance.now(), createdAt = new Date();
   let plans;
   try { plans = await plansFor(answers, createdAt); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
+  if (await quota >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun. İlki 24 saati doldurunca yenisini oluşturabilirsin; şimdilik mevcut planlarını açabilirsin.", "You’ve created 3 plans in this browser in the last 24 hours. You can make a new one once the first is 24 hours old; for now, open your existing plans.") }, { status: 429 });
   // Today chosen too late for any stop: day one would be an empty free preview. Not saved, so no quota is used.
   if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) {
     // Day one is the free preview: never save a plan whose first day is empty (any date), no quota used.
@@ -52,12 +54,10 @@ export async function POST(req: Request) {
     createdAt: createdAt.toISOString(), packageId: null,
     consent: { at: new Date().toISOString(), version: "kvkk-2026-12-15" },
   };
-  // Checked again after the (possibly slow) plan build: two tabs submitting together must not make a fourth plan.
-  if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun.", "You made 3 plans with this browser in the last 24 hours.") }, { status: 429 });
   // Two parallel POSTs can both pass the check above: the store checks the quota again in the same step as the save.
   if (!(await store.saveTrip(trip, 3))) {
     return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun.", "You made 3 plans with this browser in the last 24 hours.") }, { status: 429 });
   }
   const T3 = performance.now(); // Server-Timing: which part of plan creation is slow (browser devtools shows it)
-  return NextResponse.json(tripView(trip, await getLang()), { status: 201, headers: { "Server-Timing": `quota;dur=${Math.round(T1 - T0)}, plan;dur=${Math.round(T2 - T1)}, save;dur=${Math.round(T3 - T2)}` } });
+  return NextResponse.json(tripView(trip, await getLang()), { status: 201, headers: { "Server-Timing": `setup;dur=${Math.round(T1 - T0)}, plan;dur=${Math.round(T2 - T1)}, save;dur=${Math.round(T3 - T2)}` } });
 }
