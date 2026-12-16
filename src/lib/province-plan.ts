@@ -181,7 +181,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lunch = false;
+    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lunch = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -190,7 +190,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const street = km(from, to) * 1.3, walk = street <= WALK_LIMIT_KM[a.walking] && walked + street <= WALK_CAP_KM[a.walking];
       return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((street / 20) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
     };
-    const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; pos = p; };
+    const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; back = pos; pos = p; };
     const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7, month = +date.slice(5, 7) - 1; // 0 = Monday, as in DAYS
     const hours = (p: ProvincePlace) => hoursOn(p.openingHours, dow, month);
     const eat = (when: number, meal: "lunch" | "dinner") => {
@@ -204,7 +204,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const it = item("meal", m, start, 75, tr, tr.km < 1 ? tx(`${what}: rotana yakın.`, `${what}: close to your route.`) : tx(`${what}: rotana en yakın kayıtlı yer (${tr.km.toLocaleString("tr-TR")} km).`, `${what}: the nearest listed place on your route (${tr.km} km).`), zone);
       if (found!.again) it.flags.push(tx("Bu yer daha önceki bir günde de önerildi; yakında başka kayıtlı restoran yok.", "Also suggested on an earlier day; no other listed restaurant nearby."));
       items.push(it); mealsToday.add(m.id);
-      if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; pos = m; } else go(tr, m, start + 75);
+      if (found!.again) { if (tr.mode === "walk") walked += tr.km; t = start + 75; back = pos; pos = m; } else go(tr, m, start + 75);
     };
     // Only places open this day (when their hours can be read) that still fit before `until`, nearest first.
     // The opening window a visit arriving now can use: with a midday break, the first one with room for the visit (up to 45 min) after arrival.
@@ -213,11 +213,12 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p, floor)?.open ?? 0);
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
+    const rank = (p: ProvincePlace, d: number) => weight(p, d) + (back ? Math.max(0, km(back, pos) - km(back, p)) : 0);
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35) =>
       acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || p.category === "themepark" || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
-        .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
+        .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
     // Counted near the start point with a margin: far-off or duplicate-named places rarely make it into a later day.
