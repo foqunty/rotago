@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T16:27:15.724935+00:00",
+  "title": "Design System: RotaGo",
+  "extensions": {
+    "colorMeta": {
+      "pine": {
+        "role": "primary",
+        "displayName": "Pine",
+        "canonical": "#1f3d2b",
+        "tonalRamp": [
+          "#132a1d",
+          "#1f3d2b",
+          "#2c5440",
+          "#3f6b55",
+          "#5f8a74",
+          "#8fb09c",
+          "#c3d6ca",
+          "#eaf1ec"
+        ]
+      },
+      "sun": {
+        "role": "secondary",
+        "displayName": "Sunflower",
+        "canonical": "#e8b33a",
+        "tonalRamp": [
+          "#4a3507",
+          "#7a5810",
+          "#b5841c",
+          "#d9a21f",
+          "#e8b33a",
+          "#f0cc72",
+          "#f7e2ab",
+          "#fcf4dd"
+        ]
+      },
+      "signal": {
+        "role": "tertiary",
+        "displayName": "Signal",
+        "canonical": "#a1381c",
+        "tonalRamp": [
+          "#3a130a",
+          "#6a2312",
+          "#a1381c",
+          "#c25536",
+          "#d97f64",
+          "#e9ab98",
+          "#f4d3c8",
+          "#fbeeea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16231a",
+        "tonalRamp": [
+          "#16231a",
+          "#2a3a2e",
+          "#4e5c50",
+          "#7d8a7f",
+          "#a7b1a9",
+          "#cfd5d0",
+          "#e3e5e2",
+          "#f1f2f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and hero."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and day titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bar",
+        "value": "0 1px 3px rgb(0 0 0 / .06)",
+        "purpose": "Header and bottom menu bars."
+      },
+      {
+        "name": "float-panel",
+        "value": "0 10px 40px rgba(22,35,26,.14)",
+        "purpose": "Panel floating over the map."
+      },
+      {
+        "name": "map-label",
+        "value": "0 4px 14px rgba(22,35,26,.22)",
+        "purpose": "Map city labels."
+      },
+      {
+        "name": "marker",
+        "value": "0 2px 6px rgba(22,35,26,.35)",
+        "purpose": "Numbered map markers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "150ms ease (color, border), 100ms transform",
+        "purpose": "Hover and press feedback only; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action: plan, pay, show results.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Planımı çıkar</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.25rem;border-radius:10px;font:700 1rem Figtree,system-ui,sans-serif;border:0;cursor:pointer;transition:background-color .15s,transform .1s}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid #1f3d2b;outline-offset:2px}.ds-btn-primary{background:#1f3d2b;color:#fff}.ds-btn-primary:hover{background:#2c5440}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action next to a primary.",
+      "html": "<button class=\"ds-btn-ghost\">Bana sürpriz yap</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:48px;padding:0 1.25rem;border-radius:10px;font:700 1rem Figtree,system-ui,sans-serif;background:#fff;color:#1f3d2b;border:2px solid #1f3d2b;cursor:pointer}.ds-btn-ghost:hover{background:#f1f2f0}.ds-btn-ghost:focus-visible{outline:3px solid #1f3d2b;outline-offset:2px}.ds-btn-ghost:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle choice; selected turns pine.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Arkadaşlarla</button><button class=\"ds-chip\" aria-pressed=\"true\">Kafe</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;margin:0 .5rem .5rem 0;border-radius:10px;border:2px solid #e3e5e2;background:#fff;font:600 .95rem Figtree,system-ui,sans-serif;color:#16231a;cursor:pointer}.ds-chip:hover:not([aria-pressed=true]){border-color:#4a6b33}.ds-chip[aria-pressed=true]{background:#1f3d2b;border-color:#1f3d2b;color:#fff}.ds-chip:focus-visible{outline:3px solid #1f3d2b;outline-offset:2px}.ds-chip:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "custom",
+      "refersTo": "tag-verified",
+      "description": "Verified, estimate and unknown markers for hours and prices.",
+      "html": "<span class=\"ds-tag ds-ok\">Resmî saat</span> <span class=\"ds-tag ds-est\">Tahmin</span> <span class=\"ds-tag ds-unk\">Bilinmiyor</span>",
+      "css": ".ds-tag{display:inline-block;font:700 .75rem Figtree,system-ui,sans-serif;letter-spacing:.01em;padding:.15rem .5rem;border-radius:4px}.ds-ok{background:#ddf0e6;color:#14532d}.ds-est{background:#fdecdc;color:#8a3b12}.ds-unk{background:#eceeeb;color:#4e5c50}"
+    },
+    {
+      "name": "Ticket Card",
+      "kind": "card",
+      "refersTo": "ticket-card",
+      "description": "Signature stop card: time stub, perforation, place body.",
+      "html": "<div class=\"ds-ticket\"><div class=\"ds-stub\">10:30</div><div class=\"ds-body\"><strong>Kayseri Arkeoloji Müzesi</strong><p>Resmî saat 08:30-17:30 · son giriş 17:00</p><span class=\"ds-tag-ok\">Resmî saat</span></div></div>",
+      "css": ".ds-ticket{position:relative;display:flex;background:#fff;border:1px solid #e3e5e2;border-radius:14px;font-family:Figtree,system-ui,sans-serif;color:#16231a;max-width:360px}.ds-stub{width:5.5rem;display:grid;place-items:center;font:700 1.5rem 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-body{flex:1;padding:1rem;border-left:2px dashed #e3e5e2}.ds-body p{margin:.25rem 0;color:#4e5c50;font-size:.9rem}.ds-tag-ok{display:inline-block;font:700 .75rem Figtree,sans-serif;padding:.15rem .5rem;border-radius:4px;background:#ddf0e6;color:#14532d}.ds-ticket::before,.ds-ticket::after{content:'';position:absolute;left:5.5rem;width:18px;height:18px;border-radius:999px;background:#fff;border:1px solid #e3e5e2;transform:translateX(-50%)}.ds-ticket::before{top:-10px;clip-path:inset(50% 0 0 0)}.ds-ticket::after{bottom:-10px;clip-path:inset(0 0 50% 0)}"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "custom",
+      "refersTo": "departure-board",
+      "description": "Signature day summary: pine panel, sunflower times.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-row\"><span class=\"ds-time\">09:00</span><span>Kahvaltı</span></div><div class=\"ds-row\"><span class=\"ds-time\">10:30</span><span>Arkeoloji Müzesi</span></div></div>",
+      "css": ".ds-board{background:#1f3d2b;color:#fff;border-radius:16px;padding:1rem 1.25rem;font-family:Figtree,system-ui,sans-serif;max-width:360px}.ds-row{display:flex;gap:1rem;padding:.35rem 0}.ds-time{font:700 1.25rem 'Barlow Condensed',system-ui,sans-serif;color:#e8b33a;font-variant-numeric:tabular-nums;letter-spacing:.02em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ferry Pier",
+    "overview": "RotaGo feels like waiting at a well-run iskele: a clear board tells you what leaves when, your ticket says exactly what you paid for, and nothing shouts. The page is white paper, one deep pine green does the talking, and sunflower yellow appears only where the departure board lights up. Calm and trustworthy beats exciting: people use this in the street, on a phone, deciding where to go next.\n\nThe two signature objects come straight from the pier. Each stop is a **ticket**: a stub with the time, a dashed perforation, and the body with the place, its hours and price. The day's summary is a **departure board**: pine panel, sunflower times in condensed numerals. Everything else stays quiet so these carry the identity.\n\nRejected: glassmorphism and blur, purple or gradient accents, colored icon tiles on every row, decorative motion. The map is greyed out so the route and stops carry the color.",
+    "keyCharacteristics": [
+      "White page, pine as the single accent; sunflower only on pine.",
+      "Condensed display type for headings and times; friendly sans for reading.",
+      "Ticket cards for stops, a departure board for the day.",
+      "Honesty markers: green \"verified\", amber \"estimate\", grey \"unknown\" tags.",
+      "Large touch targets (48px buttons, 44px chips) for one-thumb use."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Pine is the only accent on white. A second color on a white surface must mean something (a status tag or an error), never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sunflower Stays on the Board Rule",
+        "body": "Sunflower appears only on pine: board times, the accent button and focus rings there.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Tag Rule",
+        "body": "Verification status always uses the three tags: green for official or verified, amber for estimates, grey for unknown. Do not reuse these colors for anything else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lift Only What Floats Rule",
+        "body": "A shadow means \"this sits above something\". Cards in normal flow get a hairline border, never a shadow. No blur or frosted glass.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use pine (#1f3d2b) as the only accent on white surfaces.",
+      "**Do** keep sunflower (#e8b33a) on pine surfaces only.",
+      "**Do** mark every hour and price with the verified, estimate or unknown tag.",
+      "**Do** keep buttons at 48px and chips at 44px high.",
+      "**Do** use Barlow Condensed for headings and times, Figtree for everything you read.",
+      "**Do** keep cards in flow flat with a 1px Line border; use the soft shadows only for floating layers.",
+      "**Do** respect `prefers-reduced-motion` (all animation and transitions off)."
+    ],
+    "donts": [
+      "**Don't** add gradients, glass blur, or a second decorative accent color.",
+      "**Don't** put shadows on cards in normal flow.",
+      "**Don't** use all-caps labels or tracking-heavy eyebrows above headings.",
+      "**Don't** color the base map; the route and stops carry the color.",
+      "**Don't** use the status tag colors for decoration."
+    ]
+  }
+}
