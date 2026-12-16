@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { store } from "@/lib/store";
 import { getOrCreateOwnerHash, safeEqual } from "@/lib/session";
-import { chargeFor, isPackageId, PACKAGES } from "@/lib/packages";
+import { chargeFor, isPackageId, PACKAGES, REFUND_DAYS } from "@/lib/packages";
 import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
 import { limited } from "@/lib/ratelimit";
@@ -24,6 +24,8 @@ export async function POST(req: Request) {
   const trip = await store.getTrip(bodyTripId);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
   const tripId = trip.id; // the stored spelling: an upper-case UUID must not dodge the one-pending-order lock
+  // Plans close 90 days after creation; the 14-day refund promise must still be usable after paying.
+  if (Date.now() - Date.parse(trip.createdAt) > (90 - REFUND_DAYS) * 86_400_000) return NextResponse.json({ error: t(`Bu plan ${90 - REFUND_DAYS} günden eski ve yakında kapanacak; ödeme yerine yeni bir plan oluştur.`, `This plan is over ${90 - REFUND_DAYS} days old and closes soon; make a new plan instead of paying.`) }, { status: 409 });
   if (trip.packageId === body.packageId || trip.packageId === "tam-takvim") return NextResponse.json({ error: t("Bu paket zaten açık.", "This package is already unlocked.") }, { status: 409 });
 
   const uncertainMsg = t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.");
