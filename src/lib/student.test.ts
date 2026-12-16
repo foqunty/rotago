@@ -10,11 +10,13 @@ it("only .edu / .edu.xx school addresses", () => {
 });
 it("code: right code passes, wrong code / other address / expired fail", () => {
   const now = 1_000_000;
-  const { code, token } = issueCode("Ali@itu.edu.tr", now);
-  expect(checkCode("ali@itu.edu.tr", code, token, now + 1000)).toBe(true);
-  expect(checkCode("ali@itu.edu.tr", code === "000000" ? "000001" : "000000", token, now)).toBe(false);
-  expect(checkCode("veli@itu.edu.tr", code, token, now)).toBe(false);
-  expect(checkCode("ali@itu.edu.tr", code, token, now + 16 * 60_000)).toBe(false);
+  const { code, token } = issueCode("Ali@itu.edu.tr", "o1", now);
+  expect(code).toMatch(/^\d{8}$/);
+  expect(checkCode("ali@itu.edu.tr", code, token, "o1", now + 1000)).toBe(true);
+  expect(checkCode("ali@itu.edu.tr", code === "00000000" ? "00000001" : "00000000", token, "o1", now)).toBe(false);
+  expect(checkCode("veli@itu.edu.tr", code, token, "o1", now)).toBe(false);
+  expect(checkCode("ali@itu.edu.tr", code, token, "o2", now)).toBe(false); // another browser
+  expect(checkCode("ali@itu.edu.tr", code, token, "o1", now + 16 * 60_000)).toBe(false);
 });
 it("proof is tied to one browser and expires", () => {
   const p = issueProof("owner-a", 0);

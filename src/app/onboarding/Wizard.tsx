@@ -421,9 +421,9 @@ function StudentEmail({ verified, onProof }: { verified: boolean; onProof: (p: s
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
-          <label className="sr-only" htmlFor="edu-code">{t("E-postadaki 6 haneli kod", "6-digit code from the email")}</label>
-          <input id="edu-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-11 w-36 rounded-[10px] border-2 border-field bg-white px-3 text-base tracking-widest" />
-          <button type="button" className="btn btn-ghost" disabled={busy || code.length !== 6} onClick={async () => { const j = await post("/api/student/verify", { email, code, token }); if (j?.proof) onProof(j.proof); }}>{t("Doğrula", "Verify")}</button>
+          <label className="sr-only" htmlFor="edu-code">{t("E-postadaki 8 haneli kod", "8-digit code from the email")}</label>
+          <input id="edu-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="12345678" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-11 w-36 rounded-[10px] border-2 border-field bg-white px-3 text-base tracking-widest" />
+          <button type="button" className="btn btn-ghost" disabled={busy || code.length !== 8} onClick={async () => { const j = await post("/api/student/verify", { email, code, token }); if (j?.proof) onProof(j.proof); }}>{t("Doğrula", "Verify")}</button>
           <button type="button" className="text-sm underline" onClick={() => { setToken(""); setCode(""); }}>{t("Adresi değiştir", "Change address")}</button>
         </div>
       )}
