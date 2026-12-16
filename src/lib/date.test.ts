@@ -34,3 +34,13 @@ describe("trip length", () => {
     expect(parseDuration("a week")).toBe(7);
   });
 });
+
+import { AnswersSchema } from "./types";
+describe("AnswersSchema startDate", () => {
+  it("rejects a month 13 instead of throwing", () => {
+    expect(() => AnswersSchema.shape.startDate.safeParse("2026-13-01")).not.toThrow();
+    expect(AnswersSchema.shape.startDate.safeParse("2026-13-01").success).toBe(false);
+    expect(AnswersSchema.shape.startDate.safeParse("2026-02-30").success).toBe(false);
+    expect(AnswersSchema.shape.startDate.safeParse("2026-12-17").success).toBe(true);
+  });
+});

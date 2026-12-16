@@ -109,7 +109,7 @@ export interface Fares {
 
 export const AnswersSchema = z.object({
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine((s) => new Date(s + "T12:00:00Z").toISOString().slice(0, 10) === s, "Geçersiz tarih"),
+    .refine((s) => { const d = new Date(s + "T12:00:00Z"); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; }, "Geçersiz tarih"), // "2026-13-01" must be a 400, not a crash
   days: z.number().int().min(1).max(14),
   people: z.number().int().min(1).max(12),
   group: z.enum(["solo", "friends", "couple", "family"]),

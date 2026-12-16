@@ -4,7 +4,8 @@ import { getOwnerHash, safeEqual } from "@/lib/session";
 import { hasCalendar } from "@/lib/packages";
 
 const esc = (s: string) => s.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
-const stamp = (date: string, hhmm: string) => `${date.replace(/-/g, "")}T${hhmm.replace(":", "")}00`;
+// UTC times: a calendar that can't resolve the "Europe/Istanbul" name still imports the right hour (Türkiye is UTC+3 all year).
+const stamp = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+03:00`).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/calendar">) {
   const { id } = await ctx.params;
@@ -19,8 +20,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
     "BEGIN:VEVENT",
     `UID:${trip.id}-${d.index}-${i}@rotago`,
     `DTSTAMP:${now}`,
-    `DTSTART;TZID=Europe/Istanbul:${stamp(d.date, it.start)}`,
-    `DTEND;TZID=Europe/Istanbul:${stamp(d.date, it.end)}`,
+    `DTSTART:${stamp(d.date, it.start)}`,
+    `DTEND:${stamp(d.date, it.end)}`,
     `SUMMARY:${esc(it.name)}`,
     `GEO:${it.lat};${it.lng}`,
     `DESCRIPTION:${esc(`${en ? "Directions" : "Yol tarifi"}: https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`)}`,
