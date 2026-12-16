@@ -6,16 +6,25 @@ import { getSaved, setSaved, track } from "@/lib/client";
 export function SaveButton({ id }: { id: string }) {
   const t = useT();
   const [saved, setS] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const sync = () => setS(getSaved().some((s) => s.id === id));
-    sync(); window.addEventListener("rg-saved", sync);
-    return () => window.removeEventListener("rg-saved", sync);
+    // "storage" fires when another tab saves, removes or deletes everything.
+    sync(); window.addEventListener("rg-saved", sync); window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("rg-saved", sync); window.removeEventListener("storage", sync); };
   }, [id]);
   const toggle = () => {
     const list = getSaved();
-    if (saved) setSaved(list.filter((s) => s.id !== id));
+    let ok = true;
+    if (saved) ok = setSaved(list.filter((s) => s.id !== id));
     else if (list.some((s) => s.id === id)) setS(true); // saved meanwhile in another tab
-    else { setSaved([...list, { id, note: "", savedAt: new Date().toISOString() }]); track("location_saved"); }
+    else { ok = setSaved([...list, { id, note: "", savedAt: new Date().toISOString() }]); if (ok) track("location_saved"); }
+    setFailed(!ok);
   };
-  return <button onClick={toggle} className={`btn ${saved ? "btn-primary" : "btn-ghost"}`} aria-pressed={saved}>{saved ? t("Kaydedildi", "Saved") : t("Kaydet", "Save")}</button>;
+  return (
+    <>
+      <button onClick={toggle} className={`btn ${saved ? "btn-primary" : "btn-ghost"}`} aria-pressed={saved}>{saved ? t("Kaydedildi", "Saved") : t("Kaydet", "Save")}</button>
+      {failed && <span role="alert" className="text-sm text-signal-ink">{t("Kaydedilemedi. Tarayıcı depolamasını kontrol et.", "Couldn’t save. Check your browser storage.")}</span>}
+    </>
+  );
 }

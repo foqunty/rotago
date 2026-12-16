@@ -1,0 +1,34 @@
+import { fits, hoursOn } from "./province-plan";
+import type { LocalPlace } from "./local";
+
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const parts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+
+/** The local planner's "is it open then?" check, in Türkiye time whatever the device's zone.
+ * Weekend = Saturday+Sunday: from now on Saturday, from 10:00 on the coming Saturday on other days, and only what is left
+ * of today on a Sunday (days becomes 1). OSM hours are read for the planned day's weekday and month; a visit must fit
+ * inside one window (not across a lunch break); after midnight the previous evening's late window also counts. */
+export function localHours(now: Date, weekend: boolean) {
+  const p = parts(now), today = DOW.indexOf(p.weekday);
+  const sunday = weekend && today === 6;
+  const dow = sunday ? 6 : weekend ? 5 : today;
+  const lead = weekend && !sunday && today !== 5 ? 5 - today : 0; // days from today to the plan's first day
+  const nowMin = weekend && !sunday && today !== 5 ? 10 * 60 : Number(p.hour) * 60 + Number(p.minute);
+  const month = (offset: number) => Number(parts(new Date(now.getTime() + offset * 86_400_000)).month) - 1;
+  /** The planned weekday (0 = Monday), month (0 = January) and minute of day of a visit. */
+  const when = (day: number, startMin: number) => {
+    const abs = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
+    const roll = Math.floor(abs / 1440), off = lead + day + roll;
+    return { dow: (dow + day + roll) % 7, month: month(off), prevMonth: month(off - 1), min: abs % 1440, roll };
+  };
+  const open = (pl: LocalPlace, day: number, startMin: number, minutes: number) => {
+    const w0 = when(day, startMin);
+    const prev = w0.roll ? hoursOn(pl.openingHours, (w0.dow + 6) % 7, w0.prevMonth) : null;
+    if (prev && fits(prev, w0.min + 1440, minutes)) return true;
+    const w = hoursOn(pl.openingHours, w0.dow, w0.month);
+    if (w === false) return false;
+    if (!w) return true; // unknown hours: stays in, shown as unverified
+    return fits(w, w0.min, minutes);
+  };
+  return { open, when, days: (wanted: 1 | 2): 1 | 2 => (sunday ? 1 : wanted) };
+}

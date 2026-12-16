@@ -21,7 +21,8 @@ export function track(name: string, props?: Record<string, string | number | boo
 export interface Saved { id: string; note: string; savedAt: string }
 const KEY = "rg_saved";
 export const getSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
-export const setSaved = (s: Saved[]) => { localStorage.setItem(KEY, JSON.stringify(s)); window.dispatchEvent(new Event("rg-saved")); };
+/** false when the browser refused the write (private mode, storage full): the caller says so instead of showing it as saved. */
+export const setSaved = (s: Saved[]): boolean => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { return false; } window.dispatchEvent(new Event("rg-saved")); return true; };
 
 /** "uskudar" matches "Üsküdar", "Galata kulesi" matches "galata kulesi". */
 export const norm = (s: string) =>

@@ -5,8 +5,8 @@ import { useLang } from "@/components/LangProvider";
 import { pick } from "@/lib/lang";
 import { PROVINCES, isProvince } from "@/lib/provinces";
 import { CATEGORIES, GROUPS, NO_DATA, category, safeWebsite, type Group, type Who } from "@/lib/taxonomy";
-import { planLocal, surprise, TIME_OPTIONS, type LocalPlan, type LocalPlace } from "@/lib/local";
-import { hoursOn } from "@/lib/province-plan";
+import { planLocal, surprise, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
+import { localHours } from "@/lib/local-hours";
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 rounded-2xl bg-tint animate-pulse" /> });
@@ -71,24 +71,9 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
       if (my !== req.current) return;
       if (!r.ok) throw new Error(j.error);
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
-      // Readable OSM hours are respected: closed today, or not open at the planned time, means not in the plan.
-      // Türkiye time, whatever the device clock's zone is (hours in OSM are local).
-      const tz = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
-      const today = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(tz.weekday); // hoursOn: 0 = Monday
-      // "Hafta sonu" means Saturday and Sunday: from now if today is Saturday, otherwise the coming Saturday from 10:00.
-      // On Sunday "Hafta sonu" is what is left of today, not next week's (the button says so).
-      const weekend = "days" in opt, sunday = weekend && today === 6;
-      const dow = sunday ? 6 : weekend ? 5 : today;
-      const nowMin = weekend && today !== 5 && !sunday ? 10 * 60 : Number(tz.hour) * 60 + Number(tz.minute);
-      const open = (p: LocalPlace, day: number, startMin: number, minutes: number) => {
-        const abs = (day ? 10 * 60 : nowMin) + startMin; // a weekend's second day starts at 10:00
-        const s = abs % 1440; // past midnight: the next day's hours apply
-        const w = hoursOn(p.openingHours, (dow + day + Math.floor(abs / 1440)) % 7);
-        if (w === false) return false;
-        if (!w) return true; // unknown hours: stays in, shown as unverified
-        return s >= w.open && s + minutes <= w.close;
-      };
-      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: sunday ? 1 : "days" in opt ? opt.days : 1, start: here, seed, open }));
+      // Readable OSM hours are respected: closed then, across a lunch break or out of season means not in the plan.
+      const hrs = localHours(new Date(), "days" in opt);
+      if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes: opt.minutes, days: hrs.days("days" in opt ? opt.days : 1), start: here, seed, open: hrs.open }));
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
     } catch (e) {
