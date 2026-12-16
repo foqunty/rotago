@@ -20,6 +20,6 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]">) {
   // A page older than the 25-minute reuse window is still a card that may have been charged: ask about the newest one too.
   const stale = unsure || open ? null : (await store.pendingTokens(trip.id))[0];
   const check = unsure?.token ? settle(unsure.token) : open?.token ? settleIfPaid(open.token, open.id) : stale?.token ? settleIfPaid(stale.token, stale.id) : null;
-  if (check) { await Promise.race([check.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); trip = (await store.getTrip(id)) ?? trip; }
+  if (check) { await Promise.race([check.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); const fresh = await store.getTrip(id); if (!fresh) return NextResponse.json({ error: await getLang() === "en" ? "Plan not found." : "Plan bulunamadı." }, { status: 404 }); trip = fresh; } // deleted meanwhile: never hand back (or cache offline) the old copy
   return NextResponse.json({ ...tripView(trip, await getLang()), sandbox: isSandbox() }, { headers: { "Cache-Control": "private, no-store" } });
 }
