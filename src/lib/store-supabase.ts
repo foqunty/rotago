@@ -167,6 +167,6 @@ export const supabaseStore: Store = {
     must(await db().from("feedback").insert({ message }));
   },
   async feedback() {
-    return must(await db().from("feedback").select("at, message").order("at", { ascending: true }).limit(1000)) as { at: string; message: string }[];
+    return (must(await db().from("feedback").select("at, message").order("at", { ascending: false }).limit(1000)) as { at: string; message: string }[]).reverse(); // newest 1000, oldest first
   },
 };
