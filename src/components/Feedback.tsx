@@ -23,7 +23,7 @@ export function Feedback() {
   return (
     <form onSubmit={send} className="space-y-2" aria-labelledby="fb-title">
       <p id="fb-title" className="font-semibold">{t("Bize yaz", "Write to us")}</p>
-      <p className="text-sm text-muted">{t("Ne eksik, ne bozuk, ne işine yaradı? İade için ödeme tarihini ve tutarını yaz. Cevap istersen e-postanı ekle; yoksa mesaj anonim kalır.", "What’s missing, broken or useful? For a refund, give the payment date and amount. Add your e-mail if you want a reply; otherwise it stays anonymous.")}</p>
+      <p className="text-sm text-muted">{t("Ne eksik, ne bozuk, ne işine yaradı? İade için planının sayfasındaki “İade iste”yi kullan; kullanamıyorsan (verini sildiysen ya da ödeme incelemedeyse) buraya ödeme tarihini ve tutarını yaz. Cevap istersen e-postanı ekle.", "What’s missing, broken or useful? For a refund use “Ask for a refund” on your plan page; if you can’t (you deleted your data or the payment is under review), write the payment date and amount here. Add your e-mail if you want a reply.")}</p>
       <label htmlFor="fb" className="sr-only">{t("Mesajın", "Your message")}</label>
       <textarea id="fb" placeholder={t("Mesajın", "Your message")} value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={2000}
         className="w-full rounded-xl border border-line bg-white p-3 text-base" />
