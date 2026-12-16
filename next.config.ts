@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   // Hide the dev-only "N" badge; it covers the bottom menu on phones.
   devIndicators: false,
   // places.json / fares.json are read with fs at request time.
-  outputFileTracingIncludes: { "/**": ["./src/data/**/*.json"] },
+  // iyzipay loads its resources with dynamic require(), which the tracer can't see: ship the whole package (502 on Vercel otherwise).
+  outputFileTracingIncludes: { "/**": ["./src/data/**/*.json", "./node_modules/iyzipay/**/*"] },
   async headers() {
     return [{
       source: "/:path*",
