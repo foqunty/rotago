@@ -14,8 +14,10 @@ const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, load
 
 const DAY_COLORS = ["#1F3D2B", "#A1381C", "#3A6EA5", "#8A5A9E", "#876000"];
 
-export default function TripClient(props: { params: Promise<{ id: string }> }) {
+export default function TripClient(props: { params: Promise<{ id: string }>; k?: string }) {
   const { id } = use(props.params);
+  const q = props.k ? `?k=${props.k}` : ""; // Group share link: read only, the API answers it without the owner cookie
+  const [copied, setCopied] = useState(false);
   const lang = useLang();
   const t = pick(lang);
   const loc = locale(lang);
@@ -36,7 +38,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
   const gen = useRef(0);
   useEffect(() => {
     let live = true; // a late answer in the previous language must not overwrite the new one
-    const load = () => { const g = ++gen.current; return fetch(`/api/trips/${id}`, { cache: "no-store" })
+    const load = () => { const g = ++gen.current; return fetch(`/api/trips/${id}${q}`, { cache: "no-store" })
       .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live || g !== gen.current) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else { setErr(null); setTrip(j); } })
       .catch(() => { if (live && g === gen.current) setErr("error"); }); };
     load();
@@ -47,7 +49,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
     window.addEventListener("pageshow", onShow);
     document.addEventListener("visibilitychange", onVisible);
     return () => { live = false; window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible); };
-  }, [id, lang]); // the API answers in the cookie language, so a language switch refetches the plan text
+  }, [id, lang, q]); // the API answers in the cookie language, so a language switch refetches the plan text
   const viewedRef = useRef(false);
   const tripId = trip?.id, unlocked = trip?.unlocked;
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
@@ -136,16 +138,21 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
         <div>
           <p className="text-sm font-semibold text-muted">{t(`${trip.answers.days} gün · ${trip.answers.people} kişi`, `${trip.answers.days} day${trip.answers.days === 1 ? "" : "s"} · ${trip.answers.people} ${trip.answers.people === 1 ? "person" : "people"}`)} {(trip.answers.city ?? "İstanbul") === "İstanbul" && <> · {trip.base.recommended ? t("Önerilen bölge", "Suggested area") : t("Konaklama bölgesi", "Staying in")}: {zl(trip.base.zone)}</>}</p>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">{t(`${trip.answers.city ?? "İstanbul"} rotan`, `Your ${trip.answers.city ?? "Istanbul"} trip`)}</h1>
-          <p className="mt-1 text-sm text-muted">{trip.answers.interests.map((i) => interestLabel(lang, i)).join(", ")} · {t("bütçe", "budget")} {trip.answers.budgetTRY.toLocaleString(locale(lang))} TL · <Link className="inline-flex min-h-11 items-center font-semibold text-pine underline no-print" href={`/onboarding?s=3&edit=${trip.id}`}>{t("Cevaplarını değiştir", "Change your answers")}</Link></p>
+          <p className="mt-1 text-sm text-muted">{trip.answers.interests.map((i) => interestLabel(lang, i)).join(", ")} · {t("bütçe", "budget")} {trip.answers.budgetTRY.toLocaleString(locale(lang))} TL{!trip.shared && <> · <Link className="inline-flex min-h-11 items-center font-semibold text-pine underline no-print" href={`/onboarding?s=3&edit=${trip.id}`}>{t("Cevaplarını değiştir", "Change your answers")}</Link></>}</p>
         </div>
         {trip.unlocked && (
           <div className="flex flex-wrap gap-2 no-print [&_.btn]:whitespace-nowrap">
             <Link className="btn btn-ghost" href={`/trips/${id}/print`} onClick={() => track("print_opened")}>{t("Yazdır / PDF", "Print / PDF")}</Link>
-            {trip.calendar ? <a className="btn btn-ghost" href={`/api/trips/${id}/calendar`} onClick={() => track("calendar_downloaded")}>{t("Takvime ekle", "Add to calendar")}</a>
-              : <button className="btn btn-ghost" disabled={!!paying} onClick={() => buy("tam-takvim")}>{paying ? t("Açılıyor…", "Opening…") : t(`Takvim paketi +${trip.prices["tam-takvim"]} TL`, `Calendar pack +${trip.prices["tam-takvim"]} TL`)}</button>}
+            {trip.calendar && <a className="btn btn-ghost" href={`/api/trips/${id}/calendar${q}`} onClick={() => track("calendar_downloaded")}>{t("Takvime ekle", "Add to calendar")}</a>}
+            {!trip.shared && !trip.shareKey && <button className="btn btn-ghost" disabled={!!paying} onClick={() => buy("tam-takvim")}>{paying ? t("Açılıyor…", "Opening…") : t(`Paylaşım linki +${trip.prices["tam-takvim"]} TL`, `Share link +${trip.prices["tam-takvim"]} TL`)}</button>}
             {payErr && <p role="alert" className="self-center text-sm text-signal-ink">{payErr}</p>}
           </div>
         )}
+        {trip.shareKey && (
+          <p className="no-print w-full text-sm text-muted">{t("Paylaşım linki: gönderdiğin herkes tam planı görür ve takvimine ekler; değiştiremez.", "Share link: anyone you send it to sees the full plan and can add it to their calendar; they can't change it.")}{" "}
+            <button type="button" className="inline-flex min-h-11 items-center font-semibold text-pine underline" onClick={async () => { const url = `${location.origin}/trips/${id}?k=${trip.shareKey}`; if (navigator.share) await navigator.share({ url }).catch(() => {}); else { await navigator.clipboard?.writeText(url).catch(() => {}); setCopied(true); } }}>{copied ? t("Kopyalandı", "Copied") : t("Linki paylaş", "Share the link")}</button></p>
+        )}
+        {trip.shared && <p className="no-print w-full text-sm text-muted">{t("Sana paylaşılan bir plan: görüntüleyebilir ve takvimine ekleyebilirsin.", "A plan shared with you: you can view it and add it to your calendar.")}</p>}
         {(trip.refundable ?? []).map((o) => (
           <p key={o.id} className="no-print w-full text-sm text-muted" aria-live="polite">
             {refund[o.id] === "done" || o.requested ? (trip.sandbox ? t("İade isteğin kaydedildi. Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "Your refund request is recorded. This was a test payment: no real money was taken, so nothing to refund.")
@@ -181,7 +188,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
           <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
           <div id="swap-status" className="mt-2 flex flex-wrap items-center gap-2 scroll-mt-24">
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
-            {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
+            {!trip.shared && (lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
           {d.items.length > 0 && (
             <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-pine p-4 text-sage tnum">
@@ -243,7 +250,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
                       <a className="inline-flex min-h-11 items-center text-sm font-bold text-pine underline" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
                         onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
                       <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada", "On map")}</button>
-                      {it.kind !== "meal" && <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Değiştir", "Swap")}</button>}
+                      {it.kind !== "meal" && !trip.shared && <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Değiştir", "Swap")}</button>}
                     </div>
                   </div>
                 </div>
@@ -309,7 +316,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
               <ul className="mt-2 text-sm space-y-1 list-disc pl-5">{(lang === "en" ? p.featuresEn : p.features).filter((f) => trip.lockedDays.length > 0 || !/Bütün günlerin|Her günün haritası|every day|each day/i.test(f)) /* a one-day plan already shows its only day */.map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen kalem sayısı", "Meal budget estimate and the number of items with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
               <label className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border-2 border-line px-3 py-2 text-sm cursor-pointer has-[:checked]:border-pine">
                 <input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={cal} disabled={!!paying} onChange={(e) => setCal(e.target.checked)} />
-                <span>{t(`Takvime ekleme de olsun (+${extra} TL): her durak saatiyle telefon takvimine`, `Add to calendar too (+${extra} TL): every stop with its time in your phone calendar`)}</span>
+                <span>{t(`Grup Rotası olsun (+${extra} TL): paylaşım linkiyle gruptaki herkes tam planı görür ve takvimine ekler`, `Make it a Group Trip (+${extra} TL): with a share link everyone in your group sees the full plan and adds it to their calendar`)}</span>
               </label>
               <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
               {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
