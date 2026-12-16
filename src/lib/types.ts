@@ -125,7 +125,7 @@ export const AnswersSchema = z.object({
   visitor: z.enum(["local", "foreign"]),
   student: z.boolean(),
   museumCard: z.boolean(),
-  interests: z.array(z.enum(INTERESTS)).min(1),
+  interests: z.array(z.enum(INTERESTS)).min(1).max(INTERESTS.length),
   foodLevel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   vegetarian: z.boolean(),
   evening: z.boolean(),

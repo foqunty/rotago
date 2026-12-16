@@ -95,6 +95,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [loaded, setLoaded] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
+  const [quota, setQuota] = useState(false); // hit the 3-plans-a-day limit: point to the plans already made
   const [sending, setSending] = useState(false);
   const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? 0)) || 0, 0), STEP_COUNT - 1);
   // Moving between steps puts focus on the new question, so screen readers announce it.
@@ -137,12 +138,13 @@ export function Wizard({ options }: { options: Opt[] }) {
   const sortedOpts = useMemo(() => [...options].sort((a, b) => Number(saved.includes(b.id)) - Number(saved.includes(a.id))), [options, saved]);
 
   async function submit() {
-    setSending(true); setError("");
+    setSending(true); setError(""); setQuota(false);
     // One person travels solo; the engine still needs a group.
     const answers = { ...d, stay: d.stay ?? "unknown", vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
       const j = await r.json();
+      if (r.status === 429) setQuota(true);
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
@@ -213,10 +215,12 @@ export function Wizard({ options }: { options: Opt[] }) {
         );
       case 4:
         return (
-          <div className="flex flex-wrap gap-2">
+          (d.city ?? "İstanbul") !== "İstanbul" ? (
+            <p className="rounded-xl bg-tint p-4 text-sm">{t("Bu sorular yalnızca İstanbul planındaki giriş ücretlerini değiştirir. Bu ilde ücretler bilinmediği için geçebilirsin.", "These questions only change ticket prices in İstanbul plans. Prices aren’t known in this province, so you can skip this step.")}</p>
+          ) : <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Grubun hepsi öğrenci", "Everyone in the group is a student")}</Toggle>
-            {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
+            {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
       case 5: {
@@ -277,7 +281,7 @@ export function Wizard({ options }: { options: Opt[] }) {
               <Link href="/privacy" className="underline ml-1" target="_blank">{t("KVKK aydınlatma metni", "Privacy notice (KVKK)")}</Link>. {t("İstediğim zaman “Verimi sil” ile silebilirim.", "I can delete it any time with “Delete my data”.")}</span>
           </label>
           <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan, plandaki dolu gün sayısına göre 5 güne kadar tek seferlik ${PACKAGES.tam.priceTRY} TL (6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), abonelik yok.`, `Day 1 is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL for up to 5 days with stops (6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), no subscription.`)}</p>
-          {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}{quota && <> <Link href="/trips" className="underline">{t("Rotalarım’a git", "Go to My trips")}</Link></>}</p>}
         </>);
     }
   })();
@@ -288,7 +292,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       <div className="mt-2 h-2 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={STEP_COUNT} aria-valuenow={step + 1} aria-label={t("İlerleme", "Progress")}>
         <div className="h-full bg-pine transition-[width] duration-300" style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} />
       </div>
-      {step === 0 && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla günde en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips a day per browser.")}</p>}
+      {step === 0 && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla 24 saatte en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips in 24 hours per browser.")}</p>}
       <h1 ref={titleRef} tabIndex={-1} className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight focus:outline-none">{s.title}</h1>
       <div className="mt-6">{body}</div>
 
