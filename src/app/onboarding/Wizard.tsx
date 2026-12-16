@@ -77,7 +77,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
         onChange={(e) => { setText(e.target.value); const v = parseDuration(e.target.value); onChange(v && v >= 1 && v <= 14 ? v : undefined); }}
         className="mt-1 h-12 w-full sm:w-72 rounded-2xl border-2 border-field bg-white px-4" />
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
-        {bad ? t("1 ile 14 gün arası olmalı.", "It must be 1 to 14 days.") : n ? t(`${n} gün`, `${n} days`) : " "}
+        {bad ? t("1 ile 14 gün arası olmalı.", "It must be 1 to 14 days.") : n ? t(`${n} gün`, n === 1 ? "1 day" : `${n} days`) : " "}
         {/* shortcut: the 27-place catalogue fills about 6 days; later days stay free until the catalogue grows */}
         {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("İstanbul’daki doğrulanmış yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "Istanbul’s verified places cover about 6 days; later days stay free.")}</span>}
       </p>
@@ -105,10 +105,10 @@ export function Wizard({ options }: { options: Opt[] }) {
   const s = STEPS[step];
 
   useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } } catch {} // an old or broken draft must not crash a step
+    try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } else if (lang === "en") setD((x) => ({ ...x, visitor: "foreign", museumCard: false })); } catch {} // English UI: don't price a tourist as a citizen by default // an old or broken draft must not crash a step
     setLoaded(true);
     track("onboarding_started");
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- runs once on load; lang only picks the first default
   // "Verimi sil" in another tab removes the draft: start over here too, so the next keystroke can't write the old answers back.
   useEffect(() => {
     // Only a real deletion ("Verimi sil" writes rg_deleted every time), not another tab finishing its own plan; reload so every field and the consent box start empty.

@@ -56,6 +56,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   // A hidden (unfilled) day is never opened by today mode; the selected stop belongs to the old day.
   useEffect(() => { if (todayIdx >= 0 && (todayIdx === 0 || !trip?.emptyDays.includes(todayIdx))) { setDay(todayIdx); setSel(null); } }, [todayIdx]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A swap or refresh can empty the open day, whose tab then disappears: step back to the nearest visible day.
+  useEffect(() => { if (trip && day > 0 && (trip.emptyDays.includes(day) || !trip.days[day])) { let k = Math.min(day, trip.days.length - 1); while (k > 0 && trip.emptyDays.includes(k)) k--; setDay(k); setSel(null); } }, [trip, day]);
   const d = trip?.days[day];
   const [ab, setAb] = useState<"A" | "B">("A");
   useEffect(() => setAb(abVariant()), []);
@@ -163,7 +165,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             <ul className="mt-1 space-y-1">
               <li>{d.items.some((i) => i.hoursVerified) ? <>{d.items.filter((i) => i.hoursVerified).length}/{d.items.length} {t("durağın açılış saati resmî kaynaktan kontrol edildi ve plan bu saatlere göre kuruldu.", "stops have opening hours checked against an official source, and the plan follows them.")}</> : t("Bu günün hiçbir durağının açılış saati resmî kaynaktan doğrulanmadı; gitmeden kontrol et.", "No stop on this day has opening hours checked against an official source; check before you go.")}</li>
               {hoursUnchecked > 0 && d.items.some((i) => i.hoursVerified) && <li className="text-signal-ink">{t(`Kalan ${hoursUnchecked} durağın saati doğrulanmadı; gitmeden kontrol et.`, `The other ${hoursUnchecked} ${hoursUnchecked === 1 ? "stop has" : "stops have"} unchecked hours; check before you go.`)}</li>}
-              {priceUnknown > 0 && <li className="text-signal-ink">{t(`${priceUnknown} durakta giriş ücreti bilinmiyor.`, `${priceUnknown} ${priceUnknown === 1 ? "stop has" : "stops have"} an unknown ticket price.`)}</li>}
+              {priceUnknown > 0 && <li className="text-signal-ink">{t(`${priceUnknown} durakta ücret bilinmiyor.`, `${priceUnknown} ${priceUnknown === 1 ? "stop has" : "stops have"} an unknown price.`)}</li>}
               <li>{t(`Yürüme: ${d.walkedKm.toLocaleString("tr-TR")} km (kuş uçuşu × 1,3 tahmini).`, `Walking: ${d.walkedKm} km (straight line × 1.3 estimate).`)}</li>
               {d.warnings.map((w) => <li key={w} className="text-signal-ink">{w}</li>)}
             </ul>
@@ -190,12 +192,12 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     <span aria-hidden="true" className="block text-xs text-muted tnum mt-0.5">{it.end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
-                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{t("Sıradaki", "Up next")}</span>}</p>
+                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{now && it.start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("osm-") ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
                     <p className="text-sm mt-2">
-                      {it.cost.total == null ? t("Giriş ücreti", "Ticket price") : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
+                      {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
@@ -241,7 +243,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
             {trip.totals.overBudget ? <span className="text-signal-ink font-semibold">{t("Tahmini harcama bütçeni aşıyor. ", "Estimated spending exceeds your budget. ")}</span>
               : trip.totals.unknownCount > 0 ? <span className="font-semibold">{t("Bilinen kalemler bütçen içinde; ücreti bilinmeyenler eklenince aşabilir. ", "Known items fit your budget; unknown prices could push it over. ")}</span>
               : <span className="font-semibold">{t("Bütçen içinde. ", "Within budget. ")}</span>}
-            {trip.totals.savingsTRY > 0 && t(`Öğrenci indirimi ve Müzekart ile ${trip.totals.savingsTRY.toLocaleString(loc)} TL tasarruf. `, `${trip.totals.savingsTRY.toLocaleString(loc)} TL saved with student discounts and Müzekart. `)}
+            {trip.totals.savingsTRY > 0 && t(`İndirimlerle ${trip.totals.savingsTRY.toLocaleString(loc)} TL tasarruf. `, `${trip.totals.savingsTRY.toLocaleString(loc)} TL saved with discounts. `)}
             {trip.totals.unknownCount > 0 && t(`${trip.totals.unknownCount} kalemin ücreti bilinmiyor ve toplama eklenmedi.`, `${trip.totals.unknownCount} ${trip.totals.unknownCount === 1 ? "item has an unknown price and isn’t" : "items have unknown prices and aren’t"} in the total.`)}
           </p>
         </section>
@@ -265,7 +267,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
-          <p className="mt-2 text-sm text-sage/85">{t(`Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; takvimli paket ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; the calendar package is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays}.`)}</p>
+          <p className="mt-2 text-sm text-sage/85">{t(`Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; takvimli paket ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; the calendar package is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays} ${trip.plannedDays === 1 ? "day" : "days"}.`)}</p>
           {trip.sandbox === true && <p className="mt-4 inline-block rounded-lg bg-sun/90 px-3 py-1 text-sm font-semibold text-ink">{t("Test ödemesi: gerçek para çekilmez.", "Test payment: no real money is charged.")}</p>}
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (
