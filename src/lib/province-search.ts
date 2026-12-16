@@ -29,3 +29,17 @@ export function searchProvinces(q: string, limit = 24): ProvinceHit[] {
     .slice(0, limit)
     .map((p) => ({ ...p, categoryTr: category(p.category)?.tr ?? p.category, categoryEn: category(p.category)?.en ?? p.category }));
 }
+
+// Where each province is on the home map: the median of its listed places (OSM), so no coordinates are typed in by hand.
+let centers: { city: string; lat: number; lng: number }[] | null = null;
+export function provinceCenters(istanbul: { lat: number; lng: number }[]) {
+  const mid = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  centers ??= PROVINCES.flatMap((city) => {
+    try {
+      const ps: { lat: number; lng: number }[] = city === "İstanbul" ? istanbul
+        : JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8")).places;
+      return ps.length ? [{ city, lat: mid(ps.map((p) => p.lat)), lng: mid(ps.map((p) => p.lng)) }] : [];
+    } catch { return []; }
+  });
+  return centers;
+}

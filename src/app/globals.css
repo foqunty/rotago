@@ -87,6 +87,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 /* Muted base map so the brand-colored stops and route carry the color */
 .rg-map .leaflet-tile-pane { filter: grayscale(1) brightness(1.05) contrast(.9); }
+.rg-map-soft .leaflet-tile-pane { opacity: .45; } /* home map: the country and its dots, not the neighbours' labels */
 .rg-chip { background: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font: 600 14px/1.2 var(--font-sans); color: var(--color-ink); box-shadow: 0 4px 14px rgba(22,35,26,.22); }
 .rg-chip::before { display: none; }
 

@@ -91,7 +91,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
       </div>
 
       <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}{showElsewhere && elsewhere.length > 0 && t(` İstanbul’da · diğer illerde ${elsewhere.length}`, ` in İstanbul · ${elsewhere.length} in other provinces`)}</p>
-      {list.length === 0 ? (
+      {list.length === 0 && showElsewhere && elsewhere.length > 0 ? null /* the counter above already says the results are in other provinces */ : list.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">{showElsewhere && elsewhere.length ? t("İstanbul’da bu aramaya uyan yer yok; diğer illerdeki sonuçlar aşağıda.", "Nothing in İstanbul matches; results in other provinces are below.") : t("Bu filtrelere uyan yer yok.", "No places match these filters.")}</p>
           {!(showElsewhere && elsewhere.length) && <><p className="text-sm text-muted mt-1">{t("“Şu an açık” filtresi yalnızca saati doğrulanmış yerleri gösterir. Filtreleri temizleyip tekrar dene.", "“Open now” only shows places with verified hours. Clear the filters and try again.")}</p>

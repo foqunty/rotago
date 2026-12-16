@@ -128,7 +128,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       {trip.emptyDays.length > 0 && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Kayıtlı yerler ${trip.emptyDays.length} güne yetmedi (${trip.emptyDays.map((x) => x + 1).join(", ")}. gün). Bu günler serbest ve ücrete dahil değil.`, `We ran out of listed places for ${trip.emptyDays.length === 1 ? "1 day" : `${trip.emptyDays.length} days`} (day ${trip.emptyDays.map((x) => x + 1).join(", ")}). Those days are free time and not part of the price.`)}</p>}
       {trip.base.recommended && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Konaklama yerini bilmiyordun: rotan en çok ${zl(trip.base.zone)} bölgesinde geçtiği için orada kalmak yolları kısaltır.`, `You weren’t sure where to stay: most of your trip is in ${zl(trip.base.zone)}, so staying there shortens your journeys.`)}</p>}
 
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("Günler", "Days")}>
+      <div className={`mt-5 flex gap-2 pb-1 ${allDays.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`} role="tablist" aria-label={t("Günler", "Days")}>
         {allDays.map((x) => (
           <button key={x.index} role="tab" aria-selected={!x.locked && day === x.index}
             onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("paywall-title")?.focus({ preventScroll: true }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
@@ -185,7 +185,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
-                    {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
+                    {it.cost.note && it.cost.status !== "bilinmiyor" && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
                     {it.hoursSource && <p className="text-xs text-muted mt-1">{t("Saatler", "Hours")}: <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("resmî kaynak", "official source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>}
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
                     <div className="mt-3 flex flex-wrap gap-2">

@@ -1,38 +1,21 @@
 import { getLang } from "@/lib/lang-server";
-import { locale, pick } from "@/lib/lang";
+import { pick } from "@/lib/lang";
 import Link from "next/link";
-import { getFares, getPlaces } from "@/lib/data";
-import { addDays, generatePlan } from "@/lib/engine";
+import { getPlaces } from "@/lib/data";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
-import type { Answers } from "@/lib/types";
 import { Track } from "@/components/Track";
-import TripMap from "@/components/TripMap";
+import TurkeyMap from "@/components/TurkeyMap";
+import { provinceCenters } from "@/lib/province-search";
 import Image from "next/image";
 import { photo } from "@/lib/photos";
 import { ZONES } from "@/lib/types";
 import { zoneLabel } from "@/lib/lang";
 import { PROVINCES } from "@/lib/provinces";
 
-// The hero timetable is a real engine run for a fixed sample traveller.
-function nextSaturday() {
-  const d = new Date();
-  const iso = d.toISOString().slice(0, 10);
-  return addDays(iso, (6 - d.getUTCDay() + 7) % 7 || 7);
-}
-const sample: Omit<Answers, "startDate"> = {
-  days: 1, people: 2, group: "friends", budgetTRY: 3000, stay: "tarihi-yarimada", transport: "public", visitor: "local",
-  student: true, museumCard: false, interests: ["tarih", "yemek", "manzara"], foodLevel: 1, vegetarian: false, evening: true,
-  walking: "medium", startTime: "09:00", pace: "normal", mustSee: [],
-};
-
 export default async function Home() {
   const lang = await getLang(); // reading the language cookie also keeps "next Saturday" fresh (dynamic page)
   const t = pick(lang);
   const places = getPlaces();
-  const date = nextSaturday();
-  const plan = generatePlan(places, { ...sample, startDate: date }, getFares());
-  const day = plan.days[0];
-  const pins = day.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: it.name, n: i + 1, color: "#1F3D2B", time: it.start }));
   const counts = {
     total: places.length,
     hours: places.filter((p) => p.hours).length,
@@ -47,7 +30,7 @@ export default async function Home() {
       {/* One grid cell for map and card: the section grows with the card, so a tall card never covers the next section. */}
       <section className="relative border-b border-line md:grid">
         <div className="h-[300px] md:h-auto md:min-h-[640px] md:[grid-area:1/1] bg-tint">
-          <TripMap hero pins={pins} />
+          <TurkeyMap provinces={provinceCenters(places)} />
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
@@ -80,7 +63,7 @@ export default async function Home() {
             </form>
             <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
-              {t(`Haritada: ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { timeZone: "UTC", day: "numeric", month: "long" })} cumartesi, iki öğrenci için RotaGo'nun çıkardığı gerçek bir gün. Kesikli çizgi yalnızca sırayı gösterir.`, `On the map: a real day RotaGo planned for two students on Saturday ${new Date(date + "T12:00:00Z").toLocaleDateString(locale(lang), { timeZone: "UTC", day: "numeric", month: "long" })}. The dashed line only shows the order.`)}
+              {t("Haritada: rota oluşturabileceğin 81 il. Her nokta, o ilde OpenStreetMap’te kayıtlı yerlerin ortası.", "On the map: the 81 provinces you can plan a trip in. Each dot is the middle of the places listed for it on OpenStreetMap.")}
             </p>
           </div>
         </div>
