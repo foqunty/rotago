@@ -277,7 +277,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const eurOut = a.visitor === "foreign" && !fx ? days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total == null ? (places.find((p) => p.id === it.placeId)?.official?.priceEUR ?? 0) * a.people : 0), 0) : 0;
   if (eurOut > 0 && days[0]) days[0].warnings.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eurOut} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi.`, `Some tickets are priced only in euros: €${eurOut} in all (${a.people} people). This is not in the TL budget.`));
   // Unknown tickets and every ride's unknown fare are both left out of the sum, and both are counted.
-  const unknown = days.flatMap((d) => d.items).filter((it) => it.cost.status === "bilinmiyor").length
+  const unknown = days.flatMap((d) => d.items).filter((it) => it.kind !== "meal" && it.cost.total == null).length // a euro ticket with no rate has no TL amount either
     + days.flatMap((d) => d.items).filter((it) => it.travel.mode !== "walk" && it.travel.costTotal == null).length;
   return {
     days,
