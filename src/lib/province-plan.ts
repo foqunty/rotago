@@ -4,8 +4,8 @@
 import { addDays, MEAL_ESTIMATE_TRY, toHHMM, toMin, weekdayOf } from "./engine";
 import { km } from "./local";
 import { category } from "./taxonomy";
-import { INTEREST_LABEL, type Answers, type Interest, type Plan, type PlanDay, type PlanItem, type Zone } from "./types";
-import type { Lang } from "./lang";
+import type { Answers, Interest, Plan, PlanDay, PlanItem, Zone } from "./types";
+import { interestLabel, type Lang } from "./lang";
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
 export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null }
@@ -32,7 +32,6 @@ export const allCats = (a: Pick<Answers, "interests">) => [...new Set([...activi
 const EARLIEST: Record<string, number> = { cinema: 12 * 60, theatre: 17 * 60, dessert: 11 * 60 };
 // Global chains: a local place nearby is the better lunch in a province trip (within ~2 km they lose).
 const CHAIN = /\b(mcdonald|burger king|kfc|popeyes|domino|sushico|starbucks|little caesars|pizza hut|subway|arby)/i;
-const INTEREST_EN: Record<Interest, string> = { tarih: "History", kultur: "Culture", sanat: "Art", yemek: "Food", eglence: "Fun", doga: "Nature and parks", alisveris: "Shopping", fotograf: "Photography", manzara: "Views" };
 const EVENING_CATS = ["viewpoint", "livemusic", "theatre", "cinema", "park", "mall"];
 
 const PACE = { relaxed: 3, normal: 4, packed: 5 };
@@ -237,7 +236,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       if (!lunch && t <= 15 * 60 && (start >= 12 * 60 || (visits >= Math.ceil(PACE[a.pace] / 2) && t >= 11 * 60 + 30))) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
       const asked = wanted.includes(hit.p.category);
       const why = a.interests.find((x) => INTEREST_CATS[x].includes(hit.p.category));
-      items.push(item("visit", hit.p, start, len, tr, asked && why ? tx(`${INTEREST_LABEL[why]} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${INTEREST_EN[why]} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
+      items.push(item("visit", hit.p, start, len, tr, asked && why ? tx(`${interestLabel("tr", why)} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${interestLabel("en", why)} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
       go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++;
     }
     // Today chosen late: regular visits are over, but an evening stop can still fill the day.

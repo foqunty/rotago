@@ -6,7 +6,7 @@ import type { TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
-import { locale, pick, zoneLabel } from "@/lib/lang";
+import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
 import { abVariant, directionsUrl, track } from "@/lib/client";
 import { routeUrls } from "@/lib/local-share";
 
@@ -136,6 +136,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
         <div>
           <p className="text-sm font-semibold text-muted">{t(`${trip.answers.days} gün · ${trip.answers.people} kişi`, `${trip.answers.days} day${trip.answers.days === 1 ? "" : "s"} · ${trip.answers.people} ${trip.answers.people === 1 ? "person" : "people"}`)} {(trip.answers.city ?? "İstanbul") === "İstanbul" && <> · {trip.base.recommended ? t("Önerilen bölge", "Suggested area") : t("Konaklama bölgesi", "Staying in")}: {zl(trip.base.zone)}</>}</p>
           <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">{t(`${trip.answers.city ?? "İstanbul"} rotan`, `Your ${trip.answers.city ?? "Istanbul"} trip`)}</h1>
+          <p className="mt-1 text-sm text-muted">{trip.answers.interests.map((i) => interestLabel(lang, i)).join(", ")} · {t("bütçe", "budget")} {trip.answers.budgetTRY.toLocaleString(locale(lang))} TL · <Link className="inline-flex min-h-11 items-center font-semibold text-pine underline no-print" href={`/onboarding?s=3&edit=${trip.id}`}>{t("Cevaplarını değiştir", "Change your answers")}</Link></p>
         </div>
         {trip.unlocked && (
           <div className="flex flex-wrap gap-2 no-print [&_.btn]:whitespace-nowrap">
