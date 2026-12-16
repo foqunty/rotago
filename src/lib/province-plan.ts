@@ -42,7 +42,7 @@ const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25; // one leg; the day's first 
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
 const NOT_A_SIGHT = /\b(migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu)\b/i;
-const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?)$/i;
+const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
 const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
@@ -135,7 +135,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
   const acts = places.filter((p) => kind(p) && ok(p));
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
-  const meals = places.filter((p) => MEAL_CATS.includes(p.category));
+  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim())); // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
   // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
   // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
@@ -213,8 +213,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const startAt = (p: ProvincePlace, floor = 0) => Math.max(t + leg(pos, p).minutes, floor, win(p, floor)?.open ?? 0);
     const endBy = (p: ProvincePlace, until: number, floor = 0) => Math.min(until, win(p, floor)?.close ?? until);
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
-    const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, short = true) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || (p.category === "themepark" && /luna ?park|aktur ?park/i.test(p.name)))) && (p.category !== "worship" || worship < 2) && (!short || !visits || category(p.category)!.minutes > 45 || leg(pos, p).minutes <= 35))
+    const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35) =>
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= shortLeg))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
@@ -226,7 +226,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const round = groups.length || 1;
       if (idle >= round) { if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
-      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, false) || pick(extra, lim, undefined, 0, false) : undefined);
+      const lim = visits ? FAR_KM : reach, hit = (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
       if (!hit) { idle++; continue; }
       const c = category(hit.p.category)!, tr = leg(pos, hit.p), f = EARLIEST[hit.p.category] ?? 0, start = startAt(hit.p, f);
       const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90, f) - start); // late in the day a shorter visit beats none; dinner keeps its room
