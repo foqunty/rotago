@@ -30,7 +30,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
     "END:VEVENT",
   ].join("\r\n")));
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RotaGo//TR", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n")
-    .split("\r\n").map(fold).join("\r\n");
+    .split("\r\n").map(fold).join("\r\n") + "\r\n"; // RFC 5545: every line ends with CRLF, the last one too
   return new Response(ics, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `attachment; filename="rotago-${trip.id.slice(0, 8)}.ics"`, "Cache-Control": "private, no-store" },
   });

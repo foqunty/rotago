@@ -46,7 +46,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
                     {it.travel.minutes > 0 && <span className="block text-xs text-muted">{t("Öncesinde:", "Before:")} {it.travel.mode === "walk" ? t("yürüme", "walk") : it.travel.mode === "public" ? t("toplu taşıma", "public transport") : t("taksi", "taxi")} ~{it.travel.minutes} {t("dk (tahmin)", "min (estimate)")}</span>}
                     {it.flags.map((f) => <span key={f} className="block text-xs">{f}</span>)}
                   </td>
-                  <td className="py-2 text-right whitespace-nowrap">{it.cost.total == null ? status.bilinmiyor : `${it.cost.total} TL`}<span className="block text-xs text-muted">{status[it.cost.status]}</span></td>
+                  <td className="py-2 text-right">{it.cost.total == null ? status.bilinmiyor : <span className="whitespace-nowrap">{it.cost.total} TL</span>}<span className="block text-xs text-muted">{status[it.cost.status]}</span>{it.cost.note && <span className="block text-xs text-muted max-w-48 ml-auto">{it.cost.note}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -57,6 +57,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
       <section className="mt-8 text-sm break-inside-avoid">
         <h2 className="font-display text-xl font-bold">{t("Bütçe", "Budget")}</h2>
         <p>{t(`Bütçe ${plan.totals.budgetTRY} TL · doğrulanmış girişler ${plan.totals.verifiedTRY} TL · yemek tahmini ${plan.totals.estimatedTRY} TL · ulaşım tahmini ${plan.totals.transportTRY == null ? "bilinmiyor" : `${plan.totals.transportTRY} TL`} · tasarruf ${plan.totals.savingsTRY} TL`, `Budget ${plan.totals.budgetTRY} TL · verified tickets ${plan.totals.verifiedTRY} TL · food estimate ${plan.totals.estimatedTRY} TL · transport estimate ${plan.totals.transportTRY == null ? "unknown" : `${plan.totals.transportTRY} TL`} · saved ${plan.totals.savingsTRY} TL`)}</p>
+        {plan.totals.unknownCount > 0 && <p>{t(`${plan.totals.unknownCount} kalemin ücreti bilinmiyor ve toplama eklenmedi.`, `${plan.totals.unknownCount} ${plan.totals.unknownCount === 1 ? "item has an unknown price and isn’t" : "items have unknown prices and aren’t"} in the total.`)}</p>}
         {plan.adjustments.map((a) => <p key={a}>{a}</p>)}
         <p className="mt-3 text-xs text-muted">{answers.city && answers.city !== "İstanbul" ? t("Yerler OpenStreetMap’ten alınmıştır; açılış saatleri, giriş ve ulaşım ücretleri doğrulanmadı, gitmeden kontrol et. Yol süreleri kuş uçuşu mesafeye dayalı tahmindir.", "Places come from OpenStreetMap; opening hours, tickets and transport fares are not verified, so check before you go. Travel times are estimates based on straight-line distance.") : t("Saat ve ücretler resmî kaynaklardan kontrol tarihiyle alınmıştır; gitmeden önce yerin sayfasından güncelliğini kontrol et. Yol süreleri kuş uçuşu mesafeye dayalı tahmindir.", "Hours and prices come from official sources with a check date; confirm on the place’s own page before you go. Travel times are estimates based on straight-line distance.")}</p>
       </section>

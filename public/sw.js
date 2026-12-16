@@ -17,6 +17,7 @@ async function networkFirst(e) {
     const res = await fetch(req);
     if (res.ok) e.waitUntil(cache.put(req, res.clone()));
     else if ([401, 403, 404].includes(res.status)) e.waitUntil(cache.delete(req, { ignoreVary: true })); // gone or no longer yours: drop the copy
+    else if (res.status >= 500) throw new Error("server error"); // a bad connection's 503 falls back to the saved copy below
     return res;
   } catch {
     let hit = await cache.match(req, { ignoreVary: true });

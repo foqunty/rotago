@@ -97,6 +97,8 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
                   <dt>{t("Öğrenci", "Student")}</dt><dd className="font-semibold">{pr.studentTRY != null ? `${pr.studentTRY} TL` : unk}</dd>
                   <dt>Müzekart</dt><dd className="font-semibold">{pr.museumCardValid === true ? t("Geçerli", "Valid") : pr.museumCardValid === false ? t("Geçmez", "Not valid") : unk}</dd>
                 </>}
+                {/* Charged on top of the ticket for everyone, Müzekart too (Kız Kulesi's boat): the plan adds it, so the page says it */}
+                {pr.accessTRY ? <><dt>{t("Zorunlu ulaşım (kişi başı, herkes için)", "Required transfer (per person, everyone)")}</dt><dd className="font-semibold">{pr.accessTRY} TL</dd></> : null}
               </dl>
               {pr.studentCondition && <p className="text-sm mt-2">{t("Öğrenci koşulu", "Student condition")}: {(() => { const c = placeText(lang, p.id, "studentCondition", pr.studentCondition); return <span lang={c.lang}>{c.text}</span>; })()}</p>}
               <p className="text-xs text-muted mt-3">{priceVerified(pr) ? <span className="tag tag-ok">{t("doğrulandı", "verified")}</span> : <span className="tag tag-est">{t("ücret resmî kaynakta doğrulanmadı", "price not confirmed officially")}</span>} <a className="underline" href={pr.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {pr.checkedAt}</p>
