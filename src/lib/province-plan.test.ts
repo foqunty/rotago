@@ -227,3 +227,22 @@ it("today at 20:30 with evening plans: an evening stop can still fill day one", 
   expect(kinds).toEqual(["evening"]); // no lone dinner eating up the last hour
   expect(kinds.every((k) => k !== "visit")).toBe(true);
 });
+
+it("muze.gov.tr matches: verified hours with source, last entry respected, free entry verified, others stay unknown", () => {
+  const q: Answers = { ...a, interests: ["tarih", "kultur"], visitor: "foreign" };
+  const ps = load("TR-06", allCats(q)).map((p, i) => i % 2 ? p : { ...p, openingHours: "Tu-Su 08:30-17:30", official: { name: p.name, source: "https://muze.gov.tr/muze-detay?SectionId=TEST", checkedAt: "2026-12-16", boxOffice: "16:30", priceEUR: i % 4 ? 15 : null, free: i % 4 === 0, museumCard: true } });
+  const plan = planProvince(ps, q, "Ankara", "tr", new Date("2026-12-16T06:00:00Z"));
+  const off = plan.days.flatMap((d) => d.items).filter((it) => it.kind !== "meal" && ps.find((p) => p.id === it.placeId)?.official);
+  expect(off.length).toBeGreaterThan(0);
+  for (const it of off) {
+    const o = ps.find((p) => p.id === it.placeId)!.official!;
+    expect(it.hoursVerified).toBe(true);
+    expect(it.hoursSource).toBe(o.source);
+    expect(it.start <= "16:30").toBe(true);
+    expect(it.flags).toContain("Son giriş 16:30.");
+    if (o.free) expect(it.cost).toMatchObject({ total: 0, status: "dogrulandi" });
+    else { expect(it.cost.status).toBe("bilinmiyor"); expect(it.cost.note).toBe("Yabancı ziyaretçi: 15 € (resmî sayfa)."); }
+  }
+  const unofficial = plan.days.flatMap((d) => d.items).filter((it) => it.kind !== "meal" && !ps.find((p) => p.id === it.placeId)?.official);
+  expect(unofficial.every((it) => !it.hoursVerified && !it.hoursSource)).toBe(true);
+});

@@ -7,7 +7,9 @@ import { category } from "./taxonomy";
 import type { Answers, Interest, Plan, PlanDay, PlanItem, Zone } from "./types";
 import type { Lang } from "./lang";
 
-export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; address?: string | null; website?: string | null; openingHours?: string | null }
+/** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
+export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null }
+export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
 
 // Interest → OSM categories (taxonomy.ts keys). Food is handled as meals, not stops.
 export const INTEREST_CATS: Record<Interest, string[]> = {
@@ -144,9 +146,17 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     kind, placeId: p.id, name: p.name, zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
       ? { perPerson: mealPer, total: mealCost, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by price level, not a menu price.") }
-      : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: "" }, // the "unknown" tag and the day's reality check already say it
-    hoursVerified: false, flags: [], reason, // every OSM stop is unverified: the day's reality check says so once, not each card
+      : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
+      : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
+    // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
+    hoursVerified: kind !== "meal" && !!p.official, flags: kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : [], reason,
+    ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
   });
+  // What the official page says about the ticket when no TL price is listed for Turkish citizens.
+  const officialNote = (p: ProvincePlace) => [
+    a.visitor === "foreign" && p.official?.priceEUR != null ? tx(`Yabancı ziyaretçi: ${p.official.priceEUR} € (resmî sayfa).`, `Foreign visitors: €${p.official.priceEUR} (official page).`) : "",
+    a.visitor === "local" && p.official?.museumCard ? tx("MüzeKart geçerli.", "Müzekart is valid here.") : "",
+  ].filter(Boolean).join(" ");
   // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
   const nearestMeal = (pos: { lat: number; lng: number }, today: Set<string>, open: (p: ProvincePlace) => boolean) => {
     const near = (ok: (p: ProvincePlace) => boolean, r: number) => meals.filter((p) => ok(p) && open(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= r).sort((x, y) => x.d - y.d)[0]?.p;
@@ -195,7 +205,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0) =>
       acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false)
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, floor); })
+        .filter((x) => { const s = startAt(x.p, floor); return s - (t + leg(pos, x.p).minutes) <= 60 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, floor); })
         .sort((x, y) => weight(x.p, x.d) - weight(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -241,7 +251,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   }
 
   // On day 1, not in adjustments: the free preview must say it too.
-  days[0]?.warnings.unshift(tx(`${city} için yerler OpenStreetMap’ten geldi: açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `Places in ${city} come from OpenStreetMap: opening hours, tickets and transport fares are not verified. Check before you go.`));
+  days[0]?.warnings.unshift(tx(`${city} için yerler OpenStreetMap’ten geldi: “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `Places in ${city} come from OpenStreetMap: unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
   // Unknown tickets and every ride's unknown fare are both left out of the sum, and both are counted.
   const unknown = days.flatMap((d) => d.items).filter((it) => it.cost.status === "bilinmiyor").length
