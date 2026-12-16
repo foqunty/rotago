@@ -148,10 +148,10 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
         )}
         {(trip.refundable ?? []).map((o) => (
           <p key={o.id} className="no-print w-full text-sm text-muted" aria-live="polite">
-            {refund[o.id] === "done" ? (trip.sandbox ? t("İade isteğin kaydedildi. Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "Your refund request is recorded. This was a test payment: no real money was taken, so nothing to refund.")
+            {refund[o.id] === "done" || o.requested ? (trip.sandbox ? t("İade isteğin kaydedildi. Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "Your refund request is recorded. This was a test payment: no real money was taken, so nothing to refund.")
               : t("İade isteğin kaydedildi. İncelendikten sonra onaylanan iade ödeme yaptığın karta gönderilir.", "Your refund request is recorded. Once reviewed, an approved refund goes back to the card you paid with."))
               : <>{t(`${o.amountTRY} TL ödemen için ${new Date(o.paidAt).toLocaleDateString(loc, { timeZone: "Europe/Istanbul" })} tarihinden sonraki 14 gün içinde iade isteyebilirsin.`, `You can ask for a refund of your ${o.amountTRY} TL payment within 14 days of ${new Date(o.paidAt).toLocaleDateString(loc, { timeZone: "Europe/Istanbul" })}.`)}{" "}
-                <button type="button" className="font-semibold underline" disabled={refund[o.id] === "sending"} onClick={async () => {
+                <button type="button" className="inline-flex min-h-11 items-center font-semibold underline" disabled={refund[o.id] === "sending"} onClick={async () => {
                   setRefund((r) => ({ ...r, [o.id]: "sending" }));
                   const res = await fetch(`/api/trips/${id}/refund`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: o.id }) }).catch(() => null);
                   const msg = res?.ok ? "done" : (await res?.json().catch(() => null))?.error ?? t("İstek gönderilemedi, tekrar dene.", "Couldn’t send the request, try again.");
