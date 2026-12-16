@@ -30,7 +30,7 @@ Alternatif seçimi: [rakip-analizi.md](rakip-analizi.md) "asıl rakip Sheets ile
 
 - Kişisel plan, hazır rotadan (₺29,99) daha fazla iş. 5 günlük plan (100 TL) TripShape'in en ucuz haftalığından (₺79,99) biraz pahalı, en pahalı haftalığından (₺149,99) ucuz; abonelik yok.
 - Tek seferlik, çünkü 28 yorum fatura/iptal, Roadtrippers 1★ yorumlarının 5/10'u iptal ve yenileme şikâyeti.
-- Fiyat ödeme düğmesinin yanında ve ana sayfada yazıyor. Paywall'da A/B deneyi: toplam fiyat ya da gün başı fiyat (README, T10).
+- Fiyat ödeme düğmesinin yanında ve ana sayfada yazıyor. Paywall'da A/B deneyi: iki sürümde de büyük yazan toplam fiyat; B'de altında küçük "gün başına yaklaşık" satırı (README, T10).
 
 ## Vazgeçilen 2 fikir
 

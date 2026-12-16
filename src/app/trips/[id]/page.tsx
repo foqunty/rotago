@@ -27,8 +27,6 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   const [sel, setSel] = useState<number | null>(null);
   const [paying, setPaying] = useState<string | null>(null);
   const [payErr, setPayErr] = useState("");
-  const [ab, setAb] = useState<"A" | "B">("A");
-  useEffect(() => setAb(abVariant()), []);
 
   useEffect(() => {
     let live = true; // a late answer in the previous language must not overwrite the new one
@@ -53,8 +51,11 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (todayIdx >= 0) setDay(todayIdx); }, [todayIdx]);
 
   const d = trip?.days[day];
-  const nPaid = trip?.lockedDays.length ?? 0; // days the payment unlocks; the free day is not part of the price
-  const shown = ab === "B" && nPaid > 1 ? "B" : "A"; // with one locked day both versions look the same, so count it as A
+  const [ab, setAb] = useState<"A" | "B">("A");
+  useEffect(() => setAb(abVariant()), []);
+  const nPaid = trip?.lockedDays.length ?? 0;
+  // T10: both versions show the same total price first; B only adds a small "about … per day" line under it.
+  const shown = ab === "B" && nPaid > 1 ? "B" : "A"; // with one locked day there is no per-day line, so it counts as A
   const pins = useMemo(() => (d ? d.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: `${i + 1}. ${it.name}`, n: i + 1, color: DAY_COLORS[day % 5], selected: sel === i })) : []), [d, day, sel]);
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
 
@@ -251,14 +252,9 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
               <div key={pid} className="ticket text-ink p-5 flex flex-col border-t-[6px] border-t-sun">
                 <p className="font-display text-2xl font-bold">{t(p.name, p.nameEn)}</p>
                 <ul className="mt-2 text-sm space-y-1 list-disc pl-5 flex-1">{(lang === "en" ? p.featuresEn : p.features).map((f) => (trip.answers.city ?? "İstanbul") !== "İstanbul" && /öğrenci|student/i.test(f) ? t("Yemek bütçesi tahmini ve ücreti bilinmeyen durakların listesi", "Meal budget estimate and a list of stops with unknown prices") : f).map((f) => <li key={f}>{f}</li>)}</ul>
-                {shown === "B" ? (
-                  // Variant B: per-day price first. Rounded up so it never looks cheaper than it is; the total stays on the button.
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price % nPaid ? "≈ " : ""}{Math.ceil(price / nPaid)} TL<span className="text-xl"> {t("/ gün", "/ day")}</span>
-                    <span className="block font-sans text-base font-semibold text-ink">{t(`Kalan ${nPaid} gün için toplam ${price} TL`, `${price} TL in total for the remaining ${nPaid} days`)}</span></p>
-                ) : (
-                  <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
-                )}
-                <p className="text-xs text-muted">{shown === "B" ? t("Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "One-off payment; no subscription or auto-renewal.") : t("Toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total price. One-off payment; no subscription or auto-renewal.")}</p>
+                <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL</p>
+                {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
+                <p className="text-xs text-muted">{t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.")}</p>
                 <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>
                   {paying === pid ? t("Ödeme sayfası açılıyor", "Opening payment page") : t(`${price} TL öde ve aç`, `Pay ${price} TL and unlock`)}
                 </button>

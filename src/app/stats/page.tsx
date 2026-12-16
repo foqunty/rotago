@@ -56,7 +56,7 @@ export default async function Stats() {
       ))}
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Paywall deneyi (T10)</h2>
-        <p className="text-sm text-muted">A: önce toplam fiyat. B: önce gün başına fiyat, toplam altında ve düğmede. Tarayıcı başına sabit; tek kilitli günü olan plan A sayılır. “Ödedi” = ödeme sonrası sayfaya dönen ve bu sürümü görmüş tarayıcı. Örneklem küçük: sonuç ipucudur.</p>
+        <p className="text-sm text-muted">A: yalnız toplam fiyat. B: aynı toplam fiyat, altında küçük “gün başına yaklaşık” satırı (16.12’ye kadar B önce gün başına fiyatı büyük gösteriyordu). Tarayıcı başına sabit; tek kilitli günü olan plan A sayılır. “Ödedi” = ödeme sonrası sayfaya dönen ve bu sürümü görmüş tarayıcı. Örneklem küçük: sonuç ipucudur.</p>
         <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Sürüm</th><th>Paywall gördü</th><th>Ödemeye geçti</th><th>Ödedi</th><th>Gördü → ödedi</th></tr></thead>
           <tbody>{(["A", "B"] as const).map((v) => {
             const sids = (name: string) => new Set(ev.filter((e) => e.name === name && e.props?.ab === v).map((e) => e.sid));
