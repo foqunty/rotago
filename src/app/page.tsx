@@ -3,7 +3,7 @@ import { pick } from "@/lib/lang";
 import Link from "next/link";
 import { isSandbox } from "@/lib/iyzico";
 import { getPlaces } from "@/lib/data";
-import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
+import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY } from "@/lib/packages";
 import { Track } from "@/components/Track";
 import TurkeyMap from "@/components/TurkeyMap";
 import { provinceCenters } from "@/lib/province-search";
@@ -111,6 +111,7 @@ export default async function Home() {
               <li>{t("Ücretsiz: Keşfet, kaydetme ve planın ilk günü, saatleri ve maliyetiyle.", "Free: Explore, saving, and day one of your plan with times and costs.")}</li>
               <li>{t("Tam rota: ", "Full plan: ")}{(lang === "en" ? PACKAGES.tam.featuresEn : PACKAGES.tam.features).join(", ")}.</li>
               <li>{t(`Plandaki dolu gün sayısına göre: 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`, `By days with stops: 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`)}</li>
+              <li>{t(`Öğrenciysen her paket ${STUDENT_OFF_TRY} TL indirimli: Tam rota ${PACKAGES.tam.priceTRY - STUDENT_OFF_TRY} TL (sihirbazda öğrenci seçmen yeterli).`, `Students get ${STUDENT_OFF_TRY} TL off every package: Full plan ${PACKAGES.tam.priceTRY - STUDENT_OFF_TRY} TL (just tick student in the planner).`)}</li>
               {Object.entries(PACKAGES).filter(([id]) => id !== "tam").map(([id, p]) => <li key={id}>{t(`${p.name}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`, `${p.nameEn}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`)} {(lang === "en" ? p.featuresEn : p.features).at(-1)}</li>)}
             </ul>
           </details>
