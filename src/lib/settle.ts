@@ -15,6 +15,15 @@ export async function settleIfPaid(token: string, orderId: string) {
   return v?.ok ? settle(token) : null;
 }
 
+/** For a page older than 30 minutes, before it is closed: "unknown" (no answer in time) must keep it open, a review must be recorded. */
+export async function reconcileStale(token: string, orderId: string): Promise<"paid" | "review" | "unpaid" | "unknown"> {
+  const v = await Promise.race([retrievePayment(token, orderId), new Promise<null>((r) => setTimeout(() => r(null), 6000))]).catch(() => null);
+  if (!v) return "unknown";
+  if (v.ok) { await settle(token); return "paid"; }
+  if (v.review) { await store.markReview(orderId, v.paymentId || undefined); return "review"; }
+  return "unpaid"; // iyzico answered and saw no successful payment on this page
+}
+
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */
 export async function settle(token: string): Promise<{ ok: boolean; tripId?: string; reason?: string; attempted?: boolean; review?: boolean; pending?: boolean; duplicate?: boolean }> {
   // The order is found by the token we stored at checkout, never by ids from an unverified body.

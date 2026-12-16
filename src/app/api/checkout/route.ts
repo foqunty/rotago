@@ -1,4 +1,4 @@
-import { settleIfPaid } from "@/lib/settle";
+import { reconcileStale } from "@/lib/settle";
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
@@ -48,7 +48,13 @@ export async function POST(req: Request) {
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
   // A page left open past 30 minutes may still have been paid (no webhook, buyer never came back): ask iyzico before closing it.
-  for (const o of await store.pendingTokens(tripId)) if (Date.now() - Date.parse(o.createdAt) > 30 * 60_000) await Promise.race([settleIfPaid(o.token!, o.id).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+  for (const o of await store.pendingTokens(tripId)) {
+    if (Date.now() - Date.parse(o.createdAt) <= 30 * 60_000) continue;
+    const r = await reconcileStale(o.token!, o.id);
+    if (r === "unknown") return NextResponse.json({ error: t("Önceki ödeme sayfanın sonucunu iyzico’dan alamadık. Çift ödeme olmaması için birkaç dakika sonra tekrar dene.", "We couldn’t get the result of your previous payment page from iyzico. To avoid paying twice, try again in a few minutes.") }, { status: 409 });
+  }
+  // The check above may have put an old payment under review: no new charge until it is resolved.
+  if ((await store.openOrder(tripId, body.packageId))?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });
   await store.expireStalePending(tripId); // an abandoned page from yesterday must not block today's checkout
   try { await store.saveOrder(order); }
   catch (e) {

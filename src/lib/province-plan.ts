@@ -38,7 +38,8 @@ const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25; // one leg; the day's first 
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 const GENERIC = /^(anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
-const weight = (p: ProvincePlace, d: number) => (p.website || p.openingHours ? d * 0.6 : d);
+// A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
+const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
 
 // OSM opening_hours, read only as far as it is safe: month ranges ("Apr-Oct"), day ranges, one or more "HH:MM-HH:MM" windows, "off"/"closed";
 // holiday selectors (PH, SH) are dropped ("Mo,PH off" = closed on Mondays). Anything else (dates, "sunrise-sunset", week numbers…)
@@ -119,6 +120,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const nowMin = Math.ceil((local.getUTCHours() * 60 + local.getUTCMinutes()) / 15) * 15;
   const wanted = activityCats(a), extra = FALLBACK_CATS.filter((c) => !wanted.includes(c));
   const nm = (p: ProvincePlace) => p.name.toLocaleLowerCase("tr").trim();
+  // Same name without filler words: "… Evi Müzesi" and "… Evi ve Müzesi" are one place (only equality, prefixes would join different museums).
+  const core = (p: ProvincePlace) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, "");
   const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim());
   const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
@@ -134,10 +137,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const hub = all.map((p) => ({ p, n: all.filter((q) => km(p, q) <= 3).length })).sort((x, y) => y.n - x.n)[0]?.p;
   const base = hub ? { lat: hub.lat, lng: hub.lng } : { lat: median(places.map((p) => p.lat)), lng: median(places.map((p) => p.lng)) };
   const used = new Set<string>();
-  const names: string[] = [];
+  const names: string[] = [], cores = new Set<string>();
   // OSM often has a place twice (node + area, "Sera Gölü" and "Sera Gölü Tabiat Parkı").
-  const seen = (p: ProvincePlace) => used.has(p.id) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
-  const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); };
+  const seen = (p: ProvincePlace) => used.has(p.id) || (core(p).length >= 4 && cores.has(core(p))) || names.some((n) => n === nm(p) || (Math.min(n.length, nm(p).length) >= 6 && (n.startsWith(nm(p)) || nm(p).startsWith(n))));
+  const take = (p: ProvincePlace) => { used.add(p.id); names.push(nm(p)); cores.add(core(p)); };
   // OSM restaurants carry no price level, so "Fark etmez" (3 = any price is fine) is estimated as mid-range, not as fine dining.
   const mealPer = MEAL_ESTIMATE_TRY[Math.min(a.foodLevel, 2) as 1 | 2], mealCost = mealPer * a.people;
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is

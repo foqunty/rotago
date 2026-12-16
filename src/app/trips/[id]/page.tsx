@@ -136,9 +136,9 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       {trip.base.recommended && <p className="mt-3 text-sm rounded-xl bg-tint p-3">{t(`Konaklama yerini bilmiyordun: rotan en çok ${zl(trip.base.zone)} bölgesinde geçtiği için orada kalmak yolları kısaltır.`, `You weren’t sure where to stay: most of your trip is in ${zl(trip.base.zone)}, so staying there shortens your journeys.`)}</p>}
 
       <div className={`mt-5 flex gap-2 pb-1 ${allDays.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`} role="group" aria-label={t("Günler", "Days")}>
-        {allDays.map((x) => (
+        {allDays.filter((x) => x.index === 0 || !trip.emptyDays.includes(x.index)).map((x) => ( /* an unfilled day has nothing to show; the note above lists it */
           <button key={x.index} aria-pressed={!x.locked && day === x.index}
-            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("paywall-title")?.focus({ preventScroll: true }); track("paywall_viewed", { from: "tab", ab: shown }); } else { setDay(x.index); setSel(null); } }}
+            onClick={() => { if (x.locked) { document.getElementById("paywall")?.scrollIntoView({ behavior: "smooth" }); document.getElementById("paywall-title")?.focus({ preventScroll: true }); if (!viewedRef.current) { viewedRef.current = true; track("paywall_viewed", { from: "tab", ab: shown }); } } else { setDay(x.index); setSel(null); } }}
             className={`shrink-0 min-h-12 rounded-xl border-2 px-4 py-2 text-left cursor-pointer transition-colors ${!x.locked && day === x.index ? "border-pine bg-pine text-sage" : x.locked ? "border-dashed border-line bg-white/60" : "border-line bg-white hover:border-moss"}`}>
             <span className="block text-sm font-bold">{t(`${x.index + 1}. gün`, `Day ${x.index + 1}`)} {x.locked ? t("· kilitli", "· locked") : !x.locked && x.index === todayIdx ? t("· bugün", "· today") : ""}</span>
             <span className={`block text-xs ${!x.locked && day === x.index ? "text-sage/75" : "text-muted"}`}>{zl(x.zone)}</span>
@@ -195,7 +195,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                       {it.cost.savingsTotal > 0 && <span className="tag tag-ok ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
                     {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}
-                    {it.hoursSource && <p className="text-xs text-muted mt-1">{t("Saatler", "Hours")}: <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("resmî kaynak", "official source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>}
+                    {it.hoursVerified && it.hoursSource ? <p className="text-xs text-muted mt-1"><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> <a className="underline" href={it.hoursSource} target="_blank" rel="noopener noreferrer">{t("kaynak", "source")}</a>, {t("kontrol", "checked")} {it.hoursCheckedAt}</p>
+                      : !it.flags.some((f) => /saatleri doğrulanmadı|hours not verified/i.test(f)) && <p className="text-xs text-signal-ink mt-1">{t("Saati gitmeden kontrol et.", "Check the hours before you go.")}</p>}
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
                     <div className="mt-3 flex flex-wrap gap-2">
                       <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
