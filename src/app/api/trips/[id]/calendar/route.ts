@@ -20,7 +20,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/trips/[id]/cale
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const events = plan.days.flatMap((d) => d.items.map((it, i) => [
     "BEGIN:VEVENT",
-    `UID:${trip.id}-${d.index}-${i}@rotago`,
+    `UID:${trip.id}-${d.index}-${i}-${it.placeId.replace(/[^\w-]/g, "")}@rotago`, // a swapped stop gets its own UID, so a re-import doesn't overwrite another place's event
     `DTSTAMP:${now}`,
     `DTSTART:${stamp(d.date, it.start)}`,
     `DTEND:${stamp(d.date, it.end)}`,

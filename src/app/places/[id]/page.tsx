@@ -78,6 +78,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
                 </tbody>
               </table>
               {p.hours.lastEntryMinutesBeforeClose ? <p className="text-sm mt-2">{t(`Son giriş kapanıştan ${p.hours.lastEntryMinutesBeforeClose} dk önce.`, `Last entry ${p.hours.lastEntryMinutesBeforeClose} min before closing.`)}</p> : null}
+              {p.hours.closedOn?.length ? <p className="text-sm mt-1">{t("Kapalı günler: ", "Closed on: ")}{p.hours.closedOn.map((c) => { const [k, n] = c.split("-"); return k === "ramazan" ? t(`Ramazan Bayramı ${n}. gün`, `Eid al-Fitr day ${n}`) : k === "kurban" ? t(`Kurban Bayramı ${n}. gün`, `Eid al-Adha day ${n}`) : new Date(`2000-${c}T12:00:00Z`).toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { timeZone: "UTC", day: "numeric", month: "long" }); }).join(", ")}.</p> : null}
               {p.hours.season && (() => { const s = placeText(lang, p.id, "season", p.hours.season); return <p lang={s.lang} className="text-sm mt-1">{s.text}</p>; })()}
               <p className="text-xs text-muted mt-3"><span className="tag tag-ok">{t("doğrulandı", "verified")}</span> <a className="underline" href={p.hours.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {p.hours.checkedAt}</p>
             </>
