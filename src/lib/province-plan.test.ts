@@ -36,6 +36,12 @@ describe("planProvince", () => {
     expect(p.days[0].items.some((it) => it.placeId === m.id && it.start >= "10:00")).toBe(true);
   });
 
+  it("keeps mosques out of the Friday noon prayer (12:00-14:30, estimate)", () => {
+    const p = planProvince(load("TR-06", cats), { ...a, startDate: "2026-12-18", days: 3, interests: ["tarih"] }, "Ankara"); // 18.12.2026 is a Friday
+    const bad = p.days[0].items.filter((it) => it.kind === "visit" && /cami|mescit/i.test(it.name) && it.start < "14:30" && it.end > "12:00");
+    expect(bad).toEqual([]);
+  });
+
   it("skips a swapped-out stop", () => {
     const first = plan.days[0].items.find((it) => it.kind === "visit")!;
     const again = planProvince(load("TR-06", cats), { ...a, skip: [first.placeId] }, "Ankara");

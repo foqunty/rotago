@@ -1,7 +1,7 @@
 import "server-only";
 import { generatePlan } from "./engine";
 import { getFares, getPlaces } from "./data";
-import { findPlaces } from "./providers/overpass";
+import { findPlaces, provincePlaces } from "./providers/overpass";
 import { allCats, planProvince, type ProvincePlace } from "./province-plan";
 import { getVenues } from "./venues";
 import type { Answers, Plan, Zone } from "./types";
@@ -14,7 +14,10 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
     return { plan: generatePlan(places, answers, fares, "tr", keepZones, at), planEn: generatePlan(places, answers, fares, "en", keepZones, at) };
   }
   // Interests first, meals last: a place tagged both goes in as the activity.
-  const { places } = await findPlaces({ city }, allCats(answers));
+  const found = (await findPlaces({ city }, allCats(answers))).places;
+  // OSM tags some parks as amusement parks too ("Kumarlı Parkı": themepark + park): the planner skips those in winter whatever category they came in as.
+  const fun = new Set(provincePlaces(city).filter((p) => p.categories?.includes("themepark")).map((p) => p.id));
+  const places = found.map((p) => (fun.has(p.id) ? { ...p, amusement: true } : p));
   // The Keşfet food list (OSM + KTB) has more restaurants than the activity snapshot: they join as meal options.
   const have = new Set(places.map((p) => p.id));
   const food = getVenues().filter((v) => v.city === city && v.kind === "food" && v.type !== "Kafe" && v.lat != null && v.lng != null)

@@ -9,7 +9,7 @@ import { interestLabel, type Lang } from "./lang";
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
 export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null }
-export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; fastFood?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
+export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; fastFood?: boolean; amusement?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
 
 // Interest → OSM categories (taxonomy.ts keys). Food is handled as meals, not stops.
 export const INTEREST_CATS: Record<Interest, string[]> = {
@@ -41,10 +41,12 @@ const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low:
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25; // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
-const NOT_A_SIGHT = /\b(migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu)\b/i;
+const NOT_A_SIGHT = /\b(migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
 const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
+// Friday noon prayer: mosques close to visitors roughly 12:00-14:30 (an estimate; the exact time moves with the season).
+const MOSQUE = /cami|mescit|mosque/i, JUMA = [12 * 60, 14 * 60 + 30];
 const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
 
 // OSM opening_hours, read only as far as it is safe: month ranges ("Apr-Oct"), day ranges, one or more "HH:MM-HH:MM" windows, "off"/"closed";
@@ -135,7 +137,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
   const acts = places.filter((p) => kind(p) && ok(p));
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
-  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim())); // "Lokanta" alone is not a place to look for
+  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr"))); // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
   // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
   // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
@@ -160,7 +162,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
-    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [/cami|mescit|mosque/i.test(p.name) ? tx("Namaz vakitlerinde, özellikle Cuma öğlen namazında turist ziyaretine kapanabilir; omuz ve diz örtülü gir.", "May close to visitors at prayer times, especially Friday noon prayer; cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
+    hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [/cami|mescit|mosque/i.test(p.name) ? tx("Namaz vakitlerinde turist ziyaretine kapanabilir; Cuma 12:00–14:30 arasına (tahmin) bu yüzden konmadı. Omuz ve diz örtülü gir.", "May close to visitors at prayer times; kept out of Friday 12:00–14:30 (estimate) for that reason. Cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
     ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
   });
   // What the official page says about the ticket when no TL price is listed for Turkish citizens.
@@ -215,9 +217,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const rank = (p: ProvincePlace, d: number) => (i === 0 && p.official ? d * 0.05 : weight(p, d)) + (back ? Math.max(0, km(back, pos) - km(back, p)) : 0);
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35) =>
-      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || p.category === "themepark" || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
+      acts.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/aqua|su ?park|water ?park/i.test(p.name) || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && MOSQUE.test(x.p.name) && s < JUMA[1] && s + Math.min(category(x.p.category)!.minutes, 45) > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
