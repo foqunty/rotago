@@ -61,6 +61,10 @@ describe("planLocal", () => {
     const spread = [P("a", "cafe", 37.0, 37.0), P("b", "cafe", 37.6, 37.6)]; // ~85 km apart
     expect(planLocal({ places: spread, wants: ["cafe"], who: "solo", budget: 2, minutes: 60 }).stops).toHaveLength(1);
   });
+  it("never plans two places with the same name", () => {
+    const twin = [P("a", "park", 41.0, 39.7), { ...P("b", "park", 41.001, 39.7), name: P("a", "park", 0, 0).name }];
+    expect(planLocal({ places: twin, wants: ["park"], who: "solo", budget: 0, minutes: 180 }).stops).toHaveLength(1);
+  });
   it("walks short hops and rides long ones", () => {
     expect(travel(1).mode).toBe("walk");
     expect(travel(5).mode).toBe("ride");

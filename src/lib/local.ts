@@ -66,7 +66,7 @@ export function planLocal(i: LocalInput): LocalPlan {
     for (let n = 0; here && idle < order.length; n++) {
       const cat = order[n % order.length];
       const c = category(cat)!;
-      const cands = pool.filter((p) => p.category === cat && !used.has(p.id)).map((p) => ({ p, d: km(here!, p) })).sort((a, b) => a.d - b.d);
+      const cands = pool.filter((p) => p.category === cat && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr"))).map((p) => ({ p, d: km(here!, p) })).sort((a, b) => a.d - b.d);
       const best = cands[0];
       const first = !stops.length || stops[stops.length - 1].day !== day;
       const tr = best ? (!first || i.start ? travel(best.d) : { minutes: 0, mode: "walk" as const }) : null;
@@ -76,7 +76,7 @@ export function planLocal(i: LocalInput): LocalPlan {
       const far = best && (!first || i.start) && best.d > 25; // the area's average point isn't a real place to measure from
       if (!best || !tr || len < Math.min(15, c.minutes) || len > left || far) { idle++; continue; }
       idle = 0;
-      used.add(best.p.id);
+      used.add(best.p.id); used.add(best.p.name.toLocaleLowerCase("tr")); // OSM often has the same place twice (node + area)
       stops.push({ place: best.p, day, startMin: t + tr.minutes, minutes: len, travelMin: tr.minutes, travel: tr.mode, km: Math.round(best.d * 10) / 10 });
       t += tr.minutes + len;
       here = best.p;

@@ -82,7 +82,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="font-display text-4xl">{stayMode ? t("Nerede kalsam?", "Where should I stay?") : preset === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : preset === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?")}</h1>
-      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten canlı gelir; saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come live from OpenStreetMap; check hours and prices before you go.")}</p>
+      <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez. Yerler OpenStreetMap’ten gelir (81 il, kayıt tarihi aşağıda); saat ve fiyatı gitmeden kontrol et.", "Free, no account. Places come from OpenStreetMap (81 provinces, data date below); check hours and prices before you go.")}</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <fieldset className="min-w-0">
@@ -94,7 +94,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
               </select>
             </label>
             <label className="text-sm">{t("İlçe (isteğe bağlı)", "District (optional)")}
-              <input className="block mt-1 h-11 w-44 rounded-xl border border-field bg-white px-3" value={district} disabled={!!here} onChange={(e) => setDistrict(e.target.value)} />
+              <input placeholder={t("İlçe adı yaz", "Type a district name")} className="block mt-1 h-11 w-44 rounded-xl border border-field bg-white px-3" value={district} disabled={!!here} onChange={(e) => setDistrict(e.target.value)} />
             </label>
             {here
               ? <button className="btn btn-ghost" onClick={() => setHere(null)}>{t("Konumu bırak, şehir seç", "Stop using my location")}</button>

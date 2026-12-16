@@ -10,7 +10,8 @@
     "test:db": "node --env-file=.env.local node_modules/vitest/vitest.mjs run src/lib/store-supabase.int.test.ts",
     "db:import": "node --env-file=.env.local scripts/import-db-json.mjs",
     "venues:refresh": "node scripts/refresh-venues.mjs",
-    "places:refresh": "node --experimental-strip-types --no-warnings scripts/refresh-places.mjs"
+    "places:refresh": "node --experimental-strip-types --no-warnings scripts/refresh-places.mjs",
+    "places:pbf": "node --experimental-strip-types --no-warnings --max-old-space-size=8192 scripts/places-from-pbf.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
