@@ -10,7 +10,13 @@ type P = { id: string; name: string; district: string; lat: number; lng: number 
 export function SavedClient({ places }: { places: P[] }) {
   const t = useT();
   const [list, setList] = useState<Saved[] | null>(null);
-  useEffect(() => { setList(getSaved()); }, []);
+  useEffect(() => {
+    setList(getSaved());
+    // Another tab saved, removed or deleted everything ("Verimi sil"): show what is stored now, not stale notes.
+    const sync = (e: StorageEvent) => { if (e.key === "rg_saved" || e.key === null) setList(getSaved()); };
+    addEventListener("storage", sync);
+    return () => removeEventListener("storage", sync);
+  }, []);
   const update = (next: Saved[]) => { setList(next); setSaved(next); };
   if (!list) return null;
   const byId = new Map(places.map((p) => [p.id, p]));

@@ -108,6 +108,12 @@ export function Wizard({ options }: { options: Opt[] }) {
     setLoaded(true);
     track("onboarding_started");
   }, []);
+  // "Verimi sil" in another tab removes the draft: start over here too, so the next keystroke can't write the old answers back.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => { if ((e.key === KEY || e.key === null) && e.newValue === null) setD(DEFAULTS); };
+    addEventListener("storage", sync);
+    return () => removeEventListener("storage", sync);
+  }, []);
   useEffect(() => { if (loaded) try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded]);
 
   // Never land on a step whose earlier steps are unanswered (e.g. a shared ?s=5 link).
@@ -142,7 +148,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         localStorage.removeItem(KEY); // the next trip starts from blank questions
       } catch { /* the trip exists on the server; the local list is only a shortcut */ }
       track("onboarding_completed");
-      track("itinerary_generated", { days: d.days ?? 0 });
+      track("itinerary_generated");
       router.push(`/trips/${j.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("Plan oluşturulamadı.", "Couldn’t create the plan."));

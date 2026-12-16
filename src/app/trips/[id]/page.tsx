@@ -190,7 +190,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                     {it.flags.map((f) => <p key={f} className="text-xs text-signal-ink mt-1">{f}</p>)}
                     <div className="mt-3 flex flex-wrap gap-2">
                       <a className="btn btn-ghost !min-h-11 !px-4 !text-sm" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
-                        onClick={() => track("external_navigation_launched", { app: "google", place: it.placeId })}>{t("Yol tarifi al", "Get directions")}</a>
+                        onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
                       <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada göster", "Show on map")}</button>
                       {it.kind !== "meal" && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Bunu değiştir", "Swap this stop")}</button>}
                     </div>
