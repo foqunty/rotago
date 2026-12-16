@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useT } from "./LangProvider";
 import { getSaved, setSaved, track } from "@/lib/client";
 
-export function SaveButton({ id }: { id: string }) {
+export function SaveButton({ id, card }: { id: string; card?: { name: string; district: string; lat: number; lng: number } }) {
   const t = useT();
   const [saved, setS] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -18,7 +18,7 @@ export function SaveButton({ id }: { id: string }) {
     let ok = true;
     if (saved) ok = setSaved(list.filter((s) => s.id !== id));
     else if (list.some((s) => s.id === id)) setS(true); // saved meanwhile in another tab
-    else { ok = setSaved([...list, { id, note: "", savedAt: new Date().toISOString() }]); if (ok) track("location_saved"); }
+    else { ok = setSaved([...list, { id, note: "", savedAt: new Date().toISOString(), ...card }]); if (ok) track("location_saved"); }
     setFailed(!ok);
   };
   return (

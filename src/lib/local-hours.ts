@@ -28,7 +28,9 @@ export function localHours(now: Date, weekend: boolean) {
     if (box && w0.min > +box.slice(0, 2) * 60 + +box.slice(3)) return false;
     // Always also yesterday's window: at 00:30 an "11:00-04:00" place is still open from the evening before.
     const prev = hoursOn(pl.openingHours, (w0.dow + 6) % 7, w0.prevMonth);
-    if (prev && fits(prev, w0.min + 1440, minutes)) return true;
+    // Only until 06:00: a closing time later than that ("11:00-10:00") is a typo, not a 23-hour döner shop.
+    const typo = prev && (prev.parts ?? [prev]).some((x) => x.close > 1440 + 6 * 60);
+    if (prev && !typo && fits(prev, w0.min + 1440, minutes)) return true;
     const w = hoursOn(pl.openingHours, w0.dow, w0.month);
     if (w === false) return false;
     if (!w) return true; // unknown hours: stays in, shown as unverified

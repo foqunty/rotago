@@ -13,18 +13,22 @@ import Image from "next/image";
 import { photo } from "@/lib/photos";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { placeText } from "@/lib/place-en";
+import { SnapshotPlace } from "./SnapshotPlace";
+import { snapshotPlace } from "@/lib/providers/overpass";
 
 const DAY_TR: Record<string, string> = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
 const DAY_EN: Record<string, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 const ORDER = [...DAY_KEYS.slice(1), DAY_KEYS[0]];
 
 export async function generateMetadata(props: PageProps<"/places/[id]">): Promise<Metadata> {
-  const p = getPlace((await props.params).id);
-  return { title: p?.name ?? pick(await getLang())("Yer bulunamadı", "Place not found") };
+  const id = (await props.params).id;
+  const name = id.startsWith("osm-") ? snapshotPlace(id)?.place.name : getPlace(id)?.name;
+  return { title: name ?? pick(await getLang())("Yer bulunamadı", "Place not found") };
 }
 
 export default async function PlacePage(props: PageProps<"/places/[id]">) {
   const { id } = await props.params;
+  if (id.startsWith("osm-")) return <SnapshotPlace id={id} lang={await getLang()} />;
   const p = getPlace(id);
   if (!p) notFound();
   const nearby = getPlaces().filter((x) => x.id !== p.id).map((x) => ({ x, d: haversineKm(p, x) }))

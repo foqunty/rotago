@@ -16,9 +16,10 @@ export interface LocalInput {
   open?: (p: LocalPlace, day: number, startMin: number, minutes: number, cat?: string) => boolean;
 }
 export interface LocalStop { place: LocalPlace; day: number; startMin: number; minutes: number; travelMin: number; travel: "walk" | "ride"; km: number }
-export interface LocalPlan { stops: LocalStop[]; usedMinutes: number[]; wants: string[]; dropped: string[] }
+export interface LocalPlan { stops: LocalStop[]; usedMinutes: number[]; wants: string[]; dropped: string[]; missing: string[]; center: { lat: number; lng: number } | null }
 
 export const TIME_OPTIONS = [
+  { key: "tonight", minutes: 0, tr: "Bu akşam (23:00’e kadar)", en: "Tonight (until 23:00)" }, // minutes: from now, see tonightMinutes
   { key: "30m", minutes: 30, tr: "30 dakika", en: "30 minutes" },
   { key: "1h", minutes: 60, tr: "1 saat", en: "1 hour" },
   { key: "2h", minutes: 120, tr: "2 saat", en: "2 hours" },
@@ -38,6 +39,20 @@ export const km = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 export function travel(d: number): { minutes: number; mode: "walk" | "ride" } {
   const street = d * 1.3;
   return street <= 2 ? { minutes: Math.round((street / 4.5) * 60), mode: "walk" } : { minutes: Math.round((street / 20) * 60) + 8, mode: "ride" };
+}
+
+/** "Bu akşam": from now until 23:00 Istanbul time, at least an hour. */
+export function tonightMinutes(now = new Date()): number {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
+  if (h < 6) return 60; // after midnight "tonight" is over: one more hour at most
+  return Math.max(60, 23 * 60 - (h * 60 + m));
+}
+
+/** The middle of where places are: the median point sits in the town centre, unlike the mean, which outliers (an airport road) pull away. */
+export function centerOf(ps: { lat: number; lng: number }[]): { lat: number; lng: number } | null {
+  if (!ps.length) return null;
+  const mid = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  return { lat: mid(ps.map((p) => p.lat)), lng: mid(ps.map((p) => p.lng)) };
 }
 
 const rand = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
@@ -63,15 +78,18 @@ export function planLocal(i: LocalInput): LocalPlan {
   const usedMinutes: number[] = [];
   const days = i.days ?? 1;
   // Company decides the order: what suits them best comes first.
+  const center = i.start ?? centerOf(i.places);
   const order = [...ok].sort((a, b) => Number(category(b)!.fits.includes(i.who)) - Number(category(a)!.fits.includes(i.who)));
   for (let day = 0; day < days; day++) {
-    let here = i.start ?? (pool.length ? { lat: pool.reduce((s, p) => s + p.lat, 0) / pool.length, lng: pool.reduce((s, p) => s + p.lng, 0) / pool.length } : null);
+    let here = i.start ?? center;
     let t = 0, idle = 0;
     for (let n = 0; here && idle < order.length; n++) {
       const cat = order[n % order.length];
       const c = category(cat)!;
       const first = !stops.length || stops[stops.length - 1].day !== day;
       const from = here;
+      // 12 km around the centre when anything wanted is there; otherwise (beaches 40 km out) the nearest is fine.
+      const reach = first && !i.start && from && pool.some((p) => cats(p).includes(cat) && km(from, p) <= 12) ? 12 : Infinity;
       // The nearest few by travel time; the first that fits the time left (and is open then) wins, not only the very nearest.
       const pick = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
         .map((p) => ({ p, d: km(from, p) }))
@@ -80,9 +98,9 @@ export function planLocal(i: LocalInput): LocalPlan {
           const left = i.minutes - t - tr.minutes;
           // Only the day's first stop may be shortened (a 30-minute plan still gets one); later stops need their full time.
           const len = first ? Math.min(c.minutes, left) : c.minutes;
-          const far = (!first || i.start) && d > 25; // the area's average point isn't a real place to measure from
+          const far = first && !i.start ? d > reach : d > 25; // no location given: start in the town centre, not 24 km out
           return { p, d, tr, len, ok: !far && len >= Math.min(15, c.minutes) && len <= left && (!i.open || i.open(p, day, t + tr.minutes, len, cat)) };
-        }).filter((x) => x.ok).sort((a, b) => a.tr.minutes - b.tr.minutes)[0];
+        }).filter((x) => x.ok).sort((a, b) => a.tr.minutes - b.tr.minutes || a.d - b.d)[0]; // equal travel (the first stop): nearest the centre
       if (!pick) { idle++; continue; }
       const { tr, len } = pick, best = { p: { ...pick.p, category: cat }, d: pick.d };
       idle = 0;
@@ -93,5 +111,6 @@ export function planLocal(i: LocalInput): LocalPlan {
     }
     usedMinutes.push(t);
   }
-  return { stops, usedMinutes, wants: ok, dropped };
+  const missing = ok.filter((k) => !stops.some((s) => s.place.category === k)); // asked for but not in the plan: said, not hidden
+  return { stops, usedMinutes, wants: ok, dropped, missing, center };
 }

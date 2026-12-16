@@ -184,9 +184,11 @@ function pickZones(places: Place[], a: Answers, scores: Map<string, number>): Zo
   const openOn = (p: Place, i: number) => { const d = addDays(a.startDate, i); return openWindow(p, weekdayOf(d)) !== null && !closedOnDate(p, d); };
   const must = a.mustSee.map((id) => places.find((p) => p.id === id)).filter((p): p is Place => !!p);
   const fits = (o: Zone[]) => must.filter((p) => o.some((z, i) => z === p.zone && openOn(p, i))).length;
+  // Tie: a must-see on day 1, the free preview, so the place the user asked for is not behind the paywall.
+  const first = (o: Zone[]) => must.filter((p) => o[0] === p.zone && openOn(p, 0)).length;
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
     const s = [...out]; [s[i], s[j]] = [s[j], s[i]];
-    if (fits(s) > fits(out)) out.splice(0, out.length, ...s);
+    if (fits(s) > fits(out) || (fits(s) === fits(out) && first(s) > first(out))) out.splice(0, out.length, ...s);
   }
   return out;
 }

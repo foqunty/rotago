@@ -134,6 +134,7 @@ export const AnswersSchema = z.object({
   pace: z.enum(["relaxed", "normal", "packed"]),
   mustSee: z.array(z.string().max(80)).max(6),
   skip: z.array(z.string().max(80)).max(10).optional(), // stops the user swapped out
+  edits: z.number().int().min(0).max(1000).optional(), // "Cevaplarını değiştir" count; set by the server only
 });
 export type Answers = z.infer<typeof AnswersSchema>;
 

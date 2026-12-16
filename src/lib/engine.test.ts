@@ -154,6 +154,11 @@ describe("engine", () => {
     const u = generatePlan(places, { ...base, stay: "unknown" }, fares);
     expect(u.base.recommended).toBe(true);
   });
+
+  it("a must-see in another zone goes to day 1 (the free preview) rather than behind the paywall", () => {
+    const a = generatePlan(places, { ...base, stay: "beyoglu", days: 2, mustSee: ["m1"] }, fares);
+    expect(a.days[0].items.some((it) => it.placeId === "m1")).toBe(true);
+  });
 });
 
 describe("language", () => {

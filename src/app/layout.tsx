@@ -29,14 +29,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} className={`${display.variable} ${body.variable} antialiased`}>
       <body className="min-h-dvh flex flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <LangProvider lang={lang}>
+        <a href="#icerik" className="skip">{t("İçeriğe geç", "Skip to content")}</a>
         <Offline />
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="icerik" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <footer className="border-t border-line mt-16">
           <div className="mx-auto max-w-6xl px-5 py-10 grid gap-8 md:grid-cols-[1fr_minmax(0,420px)]">
             <div className="text-sm text-muted space-y-2">
               <p className="font-display text-lg text-ink">RotaGo</p>
-              <p className="max-w-md">{t("İstanbul’da resmî kaynaktan doğrulanabilen saat ve fiyatlar kaynak linki ve kontrol tarihiyle gösterilir. Diğer illerde Bakanlık sayfasında saati olan müzeler “Resmî saat” diye işaretlenir, gerisinin saat ve ücretleri doğrulanmamıştır. Doğrulanamayan bilgi “bilinmiyor” ya da “tahmin” diye işaretlenir.", "In İstanbul, hours and prices we could check against an official source are shown with the source link and check date. In other provinces, museums with hours on the Ministry site are marked “Official hours”, the rest’s hours and prices are not verified. Anything we couldn’t verify is marked “unknown” or “estimate”.")}</p>
+              <p className="max-w-md">{t("Saat ve fiyatları resmî kaynakla doğrulayabildiğimiz yerlerde kaynak linki ve kontrol tarihi var: İstanbul’daki katalog ve 81 ilde Bakanlık sayfasında saati olan müzeler (“Resmî saat”). Doğrulayamadığımız bilgi “bilinmiyor” ya da “tahmin” diye yazılır.", "Where we could check hours and prices against an official source, you see the source link and check date: the İstanbul catalogue and, in all 81 provinces, museums with hours on the Ministry site (“Official hours”). Anything we couldn’t verify says “unknown” or “estimate”.")}</p>
               <p className="flex flex-wrap gap-x-4 pt-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
                 <Link className="underline" href="/privacy">{t("KVKK ve gizlilik", "Privacy (KVKK)")}</Link>
                 <Link className="underline" href="/privacy#sil">{t("Verimi sil", "Delete my data")}</Link>

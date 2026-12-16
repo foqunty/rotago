@@ -45,14 +45,14 @@ export default async function Explore(props: PageProps<"/explore">) {
     <div className="mx-auto max-w-6xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t(`Keşfet: ${il}`, `Explore: ${il}`)}</h1>
       {picker}
-      <ProvinceExplore lang={lang} city={il} group={typeof sp.g === "string" ? sp.g : undefined} cat={typeof sp.cat === "string" ? sp.cat : undefined} />
+      <ProvinceExplore lang={lang} city={il} group={typeof sp.g === "string" ? sp.g : undefined} cat={typeof sp.cat === "string" ? sp.cat : undefined} q={q} />
     </div>
   );
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t("Keşfet: İstanbul", "Explore: İstanbul")}</h1>
       {picker}
-      <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
         {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
       </nav>
       {tab === "ulasim" ? <Transport lang={lang} /> : tab === "yeme" || tab === "konaklama" ? <Venues lang={lang} kind={tab === "yeme" ? "food" : "stay"} sp={sp} /> : <ExploreClient key={`${q}|${zone ?? ""}`} places={places} initialQ={q} initialZone={zone} elsewhere={q ? searchProvinces(q) : []} />}

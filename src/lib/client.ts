@@ -18,7 +18,7 @@ export function track(name: string, props?: Record<string, string | number | boo
   } catch { /* analytics must never break the page */ }
 }
 
-export interface Saved { id: string; note: string; savedAt: string }
+export interface Saved { id: string; note: string; savedAt: string; name?: string; district?: string; lat?: number; lng?: number } // name…lng: places outside the İstanbul catalogue carry their own card
 const KEY = "rg_saved";
 export const getSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
 /** false when the browser refused the write (private mode, storage full): the caller says so instead of showing it as saved. */

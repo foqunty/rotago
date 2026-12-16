@@ -10,19 +10,31 @@ const SHOWN: Group[] = ["culture", "outdoor", "food", "fun"]; // no stay: the we
 const MAX = 60;
 
 /** Keşfet for the 80 provinces outside İstanbul: the province's places from the weekly snapshot, by group and category. */
-export function ProvinceExplore({ lang, city, group, cat }: { lang: Lang; city: Province; group?: string; cat?: string }) {
+export function ProvinceExplore({ lang, city, group, cat, q = "" }: { lang: Lang; city: Province; group?: string; cat?: string; q?: string }) {
   const t = pick(lang);
-  const all = provincePlaces(city);
+  // OSM often has one place twice ("Anzavur Tepe" / "Anzavurtepe"): same letters, a few hundred metres apart.
+  const key = (n: string) => n.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^\p{L}\p{N}]/gu, ""); // "ishak pasa" finds İshak Paşa
+  const seen = new Map<string, { lat: number; lng: number }>();
+  const all = provincePlaces(city).sort((a, b) => Number(!!b.official) - Number(!!a.official)).filter((p) => { // the copy with official hours survives
+    const o = seen.get(key(p.name));
+    if (o && Math.abs(o.lat - p.lat) < 0.01 && Math.abs(o.lng - p.lng) < 0.01) return false;
+    seen.set(key(p.name), p);
+    return true;
+  });
+  const nq = key(q);
   const g = (SHOWN as string[]).includes(group ?? "") ? (group as Group) : "culture";
   const own = (p: (typeof all)[number]) => (p.categories ?? [p.category]).filter((k) => category(k)?.group === g);
   const inGroup = all.filter((p) => own(p).length > 0);
+  const onlyWorship = (p: (typeof all)[number]) => own(p).every((k) => k === "worship");
   const counts = new Map<string, number>();
   for (const p of inGroup) for (const k of own(p)) counts.set(k, (counts.get(k) ?? 0) + 1);
   const cats = [...counts].sort((a, b) => b[1] - a[1]);
   const c = cat && counts.has(cat) ? cat : undefined;
   // Official hours first, then places with any hours, then by name: the most checkable on top.
   const rank = (p: (typeof all)[number]) => (p.official ? 0 : p.openingHours ? 1 : 2);
-  const list = inGroup.filter((p) => !c || own(p).includes(c)).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
+  // Mosques are most of "Kültür" in many provinces: folded into one line unless asked for, so landmarks are seen first.
+  const folded = !c && !nq && g === "culture" ? inGroup.filter(onlyWorship).length : 0;
+  const list = (nq ? all.filter((p) => key(p.name).includes(nq)) : inGroup.filter((p) => (!c || own(p).includes(c)) && !(folded && onlyWorship(p)))).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
   const href = (q: Record<string, string | undefined>) => `/explore?${new URLSearchParams(Object.entries({ il: city as string, ...q }).filter((e): e is [string, string] => !!e[1]))}`;
 
   return (
@@ -34,7 +46,13 @@ export function ProvinceExplore({ lang, city, group, cat }: { lang: Lang; city: 
       {!all.length ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">{t(`${city} için yer listesi şu an yok. “Bugün ne yapsak?” ile canlı arayabilirsin.`, `No place list for ${city} right now. “What shall we do today?” searches live.`)}</p>
       ) : (<>
-        <nav aria-label={t("Bölümler", "Sections")} className="mt-6 flex flex-wrap gap-2">
+        <form action="/explore" role="search" className="mt-6">
+          <input type="hidden" name="il" value={city} />
+          <label htmlFor="pq" className="block mb-1 text-sm font-semibold">{t(`${city} içinde yer ara`, `Search places in ${city}`)}</label>
+          <input id="pq" name="q" type="search" defaultValue={q} placeholder={t("Yer adı", "Place name")} className="w-full md:max-w-xl h-12 rounded-full border border-field bg-white px-5" />
+        </form>
+        {nq ? <p className="mt-4 text-sm"><Link className="underline inline-flex min-h-11 items-center" href={href({})}>{t("Aramayı temizle", "Clear search")}</Link></p> : <>
+        <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex flex-wrap gap-2">
           {SHOWN.map((k) => { const gr = GROUPS.find((x) => x.key === k)!; return <Link key={k} href={href({ g: k })} aria-current={g === k ? "page" : undefined} className="chip">{t(gr.tr, gr.en)}</Link>; })}
         </nav>
         {cats.length > 1 && (
@@ -43,13 +61,15 @@ export function ProvinceExplore({ lang, city, group, cat }: { lang: Lang; city: 
             {cats.map(([k, n]) => <Link key={k} href={href({ g, cat: k })} aria-current={c === k ? "page" : undefined} className="chip !min-h-11 text-sm">{t(category(k)!.tr, category(k)!.en)} <span className="ml-1 text-xs opacity-70 tnum">{n}</span></Link>)}
           </nav>
         )}
+        </>}
+        {folded > 0 && <p className="mt-4 text-sm"><Link className="underline inline-flex min-h-11 items-center" href={href({ g, cat: "worship" })}>{t(`İbadet yerleri (${folded}) ayrı listede: hepsini gör`, `Places of worship (${folded}) are listed apart: see all`)}</Link></p>}
         <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}{list.length > MAX ? t(`, ilk ${MAX} tanesi`, `, first ${MAX} shown`) : ""}</p>
         {!list.length && <p className="mt-3 rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu bölümde kayıtlı yer yok. Başka bir bölüm seç.", "No places in this section. Pick another one.")}</p>}
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, MAX).map((p) => (
             <li key={p.id} className="ticket p-4">
-              <p className="text-xs font-semibold text-muted">{own(p).map((k) => t(category(k)!.tr, category(k)!.en)).join(" · ")}</p>
-              <h2 className="font-display text-xl leading-tight mt-0.5">{p.name}</h2>
+              <p className="text-xs font-semibold text-muted">{(own(p).length ? own(p) : [p.category]).map((k) => t(category(k)!.tr, category(k)!.en)).join(" · ")}</p>
+              <h2 className="font-display text-xl leading-tight mt-0.5"><Link className="hover:underline" href={`/places/${p.id}`}>{p.name}</Link></h2>
               {p.address && <p className="text-sm text-muted mt-1">{p.address}</p>}
               <p className="text-sm mt-2">
                 {p.official ? <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice ? t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`) : ""}</>

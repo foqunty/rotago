@@ -10,6 +10,7 @@ import { PROVINCES, isProvince } from "@/lib/provinces";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
+import { MEAL_ESTIMATE_TRY } from "@/lib/engine";
 
 type Draft = Partial<Answers>;
 type Opt = { id: string; name: string; zone: Zone };
@@ -61,7 +62,7 @@ function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean
 
 const Label = ({ children }: { children: React.ReactNode }) => <h2 className="mt-6 first:mt-0 mb-2 text-sm font-semibold text-ink">{children}</h2>;
 
-function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onChange: (v: number | undefined) => void }) {
+function DaysField({ lang, value, onChange, city }: { lang: Lang; value?: number; onChange: (v: number | undefined) => void; city?: string }) {
   const t = pick(lang);
   const [text, setText] = useState(value && !QUICK_DAYS.includes(value) ? String(value) : "");
   const n = parseDuration(text);
@@ -81,7 +82,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
         {bad ? t("1 ile 14 gün arası olmalı.", "It must be 1 to 14 days.") : n ? t(`${n} gün`, n === 1 ? "1 day" : `${n} days`) : " "}
         {/* shortcut: the 27-place catalogue fills about 6 days; later days stay free until the catalogue grows */}
-        {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("İstanbul’daki doğrulanmış yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "Istanbul’s verified places cover about 6 days; later days stay free.")}</span>}
+        {!bad && city === "İstanbul" && (n ?? value ?? 0) > 6 && <span className="block">{t("İstanbul’daki doğrulanmış yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "Istanbul’s verified places cover about 6 days; later days stay free.")}</span>}
       </p>
     </div>
   );
@@ -99,14 +100,23 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [error, setError] = useState("");
   const [quota, setQuota] = useState(false); // hit the 3-plans-a-day limit: point to the plans already made
   const [sending, setSending] = useState(false);
+  // "Cevaplarını değiştir" on a plan: the same trip rebuilt from its answers, no new plan and no draft overwritten.
+  const [editFailed, setEditFailed] = useState(false);
+  const editId = editFailed ? null : params.get("edit")?.match(/^[0-9a-f-]{36}$/i)?.[0] ?? null;
+  const sfx = editId ? `&edit=${editId}` : "";
   const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? ORDER[0])) || 0, 0), STEP_COUNT - 1);
   // Moving between steps puts focus on the new question, so screen readers announce it.
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
-  useEffect(() => { if (firstStep.current) { firstStep.current = false; return; } titleRef.current?.focus(); }, [step]);
+  useEffect(() => { if (firstStep.current) { firstStep.current = false; return; } window.scrollTo(0, 0); titleRef.current?.focus({ preventScroll: true }); }, [step]);
   const s = STEPS[step];
 
   useEffect(() => {
+    if (editId) {
+      fetch(`/api/trips/${editId}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { setD({ ...DEFAULTS, ...j.answers, city: j.answers.city ?? "İstanbul" }); setConsent(true); setLoaded(true); }) // older İstanbul trips have no city
+        .catch(() => { setEditFailed(true); setError(t("Bu plan açılamadı; yeni bir rota oluşturabilirsin.", "Couldn’t open this plan; you can make a new trip.")); router.replace(`/onboarding?s=${ORDER[0]}`); setLoaded(true); }); // not this browser's plan: a new trip, consent box back
+      return;
+    }
     try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } else if (lang === "en") setD((x) => ({ ...x, visitor: "foreign", museumCard: false })); } catch {} // English UI: don't price a tourist as a citizen by default // an old or broken draft must not crash a step
     const c = params.get("city"); // "Rotanı planla" from a city page or the home form
     if (c && isProvince(c)) setD((x) => ({ ...x, city: c as Answers["city"] }));
@@ -121,7 +131,7 @@ export function Wizard({ options }: { options: Opt[] }) {
     return () => removeEventListener("storage", sync);
   }, []);
   // Nothing answered yet (or just reset by "Verimi sil" in another tab): keep no draft, so the deleted key stays deleted.
-  useEffect(() => { if (loaded) try { if (JSON.stringify(d) === JSON.stringify(DEFAULTS)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded]);
+  useEffect(() => { if (loaded && !editId) try { if (JSON.stringify(d) === JSON.stringify(DEFAULTS)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode: draft just isn't kept */ } }, [d, loaded, editId]);
 
   // Never land on a step whose earlier steps are unanswered (e.g. a shared ?s=5 link).
   const order = flow(d);
@@ -129,12 +139,12 @@ export function Wizard({ options }: { options: Opt[] }) {
   const firstInvalidPos = order.findIndex((i) => !STEPS[i].valid(d));
   const firstInvalid = firstInvalidPos === -1 ? -1 : order[firstInvalidPos];
   useEffect(() => {
-    if (loaded && firstInvalidPos !== -1 && firstInvalidPos < pos) router.replace(`/onboarding?s=${firstInvalid}`);
-    else if (loaded && !order.includes(step)) router.replace(`/onboarding?s=${ORDER.slice(ORDER.indexOf(step) + 1).find((i) => order.includes(i)) ?? STEP_COUNT - 1}`); // a step this city doesn't need: the next one
-  }, [loaded, firstInvalidPos, firstInvalid, pos, step, order, router]);
+    if (loaded && firstInvalidPos !== -1 && firstInvalidPos < pos) router.replace(`/onboarding?s=${firstInvalid}${sfx}`);
+    else if (loaded && !order.includes(step)) router.replace(`/onboarding?s=${ORDER.slice(ORDER.indexOf(step) + 1).find((i) => order.includes(i)) ?? STEP_COUNT - 1}${sfx}`); // a step this city doesn't need: the next one
+  }, [loaded, firstInvalidPos, firstInvalid, pos, step, order, router, sfx]);
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => setD((x) => ({ ...x, [k]: v }));
-  const go = (n: number) => router.push(`/onboarding?s=${n}`, { scroll: true });
+  const go = (n: number) => router.push(`/onboarding?s=${n}${sfx}`, { scroll: true });
   const last = step === STEP_COUNT - 1;
   const next = () => {
     if (!s.valid(d)) return;
@@ -150,14 +160,14 @@ export function Wizard({ options }: { options: Opt[] }) {
     // One person travels solo; the engine still needs a group.
     const answers = { ...d, stay: d.stay ?? "unknown", vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
-      const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
+      const r = await fetch(editId ? `/api/trips/${editId}/edit` : "/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
       const j = await r.json();
       if (r.status === 429) try { setQuota(JSON.parse(localStorage.getItem("rg_trips") ?? "[]").length > 0); } catch {} // only when there are plans to go to
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
         localStorage.setItem("rg_trips", JSON.stringify([j.id, ...ids.filter((x) => x !== j.id)].slice(0, 20)));
-        localStorage.removeItem(KEY); // the next trip starts from blank questions
+        if (!editId) localStorage.removeItem(KEY); // the next trip starts from blank questions
       } catch { /* the trip exists on the server; the local list is only a shortcut */ }
       track("onboarding_completed");
       track("itinerary_generated");
@@ -177,7 +187,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           <Label>{t("Başlangıç tarihi", "Start date")}</Label>
           <DateField lang={lang} value={d.startDate} onChange={(v) => setD((x) => ({ ...x, startDate: v }))} />
           <Label>{t("Kaç gün?", "How many days?")}</Label>
-          <DaysField lang={lang} value={d.days} onChange={(v) => setD((x) => ({ ...x, days: v }))} />
+          <DaysField lang={lang} city={d.city} value={d.days} onChange={(v) => setD((x) => ({ ...x, days: v }))} />
         </>);
       case 1:
         return (<>
@@ -203,15 +213,25 @@ export function Wizard({ options }: { options: Opt[] }) {
               onChange={(e) => set("budgetTRY", Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
               className="h-11 w-36 rounded-xl border-2 border-field px-3" /> TL
           </label>
+          {(() => {
+            // Anchor: two meals a day per person at the engine's mid estimate, plus entries/transport at about half that. An estimate, said so.
+            const low = (d.people ?? 1) * (d.days ?? 1) * MEAL_ESTIMATE_TRY[2] * 2, high = Math.round((low * 1.5) / 250) * 250;
+            return <div className="mt-4 rounded-xl bg-tint p-4 text-sm">
+              <p>{t(`${d.city ?? "Bu ilde"} ${d.days ?? 1} gün, ${d.people ?? 1} kişi için kabaca ${low.toLocaleString(locale(lang))}–${high.toLocaleString(locale(lang))} TL`, `For ${d.days ?? 1} day(s), ${d.people ?? 1} people: roughly ${low.toLocaleString(locale(lang))}–${high.toLocaleString(locale(lang))} TL`)} <span className="tag tag-est">{t("Tahmin", "Estimate")}</span></p>
+              <p className="text-muted mt-1">{t("Kişi başı günde 2 yemek (~650 TL) ve giriş ile ulaşım payı. Bütçe, plandaki yemek yerlerini ve ücretli durakları belirler.", "Two meals a day per person (~650 TL) plus entries and transport. The budget decides the food stops and paid places in the plan.")}</p>
+              <button className="mt-2 min-h-11 underline font-semibold" onClick={() => set("budgetTRY", high)}>{t(`${high.toLocaleString(locale(lang))} TL kullan`, `Use ${high.toLocaleString(locale(lang))} TL`)}</button>
+            </div>;
+          })()}
         </>);
       case 3:
         return (
           <>
             <label htmlFor="trip-city" className="block text-sm font-semibold">{t("Şehir", "City")}</label>
-            <select id="trip-city" value={d.city ?? ""} onChange={(e) => set("city", e.target.value as Answers["city"])} className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base">
+            <select id="trip-city" disabled={!!editId} value={d.city ?? ""} onChange={(e) => set("city", e.target.value as Answers["city"])} className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base">
               <option value="" disabled>{t("İl seç", "Pick a province")}</option>
               {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
             </select>
+            {editId && <p className="mt-1 text-sm text-muted">{t("Bu planın ili değişmez; başka il için yeni rota oluştur.", "This plan’s province stays; make a new trip for another one.")}</p>}
             {!d.city ? null : d.city === "İstanbul" ? (<>
               <Label>{t("Nerede kalıyorsun?", "Where are you staying?")}</Label>
               <Choice label={t("Nerede kalıyorsun?", "Where are you staying?")} value={d.stay} onChange={(v) => set("stay", v)} options={[
@@ -232,7 +252,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         return (
           <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
-            <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Grubun hepsi öğrenci", "Everyone in the group is a student")}</Toggle>
+            <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{(d.people ?? 1) > 1 ? t("Grubun hepsi öğrenci", "Everyone in the group is a student") : t("Öğrenciyim", "I’m a student")}</Toggle>
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
@@ -288,11 +308,26 @@ export function Wizard({ options }: { options: Opt[] }) {
                 {saved.includes(o.id) && <><span aria-hidden>★ </span><span className="sr-only">{t("Kaydettiğin yer:", "Saved place:")} </span></>}{o.name}</button>;
             })}
           </div>}
-          <label className="mt-8 flex gap-3 items-start rounded-2xl bg-white border border-line p-4">
+          <section aria-labelledby="ozet" className="mt-8 ticket p-4">
+            <h2 id="ozet" className="font-display text-xl font-bold">{t("Cevapların", "Your answers")}</h2>
+            <dl className="mt-2 grid grid-cols-[auto_1fr_auto] gap-x-3 text-sm">
+              {([
+                [3, t("İl", "Province"), `${d.city ?? "—"}${d.city === "İstanbul" && d.stay ? ` · ${d.stay === "unknown" ? t("konaklama belli değil", "stay not set") : zoneLabel(lang, d.stay as Zone)}` : ""}`],
+                [0, t("Tarih", "Dates"), d.startDate ? `${new Date(d.startDate + "T12:00:00Z").toLocaleDateString(locale(lang), { day: "numeric", month: "long", timeZone: "UTC" })} · ${t(`${d.days} gün`, `${d.days} day(s)`)}` : "—"],
+                [1, t("Kişi", "People"), String(d.people ?? 1)],
+                [2, t("Bütçe", "Budget"), `${(d.budgetTRY ?? 0).toLocaleString(locale(lang))} TL`],
+                [5, t("İlgi", "Interests"), (d.interests ?? []).map((i) => interestLabel(lang, i)).join(", ") || "—"],
+              ] as [number, string, string][]).map(([k, label, v]) => <div key={k} className="contents">
+                <dt className="py-2 font-semibold">{label}</dt><dd className="py-2">{v}</dd>
+                <dd><button className="min-h-11 underline text-moss" onClick={() => go(k)}>{t("değiştir", "change")}</button></dd>
+              </div>)}
+            </dl>
+          </section>
+          {!editId && <label className="mt-8 flex gap-3 items-start rounded-2xl bg-white border border-line p-4">
             <input type="checkbox" className="mt-1 size-5 accent-[#1F3D2B]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span className="text-sm">{t("Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.", "I give explicit consent for my answers to be processed to create a plan and stored linked to this browser.")}
               <Link href="/privacy" className="underline ml-1" target="_blank">{t("KVKK aydınlatma metni", "Privacy notice (KVKK)")}</Link>. {t("İstediğim zaman “Verimi sil” ile silebilirim.", "I can delete it any time with “Delete my data”.")}</span>
-          </label>
+          </label>}
           <p className="mt-4 text-sm font-semibold">{t(`1. gün ücretsiz; tam plan, plandaki dolu gün sayısına göre 5 güne kadar tek seferlik ${PACKAGES.tam.priceTRY} TL (6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), abonelik yok.`, `Day 1 is free; the full plan is a one-off ${PACKAGES.tam.priceTRY} TL for up to 5 days with stops (6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL), no subscription.`)}</p>
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-signal-ink">{error}{quota && <> <Link href="/trips" className="underline">{t("Rotalarım’a git", "Go to My trips")}</Link></>}</p>}
         </>);
@@ -305,7 +340,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       <div className="mt-2 h-2 rounded-full bg-tint overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={order.length} aria-valuenow={pos + 1} aria-label={t("İlerleme", "Progress")}>
         <div className="h-full bg-pine transition-[width] duration-300" style={{ width: `${((pos + 1) / order.length) * 100}%` }} />
       </div>
-      {pos === 0 && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla 24 saatte en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips in 24 hours per browser.")}</p>}
+      {pos === 0 && !editId && <p className="mt-4 text-sm text-muted">{t("Bir tarayıcıyla 24 saatte en fazla 3 rota oluşturabilirsin.", "You can create up to 3 trips in 24 hours per browser.")}</p>}
       <h1 ref={titleRef} tabIndex={-1} className="font-display text-3xl md:text-4xl font-bold text-pine mt-8 leading-tight focus:outline-none">{last && d.city && d.city !== "İstanbul" ? t("Son adım", "Last step") : s.title}</h1>
       <div className="mt-6">{body}</div>
 
@@ -316,7 +351,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(STEP_COUNT - 1)}>{t("Son adıma geç", "Go to the last step")}</button>}
         </>) : (
           <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid !== STEP_COUNT - 1} onClick={submit}>
-            {sending ? t("Rotan hazırlanıyor", "Building your trip") : t("Rotanı planla", "Plan your trip")}
+            {sending ? t("Rotan hazırlanıyor", "Building your trip") : editId ? t("Planı güncelle", "Update the plan") : t("Rotanı planla", "Plan your trip")}
           </button>
         )}
         {/* Say why the button is disabled instead of leaving it silently grey. */}

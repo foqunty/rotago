@@ -1,8 +1,9 @@
 import "server-only";
+import { cache as perRequest } from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { CATEGORIES, category, categorize, categorizeAll, safeWebsite } from "../taxonomy";
-import { isoCode, type Province } from "../provinces";
+import { PROVINCES, isoCode, type Province } from "../provinces";
 import type { OfficialSite } from "../province-plan";
 
 // OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
@@ -82,11 +83,23 @@ async function run(query: string, cats: string[]): Promise<Place[]> {
 }
 
 /** Every place of a province's weekly snapshot, official hours merged in (Keşfet outside İstanbul). Missing file = []. */
-export function provincePlaces(city: Province): (Place & { categories?: string[] })[] {
+export const provincePlaces = perRequest((city: Province): (Place & { categories?: string[] })[] => {
   try {
     const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "places", `${isoCode(city)}.json`), "utf8"));
     return (f.places as (Place & { categories?: string[] })[]).map((p) => withOfficial(p)); // categories kept: a pizzeria is also a restaurant
   } catch { return []; }
+}); // one read per request: the place page asks for metadata and body
+
+let byId: Map<string, Province> | undefined;
+/** One snapshot place by its id ("osm-node-123"), with its province: the in-app page for places outside the İstanbul catalogue. */
+export function snapshotPlace(id: string): { place: Place & { categories?: string[] }; city: Province } | null {
+  if (!byId) {
+    byId = new Map();
+    for (const c of PROVINCES) for (const p of provincePlaces(c)) byId.set(p.id, c);
+  }
+  const city = byId.get(id);
+  const place = city && provincePlaces(city).find((p) => p.id === id);
+  return place && city ? { place, city } : null;
 }
 
 // Weekly snapshot from scripts/refresh-places.mjs; a whole province is too slow to ask live on a busy day.

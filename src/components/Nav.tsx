@@ -21,7 +21,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 md:top-3 z-40 md:px-5">
       <div className={`mx-auto max-w-6xl h-16 px-5 md:pl-6 md:pr-2 flex items-center justify-between md:rounded-full max-md:rounded-none max-md:border-x-0 max-md:border-t-0 ${GLASS}`}>
-        <Link href="/" aria-label={t("RotaGo ana sayfa", "RotaGo home")}><Logo /></Link>
+        <Link href="/" className="inline-flex min-h-11 items-center" aria-label={t("RotaGo ana sayfa", "RotaGo home")}><Logo /></Link>
         <div className="flex items-center gap-1 md:hidden"><LangToggle /></div>
         <nav className="hidden md:flex items-center gap-2" aria-label={t("Ana menü", "Main menu")}>
           <ul className="flex items-center gap-1 rounded-full bg-sage/80 p-1">

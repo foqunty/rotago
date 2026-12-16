@@ -21,6 +21,11 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
+::placeholder { color: #5f6b62; opacity: 1; } /* 5.6:1 on white */
+.skip { position: absolute; left: .75rem; top: -4rem; z-index: 100; background: var(--color-pine); color: #fff; padding: .75rem 1rem; border-radius: 10px; font-weight: 700; }
+.skip:focus { top: .75rem; }
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
 body {
   background: var(--color-sage);
   color: var(--color-ink);
@@ -43,8 +48,9 @@ h1, h2, h3 { text-wrap: balance; }
 .btn-primary:hover { background: var(--color-pine-2); }
 .btn-accent { background: var(--color-pine); color: #fff; }
 .btn-accent:hover { background: var(--color-pine-2); }
-.bg-pine .btn-accent { background: var(--color-sun); color: var(--color-pine); }
-.bg-pine .btn-accent:hover { background: var(--color-sun-2); }
+/* Sunflower only straight on the pine surface, never inside a white card nested in it. */
+.bg-pine .btn-accent:not(.ticket .btn-accent):not(.bg-white .btn-accent) { background: var(--color-sun); color: var(--color-pine); }
+.bg-pine .btn-accent:not(.ticket .btn-accent):not(.bg-white .btn-accent):hover { background: var(--color-sun-2); }
 .btn-ghost { border: 2px solid var(--color-pine); color: var(--color-pine); }
 .btn-ghost:hover { background: var(--color-tint); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }

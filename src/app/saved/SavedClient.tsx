@@ -21,7 +21,7 @@ export function SavedClient({ places }: { places: P[] }) {
   const update = (next: Saved[]) => { const ok = setSaved(next); setFailed(!ok); if (ok) setList(next); };
   if (!list) return null;
   const byId = new Map(places.map((p) => [p.id, p]));
-  const rows = list.filter((s) => byId.has(s.id));
+  const rows = list.filter((s) => byId.has(s.id) || (s.name && s.lat != null && s.lng != null));
   if (!rows.length) return (
     <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
       <p className="font-semibold">{t("Henüz bir yer kaydetmedin.", "You haven’t saved a place yet.")}</p>
@@ -33,7 +33,7 @@ export function SavedClient({ places }: { places: P[] }) {
     {failed && <p role="alert" className="mt-4 text-sm font-semibold text-signal-ink">{t("Kaydedilemedi. Tarayıcı depolamasını kontrol et.", "Couldn’t save. Check your browser’s storage.")}</p>}
     <ul className="mt-6 space-y-3">
       {rows.map((s) => {
-        const p = byId.get(s.id)!;
+        const p = byId.get(s.id) ?? { id: s.id, name: s.name!, district: s.district ?? "", lat: s.lat!, lng: s.lng! };
         return (
           <li key={s.id} className="rounded-2xl bg-white border border-line p-4">
             <div className="flex items-start justify-between gap-3">

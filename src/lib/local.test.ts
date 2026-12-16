@@ -92,3 +92,17 @@ it("finds an open place even when the nearest 12 are closed", () => {
   const p = planLocal({ places: ps, wants: ["cafe"], who: "friends", budget: 2, minutes: 60, open: (pl) => pl.id === "c15" });
   expect(p.stops.map((s) => s.place.id)).toEqual(["c15"]);
 });
+
+describe("planLocal centre and missing", () => {
+  it("starts in the town centre, not at a far outlier, and says what it left out", async () => {
+    const { planLocal } = await import("./local");
+    const town = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, name: `Cafe ${i}`, lat: 39.92 + i * 0.001, lng: 32.85, category: "cafe" }));
+    const far = { id: "far", name: "Airport Restaurant", lat: 40.1, lng: 32.99, category: "restaurant" };
+    const p = planLocal({ places: [far, { id: "near", name: "Lokanta", lat: 39.925, lng: 32.851, category: "restaurant" }, ...town], wants: ["restaurant", "bowling", "cafe"], who: "friends", budget: 3, minutes: 180, seed: 1 });
+    expect(p.stops[0].place.id).not.toBe("far");
+    expect(p.missing).toContain("bowling");
+    // Nothing wanted near the centre (beaches far out): the nearest still makes a plan instead of an empty one.
+    const only = planLocal({ places: [far, ...town], wants: ["restaurant"], who: "friends", budget: 3, minutes: 180, seed: 1 });
+    expect(only.stops[0]?.place.id).toBe("far");
+  });
+});

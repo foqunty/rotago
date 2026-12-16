@@ -80,17 +80,22 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
       <label htmlFor="q" className="block mb-1 text-sm font-semibold">{t("Yer, semt ya da kategori ara", "Search a place, district or category")}</label>
       <input id="q" type="search" placeholder={t("Yer, semt ya da kategori", "Place, district or category")} value={q} onChange={(e) => setQ(e.target.value)}
         className="w-full md:max-w-xl h-12 rounded-full border border-line bg-white px-5" />
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Semt", "District")}>
+      <details className="mt-4 rounded-xl border border-line bg-white">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">{t("Filtrele: semt, tür, açık olanlar", "Filter: area, type, open now")} {(zone !== "all" ? 1 : 0) + (cat !== "all" ? 1 : 0) + quick.length > 0 && <span className="ml-1 rounded-full bg-pine px-2 text-xs text-white tnum">{(zone !== "all" ? 1 : 0) + (cat !== "all" ? 1 : 0) + quick.length}</span>}</summary>
+        <div className="p-3 pt-0">
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("Semt", "District")}>
         <button className="chip shrink-0" aria-pressed={zone === "all"} onClick={() => setZone("all")}>{t("Tüm bölgeler", "All areas")}</button>
         {ZONES.map((z) => <button key={z} className="chip shrink-0" aria-pressed={zone === z} onClick={() => setZone(z)}>{zoneLabel(lang, z)}</button>)}
       </div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Kategori", "Category")}>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("Kategori", "Category")}>
         <button className="chip shrink-0" aria-pressed={cat === "all"} onClick={() => setCat("all")}>{t("Hepsi", "All")}</button>
         {cats.map((c) => <button key={c} className="chip shrink-0" aria-pressed={cat === c} onClick={() => setCat(c)}>{categoryLabel(lang, c)}</button>)}
       </div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Filtreler", "Filters")}>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("Filtreler", "Filters")}>
         {QUICK.map((f) => <button key={f.id} className="chip shrink-0" aria-pressed={quick.includes(f.id)} onClick={() => toggle(f.id)}>{t(f.label, f.en)}</button>)}
       </div>
+        </div>
+      </details>
 
       <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}{showElsewhere && elsewhere.length > 0 && t(` İstanbul’da · diğer illerde ${elsewhere.length}`, ` in İstanbul · ${elsewhere.length} in other provinces`)}</p>
       {list.length === 0 && showElsewhere && elsewhere.length > 0 ? null /* the counter above already says the results are in other provinces */ : list.length === 0 ? (
@@ -101,12 +106,12 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
         </div>
       ) : (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => {
+          {list.map((p, i) => {
             const open = openNow(p);
             return (
               <li key={p.id}>
                 <Link href={`/places/${p.id}`} className="block h-full overflow-hidden rounded-2xl bg-white border border-line hover:border-pine transition-colors">
-                  {p.photo && <span className="relative block aspect-[16/9] bg-tint"><Image src={p.photo} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" /></span>}
+                  {p.photo && <span className="relative block aspect-[16/9] bg-tint"><Image src={p.photo} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" priority={i < 2} /></span>}
                   <div className="p-5">
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                     <span>{categoryLabel(lang, p.category)}, {p.district}</span>
@@ -135,10 +140,10 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
           <p className="text-sm text-muted mt-1">{t("Saat ve ücretler doğrulanmadı.", "Hours and prices not verified.")}</p>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {elsewhere.map((p) => (
-              <li key={p.id}><a href={p.osmUrl} target="_blank" rel="noopener noreferrer" className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
+              <li key={p.id}><Link href={`/places/${p.id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
                 <span className="font-semibold">{p.name}</span>
                 <span className="block text-sm text-muted">{p.city} · {t(p.categoryTr, p.categoryEn)}</span>
-              </a></li>
+              </Link></li>
             ))}
           </ul>
         </section>
