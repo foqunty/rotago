@@ -1,18 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useT } from "./LangProvider";
+import { useLang, useT } from "./LangProvider";
 
 /** Registers the offline worker (production only) and says when the page is a saved copy. */
 export function Offline() {
   const t = useT();
   const [offline, setOffline] = useState(false);
   const path = usePathname();
+  const lang = useLang();
   // Keep a copy of the page just opened (a plan opened from the wizard comes by in-app navigation, which the worker doesn't see).
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator) || !navigator.onLine) return;
-    navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ save: path })).catch(() => {});
-  }, [path]);
+    const assets = performance.getEntriesByType("resource").map((x) => new URL(x.name).pathname).filter((p) => p.startsWith("/_next/static/"));
+    navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ save: path, assets })).catch(() => {});
+  }, [path, lang]); // saved again after a language switch, so the offline copy matches the language the plan data is in
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     const set = () => setOffline(!navigator.onLine);

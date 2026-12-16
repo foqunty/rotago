@@ -50,7 +50,22 @@ async function cacheFirst(e) {
 // A page reached by in-app navigation never passes the navigate branch below: the page asks for its own copy.
 self.addEventListener("message", (e) => {
   const path = e.data && e.data.save;
-  if (typeof path === "string" && OFFLINE_PAGES.test(path)) e.waitUntil(caches.open(CACHE).then((c) => c.add(path)).catch(() => {}));
+  if (typeof path !== "string" || !OFFLINE_PAGES.test(path)) return;
+  // First visit: the page's scripts and the plan's data loaded before this worker took control, so keep them now too,
+  // plus My trips (the installed app starts there).
+  const trip = path.match(/^\/trips\/([^/]+)$/);
+  const assets = (Array.isArray(e.data.assets) ? e.data.assets : []).filter((u) => typeof u === "string" && u.startsWith("/_next/static/")).slice(0, 80);
+  const urls = [path, "/trips", ...(trip ? [`/api/trips/${trip[1]}`] : [])];
+  const keepAsset = (c, u) => c.match(u).then((h) => h || c.add(u)).catch(() => {});
+  // A page's own scripts: a saved HTML page whose chunks were never fetched opens as an error offline.
+  const keep = (c, u) => fetch(u).then(async (res) => {
+    if (!res.ok) return;
+    await c.put(u, res.clone());
+    if (!(res.headers.get("content-type") || "").includes("text/html")) return;
+    const found = (await res.text()).match(/\/_next\/static\/[^"'\s)\\]+\.(?:js|css)/g) || [];
+    await Promise.all([...new Set(found)].slice(0, 80).map((a) => keepAsset(c, a)));
+  }).catch(() => {});
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([...urls.map((u) => keep(c, u)), ...assets.map((u) => keepAsset(c, u))])).catch(() => {}));
 });
 
 self.addEventListener("fetch", (e) => {
