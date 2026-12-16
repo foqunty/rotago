@@ -35,12 +35,12 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
 
   // Every load and every swap takes a number; only the newest may write the plan, so a slow refresh can't undo a swap.
   const langRef = useRef(lang); langRef.current = lang;
-  const gen = useRef(0);
+  const gen = useRef(0), hadTrip = useRef(false);
   useEffect(() => {
     let live = true; // a late answer in the previous language must not overwrite the new one
     const load = () => { const g = ++gen.current; return fetch(`/api/trips/${id}${q}`, { cache: "no-store" })
-      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live || g !== gen.current) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr("error"); else { setErr(null); setTrip(j); } })
-      .catch(() => { if (live && g === gen.current) setErr("error"); }); };
+      .then(async (r) => { const j = r.ok ? await r.json() : null; if (!live || g !== gen.current) return; if (r.status === 404) setErr("notfound"); else if (!r.ok) setErr((e) => (hadTrip.current ? e : "error")); else { setErr(null); setTrip(j); hadTrip.current = true; } })
+      .catch(() => { if (live && g === gen.current && !hadTrip.current) setErr("error"); }); }; // weak signal on a refresh: keep the plan already on screen
     load();
     // Coming back from iyzico with the browser's back button restores a stale page: reset and re-check the lock.
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setPaying(null); load(); } };
@@ -105,13 +105,13 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
     setPaying(packageId); setPayErr("");
     track("package_selected", { packageId });
     try {
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId, expectedTRY: trip?.prices[packageId as keyof typeof trip.prices] }) });
+      const r = await fetch("/api/checkout", { method: "POST", signal: AbortSignal.timeout(25_000), headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId, expectedTRY: trip?.prices[packageId as keyof typeof trip.prices] }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error ?? t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
       track("checkout_started", { packageId, ab: shown, upgrade: !!trip?.unlocked }); // a calendar upgrade is not a paywall conversion
       window.location.assign(j.url);
     } catch (e) {
-      setPayErr(e instanceof Error ? e.message : t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
+      setPayErr(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError") ? t("Bağlantı çok yavaş, ödeme başlamadı. Tekrar dene.", "The connection is too slow; the payment didn’t start. Try again.") : e instanceof Error ? e.message : t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
       setPaying(null);
     }
   }
@@ -151,7 +151,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
         )}
         {trip.shareKey && (
           <p className="no-print w-full text-sm text-muted">{t("Paylaşım linki: gönderdiğin herkes tam planı görür ve takvimine ekler; değiştiremez.", "Share link: anyone you send it to sees the full plan and can add it to their calendar; they can't change it.")}{" "}
-            <button type="button" className="inline-flex min-h-11 items-center font-semibold text-pine underline" onClick={async () => { const url = `${location.origin}/trips/${id}?k=${trip.shareKey}`; if (navigator.share) await navigator.share({ url }).catch(() => {}); else if (await navigator.clipboard?.writeText(url).then(() => true, () => false)) setCopied(true); else window.prompt(t("Linki kopyala", "Copy the link"), url); }}>{copied ? t("Kopyalandı", "Copied") : t("Linki paylaş", "Share the link")}</button></p>
+            <button type="button" className="inline-flex min-h-11 items-center font-semibold text-pine underline" onClick={async () => { const url = `${location.origin}/trips/${id}?k=${trip.shareKey}`; if (navigator.share && await navigator.share({ url }).then(() => true, (e) => e?.name === "AbortError")) return; if (await navigator.clipboard?.writeText(url).then(() => true, () => false)) setCopied(true); else window.prompt(t("Linki kopyala", "Copy the link"), url); }}>{copied ? t("Kopyalandı", "Copied") : t("Linki paylaş", "Share the link")}</button></p>
         )}
         {trip.shared && <p className="no-print w-full text-sm text-muted">{t("Sana paylaşılan bir plan: görüntüleyebilir ve takvimine ekleyebilirsin.", "A plan shared with you: you can view it and add it to your calendar.")}</p>}
         {(trip.refundable ?? []).map((o) => (
@@ -311,7 +311,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün: ${x.preview.join(" · ") || zl(x.zone)} (${x.stops} durak${x.stops === 1 ? ", kısa gün" : ""})`, `Day ${x.index + 1}: ${x.preview.join(" · ") || zl(x.zone)} (${x.stops} stop${x.stops === 1 ? ", short day" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
           {trip.proof.stops > 0 && <p className="mt-3 max-w-2xl font-semibold">{t(`Bu plan ${trip.proof.stops} durak${trip.proof.verified ? `; ${trip.proof.verified} tanesinin saati resmî kaynaktan, kaynağı ve kontrol tarihiyle` : ""}. O gün kapalı olan yerler plana konmadı; ödedikten sonra plan internetsiz de açılır.`, `This plan has ${trip.proof.stops} stops${trip.proof.verified ? `; ${trip.proof.verified} with hours from an official source, with the source and check date` : ""}. Places closed that day were left out; once paid, the plan opens offline too.`)}</p>}
-          <p className="mt-2 text-sm text-sage/85">{((off) => t(`${off ? "Öğrenci fiyatı (40 TL indirimli). " : ""}Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY - off} TL, 6–10 gün ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[2].addTRY} TL; Grup Rotası ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `${off ? "Student price (40 TL off). " : ""}Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY - off} TL, 6–10 days ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[2].addTRY} TL; the Group Trip is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays} ${trip.plannedDays === 1 ? "day" : "days"}.`))(trip.answers.student ? STUDENT_OFF_TRY : 0)}</p>
+          <p className="mt-2 text-sm text-sage/85">{((off) => t(`${off ? "Öğrenci fiyatı (40 TL indirimli). " : ""}Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY - off} TL, 6–10 gün ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[2].addTRY} TL; Grup Rotası ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `${off ? "Student price (40 TL off). " : ""}Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY - off} TL, 6–10 days ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY - off + PRICE_TIERS[2].addTRY} TL; the Group Trip is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays} ${trip.plannedDays === 1 ? "day" : "days"}.`))(trip.answers.studentEdu ? STUDENT_OFF_TRY : 0)}</p>
           {trip.sandbox === true && <p className="mt-4 inline-block rounded-lg bg-sun/90 px-3 py-1 text-sm font-semibold text-ink">{t("Test ödemesi: gerçek para çekilmez.", "Test payment: no real money is charged.")}</p>}
           {((pid: "tam" | "tam-takvim") => { const p = PACKAGES.tam, price = trip.prices[pid], extra = trip.prices["tam-takvim"] - trip.prices.tam; return (
             <div className="mt-6 ticket text-ink p-5 flex flex-col max-w-xl">
@@ -322,7 +322,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                 <span>{t(`Grup Rotası olsun (+${extra} TL): paylaşım linkiyle gruptaki herkes tam planı görür ve takvimine ekler`, `Make it a Group Trip (+${extra} TL): with a share link everyone in your group sees the full plan and adds it to their calendar`)}{trip.answers.people > 1 && <strong className="block">{t(`${trip.answers.people} kişiyle kişi başı ${Math.ceil(trip.prices["tam-takvim"] / trip.answers.people)} TL`, `${Math.ceil(trip.prices["tam-takvim"] / trip.answers.people)} TL per person for ${trip.answers.people}`)}</strong>}</span>
               </label>
               <p className="mt-4 font-display text-5xl font-bold tnum text-pine border-t-2 border-dashed border-line pt-3">{price} TL{props.eur && (lang === "en" || trip.answers.visitor === "foreign") && <>{" "}<span className="ml-1 align-middle font-sans text-lg font-semibold text-muted">≈ €{(price / props.eur).toFixed(2)}</span></>}</p>
-              {trip.answers.student && <p className="text-sm font-semibold text-ink">{t(`Öğrenci fiyatı: ${STUDENT_OFF_TRY} TL indirim uygulandı (sihirbazda öğrenci seçtin).`, `Student price: ${STUDENT_OFF_TRY} TL off (you said you are a student).`)}</p>}
+              {trip.answers.studentEdu && <p className="text-sm font-semibold text-ink">{t(`Öğrenci fiyatı: ${STUDENT_OFF_TRY} TL indirim uygulandı (sihirbazda öğrenci seçtin).`, `Student price: ${STUDENT_OFF_TRY} TL off (you said you are a student).`)}</p>}
               {shown === "B" && <p className="text-sm font-semibold text-ink">{t(`Kilitli ${nPaid} gün için gün başına yaklaşık ${Math.round(price / nPaid)} TL`, `About ${Math.round(price / nPaid)} TL per locked day (${nPaid} days)`)}</p>}
               <p className="text-xs text-muted">{(trip.sandbox ? t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok.", "Total for the whole plan. One-off payment; no subscription or auto-renewal.") : t("Planın tamamı için toplam tutar. Tek seferlik ödeme; abonelik ve otomatik yenileme yok. Ödemeden sonraki 14 gün içinde bu sayfadaki “İade iste” ile iade isteyebilirsin.", "Total for the whole plan. One-off payment; no subscription or auto-renewal. Within 14 days of paying you can ask for a refund with “Ask for a refund” on this page."))}</p>
               <button className="btn btn-accent mt-3" disabled={!!paying} onClick={() => buy(pid)}>

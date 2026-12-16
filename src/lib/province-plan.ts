@@ -273,6 +273,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // On day 1, not in adjustments: the free preview must say it too.
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
+  // No exchange rate: euro-only tickets stay out of the TL total, so say their sum where the budget verdict is read.
+  const eurOut = a.visitor === "foreign" && !fx ? days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total == null ? (places.find((p) => p.id === it.placeId)?.official?.priceEUR ?? 0) * a.people : 0), 0) : 0;
+  if (eurOut > 0 && days[0]) days[0].warnings.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eurOut} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi.`, `Some tickets are priced only in euros: €${eurOut} in all (${a.people} people). This is not in the TL budget.`));
   // Unknown tickets and every ride's unknown fare are both left out of the sum, and both are counted.
   const unknown = days.flatMap((d) => d.items).filter((it) => it.cost.status === "bilinmiyor").length
     + days.flatMap((d) => d.items).filter((it) => it.travel.mode !== "walk" && it.travel.costTotal == null).length;

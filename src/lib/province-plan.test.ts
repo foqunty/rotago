@@ -50,6 +50,7 @@ describe("planProvince", () => {
     expect(it.cost).toMatchObject({ perPerson: 600, total: 1200, status: "tahmin" });
     expect(it.cost.note).toMatch(/TCMB 16\.12\.2026/);
     expect(planProvince([m], fo, "Ankara").days[0].items.find((x) => x.placeId === m.id)!.cost.total).toBeNull(); // no rate: stays out of the TL total
+    expect(planProvince([m], fo, "Ankara").days[0].warnings.join(" ")).toMatch(/toplam 24 € \(2 kişi\)/); // and the sum is said where the budget is read
   });
 
   it("skips a swapped-out stop", () => {

@@ -20,5 +20,5 @@ export async function eurTry(): Promise<Fx | null> {
     const fx = r.ok ? parseTcmb(await r.text()) : null;
     if (fx) last = { ...fx, at: Date.now() };
   } catch { /* offline or slow: keep the last rate */ }
-  return last;
+  return last && Date.now() - last.at < 48 * 3_600_000 ? last : null; // a rate older than two days is not shown
 }
