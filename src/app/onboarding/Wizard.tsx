@@ -144,7 +144,7 @@ export function Wizard({ options }: { options: Opt[] }) {
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
       const j = await r.json();
-      if (r.status === 429) setQuota(true);
+      if (r.status === 429) try { setQuota(JSON.parse(localStorage.getItem("rg_trips") ?? "[]").length > 0); } catch {} // only when there are plans to go to
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
@@ -218,7 +218,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           (d.city ?? "İstanbul") !== "İstanbul" ? (
             <p className="rounded-xl bg-tint p-4 text-sm">{t("Bu sorular yalnızca İstanbul planındaki giriş ücretlerini değiştirir. Bu ilde ücretler bilinmediği için geçebilirsin.", "These questions only change ticket prices in İstanbul plans. Prices aren’t known in this province, so you can skip this step.")}</p>
           ) : <div className="flex flex-wrap gap-2">
-            <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
+            <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Grubun hepsi öğrenci", "Everyone in the group is a student")}</Toggle>
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
@@ -321,16 +321,14 @@ function DateField({ lang, value, onChange }: { lang: Lang; value?: string; onCh
   const past = iso != null && iso < today();
   const error = text.length === 10 && (iso == null ? t("Böyle bir tarih yok.", "That date doesn’t exist.") : past ? t("Geçmiş bir tarih seçemezsin.", "Pick a date that isn’t in the past.") : "");
   const shift = (n: number) => new Date(Date.parse(today() + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-  const dow = new Date(today() + "T12:00:00Z").getUTCDay();
-  const quick: [string, string, string][] = [
-    [shift(0), "Bugün", "Today"], [shift(1), "Yarın", "Tomorrow"],
-    [shift(dow === 0 ? 0 : 6 - dow), "Bu hafta sonu", "This weekend"], // this Saturday; today when it is already Saturday or Sunday
-  ];
+  // Dates are worked out on click too: a screen left open past midnight must not pick yesterday.
+  const weekend = () => { const w = new Date(today() + "T12:00:00Z").getUTCDay(); return shift(w === 0 ? 0 : 6 - w); }; // this Saturday; today when it is already Saturday or Sunday
+  const quick: [() => string, string, string][] = [[() => shift(0), "Bugün", "Today"], [() => shift(1), "Yarın", "Tomorrow"], [weekend, "Bu hafta sonu", "This weekend"]];
   const pickDay = (iso: string) => { setText(iso.split("-").reverse().join("/")); onChange(iso); };
   return (
     <div>
       <div role="group" aria-label={t("Hızlı tarih", "Quick date")} className="mb-3 flex flex-wrap gap-2">
-        {quick.map(([iso, tr, en]) => <button key={tr} className="chip" aria-pressed={value === iso} onClick={() => pickDay(iso)}>{t(tr, en)}</button>)}
+        {quick.map(([iso, tr, en]) => <button key={tr} className="chip" aria-pressed={value === iso()} onClick={() => pickDay(iso())}>{t(tr, en)}</button>)}
       </div>
       <label htmlFor="start-date" className="block text-sm text-muted">{t("Ya da gün / ay / yıl yaz", "Or type day / month / year")}</label>
       <input id="start-date" inputMode="numeric" placeholder={t("gün/ay/yıl", "dd/mm/yyyy")} autoComplete="off" value={text}

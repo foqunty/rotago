@@ -219,3 +219,11 @@ it("a plan for today made late in the evening has no stop on day one (the trips 
   expect(late.days[0].items.some((it) => it.kind !== "meal")).toBe(false);
   expect(late.days[1].items.some((it) => it.kind !== "meal")).toBe(true);
 });
+
+it("today at 20:30 with evening plans: an evening stop can still fill day one", () => {
+  const q: Answers = { ...a, startDate: "2026-12-16", days: 1, evening: true, interests: ["eglence", "yemek", "kultur"] };
+  const p = planProvince(load("TR-06", allCats(q)), q, "Ankara", "tr", new Date("2026-12-16T17:30:00Z"));
+  const kinds = p.days[0].items.map((it) => it.kind);
+  expect(kinds).toEqual(["evening"]); // no lone dinner eating up the last hour
+  expect(kinds.every((k) => k !== "visit")).toBe(true);
+});

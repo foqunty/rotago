@@ -27,6 +27,8 @@ export async function POST(req: Request) {
 
   const uncertainMsg = t("Önceki ödemen henüz doğrulanmadı. Kartından çekildiyse plan kendiliğinden açılır; çift ödeme olmaması için 30 dakika yeni ödeme alınmaz.", "Your previous payment isn’t confirmed yet. If your card was charged the plan unlocks by itself; to avoid paying twice, no new payment is taken for 30 minutes.");
   const amountTRY = chargeFor(body.packageId, plannedDays(trip), trip.packageId);
+  // The page showed another price (the plan changed in another tab): never charge what the buyer didn't see.
+  if (typeof body.expectedTRY === "number" && body.expectedTRY !== amountTRY) return NextResponse.json({ error: t(`Plan değiştiği için fiyat ${amountTRY} TL oldu. Sayfayı yenileyip yeni fiyatı gör.`, `The plan changed, so the price is now ${amountTRY} TL. Reload the page to see it.`) }, { status: 409 });
   let open = await store.openOrder(tripId, body.packageId);
   // Any package: no second charge while one is under review.
   if (open?.status === "review") return NextResponse.json({ error: t("Önceki ödemen iyzico incelemesinde. Sonuçlanmadan yeni ödeme alınmaz.", "Your previous payment is under iyzico review. No new payment until it’s resolved.") }, { status: 409 });

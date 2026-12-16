@@ -87,7 +87,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
     setPaying(packageId); setPayErr("");
     track("package_selected", { packageId });
     try {
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId }) });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId, expectedTRY: trip?.prices[packageId as keyof typeof trip.prices] }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error ?? t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
       track("checkout_started", { packageId, ab: shown });
@@ -249,7 +249,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
           <p className="mt-2 text-sage/85 max-w-2xl">
             {trip.lockedDays.length > 0 && <>{trip.lockedDays.map((x) => t(`${x.index + 1}. gün ${zl(x.zone)} (${x.stops} durak)`, `Day ${x.index + 1}: ${zl(x.zone)} (${x.stops} stop${x.stops === 1 ? "" : "s"})`)).join(", ")} {t("hazır. ", trip.lockedDays.length === 1 ? "is ready. " : "are ready. ")}</>}{t("Ödeme yapmasan da ilk gün, Keşfet ve yol tarifleri ücretsiz kalır.", "Without paying, day one, Explore and directions stay free.")}
           </p>
-          <p className="mt-2 text-sm text-sage/85">{t(`Fiyat plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. Bu plan ${trip.plannedDays} gün.`, `Price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL. This plan has ${trip.plannedDays}.`)}</p>
+          <p className="mt-2 text-sm text-sage/85">{t(`Tam Rota fiyatı plandaki dolu gün sayısına göre: 5 güne kadar ${PACKAGES.tam.priceTRY} TL, 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; takvimli paket ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL fazlası. Bu plan ${trip.plannedDays} gün.`, `Full Trip price depends on the days with stops: up to 5 days ${PACKAGES.tam.priceTRY} TL, 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL; the calendar package is ${PACKAGES["tam-takvim"].priceTRY - PACKAGES.tam.priceTRY} TL more. This plan has ${trip.plannedDays}.`)}</p>
           {trip.sandbox === true && <p className="mt-4 inline-block rounded-lg bg-sun/90 px-3 py-1 text-sm font-semibold text-ink">{t("Test ödemesi: gerçek para çekilmez.", "Test payment: no real money is charged.")}</p>}
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {Object.entries(PACKAGES).map(([pid, p]) => { const price = trip.prices[pid as keyof typeof trip.prices]; return (

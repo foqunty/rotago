@@ -15,7 +15,6 @@ export function DeleteData() {
       const j = await r.json();
       setN(j.deletedTrips); // the server part is done; a failing browser cleanup below must not say "couldn't delete"
       ["rg_trips", "rg_saved", "rg_onboarding", "rg_sid"].forEach((k) => localStorage.removeItem(k));
-      localStorage.setItem("rg_deleted", String(Date.now())); // tells other open tabs (the plan wizard) to drop what they hold, even on a second deletion
       // Offline copies of the deleted plans go too.
       // Each step on its own: a failing cache delete must not skip unregistering the worker, and is said out loud.
       let ok = true;
@@ -23,6 +22,7 @@ export function DeleteData() {
       if ("serviceWorker" in navigator) await navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.filter((r) => r.active?.scriptURL.endsWith("/sw.js")).map((r) => r.unregister()))).catch(() => { ok = false; });
       setLeftover(!ok);
       localStorage.setItem("rg_optout", "1"); // don't start a new analytics id right after deletion
+      localStorage.setItem("rg_deleted", String(Date.now())); // after rg_optout: tells other open tabs (the plan wizard) to drop what they hold, even on a second deletion
       setState("done");
     } catch { setState("error"); }
   }

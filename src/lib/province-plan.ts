@@ -217,9 +217,12 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       items.push(item("visit", hit.p, start, len, tr, asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
       go(tr, hit.p, start + len); visits++;
     }
-    if (visits) {
-      if (!lunch && t <= 15 * 60 + 30) eat(Math.max(t, 12 * 60 + 30), "lunch"); // a short morning still gets lunch
-      eat(18 * 60 + 30, "dinner");
+    // Today chosen late: regular visits are over, but an evening stop can still fill the day.
+    if (visits || (a.evening && date === today)) {
+      if (visits) { // a late empty day goes straight to the evening stop: dinner would take its last hour
+        if (!lunch && t <= 15 * 60 + 30) eat(Math.max(t, 12 * 60 + 30), "lunch"); // a short morning still gets lunch
+        eat(18 * 60 + 30, "dinner");
+      }
       // "Akşam yemekten sonra da gezerim": one stop after dinner, if something fits before 22:00.
       if (a.evening) {
         const e = pick(EVENING_CATS, 5, DAY_END, 19 * 60);
@@ -227,6 +230,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
         if (e && tr && len >= Math.min(45, category(e.p.category)!.minutes)) { items.push(item("evening", e.p, start, len, tr, tx("Akşam programı istedin.", "You asked for an evening plan."), zone)); go(tr, e.p, start + len); }
         else warnings.push(tx("Akşam yemeğinden sonra 22:00’ye kadar yakında uygun bir yer bulunamadı.", "Nothing nearby fits after dinner before 22:00."));
       }
+      if (!visits && !items.some((it) => it.kind === "evening")) items.length = 0; // a late day with no evening stop stays empty (no lone dinner)
     } else {
       items.length = 0; // no visit fits: a lone lunch would still count in the budget of a "free day"
       if (t >= DAY_END - 90 && date <= today) warnings.push(tx("Bu gün için vakit kalmadı.", "No time left for this day."));
