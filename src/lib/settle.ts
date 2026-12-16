@@ -19,9 +19,10 @@ export async function settleIfPaid(token: string, orderId: string) {
 export async function reconcileStale(token: string, orderId: string): Promise<"paid" | "review" | "unpaid" | "unknown"> {
   const v = await Promise.race([retrievePayment(token, orderId), new Promise<null>((r) => setTimeout(() => r(null), 6000))]).catch(() => null);
   if (!v) return "unknown";
-  if (v.ok) { await settle(token); return "paid"; }
+  if (v.ok) { const r = await settle(token).catch(() => null); return r?.ok ? "paid" : r?.review ? "review" : "unknown"; } // settle's own check decides
   if (v.review) { await store.markReview(orderId, v.paymentId || undefined); return "review"; }
-  return "unpaid"; // iyzico answered and saw no successful payment on this page
+  // Closed only when iyzico says FAILURE, or no payment was ever made on the page; a bad signature or half answer may hide a charge.
+  return v.terminal || (!v.paymentId && v.reason !== "signature mismatch") ? "unpaid" : "unknown";
 }
 
 /** Single place where an order becomes paid: verified with iyzico, amount and currency checked, idempotent. */

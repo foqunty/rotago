@@ -105,7 +105,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const s = STEPS[step];
 
   useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) setD({ ...DEFAULTS, ...JSON.parse(raw) }); } catch {}
+    try { const raw = localStorage.getItem(KEY); if (raw) { const r = JSON.parse(raw); setD({ ...DEFAULTS, ...r, interests: Array.isArray(r.interests) ? r.interests : [], mustSee: Array.isArray(r.mustSee) ? [...new Set<string>(r.mustSee)] : [] }); } } catch {} // an old or broken draft must not crash a step
     setLoaded(true);
     track("onboarding_started");
   }, []);
@@ -271,7 +271,7 @@ export function Wizard({ options }: { options: Opt[] }) {
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Mutlaka görmek istediklerin", "Must-see places")}>
             {sortedOpts.map((o) => {
               const on = d.mustSee?.includes(o.id);
-              const full = (d.mustSee?.length ?? 0) >= 6 && !on;
+              const full = (d.mustSee ?? []).filter((x) => sortedOpts.some((s) => s.id === x)).length >= 6 && !on; // places gone from the list don't count
               return <button key={o.id} className="chip" aria-pressed={!!on} disabled={full}
                 onClick={() => set("mustSee", on ? d.mustSee!.filter((x) => x !== o.id) : [...(d.mustSee ?? []), o.id])}>
                 {saved.includes(o.id) && <><span aria-hidden>★ </span><span className="sr-only">{t("Kaydettiğin yer:", "Saved place:")} </span></>}{o.name}</button>;

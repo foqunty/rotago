@@ -12,7 +12,8 @@ self.addEventListener("activate", (e) => {
 
 async function networkFirst(e) {
   const req = e.request;
-  const cache = await caches.open(CACHE);
+  const cache = await caches.open(CACHE).catch(() => null);
+  if (!cache) return fetch(req); // storage blocked (private mode, full disk): plain network, never a broken page
   try {
     const res = await fetch(req);
     if (res.ok) e.waitUntil(cache.put(req, res.clone()));
@@ -37,7 +38,8 @@ async function networkFirst(e) {
 }
 
 async function cacheFirst(e) {
-  const cache = await caches.open(CACHE);
+  const cache = await caches.open(CACHE).catch(() => null);
+  if (!cache) return fetch(e.request);
   const hit = await cache.match(e.request);
   if (hit) return hit;
   const res = await fetch(e.request);
