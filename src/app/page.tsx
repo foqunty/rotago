@@ -55,6 +55,7 @@ export default async function Home() {
               <select id="hero-city" name="city" defaultValue="İstanbul" className="mt-1 h-11 w-full rounded-xl border-2 border-field bg-white px-3">
                 {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
               </select>
+              <button formAction="/onboarding" className="btn btn-primary w-full mt-3">{t("Bu ilde rotanı planla", "Plan your trip in this province")}</button>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {([["today", "Bugün ne yapsak?", "What to do today?"], ["food", "Yemek & kahve", "Food & coffee"], ["fun", "Eğlence & etkinlik", "Fun & events"],
                   ["stay", "Konaklama", "Places to stay"], ["surprise", "Bana sürpriz yap", "Surprise me"]] as const).map(([v, tr, en]) => (
@@ -71,7 +72,8 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 mt-16">
-        <h2 className="font-display text-4xl font-bold text-pine">{t("Hangi semtten başlayalım?", "Where should we start?")}</h2>
+        <h2 className="font-display text-4xl font-bold text-pine">{t("İstanbul’da hangi semtten başlayalım?", "Where in İstanbul should we start?")}</h2>
+        <p className="mt-2 text-muted">{t("Başka bir ildesin?", "Somewhere else?")} <Link href="/explore" className="font-semibold text-pine underline">{t("81 ili Keşfet’te gör", "See all 81 provinces in Explore")}</Link></p>
         <ul className="mt-6 grid gap-4 grid-cols-2 lg:grid-cols-4">
           {ZONES.map((z) => {
             const ph = photo(`zone-${z}`);
