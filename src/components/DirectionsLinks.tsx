@@ -2,7 +2,7 @@
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 import { useT } from "./LangProvider";
 
-export function DirectionsLinks({ lat, lng, name, placeId, compact = false }: { lat: number; lng: number; name: string; placeId: string; compact?: boolean }) {
+export function DirectionsLinks({ lat, lng, name, compact = false }: { lat: number; lng: number; name: string; placeId: string; compact?: boolean }) {
   const t = useT();
   const go = (app: string) => track("external_navigation_launched", { app });
   return (
