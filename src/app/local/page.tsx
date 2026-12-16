@@ -14,5 +14,6 @@ export async function generateMetadata(props: PageProps<"/local">): Promise<Meta
 export default async function Local(props: PageProps<"/local">) {
   const sp = await props.searchParams;
   const s = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, 40) : "");
-  return <LocalClient intent={s("intent")} city={s("city")} />;
+  const shared = Object.fromEntries(["city", "district", "who", "group", "budget", "time", "cats", "seed", "go"].map((k) => [k, typeof sp[k] === "string" ? (sp[k] as string).slice(0, 300) : undefined]));
+  return <LocalClient intent={s("intent")} city={s("city")} shared={shared} />;
 }

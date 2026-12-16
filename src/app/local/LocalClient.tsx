@@ -7,28 +7,33 @@ import { PROVINCES, isProvince } from "@/lib/provinces";
 import { CATEGORIES, GROUPS, NO_DATA, category, safeWebsite, type Group, type Who } from "@/lib/taxonomy";
 import { planLocal, surprise, TIME_OPTIONS, type LocalPlan } from "@/lib/local";
 import { localHours } from "@/lib/local-hours";
+import { hoursText, readShare, routeUrls, shareQuery } from "@/lib/local-share";
+import type { OfficialSite } from "@/lib/province-plan";
 import { appleMapsUrl, directionsUrl, track } from "@/lib/client";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 rounded-2xl bg-tint animate-pulse" /> });
 
-interface Place { id: string; name: string; lat: number; lng: number; category: string; address: string | null; phone: string | null; website: string | null; openingHours: string | null; osmUrl: string }
+interface Place { id: string; name: string; lat: number; lng: number; category: string; address: string | null; phone: string | null; website: string | null; openingHours: string | null; osmUrl: string; official?: OfficialSite }
 const WHO: [Who, string, string][] = [["solo", "Tek başıma", "Solo"], ["friends", "Arkadaşlarla", "Friends"], ["couple", "Sevgilimle", "Partner"], ["family", "Aileyle", "Family"], ["group", "Kalabalık grup", "Big group"]];
 const BUDGET: [0 | 1 | 2 | 3, string, string][] = [[0, "Ücretsiz", "Free"], [1, "Uygun", "Cheap"], [2, "Orta", "Mid"], [3, "Fark etmez", "Any"]];
 const INTENT: Record<string, Group | "surprise" | undefined> = { food: "food", fun: "fun", outdoor: "outdoor", stay: "stay", culture: "culture", surprise: "surprise" };
 
-export function LocalClient({ intent, city: initialCity }: { intent: string; city: string }) {
+export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} }: { intent: string; city: string; shared?: Record<string, string | undefined> }) {
+  const [shared] = useState(() => readShare(sharedRaw)); // a link from "Planı paylaş": same choices, planned on open
   const lang = useLang();
   const t = pick(lang);
   const preset = INTENT[intent];
-  const [city, setCity] = useState(isProvince(initialCity) ? initialCity : "İstanbul");
-  const [district, setDistrict] = useState("");
+  const [city, setCity] = useState(shared.city ?? (isProvince(initialCity) ? initialCity : "İstanbul"));
+  const [district, setDistrict] = useState(shared.district ?? "");
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [geoMsg, setGeoMsg] = useState("");
-  const [who, setWho] = useState<Who>("friends");
-  const [group, setGroup] = useState<Group>(preset && preset !== "surprise" ? preset : "food");
-  const [wants, setWants] = useState<string[]>([]);
-  const [budget, setBudget] = useState<0 | 1 | 2 | 3>(2);
-  const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>("3h");
+  const [who, setWho] = useState<Who>(shared.who ?? "friends");
+  const [group, setGroup] = useState<Group>(shared.group ?? (preset && preset !== "surprise" ? preset : "food"));
+  const [wants, setWants] = useState<string[]>(shared.wants ?? []);
+  const [budget, setBudget] = useState<0 | 1 | 2 | 3>(shared.budget ?? 2);
+  const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>(shared.time ?? "3h");
+  const [usedSeed, setUsedSeed] = useState<number | undefined>(); // the surprise behind the plan on screen, for the share link
+  const [copied, setCopied] = useState("");
   const [sel, setSel] = useState<number | null>(null); // stop picked on the map
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const req = useRef(0);
@@ -51,10 +56,11 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
     );
   }
 
-  async function go(surpriseMe = false) {
+  async function go(surpriseMe = false, sharedSeed?: number) {
     const opt = TIME_OPTIONS.find((o) => o.key === time)!;
-    const seed = tap * 7919 + 1; // a new surprise each tap
+    const seed = sharedSeed ?? tap * 7919 + 1; // a new surprise each tap (or the one from a shared link)
     setTap(tap + 1);
+    setUsedSeed(surpriseMe ? seed : undefined);
     // Nothing ticked: the group on screen, cheapest-fitting first (never another group). Surprise: any group but culture.
     const groupCats = CATEGORIES.filter((c) => c.group === group && c.cost <= budget).sort((a, b) => Number(b.fits.includes(who)) - Number(a.fits.includes(who))).slice(0, 4).map((c) => c.key);
     const chosen = surpriseMe ? surprise(who, budget, seed) : wants.length ? wants : groupCats;
@@ -84,7 +90,30 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   }
 
   // Another city, district or "near me": the old results and pins are for somewhere else, and a pending answer is stale.
-  useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); }, [city, district, here, group, budget, time, who, wants]);
+  useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); setCopied(""); }, [city, district, here, group, budget, time, who, wants]);
+  // Opened from a shared link: plan once with its choices (after the reset above, which also runs on the first render).
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current || !shared.go) return;
+    autoRan.current = true;
+    void go(shared.seed != null && !(shared.wants ?? []).length, shared.seed);
+    return () => { autoRan.current = false; }; // a dev remount resets the form (stale answer), so it plans again
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once per mount
+  async function share() {
+    const url = `${location.origin}/local?${shareQuery({ city, district, who, group, wants: usedSeed != null ? [] : wants, budget, time, seed: usedSeed })}`; // a surprise ignores the ticks
+    const done = () => track("local_plan_shared", {});
+    if (navigator.share) {
+      try { await navigator.share({ title: "RotaGo", url }); done(); return; }
+      catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; } // closed the sheet; otherwise copy instead
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      done();
+      setCopied(t("Link kopyalandı. Açan kişi aynı seçimlerle, kendi saatine göre plan görür.", "Link copied. Whoever opens it gets a plan with the same choices, for their own time."));
+    } catch {
+      setCopied(t(`Kopyalanamadı; bu linki elle kopyala: ${url}`, `Couldn’t copy; copy this link by hand: ${url}`));
+    }
+  }
 
   const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B", selected: i === sel })) : places.slice(0, 40).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B", selected: i === sel }))), [sel, plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);
@@ -175,7 +204,11 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
                   <p className="text-sm text-muted">{t(category(s?.place.category ?? p.category)!.tr, category(s?.place.category ?? p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
                   <h2 className="font-display text-2xl">{i + 1}. {p.name}</h2>
                   {p.address && <p className="text-sm mt-1">{p.address}</p>}
-                  <p className="text-sm mt-1">{p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {p.openingHours} <span className="tag tag-unk">{t("doğrulanmadı", "unverified")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>
+                  <p className="text-sm mt-1">{p.official
+                    ? p.openingHours === "off"
+                      ? <><span className="tag tag-unk">{t("Ziyarete kapalı", "Closed to visitors")}</span> <a className="underline" href={p.official.source} target="_blank" rel="noopener noreferrer">{t("resmî sayfa", "official page")}</a></>
+                      : <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice && t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`)} · <a className="underline" href={p.official.source} target="_blank" rel="noopener noreferrer">muze.gov.tr</a></>
+                    : p.openingHours ? <>{t("Saatler (OSM)", "Hours (OSM)")}: {hoursText(p.openingHours, lang)} <span className="tag tag-unk">{t("doğrulanmadı, gitmeden kontrol et", "unverified, check before you go")}</span></> : <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a className="btn btn-ghost" href={directionsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi", "Directions")}</a>
                     <a className="btn btn-ghost" href={appleMapsUrl(p.lat, p.lng, p.name)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "apple" })}>{t("Apple Haritalar", "Apple Maps")}</a>
@@ -189,6 +222,17 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
           </div>
           <div className="lg:sticky lg:top-24 self-start">
             <TripMap pins={pins} onSelect={onSelect} />
+            {plan && plan.stops.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
+              {plan.usedMinutes.map((_, d) => {
+                const day = plan.stops.filter((s) => s.day === d);
+                // The first stop's leg is from where you are; the link starts at that stop.
+                const urls = routeUrls(day.map((s) => s.place), day.slice(1).every((s) => s.travel === "walk"));
+                const name = plan.usedMinutes.length > 1 ? t(`${d + 1}. günün rotası`, `Day ${d + 1} route`) : t("Rota", "Route");
+                return urls.map((url, k) => <a key={`${d}-${k}`} className="btn btn-ghost" href={url} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google_route" })}>{name}{urls.length > 1 ? ` (${k + 1}/${urls.length})` : ""} · Google {t("Haritalar", "Maps")}</a>);
+              })}
+              {!here && <button className="btn btn-primary" onClick={share}>{t("Planı paylaş", "Share this plan")}</button>}
+            </div>}
+            {copied && <p role="status" className="text-sm mt-2 break-all">{copied}</p>}
             {plan && <p className="text-sm mt-3">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
             {meta && <p className="text-xs text-muted mt-2">© {t("OpenStreetMap katkıcıları", "OpenStreetMap contributors")} · {t("veri alındı", "fetched")}: {new Date(meta.fetchedAt).toLocaleString(lang === "en" ? "en-GB" : "tr-TR")}{meta.cached ? t(" (önbellekten)", " (cached)") : ""}</p>}
           </div>

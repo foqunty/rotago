@@ -7,7 +7,7 @@ const ALLOWED = new Set([
   "landing_viewed", "personal_note_added", "explore_opened", "search_performed", "location_viewed", "location_saved", "onboarding_started",
   "onboarding_step_completed", "onboarding_completed", "itinerary_generated", "preview_viewed", "paywall_viewed",
   "package_selected", "checkout_started", "payment_success_viewed", "payment_failed", "itinerary_unlocked",
-  "external_navigation_launched", "calendar_downloaded", "print_opened", "feedback_submitted", "stop_swapped", "stop_swap_undone", "local_plan_created",
+  "external_navigation_launched", "calendar_downloaded", "print_opened", "feedback_submitted", "stop_swapped", "stop_swap_undone", "local_plan_created", "local_plan_shared",
 ]);
 
 export async function POST(req: Request) {
