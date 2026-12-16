@@ -61,7 +61,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
   useEffect(() => setAb(abVariant()), []);
   const nPaid = trip?.lockedDays.length ?? 0;
   // T10: both versions show the same total price first; B only adds a small "about … per day" line under it.
-  const shown = ab === "B" && nPaid > 1 ? "B" : "A"; // with one locked day there is no per-day line, so it counts as A
+  const shown = nPaid > 1 ? ab : "none"; // one locked day has no per-day line: outside the T10 test (src/lib/ab-stats.ts)
   const pins = useMemo(() => (d ? d.items.map((it, i) => ({ lat: it.lat, lng: it.lng, label: `${i + 1}. ${it.name}`, n: i + 1, color: DAY_COLORS[day % 5], selected: sel === i })) : []), [d, day, sel]);
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
 
@@ -96,7 +96,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tripId: id, packageId, expectedTRY: trip?.prices[packageId as keyof typeof trip.prices] }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error ?? t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
-      track("checkout_started", { packageId, ab: shown });
+      track("checkout_started", { packageId, ab: shown, upgrade: !!trip?.unlocked }); // a calendar upgrade is not a paywall conversion
       window.location.assign(j.url);
     } catch (e) {
       setPayErr(e instanceof Error ? e.message : t("Ödeme sayfası açılamadı.", "Couldn’t open the payment page."));
