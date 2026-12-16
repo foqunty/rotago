@@ -26,6 +26,8 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     // Days the catalogue couldn't fill are never sold: they are listed apart and left out of the paywall.
     prices: { tam: chargeFor("tam", plannedDays(t), t.packageId), "tam-takvim": chargeFor("tam-takvim", plannedDays(t), t.packageId) },
     plannedDays: plannedDays(t),
+    // Counts only (no names), so the paywall can say what the whole plan is built on before paying.
+    proof: ((stops) => ({ stops: stops.length, verified: stops.filter((it) => it.hoursVerified).length }))(plan.days.flatMap((d) => d.items.filter((it) => it.kind !== "meal"))),
     emptyDays: plan.days.filter((d) => !hasStops(d)).map((d) => d.index),
     lockedDays: full ? [] : plan.days.slice(1).filter(hasStops).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length, preview: d.items.filter((it) => it.kind !== "meal").slice(0, 2).map((it) => it.name) })), // a teaser: names only, no times or notes
   };
