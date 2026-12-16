@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { supabaseConfigured, supabaseStore as s } from "./store-supabase";
 import type { Trip } from "./store";
+import { OrderConflict } from "./order-conflict";
 import { createClient } from "@supabase/supabase-js";
 
 const on = supabaseConfigured();
@@ -45,17 +46,27 @@ describe.skipIf(!on)("Supabase store (real database)", () => {
     expect((await s.getOrder(orderId))?.status).toBe("paid");
   });
 
-  it("sums paid orders and lists only in-flight checkouts, oldest first", async () => {
+  it("one pending checkout per trip; stale ones expire; an uncertain one is found", async () => {
     expect(await s.paidTotal(tripId)).toBe(79);
-    const now = Date.now();
-    const a = { id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const, createdAt: new Date(now - 1000).toISOString() };
-    const b = { ...a, id: crypto.randomUUID(), createdAt: new Date(now).toISOString() };
-    const retired = { ...a, id: crypto.randomUUID(), token: `tok-${a.id}`, createdAt: new Date(now - 2000).toISOString() };
-    extraOrders.push(a.id, b.id, retired.id);
-    await Promise.all([s.saveOrder(a), s.saveOrder(b), s.saveOrder(retired)]);
-    expect((await s.recentPending(tripId, "tam-takvim")).map((o) => o.id)).toEqual([a.id, b.id]);
+    const now = Date.now(), at = (ms: number) => new Date(now - ms).toISOString();
+    const base = { tripId, ownerHash: owner, packageId: "tam-takvim" as const, amountTRY: 20, status: "pending" as const, provider: "iyzico" as const };
+    const stale = { ...base, id: crypto.randomUUID(), createdAt: at(31 * 60_000) };
+    const a = { ...base, id: crypto.randomUUID(), createdAt: at(1000) };
+    const b = { ...base, id: crypto.randomUUID(), packageId: "tam" as const, amountTRY: 100, createdAt: at(0) };
+    const retired = { ...base, id: crypto.randomUUID(), token: `tok-${crypto.randomUUID()}`, createdAt: at(2000) };
+    extraOrders.push(stale.id, a.id, b.id, retired.id);
+    await s.saveOrder(stale);
+    await s.expireStalePending(tripId);
+    expect((await s.getOrder(stale.id))?.status).toBe("failed");
+    await s.saveOrder(a);
+    expect((await s.recentPending(tripId, "tam-takvim")).map((o) => o.id)).toEqual([a.id]);
+    // "conflict" once supabase/migrations/20261216000000_one_pending_order.sql is applied, "saved" before it.
+    const second = await s.saveOrder(b).then(() => "saved", (e) => (e instanceof OrderConflict ? "conflict" : Promise.reject(e)));
+    console.info(`one-pending index: ${second === "conflict" ? "applied" : "NOT applied yet"}`);
+    await Promise.all([s.failOrder(a.id), s.failOrder(b.id)]);
+    await s.saveOrder(retired);
     expect((await s.uncertainOrder(tripId))?.id).toBe(retired.id);
-    await Promise.all([s.failOrder(a.id), s.failOrder(b.id), s.failOrder(retired.id)]);
+    await s.failOrder(retired.id);
   });
 
   it("a plan update after payment keeps the trip unlocked", async () => {

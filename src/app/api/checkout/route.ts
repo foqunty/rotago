@@ -8,6 +8,7 @@ import { chargeFor, isPackageId, PACKAGES } from "@/lib/packages";
 import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
 import { limited } from "@/lib/ratelimit";
+import { OrderConflict } from "@/lib/order-conflict";
 
 export async function POST(req: Request) {
   const lang = await getLang();
@@ -41,7 +42,12 @@ export async function POST(req: Request) {
     id: crypto.randomUUID(), tripId, ownerHash: owner, packageId: body.packageId, amountTRY,
     status: "pending" as const, provider: "iyzico" as const, createdAt: new Date().toISOString(),
   };
-  await store.saveOrder(order);
+  await store.expireStalePending(tripId); // an abandoned page from yesterday must not block today's checkout
+  try { await store.saveOrder(order); }
+  catch (e) {
+    if (e instanceof OrderConflict) return NextResponse.json({ error: t("Bu plan için açık bir ödeme sayfası var (başka bir sekmede ya da pakette). Önce onu tamamla ya da 30 dakika sonra tekrar dene.", "A payment page for this plan is already open (another tab or package). Finish it first, or try again in 30 minutes.") }, { status: 409 });
+    throw e;
+  }
   // Two tabs pressing Pay together: only the oldest order opens a payment page, so one person can't be charged twice.
   const first = [...await store.recentPending(tripId, "tam"), ...await store.recentPending(tripId, "tam-takvim")]
     .sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id.localeCompare(y.id))[0]; // any package: two tabs, two packages, one charge

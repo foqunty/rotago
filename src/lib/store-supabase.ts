@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { EventRow, Order, Store, Trip } from "./store";
 import { sumOnePerPackage } from "./packages";
+import { OrderConflict } from "./order-conflict";
 
 // Server-only client with the secret key. Tables have RLS on and no public policies, so this is the only way in.
 export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
@@ -65,11 +66,13 @@ export const supabaseStore: Store = {
     return r ? toOrder(r as OrderRow) : null;
   },
   async saveOrder(o) {
-    must(await db().from("payment_orders").upsert({
+    const r = await db().from("payment_orders").upsert({
       id: o.id, trip_id: o.tripId, owner_hash: o.ownerHash, package_id: o.packageId, amount_try: o.amountTRY, status: o.status,
       provider: o.provider, payment_id: o.paymentId ?? null, token: o.token ?? null, payment_page_url: o.paymentPageUrl ?? null,
       created_at: o.createdAt, paid_at: o.paidAt ?? null,
-    }));
+    });
+    if (r.error?.code === "23505" && r.error.message.includes("orders_one_pending_per_trip")) throw new OrderConflict();
+    must(r);
   },
   async grant(orderId, paymentId, eventKey) {
     // Atomic in Postgres (row lock + unique event key): safe when callback and webhook arrive together.
@@ -102,6 +105,9 @@ export const supabaseStore: Store = {
   async paidTotal(tripId) {
     const rows = must(await db().from("payment_orders").select("package_id, amount_try").eq("trip_id", tripId).eq("status", "paid")) as { package_id: string; amount_try: number | string }[];
     return sumOnePerPackage(rows.map((r) => ({ packageId: r.package_id, amountTRY: Number(r.amount_try) })));
+  },
+  async expireStalePending(tripId) {
+    must(await db().from("payment_orders").update({ status: "failed" }).eq("trip_id", tripId).eq("status", "pending").lt("created_at", ago(30 * 60_000)));
   },
   async failOrder(orderId) {
     must(await db().from("payment_orders").update({ status: "failed" }).eq("id", orderId).in("status", ["pending", "review"]));

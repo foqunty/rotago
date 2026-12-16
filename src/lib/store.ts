@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Answers, Plan } from "./types";
 import { supabaseStore, supabaseConfigured } from "./store-supabase";
 import { sumOnePerPackage } from "./packages";
+import { OrderConflict } from "./order-conflict";
 
 // Local fallback: single JSON file, for development without Supabase. Production requires Supabase (see bottom).
 const FILE = path.join(process.env.DATA_DIR ?? path.join(process.cwd(), ".data"), "db.json");
@@ -21,6 +22,7 @@ export interface Trip {
 }
 const TRIP_TTL_MS = 90 * 24 * 3600_000; // same as the owner cookie: after that nobody could delete it, so we do
 export type PackageId = "tam" | "tam-takvim";
+const STALE_PENDING_MS = 30 * 60_000; // iyzico's payment page is gone by then; also the uncertain-result hold
 export interface Order {
   id: string;
   tripId: string;
@@ -87,7 +89,14 @@ const fileStore = {
   }),
   getOrder: (id: string): Order | null => (Object.hasOwn(load().orders, id) ? load().orders[id] : null),
   getOrderByToken: (token: string) => Object.values(load().orders).find((o) => o.token === token) ?? null,
-  saveOrder: (o: Order) => tx((db) => void (db.orders[o.id] = o)),
+  saveOrder: (o: Order) => tx((db) => {
+    if (o.status === "pending" && Object.values(db.orders).some((x) => x.id !== o.id && x.tripId === o.tripId && x.status === "pending")) throw new OrderConflict();
+    db.orders[o.id] = o;
+  }),
+  /** Pending orders older than 30 minutes are abandoned: closed so they don't block a new checkout. */
+  expireStalePending: (tripId: string) => tx((db) => {
+    for (const o of Object.values(db.orders)) if (o.tripId === tripId && o.status === "pending" && Date.now() - Date.parse(o.createdAt) > STALE_PENDING_MS) o.status = "failed";
+  }),
   /** Marks the order paid and unlocks the trip exactly once. Returns false if it was already processed. */
   grant: (orderId: string, paymentId: string, eventKey: string) =>
     tx((db) => {

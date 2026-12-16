@@ -12,7 +12,7 @@ import { CATEGORIES, categorizeAll, safeWebsite } from "../src/lib/taxonomy.ts";
 const PER_CATEGORY = 40;
 // Mis-tagged OSM records (a real-estate office tagged "park", a vet tagged "park"): names that are plainly a business or service.
 // shortcut: a name list, not a classifier; extend when a bad record shows up in a plan.
-const NOT_A_PLACE = /(?<![a-zçğıöşüâî])(?:gayrimenkul|emlak|veteriner|klinik|eczane|hastane|sağlık ocağı|noter|avukat|sigorta|oto (galeri|servis|yıkama)|rent a car|kuaför|berber|market\b|bakkal|şube|müdürlüğü|belediye başkanlığı|okulu\b|lisesi|kreş|apartman)/; // word start only: "kilisesi" is not "lisesi"
+const NOT_A_PLACE = /gayrimenkul|emlak|veteriner|klinik|eczane|hastane|sağlık ocağı|noter|avukat|sigorta|oto (galeri|servis|yıkama)|rent a car|kuaför|berber|market\b|bakkal|şube|müdürlüğü|belediye başkanlığı|okulu\b|(?<![a-zçğıöşüâî])lisesi|kreş|apartman/; // "lisesi" only at a word start ("kilisesi" is a church); "anaokulu" still matches "okulu"
 const pbf = process.argv[2];
 if (!pbf || !fs.existsSync(pbf)) { console.error("kullanım: places-from-pbf.mjs <turkey.osm.pbf>"); process.exit(1); }
 const work = path.dirname(path.resolve(pbf)), small = path.join(work, "rotago-filtered.osm.pbf"), seq = path.join(work, "rotago.geojsonseq");
