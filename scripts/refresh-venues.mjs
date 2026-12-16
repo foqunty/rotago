@@ -84,6 +84,11 @@ const STAY = new Set(["hotel", "guest_house", "hostel", "apartment", "motel"]);
 const FUN = new Set(["bar", "pub", "nightclub", "biergarten", "theatre", "cinema", "arts_centre", "music_venue"]);
 const ALCOHOL = new Set(["bar", "pub", "nightclub", "biergarten"]);
 
+// One spelling per province, the app's own list (src/lib/provinces.ts: "Elazığ", "Hakkâri"); OSM and the Ministry differ.
+const PROVINCES = [...fs.readFileSync(new URL("../src/lib/provinces.ts", import.meta.url), "utf8").split("]")[0].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+if (PROVINCES.length !== 81) throw new Error(`provinces.ts gave ${PROVINCES.length} names, expected 81`);
+const cityName = new Map(PROVINCES.map((c) => [fold(c), c]));
+for (const p of provinces) p.city = cityName.get(fold(p.city)) ?? p.city;
 const venues = [];
 const byDistrict = new Map(); // CITY|DISTRICT -> OSM venues, for matching Ministry rows
 const seen = new Set(); // a venue on a province border can come back twice
@@ -105,7 +110,6 @@ for (const { city, districts, venues: osm } of provinces) for (const e of osm) {
   if (district) { const k = `${fold(city)}|${fold(district)}`; byDistrict.set(k, [...(byDistrict.get(k) ?? []), Object.assign(v, { _n: norm(t.name) })]); }
 }
 
-const cityName = new Map(provinces.map((p) => [fold(p.city), p.city])); // one spelling per province: OSM's
 let matched = 0;
 for (const k of ktb) {
   const kind = ktbKind(k.tesisTuru);
