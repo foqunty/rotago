@@ -11,8 +11,8 @@ import type { Answers, Plan, Zone } from "./types";
 export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): Promise<{ plan: Plan; planEn: Plan }> {
   const city = answers.city ?? "İstanbul";
   if (city === "İstanbul") {
-    const places = getPlaces(), fares = getFares();
-    return { plan: generatePlan(places, answers, fares, "tr", keepZones, at), planEn: generatePlan(places, answers, fares, "en", keepZones, at) };
+    const places = getPlaces(), fares = getFares(), fx = answers.visitor === "foreign" ? await eurTry() : null;
+    return { plan: generatePlan(places, answers, fares, "tr", keepZones, at, fx), planEn: generatePlan(places, answers, fares, "en", keepZones, at, fx) };
   }
   // Interests first, meals last: a place tagged both goes in as the activity.
   const found = (await findPlaces({ city }, allCats(answers))).places;

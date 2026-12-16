@@ -8,6 +8,7 @@ import { interestLabel, pick, type Lang } from "./lang";
 
 // shortcut: text language is a module variable set by generatePlan (sync, so safe); pass a t() through if the engine ever goes async.
 let tx = pick("tr");
+let fx: { rate: number; date: string } | null = null; // TCMB euro rate for this generatePlan call (set like tx)
 
 const ROAD_FACTOR = 1.3; // kuş uçuşu → yol mesafesi, tahmin
 const WALK_KMH = 4.5;
@@ -122,6 +123,10 @@ function admission(p: Place, a: Answers, date?: string): PlanItem["cost"] {
   // Müzekart is for T.C. citizens only (muze.gov.tr).
   if (a.visitor === "local" && a.museumCard && pr.museumCardValid === true) {
     return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: (base ?? 0) * n, note: tx("Müzekart geçerli.", "Müzekart is valid here.") };
+  }
+  if (base == null && a.visitor === "foreign" && pr.adultForeignEUR && fx) {
+    const tl = Math.round(pr.adultForeignEUR * fx.rate); // same rule as province-plan: estimate, rate and date in the note
+    return { perPerson: tl, total: tl * n, status: "tahmin", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${pr.adultForeignEUR} € (resmî fiyat) ≈ ${tl.toLocaleString("tr-TR")} TL, TCMB ${fx.date} satış kuruyla (${fx.rate.toLocaleString("tr-TR")}). Gişede kur farklı olabilir.`, `Foreign visitors: €${pr.adultForeignEUR} per person (official price) ≈ ${tl.toLocaleString("en-US")} TL at the TCMB selling rate of ${fx.date} (${fx.rate}). The rate at the ticket office may differ.`) };
   }
   if (base == null) {
     const eur = a.visitor === "foreign" && pr.adultForeignEUR ? ` (resmî fiyat ${pr.adultForeignEUR} €)` : "";
@@ -397,10 +402,10 @@ function generateOnce(places: Place[], a: Answers, fares: Fares, excluded: Set<s
 }
 
 /** keepZones: rebuild with the same district per day (used when a stop is swapped, so the day doesn't jump elsewhere). */
-export function generatePlan(places: Place[], a: Answers, fares: Fares, lang: Lang = "tr", keepZones?: Zone[], at = new Date()): Plan {
-  const prev = tx;
-  tx = pick(lang);
-  try { return generatePlanIn(places, a, fares, istanbulNow(at), keepZones); } finally { tx = prev; }
+export function generatePlan(places: Place[], a: Answers, fares: Fares, lang: Lang = "tr", keepZones?: Zone[], at = new Date(), rate: typeof fx = null): Plan {
+  const prev = tx, prevFx = fx;
+  tx = pick(lang); fx = rate;
+  try { return generatePlanIn(places, a, fares, istanbulNow(at), keepZones); } finally { tx = prev; fx = prevFx; }
 }
 
 /** Date (YYYY-MM-DD) and minutes since midnight in Istanbul. */
