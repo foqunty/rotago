@@ -20,6 +20,6 @@ const CATEGORY_EN: Record<Category, string> = {
   museum: "Museum", historic: "Historic site", mosque: "Mosque", park: "Park", market: "Bazaar", viewpoint: "Viewpoint",
   street: "Street / neighbourhood", food: "Food", cafe: "Café", entertainment: "Entertainment",
 };
-export const zoneLabel = (lang: Lang, z: Zone) => (lang === "en" ? ZONE_EN[z] : ZONE_LABEL[z]);
+export const zoneLabel = (lang: Lang, z: Zone) => (lang === "en" ? ZONE_EN[z] : ZONE_LABEL[z]) ?? z; // a province plan puts a district name here
 export const interestLabel = (lang: Lang, i: Interest) => (lang === "en" ? INTEREST_EN[i] : INTEREST_LABEL[i]);
 export const categoryLabel = (lang: Lang, c: Category) => (lang === "en" ? CATEGORY_EN[c] : CATEGORY_LABEL[c]);

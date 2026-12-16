@@ -28,7 +28,7 @@ export default async function Explore(props: PageProps<"/explore">) {
   }));
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
-      <h1 className="font-display text-4xl font-bold text-pine">{t("İstanbul’u keşfet", "Explore Istanbul")}</h1>
+      <h1 className="font-display text-4xl font-bold text-pine">{t("Keşfet", "Explore")}</h1>
       <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
       </nav>

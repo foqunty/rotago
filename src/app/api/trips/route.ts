@@ -3,8 +3,8 @@ import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { AnswersSchema } from "@/lib/types";
-import { generatePlan } from "@/lib/engine";
-import { getFares, getPlaces } from "@/lib/data";
+import { getPlaces } from "@/lib/data";
+import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
 import { getOrCreateOwnerHash } from "@/lib/session";
 import { tripView } from "@/lib/view";
@@ -21,13 +21,19 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: t("Cevaplar geçersiz.", "Some answers are invalid."), issues: parsed.error.issues.slice(0, 5) }, { status: 400 });
   const places = getPlaces();
   const known = new Set(places.map((p) => p.id));
-  const answers = { ...parsed.data, mustSee: parsed.data.mustSee.filter((id) => known.has(id)) };
+  // Must-see ids are İstanbul places; another province has none to pick.
+  const istanbul = (parsed.data.city ?? "İstanbul") === "İstanbul";
+  const answers = { ...parsed.data, stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((id) => known.has(id)) : [] };
   const ownerHash = await getOrCreateOwnerHash();
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.
   if (await store.recentTrips(ownerHash) >= 3) return NextResponse.json({ error: t("Bugün bu tarayıcıyla 3 plan oluşturdun. Yeni plan için yarın tekrar dene ya da mevcut planını aç.", "You’ve created 3 plans in this browser today. Try again tomorrow or open an existing plan.") }, { status: 429 });
+  const createdAt = new Date();
+  let plans;
+  try { plans = await plansFor(answers, createdAt); }
+  catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
   const trip = {
-    id: crypto.randomUUID(), ownerHash, answers, plan: generatePlan(places, answers, getFares()), planEn: generatePlan(places, answers, getFares(), "en"),
-    createdAt: new Date().toISOString(), packageId: null,
+    id: crypto.randomUUID(), ownerHash, answers, ...plans,
+    createdAt: createdAt.toISOString(), packageId: null,
     consent: { at: new Date().toISOString(), version: "kvkk-2026-12-15" },
   };
   await store.saveTrip(trip);

@@ -14,8 +14,8 @@ const str = (v: SP[string]) => (typeof v === "string" ? v.slice(0, 80) : "");
 export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; sp: SP }) {
   const t = pick(lang);
   const tab = kind === "stay" ? "konaklama" : "yeme";
-  // Lists cover all of Türkiye; İstanbul first because the trip planner is İstanbul-only.
-  const city = str(sp.il) || "İstanbul", allCities = city === "hepsi";
+  // Lists cover all of Türkiye and open on the whole country.
+  const city = str(sp.il) || "hepsi", allCities = city === "hepsi";
   const q = str(sp.q), district = str(sp.ilce), type = str(sp.tur), stars = str(sp.yildiz), alcohol = str(sp.alkol) === "1";
   const all = getVenues().filter((v) => (kind === "stay" ? v.kind === "stay" : v.kind !== "stay"));
   const cities = [...new Set(all.map((v) => v.city).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "tr"));
@@ -35,7 +35,7 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
   const oursAll = kind === "food" && (city === "İstanbul" || allCities) && !type && !alcohol && !stars
     ? getPlaces().filter((p) => (p.category === "food" || p.category === "cafe") && (!nq || norm(p.name).includes(nq)) && (!ilce || p.district === ilce)) : [];
   const ours = page === 1 ? oursAll : []; // shown on page 1, counted on every page
-  const href = (n: number) => `/explore?${new URLSearchParams({ ...Object.fromEntries(Object.entries({ tab, il: city === "İstanbul" ? "" : city, q, ilce, tur: type, yildiz: stars, alkol: alcohol ? "1" : "" }).filter(([, v]) => v)), sayfa: String(n) })}`;
+  const href = (n: number) => `/explore?${new URLSearchParams({ ...Object.fromEntries(Object.entries({ tab, il: allCities ? "" : city, q, ilce, tur: type, yildiz: stars, alkol: alcohol ? "1" : "" }).filter(([, v]) => v)), sayfa: String(n) })}`;
   const field = "h-11 rounded-xl border-2 border-field bg-white px-3";
 
   return (
@@ -55,7 +55,7 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n} aria-label={t(`${n} yıldız`, `${n} ${n === 1 ? "star" : "stars"}`)}>{"★".repeat(n)} {t(`${n} yıldız`, `${n} ${n === 1 ? "star" : "stars"}`)}</option>)}<option value="0">{t("Yıldızsız", "No stars")}</option></select></label>}
         {kind === "food" && <label className="flex h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" name="alkol" value="1" defaultChecked={alcohol} className="size-5 accent-[#1F3D2B]" />{t("Alkollü", "Serves alcohol")}</label>}
         <button className="btn btn-primary">{t("Filtrele", "Filter")}</button>
-        {(q || ilce || type || stars || alcohol || city !== "İstanbul") && <Link href={`/explore?tab=${tab}`} className="min-h-11 px-2 flex items-center underline text-sm">{t("Temizle", "Clear")}</Link>}
+        {(q || ilce || type || stars || alcohol || !allCities) && <Link href={`/explore?tab=${tab}`} className="min-h-11 px-2 flex items-center underline text-sm">{t("Temizle", "Clear")}</Link>}
       </form>
 
       <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length + oursAll.length} yer`, `${list.length + oursAll.length} ${list.length + oursAll.length === 1 ? "place" : "places"}`)}</p>
@@ -94,7 +94,7 @@ function Card({ v, lang }: { v: Venue; lang: Lang }) {
   const map = v.osm ? `https://www.openstreetmap.org/${v.osm}` : `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${v.name} ${v.district ?? ""} ${v.city ?? ""}`)}`;
   return (
     <li className="rounded-2xl bg-white border border-line p-5">
-      <p className="text-xs font-semibold text-muted">{[v.type, v.district, v.city !== "İstanbul" ? v.city : null, v.stars ? "★".repeat(v.stars) : null].filter(Boolean).join(", ")}</p>
+      <p className="text-xs font-semibold text-muted">{[v.type, v.district, v.city, v.stars ? "★".repeat(v.stars) : null].filter(Boolean).join(", ")}</p>
       <p className="font-display text-xl font-bold mt-1 leading-tight">{v.name}</p>
       <p className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {v.website && <a className="underline" href={v.website} target="_blank" rel="noopener noreferrer">{v.kind === "stay" ? t("Fiyat: otelin sitesinde", "Price: on the hotel’s site") : t("Web sitesi", "Website")}</a>}

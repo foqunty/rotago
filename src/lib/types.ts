@@ -1,3 +1,4 @@
+import { PROVINCES } from "./provinces";
 import { z } from "zod";
 
 export const ZONES = ["tarihi-yarimada", "beyoglu", "besiktas", "kadikoy-uskudar"] as const;
@@ -108,6 +109,7 @@ export interface Fares {
 }
 
 export const AnswersSchema = z.object({
+  city: z.enum(PROVINCES).optional(), // missing = İstanbul (all older trips)
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
     .refine((s) => { const d = new Date(s + "T12:00:00Z"); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; }, "Geçersiz tarih"), // "2026-13-01" must be a 400, not a crash
   days: z.number().int().min(1).max(14),

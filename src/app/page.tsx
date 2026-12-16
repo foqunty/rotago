@@ -52,7 +52,7 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
-              {t("10 adım.", "10 steps.")}<br />{t("Hazır bir İstanbul rotası.", "A ready Istanbul plan.")}
+              {t("10 adım.", "10 steps.")}<br />{t("81 ilde hazır bir rota.", "A ready plan, in any of 81 provinces.")}
             </h1>
             <p className="mt-4 text-ink/80">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
@@ -147,7 +147,7 @@ export default async function Home() {
         <h2 className="font-display text-4xl font-bold text-pine">{t("Sık sorulanlar", "FAQ")}</h2>
         <div className="mt-4 divide-y divide-line border-y border-line">
           {[
-            [t("Şu an hangi şehirler var?", "Which cities are available?"), t("Saatli ve fiyatlı gezi planı şimdilik yalnızca İstanbul için; o verileri resmî kaynaklardan tek tek doğruluyoruz. “Bugün” bölümünde 81 ilin her birinde yemek, eğlence ve konaklama arayabilirsin; yerler OpenStreetMap’ten gelir, bazı illerde az sonuç çıkabilir, saat ve fiyatı gitmeden kontrol et.", "The timed, priced trip plan is Istanbul-only for now; we check that data one official source at a time. In “Today” you can search food, fun and places to stay in any of the 81 provinces; places come from OpenStreetMap, some provinces have few results, so check hours and prices before you go.")],
+            [t("Şu an hangi şehirler var?", "Which cities are available?"), t("81 ilin hepsinde gezi planı oluşturabilirsin. İstanbul planlarında açılış saatleri ve giriş ücretleri resmî kaynaklardan tek tek doğrulanır; diğer illerde yerler OpenStreetMap’ten gelir, saat ve ücretler doğrulanmamıştır ve öyle işaretlenir. Gitmeden kontrol et.", "You can plan a trip in all 81 provinces. Istanbul plans have opening hours and tickets checked one by one against official sources; elsewhere places come from OpenStreetMap, and hours and prices are not verified and are marked as such. Check before you go.")],
             [t("Fiyatlar güncel mi?", "Are prices up to date?"), t("Her giriş ücretinin yanında kaynağı ve kontrol tarihi yazar. Yemek tutarları menü fiyatı değil, fiyat seviyesine göre tahmindir ve öyle işaretlenir.", "Every ticket price shows its source and check date. Meal amounts are estimates by price level, not menu prices, and are marked as such.")],
             [t("Ödeme gerçek mi?", "Is the payment real?"), t("Şu an iyzico test ortamı (sandbox) kullanılıyor; gerçek kart ve gerçek para yok.", "It currently uses the iyzico test environment (sandbox): no real card, no real money.")],
             [t("Verimi nasıl silerim?", "How do I delete my data?"), t("KVKK sayfasındaki “Verimi sil” düğmesi bu tarayıcıyla oluşturduğun bütün planları siler.", "The “Delete my data” button on the privacy page deletes every plan created in this browser.")],

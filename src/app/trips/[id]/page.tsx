@@ -112,7 +112,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-muted">{t(`${trip.answers.days} gün · ${trip.answers.people} kişi`, `${trip.answers.days} day${trip.answers.days === 1 ? "" : "s"} · ${trip.answers.people} ${trip.answers.people === 1 ? "person" : "people"}`)} · {trip.base.recommended ? t("Önerilen bölge", "Suggested area") : t("Konaklama bölgesi", "Staying in")}: {zl(trip.base.zone)}</p>
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">{t("İstanbul rotan", "Your Istanbul trip")}</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-bold text-pine">{t(`${trip.answers.city ?? "İstanbul"} rotan`, `Your ${trip.answers.city ?? "Istanbul"} trip`)}</h1>
         </div>
         {trip.unlocked && (
           <div className="flex gap-2 no-print">
@@ -176,7 +176,8 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
                     <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{t("Sıradaki", "Up next")}</span>}</p>
-                    <Link href={`/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
+                    {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
+                    <Link href={it.placeId.startsWith("osm-") ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
                     <p className="text-sm mt-2">
                       {it.cost.total == null ? t("Giriş ücreti", "Ticket price") : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}

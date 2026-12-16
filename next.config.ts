@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   },
   // iyzipay is CommonJS with dynamic requires; keep it out of the bundle.
   serverExternalPackages: ["iyzipay"],
+  // Dev only: lets a second test browser profile use 127.0.0.1 (its own cookies, so its own plan quota).
+  allowedDevOrigins: ["127.0.0.1"],
   // places.json / fares.json are read with fs at request time.
   outputFileTracingIncludes: { "/**": ["./src/data/**/*.json"] },
   async headers() {

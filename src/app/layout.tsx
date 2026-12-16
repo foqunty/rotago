@@ -16,8 +16,8 @@ const body = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext
 export async function generateMetadata(): Promise<Metadata> {
   const t = pick(await getLang());
   return {
-    title: { default: t("RotaGo — İstanbul rotanı birlikte planla", "RotaGo — Plan your Istanbul trip"), template: "%s · RotaGo" },
-    description: t("Bütçene, zamanına ve ilgi alanlarına göre İstanbul gezi planı. Saatleri ve fiyatları kaynaklı.", "An Istanbul itinerary for your budget, time and interests, with sourced opening hours and prices."),
+    title: { default: t("RotaGo — Türkiye’de rotanı birlikte planla", "RotaGo — Plan your trip in Türkiye"), template: "%s · RotaGo" },
+    description: t("Bütçene, zamanına ve ilgi alanlarına göre 81 ilde gezi planı. İstanbul’da saatler ve fiyatlar kaynaklı.", "A trip plan in any of Türkiye’s 81 provinces, for your budget, time and interests. Istanbul plans come with sourced hours and prices."),
   };
 }
 export const viewport: Viewport = { themeColor: "#1F3D2B", width: "device-width", initialScale: 1, viewportFit: "cover" };

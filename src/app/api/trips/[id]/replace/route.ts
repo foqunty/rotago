@@ -1,8 +1,7 @@
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
-import { generatePlan } from "@/lib/engine";
-import { getFares, getPlaces } from "@/lib/data";
+import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual } from "@/lib/session";
 import { plannedDays, tripView } from "@/lib/view";
@@ -35,10 +34,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   // mustSee stays as is: skipped places are filtered out before must-see rules apply, so undo restores everything.
   const answers = { ...trip.answers, skip };
-  const places = getPlaces();
   const zones = trip.plan.days.map((d) => d.zone);
   const at = new Date(trip.createdAt); // rebuild against the clock the plan was made with, so a swap never drops stops already in the past
-  const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones, at), planEn: generatePlan(places, answers, getFares(), "en", zones, at) };
+  let plans;
+  try { plans = await plansFor(answers, at, zones); }
+  catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
+  const next = { ...trip, answers, ...plans };
   // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
   if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });

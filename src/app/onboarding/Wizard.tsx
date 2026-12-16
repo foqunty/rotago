@@ -6,6 +6,7 @@ import { Answers, INTERESTS, Zone, ZONES } from "@/lib/types";
 import { getSaved, track } from "@/lib/client";
 import { maskDate, parseDate, parseDuration } from "@/lib/date";
 import { STEP_COUNT } from "@/lib/onboarding";
+import { PROVINCES } from "@/lib/provinces";
 import { PACKAGES, PRICE_TIERS } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
@@ -22,7 +23,7 @@ const steps = (t: T) => [
   { title: t("Ne zaman, kaç gün?", "When, and for how long?"), valid: (d: Draft) => !!d.startDate && d.startDate >= today() && !!d.days },
   { title: t("Kaç kişisiniz?", "How many of you?"), valid: (d: Draft) => !!d.people && (d.people === 1 || !!d.group) },
   { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => d.budgetTRY != null },
-  { title: t("Nerede kalıyorsun?", "Where are you staying?"), valid: (d: Draft) => !!d.stay },
+  { title: t("Nereye gidiyorsun?", "Where are you going?"), valid: (d: Draft) => (d.city ?? "İstanbul") !== "İstanbul" || !!d.stay },
   { title: t("Sana uyanları seç", "Pick what applies"), valid: () => true },
   { title: t("Neler ilgini çeker?", "What are you into?"), valid: (d: Draft) => !!d.interests?.length },
   { title: t("Yemek için ne kadar harcamak istersin?", "How much do you want to spend on food?"), skip: true, valid: () => true },
@@ -78,7 +79,7 @@ function DaysField({ lang, value, onChange }: { lang: Lang; value?: number; onCh
       <p id="days-hint" className={`mt-1 text-sm ${bad ? "text-signal" : "text-muted"}`} aria-live="polite">
         {bad ? t("1 ile 14 gün arası olmalı.", "It must be 1 to 14 days.") : n ? t(`${n} gün`, `${n} days`) : " "}
         {/* shortcut: the 27-place catalogue fills about 6 days; later days stay free until the catalogue grows */}
-        {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("Katalogdaki yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "The catalogue covers about 6 days; later days stay free.")}</span>}
+        {!bad && (n ?? value ?? 0) > 6 && <span className="block">{t("İstanbul’daki doğrulanmış yerler yaklaşık 6 güne yetiyor; sonraki günler serbest kalır.", "Istanbul’s verified places cover about 6 days; later days stay free.")}</span>}
       </p>
     </div>
   );
@@ -130,7 +131,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   async function submit() {
     setSending(true); setError("");
     // One person travels solo; the engine still needs a group.
-    const answers = { ...d, vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
+    const answers = { ...d, stay: d.stay ?? "unknown", vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent }) });
       const j = await r.json();
@@ -187,15 +188,26 @@ export function Wizard({ options }: { options: Opt[] }) {
         </>);
       case 3:
         return (
-          <Choice label={t("Nerede kalıyorsun?", "Where are you staying?")} value={d.stay} onChange={(v) => set("stay", v)} options={[
-            ...ZONES.map((z) => ({ v: z as Answers["stay"], label: zoneLabel(lang, z) })),
-            { v: "unknown" as const, label: t("Henüz bilmiyorum", "Not sure yet") }]} />
+          <>
+            <label htmlFor="trip-city" className="block text-sm font-semibold">{t("Şehir", "City")}</label>
+            <select id="trip-city" value={d.city ?? "İstanbul"} onChange={(e) => set("city", e.target.value as Answers["city"])} className="mt-1 h-12 w-full sm:w-80 rounded-xl border-2 border-field bg-white px-3 text-base">
+              {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
+            </select>
+            {(d.city ?? "İstanbul") === "İstanbul" ? (<>
+              <Label>{t("Nerede kalıyorsun?", "Where are you staying?")}</Label>
+              <Choice label={t("Nerede kalıyorsun?", "Where are you staying?")} value={d.stay} onChange={(v) => set("stay", v)} options={[
+                ...ZONES.map((z) => ({ v: z as Answers["stay"], label: zoneLabel(lang, z) })),
+                { v: "unknown" as const, label: t("Henüz bilmiyorum", "Not sure yet") }]} />
+            </>) : (
+              <p className="mt-4 rounded-xl bg-tint p-4 text-sm">{t("Bu ildeki yerler OpenStreetMap’ten gelir. Saatli ve fiyatı doğrulanmış plan şimdilik yalnızca İstanbul’da; burada saat ve ücretleri gitmeden kontrol et.", "Places in this province come from OpenStreetMap. Plans with verified hours and prices are Istanbul-only for now; check hours and prices here before you go.")}</p>
+            )}
+          </>
         );
       case 4:
         return (
           <div className="flex flex-wrap gap-2">
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
-            <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Öğrenciyim", "I’m a student")}</Toggle>
+            <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{t("Grubun hepsi öğrenci", "Everyone in the group is a student")}</Toggle>
             {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
@@ -241,6 +253,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         </>);
       default:
         return (<>
+          {(d.city ?? "İstanbul") !== "İstanbul" ? <p className="rounded-xl bg-tint p-4 text-sm">{t(`${d.city} için yer seçimi yok: plan ilgi alanlarına göre kurulur, sonra durakları tek tek değiştirebilirsin.`, `No place list for ${d.city}: the plan follows your interests, and you can swap stops afterwards.`)}</p> :
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Mutlaka görmek istediklerin", "Must-see places")}>
             {sortedOpts.map((o) => {
               const on = d.mustSee?.includes(o.id);
@@ -249,7 +262,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 onClick={() => set("mustSee", on ? d.mustSee!.filter((x) => x !== o.id) : [...(d.mustSee ?? []), o.id])}>
                 {saved.includes(o.id) && <><span aria-hidden>★ </span><span className="sr-only">{t("Kaydettiğin yer:", "Saved place:")} </span></>}{o.name}</button>;
             })}
-          </div>
+          </div>}
           <label className="mt-8 flex gap-3 items-start rounded-2xl bg-white border border-line p-4">
             <input type="checkbox" className="mt-1 size-5 accent-[#1F3D2B]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span className="text-sm">{t("Cevaplarımın plan oluşturmak için işlenmesine ve bu tarayıcıyla ilişkilendirilerek saklanmasına açık rıza veriyorum.", "I give explicit consent for my answers to be processed to create a plan and stored linked to this browser.")}
