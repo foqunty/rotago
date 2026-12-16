@@ -17,7 +17,8 @@ export function SavedClient({ places }: { places: P[] }) {
     addEventListener("storage", sync);
     return () => removeEventListener("storage", sync);
   }, []);
-  const update = (next: Saved[]) => { setList(next); setSaved(next); };
+  const [failed, setFailed] = useState(false); // the browser refused the write (private mode, storage full)
+  const update = (next: Saved[]) => { const ok = setSaved(next); setFailed(!ok); if (ok) setList(next); };
   if (!list) return null;
   const byId = new Map(places.map((p) => [p.id, p]));
   const rows = list.filter((s) => byId.has(s.id));
@@ -28,7 +29,8 @@ export function SavedClient({ places }: { places: P[] }) {
       <Link href="/explore" className="btn btn-primary mt-4">{t("Keşfet’e git", "Go to Explore")}</Link>
     </div>
   );
-  return (
+  return (<>
+    {failed && <p role="alert" className="mt-4 text-sm font-semibold text-signal-ink">{t("Kaydedilemedi. Tarayıcı depolamasını kontrol et.", "Couldn’t save. Check your browser’s storage.")}</p>}
     <ul className="mt-6 space-y-3">
       {rows.map((s) => {
         const p = byId.get(s.id)!;
@@ -41,7 +43,7 @@ export function SavedClient({ places }: { places: P[] }) {
             <p className="text-sm text-muted">{p.district}</p>
             <label className="block mt-3 text-sm font-semibold" htmlFor={`n-${s.id}`}>{t("Kişisel not", "Personal note")}</label>
             <textarea key={s.note} id={`n-${s.id}`} placeholder={t("Bu yer için notun", "Your note about this place")} defaultValue={s.note} rows={2} maxLength={500}
-              onChange={(e) => setSaved(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x)))}
+              onChange={(e) => setFailed(!setSaved(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x))))}
               onBlur={(e) => {
                 if (e.target.value === s.note) return;
                 update(getSaved().map((x) => (x.id === s.id ? { ...x, note: e.target.value } : x))); // latest list: another tab may have saved a place meanwhile
@@ -53,5 +55,5 @@ export function SavedClient({ places }: { places: P[] }) {
         );
       })}
     </ul>
-  );
+  </>);
 }
