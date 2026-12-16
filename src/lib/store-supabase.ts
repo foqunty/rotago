@@ -90,7 +90,7 @@ export const supabaseStore: Store = {
     const rows = must(await db().from("payment_orders").select("*").eq("trip_id", tripId).in("status", ["pending", "review"])
       .order("created_at", { ascending: false })) as OrderRow[];
     const o = rows.map(toOrder).find((o) => (o.packageId === packageId || o.status === "review")
-      && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000)));
+      && ((o.status === "review") || (o.status === "pending" && !!o.paymentPageUrl && Date.now() - Date.parse(o.createdAt) < 25 * 60_000 /* reuse a link only while iyzico's 30-minute page has 5+ minutes left; every hold elsewhere is 30 */)));
     return o ?? null;
   },
   async recentPending(tripId, packageId) {
