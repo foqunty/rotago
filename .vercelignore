@@ -1,0 +1,8 @@
+.env*
+.next
+node_modules
+docs/ekran
+docs/research/ham
+.impeccable
+*.zip
+*.pbf
