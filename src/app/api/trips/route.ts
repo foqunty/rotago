@@ -37,8 +37,8 @@ export async function POST(req: Request) {
   const T1 = performance.now(), createdAt = new Date();
   let plans;
   try { plans = await plansFor(answers, createdAt); }
-  const Tp = performance.now();
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
+  const Tp = performance.now();
   if (await quota >= 3) return NextResponse.json({ error: t("Son 24 saatte bu tarayıcıyla 3 plan oluşturdun. İlki 24 saati doldurunca yenisini oluşturabilirsin; şimdilik mevcut planlarını açabilirsin.", "You’ve created 3 plans in this browser in the last 24 hours. You can make a new one once the first is 24 hours old; for now, open your existing plans.") }, { status: 429 });
   // Today chosen too late for any stop: day one would be an empty free preview. Not saved, so no quota is used.
   if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) {
