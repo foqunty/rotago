@@ -43,7 +43,7 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
       <form method="get" action="/explore" className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="tab" value={tab} />
         <label className="grid gap-1 text-sm font-semibold">{t("Ara", "Search")}
-          <input name="q" defaultValue={q} type="search" className={`${field} w-56`} /></label>
+          <input name="q" defaultValue={q} type="search" placeholder={t("Mekân adı yaz", "Type a venue name")} className={`${field} w-56`} /></label>
         <label className="grid gap-1 text-sm font-semibold">{t("Şehir", "City")}
           <select name="il" defaultValue={city} className={field}><option value="hepsi">{t("Tüm Türkiye", "All of Türkiye")}</option>{cities.map((d) => <option key={d}>{d}</option>)}</select></label>
         {!allCities && <label className="grid gap-1 text-sm font-semibold">{t("İlçe", "District")}

@@ -37,7 +37,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const answers = { ...trip.answers, skip };
   const places = getPlaces();
   const zones = trip.plan.days.map((d) => d.zone);
-  const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones), planEn: generatePlan(places, answers, getFares(), "en", zones) };
+  const at = new Date(trip.createdAt); // rebuild against the clock the plan was made with, so a swap never drops stops already in the past
+  const next = { ...trip, answers, plan: generatePlan(places, answers, getFares(), "tr", zones, at), planEn: generatePlan(places, answers, getFares(), "en", zones, at) };
   // After payment the plan may not grow past the days that were paid for (price depends on days with stops).
   if (hasFull(trip.packageId) && packagePrice(trip.packageId!, plannedDays(next)) > await store.paidTotal(id)) {
     return NextResponse.json({ error: t("Bu değişiklik planı ödediğin gün sayısının üstüne çıkarıyor; başka bir durak dene.", "This change would add days beyond what you paid for; try another stop.") }, { status: 409 });

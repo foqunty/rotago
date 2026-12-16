@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { generatePlan } from "./engine";
@@ -8,6 +8,10 @@ const dir = path.join(__dirname, "..", "data");
 const places: Place[] = JSON.parse(fs.readFileSync(path.join(dir, "places.json"), "utf8"));
 const fares: Fares = JSON.parse(fs.readFileSync(path.join(dir, "fares.json"), "utf8"));
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/;
+
+// Plans skip the past when a trip starts today: freeze the clock before every fixture date.
+beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-01T06:00:00Z")); });
+afterAll(() => { vi.useRealTimers(); });
 
 describe("places.json", () => {
   it("has unique ids and valid zones/interests/coords", () => {
