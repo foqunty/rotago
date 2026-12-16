@@ -124,6 +124,8 @@ describe("Codex round on ffb82b6", () => {
     expect(hoursOn("Apr-Oct 08:30-19:30; Nov-Mar 08:30-17:30", 3, 6)).toEqual({ open: 510, close: 1170 });
     expect(hoursOn("Apr-Oct: Tu-Su 09:00-19:00", 0, 6)).toBe(false);
     expect(hoursOn("Apr 01-Oct 31 09:00-19:00", 3)).toBeNull(); // dates: unreadable, stays unverified
+    expect(hoursOn("Mo-PH 09:00-17:00", 0)).toBeNull(); // used to loop forever
+    expect(hoursOn("PH-Fr 09:00-17:00", 0)).toBeNull();
     expect(hoursOn("Mo-Fr 08:00-17:00, Sa,Su 08:00-19:00", 5)).toEqual({ open: 480, close: 1140 }); // Saturday is not cut off as its own rule
   });
   const day = { ...a, startDate: "2027-01-04", days: 1 };

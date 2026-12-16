@@ -53,6 +53,7 @@ const range = (spec: string, names: string[]) => {
   for (const part of spec.split(",").map((x) => x.trim())) {
     if (part === "PH" || part === "SH") continue;
     const [from, to] = part.split("-").map((x) => names.indexOf(x.trim()));
+    if (from < 0 || (to != null && to < 0)) return null; // "Mo-PH": a holiday can't end a range; unreadable (and no endless loop)
     for (let d = from; ; d = (d + 1) % names.length) { out.add(d); if (to == null || d === to) break; }
   }
   return out;
@@ -66,9 +67,11 @@ function rules(oh?: string | null): Rule[] | null {
     if (!rule) continue;
     const mo = rule.match(MONTH_SPEC);
     const months = mo ? range(mo[1], MONTHS) : null;
+    if (mo && !months) return null;
     if (mo) rule = rule.slice(mo[0].length).trim();
     const m = rule.match(DAY_SPEC);
     const days = m ? range(m[1], DAYS) : null;
+    if (m && !days) return null;
     if (m && !days!.size) continue; // a holiday-only rule ("PH off"): holidays aren't known here
     const rest = rule.slice(m ? m[0].length : 0).trim();
     const t = rest.match(/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*/);
