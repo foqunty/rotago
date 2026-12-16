@@ -87,6 +87,10 @@ export interface Place {
     adultForeignEUR?: number | null;
     studentTRY: number | null;
     studentCondition?: string | null;
+    /** Student price for visitors from abroad, when the venue lists one (İstanbul Modern). */
+    studentForeignTRY?: number | null;
+    /** Weekday on which every student gets in free (Pera: Wednesday). */
+    studentFreeDay?: DayKey | null;
     museumCardValid: boolean | null;
     /** Mandatory transport to reach the place (Kız Kulesi boat), per person, TRY. */
     accessTRY?: number | null;

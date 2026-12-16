@@ -18,6 +18,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const owner = await getOwnerHash();
   const trip = await store.getTrip(id);
   if (!trip || !owner || !safeEqual(trip.ownerHash, owner)) return NextResponse.json({ error: t("Bulunamadı.", "Not found.") }, { status: 404 });
+  // The price is fixed when the payment page opens; a swap now could change it under the buyer (Codex: 140 TL paid for a 100 TL plan).
+  // shortcut: a swap already past this check when Pay is pressed can still land; a plan revision on the order would close that.
+  if (await store.uncertainOrder(trip.id) || (await store.openOrder(trip.id, "tam")) || (await store.openOrder(trip.id, "tam-takvim"))) {
+    return NextResponse.json({ error: t("Ödeme sayfan açıkken plan değiştirilemez. Ödemeyi tamamla ya da 25 dakika sonra tekrar dene.", "Your plan can’t change while a payment page is open. Finish paying, or try again in 25 minutes.") }, { status: 409 });
+  }
   const body = await req.json().catch(() => null);
   const prev = trip.answers.skip ?? [];
   let skip: string[];

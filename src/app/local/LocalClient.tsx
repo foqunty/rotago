@@ -80,7 +80,7 @@ export function LocalClient({ intent, city: initialCity }: { intent: string; cit
   }
 
   // Another city, district or "near me": the old results and pins are for somewhere else, and a pending answer is stale.
-  useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); }, [city, district, here]);
+  useEffect(() => { req.current++; setPlan(null); setPlaces([]); setState("idle"); setErr(""); }, [city, district, here, group, budget, time, who, wants]);
 
   const pins = useMemo(() => (plan ? plan.stops.map((s, i) => ({ lat: s.place.lat, lng: s.place.lng, label: `${plan.usedMinutes.length > 1 ? t(`${s.day + 1}. gün · `, `Day ${s.day + 1} · `) : ""}${i + 1}. ${s.place.name}`, n: i + 1, color: s.day ? "#4A6B33" : "#1F3D2B" })) : places.slice(0, 60).map((p, i) => ({ lat: p.lat, lng: p.lng, label: p.name, n: i + 1, color: "#1F3D2B" }))), [plan, places, t]);
   const full = (id: string) => places.find((p) => p.id === id);

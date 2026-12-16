@@ -94,8 +94,11 @@ export const closedOnDate = (p: Pick<Place, "hours">, isoDate: string) => {
   return !!c && (c.includes(isoDate.slice(5)) || (MOVABLE[isoDate] != null && c.includes(MOVABLE[isoDate])));
 };
 
-export function priceFor(p: Place, a: Answers): PlanItem["cost"] {
-  const c = admission(p, a);
+/** "Free" backed by an official page; a map lookup (Nominatim) only shows the place is public, not its price. */
+export const priceVerified = (pr: NonNullable<Place["price"]>) => !/nominatim\.openstreetmap\.org/.test(pr.source);
+
+export function priceFor(p: Place, a: Answers, date?: string): PlanItem["cost"] {
+  const c = admission(p, a, date);
   const acc = p.price?.accessTRY;
   if (!acc) return c;
   const n = a.people;
@@ -107,7 +110,7 @@ export function priceFor(p: Place, a: Answers): PlanItem["cost"] {
   };
 }
 
-function admission(p: Place, a: Answers): PlanItem["cost"] {
+function admission(p: Place, a: Answers, date?: string): PlanItem["cost"] {
   const n = a.people;
   if (p.category === "food" || p.category === "cafe") {
     const lvl = (p.priceLevel ?? a.foodLevel) as 1 | 2 | 3;
@@ -116,7 +119,9 @@ function admission(p: Place, a: Answers): PlanItem["cost"] {
   }
   const pr = p.price;
   if (!pr) return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: "" }; // the "unknown" tag already says it
-  if (pr.free) return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Ücretsiz.", "Free.") };
+  if (pr.free) return priceVerified(pr)
+    ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Ücretsiz.", "Free.") }
+    : { perPerson: 0, total: 0, status: "tahmin", savingsTotal: 0, note: tx("Halka açık alan, giriş ücreti beklenmez; resmî kaynakta doğrulanmadı.", "A public place, no admission expected; not confirmed by an official source.") };
   const base = a.visitor === "local" ? pr.adultLocalTRY : pr.adultForeignTRY;
   // Müzekart is for T.C. citizens only (muze.gov.tr).
   if (a.visitor === "local" && a.museumCard && pr.museumCardValid === true) {
@@ -125,6 +130,12 @@ function admission(p: Place, a: Answers): PlanItem["cost"] {
   if (base == null) {
     const eur = a.visitor === "foreign" && pr.adultForeignEUR ? ` (resmî fiyat ${pr.adultForeignEUR} €)` : "";
     return { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: tx(`TL fiyatı doğrulanamadı${eur}.`, `TL price could not be verified${eur}.`) };
+  }
+  if (a.student && date && pr.studentFreeDay && weekdayOf(date) === pr.studentFreeDay) {
+    return { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: base * n, note: tx("Bugün öğrencilere ücretsiz (öğrenci kimliği gerekir).", "Free for students today (student ID required).") };
+  }
+  if (a.student && a.visitor === "foreign" && pr.studentForeignTRY != null) {
+    return { perPerson: pr.studentForeignTRY, total: pr.studentForeignTRY * n, status: "dogrulandi", savingsTotal: Math.max(0, base - pr.studentForeignTRY) * n, note: tx("Uluslararası öğrenci fiyatı.", "International student price.") };
   }
   // Listed student tariffs are for students registered in Türkiye; foreign students pay the foreign tariff.
   if (a.student && a.visitor === "local" && pr.studentTRY != null) {
@@ -193,13 +204,13 @@ function canVisit(p: Place, day: DayKey, arrive: number, minutes: number) {
 }
 
 function makeItem(
-  kind: PlanItem["kind"], p: Place, start: number, tr: PlanItem["travel"], a: Answers, extraFlags: string[], reason: string,
+  kind: PlanItem["kind"], p: Place, start: number, tr: PlanItem["travel"], a: Answers, date: string, extraFlags: string[], reason: string,
   minutes = p.visitMinutes,
 ): PlanItem {
   return {
     kind, placeId: p.id, name: p.name, zone: p.zone, lat: p.lat, lng: p.lng,
     start: toHHMM(start), end: toHHMM(start + minutes), travel: { ...tr, km: Math.round(tr.km * 10) / 10 },
-    cost: priceFor(p, a), hoursVerified: !!p.hours,
+    cost: priceFor(p, a, date), hoursVerified: !!p.hours,
     ...(p.hours ? { hoursSource: p.hours.source, hoursCheckedAt: p.hours.checkedAt } : {}), flags: [...(p.hours ? [] : [tx("Açılış saatleri doğrulanmadı", "Opening hours not verified")]), ...extraFlags], reason,
   };
 }
@@ -284,7 +295,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     const found = findMeal(ctx, pos, day, t, 60, mealsToday);
     const m = found && found.start + 60 <= DAY_END ? found : null;
     if (!m) { warnings.push(tx("Öğle yemeği için tercihine uyan, doğrulanmış yakın bir yer bulunamadı.", "No verified place nearby fits your lunch preferences.")); return; }
-    items.push(makeItem("meal", m.p, m.start, m.tr, a, m.flag ? [m.flag] : [], tx("Öğle yemeği: rotana en yakın, tercihine uyan yer.", "Lunch: the closest place on your route that fits your preferences."), 60));
+    items.push(makeItem("meal", m.p, m.start, m.tr, a, date, m.flag ? [m.flag] : [], tx("Öğle yemeği: rotana en yakın, tercihine uyan yer.", "Lunch: the closest place on your route that fits your preferences."), 60));
     ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 60; pos = m.p;
   };
 
@@ -308,7 +319,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     // A long visit from late morning would run through lunch: eat first, then take it.
     if (!lunch && t >= 11 * 60 && v.start + p.visitMinutes > 14 * 60) { candidates.unshift(p); tryLunch(); continue; }
     const flags = v.wait > 10 ? [tx(`Açılış için ${v.wait} dk bekleme`, `${v.wait} min wait for opening`)] : [];
-    items.push(makeItem("visit", p, v.start, tr, a, flags, reasonFor(p, a)));
+    items.push(makeItem("visit", p, v.start, tr, a, date, flags, reasonFor(p, a)));
     ctx.used.add(p.id);
     if (tr.mode === "walk") walked += tr.km;
     t = v.start + p.visitMinutes; pos = p; visits++;
@@ -324,7 +335,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     const dt = Math.max(t, 18 * 60 + 30);
     const m = findMeal(ctx, pos, day, dt, 75, mealsToday);
     if (m && m.start + 75 <= DAY_END) {
-      items.push(makeItem("meal", m.p, m.start, m.tr, a, m.flag ? [m.flag] : [], tx("Akşam yemeği: son durağına yakın.", "Dinner: close to your last stop."), 75));
+      items.push(makeItem("meal", m.p, m.start, m.tr, a, date, m.flag ? [m.flag] : [], tx("Akşam yemeği: son durağına yakın.", "Dinner: close to your last stop."), 75));
       ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 75; pos = m.p;
     } else warnings.push(tx("Akşam yemeği için yakında açık, doğrulanmış bir yer bulunamadı.", "No verified place nearby is open for dinner."));
     dinner = true;
@@ -343,7 +354,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
       const tr = travel(pos, ev.p, a, ctx.fares, noWalk());
       const v = canVisit(ev.p, day, Math.max(EVENING_FROM, t + tr.minutes), Math.min(ev.p.visitMinutes, 90));
       if (v.ok) {
-        items.push(makeItem("evening", ev.p, v.start, tr, a, [], tx("Akşam programı istedin.", "You asked for an evening plan."), Math.min(ev.p.visitMinutes, 90)));
+        items.push(makeItem("evening", ev.p, v.start, tr, a, date, [], tx("Akşam programı istedin.", "You asked for an evening plan."), Math.min(ev.p.visitMinutes, 90)));
         ctx.used.add(ev.p.id); if (tr.mode === "walk") walked += tr.km;
       }
     } else warnings.push(tx("Akşam için açık olduğu doğrulanmış uygun bir yer bulunamadı.", "No suitable place verified open in the evening."));

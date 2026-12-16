@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPlace, getPlaces } from "@/lib/data";
-import { haversineKm } from "@/lib/engine";
+import { haversineKm, priceVerified } from "@/lib/engine";
 import { DAY_KEYS } from "@/lib/types";
 import { getLang } from "@/lib/lang-server";
 import { categoryLabel, interestLabel, pick, zoneLabel } from "@/lib/lang";
@@ -98,7 +98,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
                 </>}
               </dl>
               {pr.studentCondition && <p className="text-sm mt-2">{t("Öğrenci koşulu", "Student condition")}: <span lang="tr">{pr.studentCondition}</span></p>}
-              <p className="text-xs text-muted mt-3"><span className="tag tag-ok">{t("doğrulandı", "verified")}</span> <a className="underline" href={pr.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {pr.checkedAt}</p>
+              <p className="text-xs text-muted mt-3">{priceVerified(pr) ? <span className="tag tag-ok">{t("doğrulandı", "verified")}</span> : <span className="tag tag-est">{t("ücret resmî kaynakta doğrulanmadı", "price not confirmed officially")}</span>} <a className="underline" href={pr.source} target="_blank" rel="noopener noreferrer">{t("Kaynak", "Source")}</a>, {t("kontrol", "checked")}: {pr.checkedAt}</p>
             </>
           )}
         </section>

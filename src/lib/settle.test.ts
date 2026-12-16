@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const day = (n: number) => ({ index: n, items: [{ kind: "visit" }] });
-const state = { trip: null as null | Record<string, unknown>, order: null as null | Record<string, unknown>, review: 0, granted: 0 };
+const state = { trip: null as null | Record<string, unknown>, order: null as null | Record<string, unknown>, review: 0, granted: 0, paid: null as null | number };
 vi.mock("./store", () => ({ store: {
   getOrderByToken: async () => state.order,
   getTrip: async () => state.trip,
@@ -10,13 +10,13 @@ vi.mock("./store", () => ({ store: {
   failOrder: async () => {}, retireCheckout: async () => {}, addEvent: async () => {},
   grant: async () => { state.granted++; return "new"; },
 } }));
-vi.mock("./iyzico", () => ({ retrievePayment: async () => ({ ok: true, currency: "TRY", paidPrice: state.order!.amountTRY, price: state.order!.amountTRY, paymentId: "p1" }) }));
+vi.mock("./iyzico", () => ({ retrievePayment: async () => ({ ok: true, currency: "TRY", paidPrice: state.paid ?? state.order!.amountTRY, price: state.paid ?? state.order!.amountTRY, paymentId: "p1" }) }));
 import { settle } from "./settle";
 
 const tripWith = (days: number, packageId: string | null = null) => ({ id: "t", packageId, plan: { days: Array.from({ length: days }, (_, i) => day(i)) } });
 
 describe("settle checks the plan still matches what was paid", () => {
-  beforeEach(() => { state.review = 0; state.granted = 0; });
+  beforeEach(() => { state.review = 0; state.granted = 0; state.paid = null; });
   it("grants when the price still matches", async () => {
     state.trip = tripWith(5); state.order = { id: "o", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" };
     expect((await settle("tok")).ok).toBe(true);
@@ -45,6 +45,12 @@ describe("settle checks the plan still matches what was paid", () => {
     state.trip = tripWith(5, "tam-takvim"); state.order = { ...state.order, status: "paid" };
     expect((await settle("tok")).ok).toBe(true);
     expect(state.review).toBe(0);
+  });
+  it("a successful payment with the wrong amount goes to review, never a retry", async () => {
+    state.trip = tripWith(5); state.order = { id: "o3", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" }; state.paid = 90;
+    const r = await settle("tok");
+    expect(r.review).toBe(true);
+    expect(state.review).toBe(1);
   });
   it("a second order paid after the package is already open goes to review, not a silent grant", async () => {
     state.trip = tripWith(5, "tam"); state.order = { id: "o2", tripId: "t", packageId: "tam", amountTRY: 100, status: "failed" };

@@ -21,3 +21,10 @@ describe("X-IYZ-SIGNATURE-V3 (HPP)", () => {
     expect(verify(body, crypto.createHmac("sha256", "x").update("y").digest("hex"))).toBe(false);
   });
 });
+
+describe("price form in the retrieve signature", () => {
+  it("drops trailing decimal zeros like iyzico does", async () => {
+    const { priceForSig } = await import("./iyzico");
+    expect(["100.00", "10.50", "100", 100, "0.0", "120.05"].map(priceForSig)).toEqual(["100", "10.5", "100", "100", "0", "120.05"]);
+  });
+});

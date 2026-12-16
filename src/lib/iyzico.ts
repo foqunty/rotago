@@ -51,6 +51,9 @@ export async function initCheckout(o: { orderId: string; amountTRY: number; item
 
 export interface VerifiedPayment { ok: boolean; orderId: string; paymentId: string; paidPrice: number; price: number; currency: string; reason?: string; review?: boolean; terminal?: boolean }
 
+/** iyzico signs prices without trailing decimal zeros ("100.00" -> "100", "10.50" -> "10.5"). */
+export const priceForSig = (v: unknown) => { if (v == null) return v; const s = String(v); return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s; };
+
 /** Asks iyzico for the payment result. The callback/webhook body is never trusted on its own. */
 export async function retrievePayment(token: string, orderId: string): Promise<VerifiedPayment> {
   const res = await call<Record<string, string>>((cb) =>
@@ -59,7 +62,7 @@ export async function retrievePayment(token: string, orderId: string): Promise<V
   // API/transport error: not terminal, a later callback or webhook may still succeed.
   if (res.status !== "success") return { ok: false, ...base, reason: `${res.errorCode ?? ""} ${res.errorMessage ?? ""}`.trim() };
   // Missing fields join as "" (like iyzipay's own join), not "undefined".
-  const expected = sign([res.paymentStatus, res.paymentId, res.currency, res.basketId, res.conversationId, res.paidPrice, res.price, res.token].map((v) => (v == null ? "" : String(v))));
+  const expected = sign([res.paymentStatus, res.paymentId, res.currency, res.basketId, res.conversationId, priceForSig(res.paidPrice), priceForSig(res.price), res.token].map((v) => (v == null ? "" : String(v))));
   if (!res.signature || !safeEqual(res.signature, expected)) return { ok: false, ...base, reason: "signature mismatch" };
   if (res.paymentStatus !== "SUCCESS") return { ok: false, ...base, reason: res.paymentStatus, terminal: res.paymentStatus === "FAILURE" };
   if (res.basketId !== orderId || res.conversationId !== orderId || res.token !== token) return { ok: false, ...base, reason: "order mismatch" };

@@ -19,7 +19,12 @@ async function networkFirst(e) {
     else if ([401, 403, 404].includes(res.status)) e.waitUntil(cache.delete(req, { ignoreVary: true })); // gone or no longer yours: drop the copy
     return res;
   } catch {
-    const hit = await cache.match(req, { ignoreVary: true });
+    let hit = await cache.match(req, { ignoreVary: true });
+    // Privacy page: plans can't be opened after 90 days. The offline copy follows the same rule.
+    if (hit && TRIP_API.test(new URL(req.url).pathname)) {
+      const created = Date.parse((await hit.clone().json().catch(() => ({}))).createdAt ?? "");
+      if (!(Date.now() - created < 90 * 86_400_000)) { await cache.delete(req, { ignoreVary: true }); hit = undefined; }
+    }
     if (hit) return hit;
     if (req.mode === "navigate") {
       const plans = await cache.match("/trips", { ignoreVary: true });

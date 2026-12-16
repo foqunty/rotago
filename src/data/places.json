@@ -536,7 +536,8 @@
       "studentCondition": "Öğrenci kimliğinin gişede ibrazı gerekir. 350 TL Türkiye'de ikamet edenler için indirimli ücret; uluslararası ziyaretçi indirimli (öğrenci) ücreti 650 TL.",
       "museumCardValid": null,
       "source": "https://www.istanbulmodern.org/ziyaret/muze",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "studentForeignTRY": 650
     },
     "website": "https://www.istanbulmodern.org/",
     "phone": "0212 334 73 00",
@@ -608,7 +609,8 @@
       "studentCondition": "İndirimli ücret: 12 yaş üstü öğrenciler, öğretim görevlileri, 60 yaş ve üstü. Çarşamba günleri tüm öğrencilere ücretsiz.",
       "museumCardValid": null,
       "source": "https://www.peramuzesi.org.tr/ziyaret",
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-15",
+      "studentFreeDay": "wed"
     },
     "website": "https://www.peramuzesi.org.tr/",
     "phone": "+90 212 334 99 00",

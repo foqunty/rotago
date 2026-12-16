@@ -55,6 +55,17 @@ describe("engine", () => {
     expect(plan.days[0].warnings.join(" ")).toMatch(/kapalı/);
   });
 
+  it("student free weekday, foreign student price, and map-only 'free' are told apart", () => {
+    const pr = { ...places[0].price!, studentFreeDay: "wed" as const, studentForeignTRY: 650 };
+    const pl = { ...places[0], price: pr };
+    expect(priceFor(pl, { ...base, student: true }, "2026-12-23").total).toBe(0); // Wednesday
+    expect(priceFor(pl, { ...base, student: true }, "2026-12-22").total).toBe(200); // Tuesday: local student price
+    expect(priceFor(pl, { ...base, student: true, visitor: "foreign" }, "2026-12-22").total).toBe(1300);
+    const mapFree = { ...places[2], price: { ...places[2].price!, source: "https://nominatim.openstreetmap.org/search?q=x" } };
+    expect(priceFor(mapFree, base).status).toBe("tahmin");
+    expect(priceFor(places[2], base).status).toBe("dogrulandi");
+  });
+
   it("student, museum card and visitor type change prices from data only", () => {
     expect(priceFor(places[0], base).total).toBe(1000);
     expect(priceFor(places[0], { ...base, student: true }).total).toBe(200);

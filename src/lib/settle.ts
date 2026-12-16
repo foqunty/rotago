@@ -25,8 +25,9 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
     return { ok: false, tripId: order.tripId, reason: v.reason, attempted: !!v.paymentId || (!v.terminal && !v.review), review: v.review, pending: !v.terminal && !v.review };
   }
   if (v.currency !== "TRY" || Math.round(v.paidPrice * 100) !== Math.round(order.amountTRY * 100) || Math.round(v.price * 100) !== Math.round(order.amountTRY * 100)) {
-    await store.failOrder(order.id);
-    return { ok: false, tripId: order.tripId, reason: "tutar uyuşmuyor" };
+    // iyzico says SUCCESS, so money may have moved: hold for review (no retry button), never a plain failure.
+    await store.markReview(order.id);
+    return { ok: false, tripId: order.tripId, reason: "tutar uyuşmuyor", attempted: true, review: true };
   }
   // The plan may have changed since the link was opened (swap/undo): never unlock more days than were paid for.
   const trip = await store.getTrip(order.tripId);
@@ -42,6 +43,6 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   }
   const g = await store.grant(order.id, v.paymentId, `payment:${v.paymentId}`);
   const granted = g !== false;
-  if (g === "new") await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } });
+  if (g === "new") await store.addEvent({ name: "payment_completed", sid: `trip:${order.tripId}`, at: new Date().toISOString(), props: { packageId: order.packageId } });
   return { ok: granted, tripId: order.tripId, reason: granted ? undefined : "plan bulunamadı" };
 }
