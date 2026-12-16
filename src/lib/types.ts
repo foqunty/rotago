@@ -83,7 +83,8 @@ export const AnswersSchema = z.object({
   walking: z.enum(["low", "medium", "high"]),
   startTime: z.enum(["08:00", "09:00", "10:00", "11:00"]),
   pace: z.enum(["relaxed", "normal", "packed"]),
-  mustSee: z.array(z.string().max(80)).max(6),
+  mustSee: z.array(z.string().max(80)).max(6), // İstanbul: catalog ids; other provinces: saved OSM ids (osm-node-…), checked by the routes
+  base: z.object({ lat: z.number().min(35.8).max(42.2), lng: z.number().min(25.6).max(44.9), name: z.string().trim().min(1).max(80) }).optional(), // where they stay: days start here
   skip: z.array(z.string().max(80)).max(10).optional(), // stops the user swapped out
   edits: z.number().int().min(0).max(1000).optional(), // "Cevaplarını değiştir" count; set by the server only
 });

@@ -244,7 +244,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         return (
           <>
             <label htmlFor="trip-city" className="block text-sm font-semibold">{t("Şehir", "City")}</label>
-            <select id="trip-city" disabled={!!editId} value={d.city ?? ""} onChange={(e) => set("city", e.target.value as Answers["city"])} className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base">
+            <select id="trip-city" disabled={!!editId} value={d.city ?? ""} onChange={(e) => setD((x) => ({ ...x, city: e.target.value as Answers["city"], base: undefined, mustSee: [] }))} className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base">
               <option value="" disabled>{t("İl seç", "Pick a province")}</option>
               {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
             </select>
@@ -257,6 +257,8 @@ export function Wizard({ options }: { options: Opt[] }) {
             </>) : (
               <>
                 {/* Citizenship is asked on the next step ("Sana uyanları seç"), now shown in every province */}
+                <StayPicker city={d.city} value={d.base} onChange={(b) => set("base", b)} />
+                <SavedPicker city={d.city} value={d.mustSee ?? []} onChange={(ids) => set("mustSee", ids)} />
                 <p className="mt-4 text-sm text-muted">{t("Bakanlık sayfasında saati olan müzeler “Resmî saat” diye işaretlenir; diğer yerlerin saat ve ücretlerini gitmeden kontrol et.", "Museums with hours on the Ministry site are marked “Official hours”; check hours and prices for other places before you go.")}</p>
               </>
             )}
@@ -374,6 +376,50 @@ export function Wizard({ options }: { options: Opt[] }) {
         {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
         {last && !consent && <p className="w-full text-sm text-muted" aria-live="polite">{t("Rotayı oluşturmak için yukarıdaki onay kutusunu işaretle.", "Tick the consent box above to create your trip.")}</p>}
       </div>
+    </div>
+  );
+}
+
+/** "Kaldığın yer": licensed stays of the province (Kültür ve Turizm Bakanlığı list); each day starts there. Optional. */
+function StayPicker({ city, value, onChange }: { city: string; value?: Answers["base"]; onChange: (b: Answers["base"]) => void }) {
+  const t = pick(useLang());
+  const [q, setQ] = useState("");
+  const [list, setList] = useState<{ id: string; name: string; type: string; district: string | null; lat: number; lng: number }[] | null>(null);
+  useEffect(() => {
+    if (value) return;
+    const c = new AbortController(), timer = setTimeout(() => fetch(`/api/stays?city=${encodeURIComponent(city)}&q=${encodeURIComponent(q)}`, { signal: c.signal })
+      .then((r) => (r.ok ? r.json() : { stays: [] })).then((j) => setList(j.stays)).catch(() => {}), 250);
+    return () => { clearTimeout(timer); c.abort(); };
+  }, [city, q, value]);
+  return (
+    <div className="mt-6">
+      <Label>{t("Kaldığın yer (isteğe bağlı)", "Where you stay (optional)")}</Label>
+      {value ? (
+        <p className="mt-2 flex flex-wrap items-center gap-3"><span className="font-semibold">{value.name}</span>
+          <button className="min-h-11 underline" onClick={() => onChange(undefined)}>{t("Kaldır", "Remove")}</button></p>
+      ) : (<>
+        <label htmlFor="stay-q" className="block text-sm text-muted">{t("Otel ya da pansiyon adı yaz; günler oradan başlar.", "Type a hotel or guesthouse name; each day starts there.")}</label>
+        <input id="stay-q" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base" />
+        {list && (list.length ? (
+          <ul className="mt-2 space-y-1">{list.map((s) => <li key={s.id}>
+            <button className="chip text-left" onClick={() => onChange({ lat: s.lat, lng: s.lng, name: s.name })}>{s.name}<span className="text-muted"> · {[s.type, s.district].filter(Boolean).join(", ")}</span></button></li>)}</ul>
+        ) : <p className="mt-2 text-sm text-muted">{t("Bakanlık listesinde konumu bilinen bir eşleşme yok; boş bırakabilirsin.", "No match with a known location on the Ministry list; you can leave it empty.")}</p>)}
+      </>)}
+    </div>
+  );
+}
+
+/** "Kaydettiklerin": places saved in this province go into the plan on a day they are open (at most 6). */
+function SavedPicker({ city, value, onChange }: { city: string; value: string[]; onChange: (ids: string[]) => void }) {
+  const t = pick(useLang());
+  const saved = useMemo(() => getSaved().filter((s) => s.district === city && /^osm-(node|way|relation)-\d+$/.test(s.id)), [city]);
+  if (!saved.length) return null;
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id].slice(0, 6));
+  return (
+    <div className="mt-6">
+      <Label>{t("Kaydettiklerin: plana kesin girsin", "Your saved places: put them in the plan")}</Label>
+      <div className="mt-2 flex flex-wrap gap-2">{saved.map((s) => <Toggle key={s.id} on={value.includes(s.id)} onChange={() => toggle(s.id)}>{s.name ?? s.id}</Toggle>)}</div>
+      {value.length >= 6 && <p className="mt-1 text-sm text-muted">{t("En fazla 6 yer seçebilirsin.", "You can pick up to 6.")}</p>}
     </div>
   );
 }

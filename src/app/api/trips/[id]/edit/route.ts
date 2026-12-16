@@ -2,7 +2,7 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 import { NextResponse } from "next/server";
 import { AnswersSchema } from "@/lib/types";
-import { getPlaces } from "@/lib/data";
+import { cleanMustSee } from "@/lib/must-see";
 import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual, shareKey } from "@/lib/session";
@@ -35,11 +35,10 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   // A trip already under way may keep its own start date; any other date must be today or later.
   if (parsed.data.startDate < todayTR && parsed.data.startDate !== trip.answers.startDate) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
   const istanbul = city === "İstanbul";
-  const known = new Set(getPlaces().map((p) => p.id));
   // A school email checked once stays checked for this plan; unticking "Öğrenciyim" drops it.
   const studentEdu = parsed.data.student && (trip.answers.studentEdu === true || validProof(body?.studentProof, trip.ownerHash));
   const answers = { ...parsed.data, studentEdu, skip: trip.answers.skip, edits, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group,
-    stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((x) => known.has(x)) : [] };
+    stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: cleanMustSee(parsed.data.mustSee, istanbul), base: istanbul ? undefined : parsed.data.base };
   let plans;
   try { plans = await plansFor(answers, new Date()); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
