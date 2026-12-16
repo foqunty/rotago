@@ -212,3 +212,10 @@ describe("opening hours in real plans", () => {
     }
   });
 });
+
+it("a plan for today made late in the evening has no stop on day one (the trips route then asks to start tomorrow)", () => {
+  const q: Answers = { ...a, startDate: "2026-12-16", days: 2 };
+  const late = planProvince(load("TR-06", allCats(q)), q, "Ankara", "tr", new Date("2026-12-16T18:45:00Z")); // 21:45 in Türkiye
+  expect(late.days[0].items.some((it) => it.kind !== "meal")).toBe(false);
+  expect(late.days[1].items.some((it) => it.kind !== "meal")).toBe(true);
+});

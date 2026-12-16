@@ -73,10 +73,14 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       fetch(`/api/trips/${id}`, { cache: "no-store" }).catch(() => {}); // refreshes the offline copy kept by the service worker
       setSwapMsg(undo ? t(`${name} geri geldi.`, `${name} is back.`) : t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
       setLastSwap(undo ? null : { placeId, name });
-      track(undo ? "stop_swap_undone" : "stop_swapped", { place: placeId });
+      track(undo ? "stop_swap_undone" : "stop_swapped"); // no place id in analytics (privacy page)
     } catch (e) {
       setSwapMsg(e instanceof Error ? e.message : t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
-    } finally { setSwapping(null); }
+    } finally {
+      setSwapping(null);
+      // The swap button sits far down the list on a phone: bring the result and its "Geri al" into view.
+      requestAnimationFrame(() => document.getElementById("swap-status")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
   }
 
   async function buy(packageId: string) {
@@ -143,7 +147,7 @@ export default function TripPage(props: { params: Promise<{ id: string }> }) {
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label={t(`${day + 1}. gün planı`, `Day ${day + 1} plan`)}>
           <h2 className="font-display text-3xl font-bold text-pine">{day === todayIdx && t("Bugün, ", "Today, ")}{fmtDate(d.date)}</h2>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div id="swap-status" className="mt-2 flex flex-wrap items-center gap-2 scroll-mt-24">
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
             {(lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={!!swapping} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
