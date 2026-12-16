@@ -299,7 +299,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       <div className="mt-6">{body}</div>
 
       <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage md:bg-transparent flex flex-wrap items-center gap-3">
-        {step > 0 && <button className="btn btn-ghost" onClick={() => go(step - 1)}>{t("Geri", "Back")}</button>}
+        {step > 0 && <button className="btn btn-ghost" disabled={sending} onClick={() => go(step - 1)}>{t("Geri", "Back")}</button>}
         {!last ? (<>
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{t("Devam", "Continue")}</button>
           {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(STEP_COUNT - 1)}>{t("Son adıma geç", "Go to the last step")}</button>}

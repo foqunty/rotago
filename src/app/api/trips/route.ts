@@ -24,7 +24,8 @@ export async function POST(req: Request) {
   const known = new Set(places.map((p) => p.id));
   // Must-see ids are İstanbul places; another province has none to pick.
   const istanbul = (parsed.data.city ?? "İstanbul") === "İstanbul";
-  const answers = { ...parsed.data, skip: undefined, interests: [...new Set(parsed.data.interests)], stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((id) => known.has(id)) : [] };
+  const answers = { ...parsed.data, skip: undefined, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group, // people and group can't disagree (the planner scores by group)
+    interests: [...new Set(parsed.data.interests)], stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: istanbul ? parsed.data.mustSee.filter((id) => known.has(id)) : [] };
   // A new plan can't start in the past (Türkiye date, UTC+3); older saved trips with past dates are still swapped elsewhere.
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   if (answers.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
@@ -36,8 +37,9 @@ export async function POST(req: Request) {
   try { plans = await plansFor(answers, createdAt); }
   catch { return NextResponse.json({ error: t("Bu ilin yer verisine şu an ulaşılamadı. Birazdan tekrar dene.", "This province's place data is unavailable right now. Try again shortly.") }, { status: 503 }); }
   // Today chosen too late for any stop: day one would be an empty free preview. Not saved, so no quota is used.
-  if (answers.startDate === todayTR && !plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) {
-    return NextResponse.json({ error: t("Bugün için artık plana girecek yer kalmadı. Başlangıcı yarın yap.", "It’s too late today for any stop. Start the plan tomorrow.") }, { status: 422 });
+  if (!plans.plan.days[0]?.items.some((it) => it.kind !== "meal")) {
+    // Day one is the free preview: never save a plan whose first day is empty (any date), no quota used.
+    return NextResponse.json({ error: answers.startDate === todayTR ? t("Bugün için artık plana girecek yer kalmadı. Başlangıcı yarın yap.", "It’s too late today for any stop. Start the plan tomorrow.") : t("İlk gün için açık yer bulunamadı. Başka bir başlangıç tarihi dene.", "No open places fit the first day. Try another start date.") }, { status: 422 });
   }
   // A plan with no stop at all is not saved, so it neither shows an empty page nor uses up one of the day's three plans.
   if (!plans.plan.days.some((d) => d.items.some((it) => it.kind !== "meal"))) {
