@@ -227,7 +227,7 @@ export default function TripClient(props: { params: Promise<{ id: string }> }) {
                   <div className="ticket-perf p-4 min-w-0">
                     <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{now && it.start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
-                    <Link href={it.placeId.startsWith("osm-") ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
+                    <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
                     <p className="text-sm mt-2">
                       {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
