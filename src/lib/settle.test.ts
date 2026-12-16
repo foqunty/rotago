@@ -58,6 +58,18 @@ describe("settle checks the plan still matches what was paid", () => {
     expect(r.ok).toBe(false);
     expect(r.duplicate).toBe(true);
   });
+  it("a plan deleted between the price check and the grant: refund review, not 'plan not found'", async () => {
+    const t = tripWith(5); let reads = 0;
+    state.order = { id: "o6", tripId: "t", packageId: "tam", amountTRY: 100000, status: "pending" }; state.grant = false as never; // store maps the RPC's "none" to false; a smaller plan than paid for is fine
+    const { store } = await import("./store");
+    const orig = store.getTrip; store.getTrip = async () => (reads++ ? null : t) as never; // deleted before the re-read
+    try {
+      const r = await settle("tok");
+      expect(r.ok).toBe(false);
+      expect(r.review).toBe(true);
+      expect(r.reason).toContain("silinmiş");
+    } finally { store.getTrip = orig; }
+  });
   it("a payment for a plan deleted meanwhile is held for refund, never 'try again'", async () => {
     state.trip = null; state.order = { id: "o5", tripId: "t", packageId: "tam", amountTRY: 100, status: "pending" };
     const r = await settle("tok");

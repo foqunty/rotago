@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { safeEqual } from "@/lib/session";
+import { abRow } from "@/lib/ab-stats";
 
 // Admin key is posted once; the browser keeps only an HMAC of it in an httpOnly cookie (never in the URL or Referer).
 const adminToken = (key: string) => crypto.createHmac("sha256", process.env.APP_SECRET!).update("admin:" + key).digest("hex");
@@ -56,14 +57,11 @@ export default async function Stats() {
       ))}
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Paywall deneyi (T10)</h2>
-        <p className="text-sm text-muted">A: yalnız toplam fiyat. B: aynı toplam fiyat, altında küçük “gün başına yaklaşık” satırı (16.12’ye kadar B önce gün başına fiyatı büyük gösteriyordu). Tarayıcı başına sabit; tek kilitli günü olan plan A sayılır. “Ödedi” = ödeme sonrası sayfaya dönen ve bu sürümü görmüş tarayıcı. Örneklem küçük: sonuç ipucudur.</p>
+        <p className="text-sm text-muted">A: yalnız toplam fiyat. B: aynı toplam fiyat, altında küçük “gün başına yaklaşık” satırı (16.12’ye kadar B önce gün başına fiyatı büyük gösteriyordu). Tarayıcı başına sabit. Hepsi bu sürümü gören tarayıcılar üzerinden sayılır: “Ödemeye geçti” yükseltmeleri saymaz, “Ödedi” = bu sürümü görüp ödeme sonrası sayfaya dönen tarayıcı. 17.12’den önceki kayıtlarda tek kilitli günlü planlar A’ya, yükseltmeler ödemeye geçişe karışmış olabilir; o günlerin verisini ayrı okuyun. Örneklem küçük: sonuç ipucudur.</p>
         <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Sürüm</th><th>Paywall gördü</th><th>Ödemeye geçti</th><th>Ödedi</th><th>Gördü → ödedi</th></tr></thead>
           <tbody>{(["A", "B"] as const).map((v) => {
-            const sids = (name: string) => new Set(ev.filter((e) => e.name === name && e.props?.ab === v).map((e) => e.sid));
-            const saw = sids("paywall_viewed"), seen = saw.size;
-            const paidN = [...sids("payment_success_viewed")].filter((s) => saw.has(s)).length; // only buyers who saw this version
-            const ab = (p: Record<string, unknown> | undefined) => p?.ab === v;
-            return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{users("checkout_started", ab)}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
+            const { seen, went, paid: paidN } = abRow(ev, v);
+            return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{went}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
           })}</tbody></table>
       </section>
       <section className="mt-8">

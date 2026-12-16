@@ -84,9 +84,12 @@ const fileStore = {
     Object.assign(x, { answers, plan, planEn });
     return true;
   }),
-  saveTrip: (t: Trip) => tx((db) => {
+  /** max: the free-plan quota, checked and saved in one step (two parallel requests can't both take the last slot). false = over quota, not saved. */
+  saveTrip: (t: Trip, max?: number) => tx((db) => {
     for (const [id, x] of Object.entries(db.trips)) if (Date.now() - Date.parse(x.createdAt) > TRIP_TTL_MS) delete db.trips[id];
+    if (max != null && Object.values(db.trips).filter((x) => x.ownerHash === t.ownerHash && Date.now() - Date.parse(x.createdAt) < 24 * 3600_000).length >= max) return false;
     db.trips[t.id] = t;
+    return true;
   }),
   getOrder: (id: string): Order | null => (Object.hasOwn(load().orders, id) ? load().orders[id] : null),
   getOrderByToken: (token: string) => Object.values(load().orders).find((o) => o.token === token) ?? null,
@@ -112,8 +115,9 @@ const fileStore = {
       o.paymentId = paymentId;
       o.paidAt = new Date().toISOString();
       const t = db.trips[o.tripId];
-      if (t && (t.packageId !== "tam-takvim")) t.packageId = o.packageId;
-      return t ? ("new" as const) : (false as const);
+      if (!t) { o.status = "review"; delete o.paidAt; return false as const; } // plan deleted while paying: a refund case, never an ordinary sale
+      if (t.packageId !== "tam-takvim") t.packageId = o.packageId;
+      return "new" as const;
     }),
   /** After a non-final failure the order can still be paid by a late verified success, but its payment page is not offered again. */
   retireCheckout: (orderId: string) => tx((db) => { const o = db.orders[orderId]; if (o) delete o.paymentPageUrl; }),

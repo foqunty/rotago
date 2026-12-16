@@ -64,6 +64,8 @@ export async function settle(token: string): Promise<{ ok: boolean; tripId?: str
   if (g === "duplicate") return { ok: false, tripId: order.tripId, reason: "paket zaten açık, ikinci ödeme", attempted: true, review: true, duplicate: true };
   // The plan was deleted while paying: the charge is recorded for accounting and held for a refund, never "try again".
   if (!trip) return { ok: false, tripId: order.tripId, reason: "plan silinmiş, ödeme iade incelemesinde", attempted: true, review: true };
+  // Deleted between the read above and the grant: the order is paid (kept for accounting), so it's a refund case, not "plan not found".
+  if (g === false && !(await store.getTrip(order.tripId))) return { ok: false, tripId: order.tripId, reason: "plan silinmiş, ödeme iade incelemesinde", attempted: true, review: true };
   const granted = g !== false;
   // One buyer per first purchase: an upgrade (Tam already open) is not a second buyer. No trip id in analytics (deletion promise).
   if (g === "new" && trip?.packageId == null) await store.addEvent({ name: "payment_completed", sid: `order:${order.id}`, at: new Date().toISOString(), props: { packageId: order.packageId } }).catch(() => {}); // the plan is already open: a log failure must not show "payment pending"

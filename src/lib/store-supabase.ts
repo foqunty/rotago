@@ -49,12 +49,26 @@ export const supabaseStore: Store = {
     const rows = must(await (expectedPackage ? q.eq("package_id", expectedPackage) : q.is("package_id", null)).select("id"));
     return (rows ?? []).length === 1;
   },
-  async saveTrip(t) {
+  async saveTrip(t, max) {
     must(await db().from("trips").delete().lt("created_at", ago(TRIP_TTL_MS)));
-    must(await db().from("trips").upsert({
+    const row = {
       id: t.id, owner_hash: t.ownerHash, answers: t.answers, plan: t.plan, plan_en: t.planEn ?? null,
       package_id: t.packageId, consent: t.consent ?? null, created_at: t.createdAt,
-    }));
+    };
+    if (max != null) {
+      // Quota check and insert under one per-browser lock (migration 20261218).
+      const r = await db().rpc("insert_trip_capped", { p_row: row, p_max: max });
+      if (!r.error) return r.data === true;
+      if (r.error.code !== "PGRST202") throw new Error(`Supabase: ${r.error.message}`);
+      // shortcut: migration not applied yet, so save then recount (the later of two racing plans takes itself back; a rare
+      // interleaving can still let a 4th through). Goes away once 20261218 is applied.
+      must(await db().from("trips").upsert(row));
+      const c = await db().from("trips").select("id", { count: "exact", head: true }).eq("owner_hash", t.ownerHash).gte("created_at", ago(24 * 3600_000)).lte("created_at", t.createdAt);
+      if (!c.error && (c.count ?? 0) > max) { must(await db().from("trips").delete().eq("id", t.id)); return false; }
+      return true; // a failed recount keeps the plan: better one plan too many than a lost one
+    }
+    must(await db().from("trips").upsert(row));
+    return true;
   },
   async getOrder(id) {
     if (!UUID.test(id)) return null;
