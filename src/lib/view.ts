@@ -30,7 +30,7 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     proof: ((stops) => ({ stops: stops.length, verified: stops.filter((it) => it.hoursVerified).length }))(plan.days.flatMap((d) => d.items.filter((it) => it.kind !== "meal"))),
     emptyDays: plan.days.filter((d) => !hasStops(d)).map((d) => d.index),
     // What the locked days hold, as totals only (no names, times or order), so the buyer sees the size of what they pay for.
-    lockedSum: full ? null : ((items) => ({ km: Math.round(items.reduce((s, it) => s + it.travel.km, 0) * 10) / 10, travelMin: items.reduce((s, it) => s + it.travel.minutes, 0), knownTRY: items.reduce((s, it) => s + (it.cost.total ?? 0), 0), unknown: items.filter((it) => it.kind !== "meal" && it.cost.total == null).length }))(plan.days.slice(1).filter(hasStops).flatMap((d) => d.items)),
+    lockedSum: full ? null : ((items) => ({ km: Math.round(items.reduce((s, it) => s + (it.travel?.km ?? 0), 0) * 10) / 10, travelMin: items.reduce((s, it) => s + (it.travel?.minutes ?? 0), 0), knownTRY: items.reduce((s, it) => s + (it.cost?.total ?? 0), 0), unknown: items.filter((it) => it.kind !== "meal" && it.cost?.total == null).length }))(plan.days.slice(1).filter(hasStops).flatMap((d) => d.items)),
     lockedDays: full ? [] : plan.days.slice(1).filter(hasStops).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length, preview: d.items.filter((it) => it.kind !== "meal").slice(0, 2).map((it) => it.name) })), // a teaser: names only, no times or notes
   };
 }
