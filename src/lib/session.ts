@@ -31,6 +31,17 @@ export async function getOrCreateOwnerHash(): Promise<string> {
   return hashOwner(token);
 }
 
+/** The raw owner token, only for the recovery link on the payment page (the page tells the buyer to keep it private). */
+export async function getOwnerToken(): Promise<string | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token && /^[a-f0-9]{64}$/.test(token) ? token : null;
+}
+
+/** Recovery link opened: this browser becomes the owner again, exactly as the lost cookie made it. */
+export async function setOwnerToken(token: string) {
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
+}
+
 export async function clearOwner() {
   (await cookies()).delete(COOKIE);
 }
