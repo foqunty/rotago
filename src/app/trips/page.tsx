@@ -59,17 +59,17 @@ export default function Trips() {
           {shown.map((id) => { const s = st(id), went = Object.keys(done).filter((k) => k.startsWith(`${id}:`)).length; return (
             <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
               <span className="font-semibold">{info[id] ? t(`${info[id].city} rotası`, `${info[id].city} trip`) : `${t("Rota", "Trip")} ${ids.length - ids.indexOf(id)}`}</span>
-              {s && s.kind !== "past" && <span className="ml-2 rounded-full bg-sun/90 px-2 py-0.5 text-xs font-bold text-ink">{s.kind === "now" ? t(`Gezin sürüyor · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın", "Tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}
-              {s?.kind === "past" && <span className="ml-2 rounded-full bg-tint px-2 py-0.5 text-xs font-bold text-muted">{t("Bitti", "Done")}</span>}
+              {s && s.kind !== "past" && <span className="ml-2 rounded-full bg-sun/90 px-2 py-0.5 text-xs font-bold text-ink">{s.kind === "now" ? t(`Gezidesin · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın", "Tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}
+              {s?.kind === "past" && <span className="ml-2 rounded-full bg-tint px-2 py-0.5 text-xs font-bold text-muted">{t("Tamamlandı", "Done")}</span>}
               {info[id] && <span className="block text-sm text-muted">
                 {new Date(info[id].startDate + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}
                 {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}
                 {" · "}{t(`${info[id].people} kişi`, `${info[id].people} ${info[id].people === 1 ? "person" : "people"}`)}
                 {" · "}{info[id].unlocked ? t("Tam plan açık", "Full plan unlocked") : t("1. gün ücretsiz", "Day 1 free")}
-                {went > 0 && <span className="no-print">{" · "}{t(`${went} durağa gittin`, `you went to ${went} stop${went === 1 ? "" : "s"}`)}</span>}
+                {went > 0 && <span className="no-print">{" · "}{t(`${went} durak tamam`, `${went} stop${went === 1 ? "" : "s"} done`)}</span>}
               </span>}
             </Link>
-            {s?.kind === "now" && <Link href={`/local?intent=today&city=${encodeURIComponent(info[id].city)}`} className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-pine underline">{t(`${info[id].city}: plan dışında bugün ne yapsak?`, `${info[id].city}: something else to do today?`)}</Link>}</li>
+            {s?.kind === "now" && <Link href={`/local?intent=today&city=${encodeURIComponent(info[id].city)}`} className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-pine underline">{t("Bugün plan dışı bir şey mi arıyorsun?", "Looking for something off-plan today?")}</Link>}</li>
           ); })}
         </ul>
       )}

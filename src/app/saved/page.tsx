@@ -11,7 +11,7 @@ export default async function Saved() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t("Kaydedilenler", "Saved")}</h1>
-      <p className="mt-2 text-ink/80">{t("Kaydettiklerin bu tarayıcıda durur; hesap açman gerekmez. Rota planlarken son adımdaki “mutlaka görmek istediğin yer” listesinde kaydettiğin müze ve tarihî yerler ★ ile işaretlenir; seçersen plan onları açık oldukları bir güne koymaya çalışır, sığmazsa söyler.", "Saved places stay in this browser; no account needed. When you plan a trip, saved museums and historic sites are marked with a ★ in the last step’s “must see” list; pick them and the plan tries to fit them on a day they’re open, and says so if they don’t fit.")}{" "}
+      <p className="mt-2 text-ink/80">{t("Kaydettiklerin bu tarayıcıda saklanır, hesap gerekmez. Rota planlarken kaydettiğin müze ve tarihî yerler ★ ile gelir; seçtiklerini plan açık oldukları bir güne yerleştirmeye çalışır.", "Saved places stay in this browser, no account needed. When you plan a trip, your saved museums and historic sites show up with a ★; the ones you pick, the plan tries to fit on a day they’re open.")}{" "}
         <Link href="/onboarding" className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Rota planla", "Plan a trip")}</Link></p>
       <SavedClient places={places} />
     </div>

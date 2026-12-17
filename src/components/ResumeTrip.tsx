@@ -22,7 +22,7 @@ export function ResumeTrip() {
   const s = tripStatus(trip.startDate, trip.days, istanbulToday());
   return (
     <Link href={`/trips/${trip.id}`} className="mb-5 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-tint px-4 py-3 font-semibold text-pine hover:underline">
-      <span>{t(`Son rotan: ${trip.city}`, `Your last trip: ${trip.city}`)}{s.kind !== "past" && <span className="block text-sm font-normal text-ink/80">{s.kind === "now" ? t(`Gezin sürüyor · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın başlıyor", "Starts tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}</span>
+      <span>{t(`${trip.city} rotana devam et`, `Back to your ${trip.city} trip`)}{s.kind !== "past" && <span className="block text-sm font-normal text-ink/80">{s.kind === "now" ? t(`Gezidesin · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın başlıyor", "Starts tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}</span>
       <span aria-hidden>→</span>
     </Link>
   );
