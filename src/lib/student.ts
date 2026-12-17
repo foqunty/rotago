@@ -5,7 +5,8 @@ import { safeEqual } from "./session";
 /** Student price needs a school address: anything ending in .edu or .edu.xx (.edu.tr, .edu.au). Sedat's decision 17.12. */
 export const isEdu = (v: unknown): v is string => typeof v === "string" && v.length <= 120 && /^[^\s@]+@([a-z0-9-]+\.)+edu(\.[a-z]{2})?$/i.test(v.trim());
 
-const sign = (s: string) => crypto.createHmac("sha256", process.env.APP_SECRET ?? "").update(s).digest("hex");
+// Never an empty key: a missing APP_SECRET would make student codes and proofs forgeable.
+const sign = (s: string) => { const k = process.env.APP_SECRET; if (!k || k.length < 32) throw new Error("APP_SECRET is missing or too short"); return crypto.createHmac("sha256", k).update(s).digest("hex"); };
 const CODE_MS = 15 * 60_000, PROOF_MS = 24 * 3600_000;
 
 /** An 8-digit code and a token that proves it was issued for this address and this browser; nothing is stored, the address is not kept.

@@ -26,3 +26,10 @@ it("proof is tied to one browser and expires", () => {
   expect(validProof(p, "owner-a", 25 * 3600_000)).toBe(false);
   expect(validProof("123.abc", "owner-a", 0)).toBe(false);
 });
+
+it("No APP_SECRET: student codes and proofs are refused, never signed with an empty key", async () => {
+  const { issueProof } = await import("./student");
+  const saved = process.env.APP_SECRET;
+  process.env.APP_SECRET = "";
+  try { expect(() => issueProof("o")).toThrow(); } finally { process.env.APP_SECRET = saved; }
+});
