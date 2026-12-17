@@ -296,6 +296,12 @@ describe("stay and saved places", () => {
     expect(plan.days.flatMap((d) => d.items).some((x) => x.placeId === far.id)).toBe(false);
     expect(plan.days[0].warnings.join(" ")).not.toMatch(/Kaydettiğin/);
   });
+  it("a saved place a bit outside town (Yılankale, ~37 km) and a park named …su Parkı both make it in", () => {
+    const ad = { ...a, city: "Adana", interests: ["tarih"], mustSee: ["osm-node-1301162534"] } as Answers;
+    expect(planProvince(load("TR-01", allCats(ad)), ad, "Adana").days.some((d) => d.items.some((x) => x.placeId === "osm-node-1301162534"))).toBe(true);
+    const an = { ...a, mustSee: ["osm-way-423602737"] } as Answers;
+    expect(planProvince(load("TR-06", allCats(an)), an, "Ankara").days.some((d) => d.items.some((x) => x.placeId === "osm-way-423602737"))).toBe(true);
+  });
   it("warns about a saved place it cannot find", () => {
     const plan = planProvince(places, { ...a, mustSee: ["osm-node-0"] } as Answers, "Ankara");
     expect(plan.days[0].warnings.join(" ")).toMatch(/Kaydettiğin 1 yer plana sığmadı/);
