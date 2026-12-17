@@ -45,7 +45,8 @@ const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low:
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25, SAVED_KM = 50; // a place they saved is worth a longer first leg // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
-const NOT_A_SIGHT = /\b(otopark|internet ?ka?fe|internet ?cafe|playstation|ps ?ka?fe|bilardo|fatura|züccaciye|hırdavat|manifatura|toptan|ev fon|çocuk parkı|oyun parkı|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
+// Letter lookarounds, not \b: \b sees "ç", "ş" as non-letters, so "Çocuk Parkı" slipped through (live Rize plan, 17.12).
+const NOT_A_SIGHT = /(?<!\p{L})(otopark|internet ?ka?fe|internet ?cafe|playstation|ps ?ka?fe|bilardo|fatura|züccaciye|hırdavat|manifatura|toptan|ev fon|çocuk parkı|oyun parkı|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)(?!\p{L})/iu;
 const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
@@ -64,7 +65,9 @@ const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Minutes from midnight; `close` past 1440 means it runs past midnight. `parts` lists the windows when there is a break. */
 /** A place the planner will put in as a sight: not a bare "Park"/"Harabeler", not a shop. Shared with the must-see picker (/api/places?named=1). */
-export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && /\p{L}{3}/u.test(name) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+// A name made only of these words names no place ("Sunset view point", "nuestro sunset"); a Latin/Turkish name is required (an Armenian-only copy of "Eski Van").
+const LOOK_WORDS = new Set(["sunset", "view", "point", "viewpoint", "nuestro", "the", "best", "beautiful", "seyir", "noktası", "terası", "manzara", "manzarası", "bakış", "açısı", "gün", "batımı"]);
+export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && /[a-zçğıöşüâîû]{3}/i.test(name) && name.trim().split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
 
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
