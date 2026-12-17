@@ -331,7 +331,8 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   }
 
   // A day with no visit gets no meals either: they'd only add to the budget (Codex: 14-day plan, +5,200 TL of meal-only days).
-  if (!lunch && visits > 0 && t >= 12 * 60) {
+  if (!lunch && visits > 0) { // a morning that runs out of stops before noon still gets lunch (İstanbul food day ended 11:00, then dinner)
+    if (t < 12 * 60) t = 12 * 60;
     if (t <= LUNCH_UNTIL) tryLunch();
     else warnings.push(tx("Bu günün akışında öğle yemeğine yer kalmadı; aralarda bir şey yemeyi planla.", "No room for lunch in this day's plan; plan a snack between stops."));
   }
@@ -340,6 +341,7 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     const dt = Math.max(t, 18 * 60 + 30);
     const m = findMeal(ctx, pos, day, dt, 75, mealsToday, noWalk());
     if (m && m.start + 75 <= DAY_END) {
+      if (m.start - m.tr.minutes - t >= 180) warnings.push(tx(`${toHHMM(t)}–${toHHMM(m.start)} arası serbest zaman: yakında plana uyan başka doğrulanmış yer kalmadı.`, `${toHHMM(t)}–${toHHMM(m.start)} is free time: no other verified place nearby fits the plan.`));
       items.push(makeItem("meal", m.p, m.start, m.tr, a, date, m.flag ? [m.flag] : [], tx("Akşam yemeği: son durağına yakın.", "Dinner: close to your last stop."), 75));
       ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 75; pos = m.p;
     } else warnings.push(tx("Akşam yemeği için yakında açık, doğrulanmış bir yer bulunamadı.", "No verified place nearby is open for dinner."));
@@ -366,7 +368,8 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
   }
 
   if (walked > WALK_CAP_KM[a.walking]) warnings.push(tx(`Yürüme ${walked.toFixed(1)} km; seçtiğin sınır ${WALK_CAP_KM[a.walking]} km.`, `Walking ${walked.toFixed(1)} km; your limit is ${WALK_CAP_KM[a.walking]} km.`));
-  if (visits < target) warnings.push(tx(`Bu gün için ${target} yerine ${visits} durak sığdı.`, `Only ${visits} of ${target} stops fit this day.`));
+  if (!visits) warnings.push(tx("Bu gün için doğrulanmış yeni bir yer kalmadı; serbest gün.", "No more verified places for this day; it's a free day."));
+  else if (visits < target) warnings.push(tx(`Bu gün için ${target} yerine ${visits} durak sığdı.`, `Only ${visits} of ${target} stops fit this day.`));
   return { index, date, weekday: day, zone, items, walkedKm: Math.round(walked * 10) / 10, warnings };
 }
 

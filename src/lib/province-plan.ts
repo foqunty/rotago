@@ -67,7 +67,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 /** A place the planner will put in as a sight: not a bare "Park"/"Harabeler", not a shop. Shared with the must-see picker (/api/places?named=1). */
 // A name made only of these words names no place ("Sunset view point", "nuestro sunset"); a Latin/Turkish name is required (an Armenian-only copy of "Eski Van").
 const LOOK_WORDS = new Set(["sunset", "view", "point", "viewpoint", "nuestro", "the", "best", "beautiful", "seyir", "noktası", "terası", "manzara", "manzarası", "bakış", "açısı", "gün", "batımı"]);
-export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && /[a-zçğıöşüâîû]{3}/i.test(name) && name.trim().split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+const NOT_A_STOP = /(?<!\p{L})(kuru ?yemiş\p{L}*|ekmek|fırın\p{L}*|firin\p{L}*|unlu mamul|tenis kortu|halı saha|spor salonu|market)(?!\p{L})/iu; // fine for a restaurant name ("Etli Ekmek"), not for a stop (live Aydın: "Kervan Kuruyemiş", "Akkuş Ekmek")
+export const isNamedSight = (name: string) => !NOT_A_STOP.test(name.toLocaleLowerCase("tr")) && name.trim().length > 3 && !GENERIC.test(name.trim()) && /[a-zçğıöşüâîû]{3}/i.test(name) && name.trim().split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
 
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
@@ -205,9 +206,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // Nearest new restaurant within 5 km; with few restaurants (thin provinces) one from an earlier day, then up to 10 km.
   const nearestMeal = (pos: { lat: number; lng: number }, today: Set<string>, open: (p: ProvincePlace) => boolean) => {
     const near = (ok: (p: ProvincePlace) => boolean, r: number) => meals.filter((p) => ok(p) && open(p)).map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= r).sort((x, y) => x.d + (CHAIN.test(x.p.name) ? 2 : 0) - y.d - (CHAIN.test(y.p.name) ? 2 : 0))[0]?.p;
-    const fresh = near((p) => !seen(p), 5) ?? near((p) => !seen(p), 10);
+    const fresh = near((p) => !seen(p), 5) ?? near((p) => !seen(p), 10) ?? near((p) => !seen(p), TRIP_KM); // a stop out of town (a höyük 10 km out) still gets a meal back in town
     if (fresh) return { m: fresh, again: false };
-    const again = near((p) => !today.has(p.id), 10);
+    const again = near((p) => !today.has(p.id), 10) ?? near((p) => !today.has(p.id), TRIP_KM);
     return again ? { m: again, again: true } : null;
   };
 
@@ -215,7 +216,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lunch = false;
+    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -255,7 +256,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const rank = (p: ProvincePlace, d: number) => (i === 0 && p.official ? d * 0.05 : weight(p, d)) + (back ? Math.max(0, km(back, pos) - km(back, p)) : 0);
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35, from = acts) =>
-      from.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
+      from.filter((p) => cats.includes(p.category) && !seen(p) && (lows < 1 || !LOW(p)) && // at most one plain neighbourhood park or mall a day: Kırşehir day 3 was seven of them
+         hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
@@ -265,7 +267,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const spare = () => acts.filter((p) => km(base, p) <= FAR_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2);
     for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3 && spare())) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
-      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
+      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits && !lunch && t <= 15 * 60) { lunch = true; idle = 0; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; } /* nothing more near this stop: lunch back in town, then look again from there (Mardin, Sivas day 3 ended at 11:00) */ if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
       const want = wish.length ? pick(wish.map((p) => p.category), visits ? TRIP_KM : SAVED_KM, undefined, 0, Infinity, wish) : undefined; // same hours, Friday-prayer and last-entry checks as any stop
       const lim = visits ? FAR_KM : reach, hit = want || (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
@@ -279,13 +281,14 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const asked = wanted.includes(hit.p.category), saved = hit === want;
       const why = a.interests.find((x) => INTEREST_CATS[x].includes(hit.p.category));
       items.push(item("visit", hit.p, start, len, tr, saved ? tx("Kaydettiğin yer.", "A place you saved.") : asked && why ? tx(`${interestLabel("tr", why)} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${interestLabel("en", why)} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
-      go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++;
+      go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++; if (LOW(hit.p)) lows++;
     }
     // Today chosen late: regular visits are over, but an evening stop can still fill the day.
     if (visits || (a.evening && date === today)) {
       if (visits) { // a late empty day goes straight to the evening stop: dinner would take its last hour
         if (!lunch && t <= 15 * 60 + 30) eat(Math.max(t, 12 * 60 + 30), "lunch"); // a short morning still gets lunch
         eat(18 * 60 + 30, "dinner");
+        if (visits === 1 && !warnings.some((w) => w.includes("serbest"))) warnings.push(tx("Bu gün yakında plana uyan tek kayıtlı yer var; günün geri kalanı serbest.", "Only one listed place nearby fits this day; the rest of the day is free."));
         const last = items.at(-1)!, prev = items.at(-2);
         if (last.kind === "meal" && prev && toMin(last.start) - last.travel.minutes - toMin(prev.end) >= 180) warnings.push(tx(`${prev.end}–${last.start} arası serbest zaman: yakında plana uyan başka kayıtlı yer kalmadı.`, `${prev.end}–${last.start} is free time: no other listed place nearby fits the plan.`));
       }
