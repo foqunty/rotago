@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "@/components/LangProvider";
 import { InstallApp } from "@/components/InstallApp";
+import { readDone } from "@/lib/client";
 import { istanbulToday, statusRank, tripStatus } from "@/lib/trip-status";
 
 export default function Trips() {
@@ -15,7 +16,7 @@ export default function Trips() {
     let list: string[] = [];
     try { list = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
     setIds(list);
-    try { setDone(JSON.parse(localStorage.getItem("rg_done") ?? "{}")); } catch { /* unreadable: no counts */ }
+    setDone(readDone());
     // Expired (90 days) or no-longer-owned trips answer 404: drop them so the list never links to a dead page.
     // Network errors keep the entry; only a definite 404 removes it.
     Promise.all(list.map((id) => fetch(`/api/trips/${id}`, { cache: "no-store" }).then(async (r) => {

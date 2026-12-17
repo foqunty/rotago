@@ -12,7 +12,7 @@ import type { Photo } from "@/lib/photos";
 export type StopPhoto = Photo;
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
-import { abVariant, directionsUrl, track } from "@/lib/client";
+import { abVariant, directionsUrl, readDone, track } from "@/lib/client";
 import { routeUrls } from "@/lib/local-share";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
@@ -61,7 +61,12 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
   const [done, setDoneState] = useState<Record<string, 1>>({}); // "I went": this phone only, never sent anywhere
-  useEffect(() => { try { setDoneState(JSON.parse(localStorage.getItem("rg_done") ?? "{}")); } catch { /* unreadable: start clean */ } }, []);
+  useEffect(() => {
+    setDoneState(readDone());
+    const sync = (e: StorageEvent) => { if (e.key === "rg_done" || e.key === null) setDoneState(readDone()); }; // another tab ticked a stop or deleted the data
+    addEventListener("storage", sync);
+    return () => removeEventListener("storage", sync);
+  }, []);
   const [late, setLateState] = useState<Record<string, { from: number; min: number }[]>>({});
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("rg_late") ?? "{}"); setLateState(Object.fromEntries(Object.entries(v).filter(([, x]) => Array.isArray(x))) as Record<string, { from: number; min: number }[]>); } catch { /* unreadable: start clean */ } }, []);
   useEffect(() => {
@@ -164,7 +169,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const mins = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3);
   const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && mins(it.start) + shift(i) > mins(le))(lastEntry(it.flags))).map((it) => it.name); // in minutes: a shift past midnight still counts as late
   const doneKey = (placeId: string) => `${id}:${d.date}:${placeId}`, nDone = d.items.filter((it) => done[doneKey(it.placeId)]).length;
-  const toggleDone = (placeId: string) => { const next = { ...done }; if (next[doneKey(placeId)]) delete next[doneKey(placeId)]; else next[doneKey(placeId)] = 1; setDoneState(next); try { localStorage.setItem("rg_done", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
+  const toggleDone = (placeId: string) => { const next = readDone(); /* latest copy: another tab may have ticked stops of another plan */ if (next[doneKey(placeId)]) delete next[doneKey(placeId)]; else next[doneKey(placeId)] = 1; setDoneState(next); try { localStorage.setItem("rg_done", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
   const setLate = (min: number) => { const next = { ...late }; if (min && nextIdx >= 0) next[lateKey] = [...steps, { from: nextIdx, min }]; else if (!min) delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
 
   return (
