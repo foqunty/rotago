@@ -21,8 +21,8 @@ export function SavedClient({ places }: { places: P[] }) {
   const [failed, setFailed] = useState(false); // the browser refused the write (private mode, storage full)
   const update = (next: Saved[]) => { const ok = setSaved(next); setFailed(!ok); if (ok) setList(next); return ok; };
   const remove = (id: string, name: string) => { const now = getSaved(), at = now.findIndex((x) => x.id === id); if (at < 0) return; if (update(now.filter((x) => x.id !== id))) setRemoved({ item: now[at], at, name }); }; // a refused write removed nothing: no undo bar
-  const undo = () => { if (!removed) return; const now = getSaved(); if (now.some((x) => x.id === removed.item.id) || update([...now.slice(0, removed.at), removed.item, ...now.slice(removed.at)])) setRemoved(null); };
-  const undoBar = removed && <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 rounded-xl bg-tint px-4 py-2 text-sm">{removed.name} {t("kaldırıldı.", "removed.")}<button type="button" className="min-h-11 font-semibold text-pine underline" onClick={() => { undo(); track("saved_undo"); }}>{t("Geri al", "Undo")}</button></p>;
+  const undo = () => { if (!removed) return; const now = getSaved(); if (now.some((x) => x.id === removed.item.id) || update([...now.slice(0, removed.at), removed.item, ...now.slice(removed.at)])) { setRemoved(null); track("saved_undo"); } };
+  const undoBar = removed && <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 rounded-xl bg-tint px-4 py-2 text-sm">{removed.name} {t("kaldırıldı.", "removed.")}<button type="button" className="min-h-11 font-semibold text-pine underline" onClick={undo}>{t("Geri al", "Undo")}</button></p>;
   if (!list) return null;
   const byId = new Map(places.map((p) => [p.id, p]));
   const rows = list.filter((s) => byId.has(s.id) || (s.name && s.lat != null && s.lng != null));

@@ -18,10 +18,13 @@ it("T10 counts by the version a browser saw, not the success page's default", ()
 describe("before/after helpers", () => {
   const e = (name: string, sid: string, at: string) => ({ name, sid, at });
   it("counts paywall viewers who went on to checkout", () => {
-    expect(paywallToCheckout([e("paywall_viewed", "a", "2026-12-17T10:00:00Z"), e("paywall_viewed", "b", "2026-12-17T10:00:00Z"), e("checkout_started", "a", "2026-12-17T10:01:00Z"), e("checkout_started", "c", "2026-12-17T10:01:00Z")])).toEqual([2, 1]);
+    expect(paywallToCheckout([e("paywall_viewed", "a", "2026-12-17T10:00:00Z"), e("paywall_viewed", "b", "2026-12-17T10:00:00Z"), e("checkout_started", "a", "2026-12-17T10:01:00Z"), e("checkout_started", "c", "2026-12-17T10:01:00Z"), { ...e("checkout_started", "b", "2026-12-17T10:02:00Z"), props: { upgrade: true } }])).toEqual([2, 1]);
   });
   it("counts a browser as back only on a second İstanbul day", () => {
     // 22:30Z and 23:30Z on the 17th are both the 18th in İstanbul (UTC+3): same day, not back
-    expect(cameBack([e("x", "a", "2026-12-17T22:30:00Z"), e("x", "a", "2026-12-17T23:30:00Z"), e("x", "b", "2026-12-17T10:00:00Z"), e("x", "b", "2026-12-18T10:00:00Z")])).toEqual([2, 1]);
+    const A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222";
+    expect(cameBack([e("x", A, "2026-12-17T22:30:00Z"), e("x", A, "2026-12-17T23:30:00Z"), e("x", B, "2026-12-17T10:00:00Z"), e("x", B, "2026-12-18T10:00:00Z")])).toEqual([2, 1]);
+    // server rows (payment log, webhook) are not browsers
+    expect(cameBack([e("webhook_received", "iyzico", "2026-12-17T10:00:00Z"), e("webhook_received", "iyzico", "2026-12-18T10:00:00Z"), e("payment_completed", "order:9", "2026-12-17T10:00:00Z")])).toEqual([0, 0]);
   });
 });

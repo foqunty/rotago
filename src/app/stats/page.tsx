@@ -20,7 +20,7 @@ async function login(form: FormData) {
 export const metadata = { title: "Ölçüm", robots: { index: false } };
 
 // 17.12 UX commits: a before/after cut at their deploy, not an A/B test.
-const UX_SINCE = "2026-12-17T14:15:00Z"; // first deploy with these commits (9632e14); main: set to the exact deploy time if it differs
+const UX_SINCE = "2026-12-17T14:15:00.000Z"; // same shape as toISOString(), so string compare is exact // first deploy with these commits (9632e14); main: set to the exact deploy time if it differs
 const UX_EVENTS = ["resume_clicked", "stop_marked_done", "local_to_plan_clicked", "shared_guest_plan_clicked", "saved_undo"];
 const FUNNEL = ["landing_viewed", "onboarding_started", "onboarding_completed", "preview_viewed", "paywall_viewed", "checkout_started", "payment_completed"];
 
