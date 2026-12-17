@@ -43,8 +43,8 @@ export default async function Home() {
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-5xl font-bold tracking-tight text-pine text-balance">
               {t("81 ilde saatli, bütçeli gezi planı.", "A timed, budgeted trip plan for any of Türkiye’s 81 provinces.")}
             </h1>
-            <p className="mt-4 text-ink/80 text-pretty">
-              {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
+            <p className="mt-4 text-lg text-ink/80 text-pretty">
+              {t("Neredeysen, kiminleysen, ne kadar paran ve zamanın varsa sana uygun bir plan hazır.", "Wherever you are, whoever you’re with, whatever your budget and time, a plan that fits you is ready.")}
             </p>
             {/* Two doors, one province: plan a trip there, or find something to do there today. Plain GET form, works without JS. */}
             <form action="/onboarding" className="mt-5">
