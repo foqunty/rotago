@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, describe, it } from "vitest";
 import { isNamedSight } from "./province-plan";
 test("names", () => {
   for (const n of ["Çocuk Parkı", "Sunset view point", "Sunset Viewpoint", "nuestro sunset", "Վան Քաղաքամեջ", "Şok Market", "Manzara Bakış Açısı"]) expect([n, isNamedSight(n)]).toEqual([n, false]);
@@ -6,4 +6,13 @@ test("names", () => {
 });
 test("shops are not stops", () => {
   for (const n of ["İstiklal Simit Fırını", "Doğa Fırını", "Kervan Kuruyemiş", "Akkuş Ekmek", "Tenis Kortu"]) expect([n, isNamedSight(n)]).toEqual([n, false]);
+});
+
+describe("isNamedSight: both case foldings (agy review 18.12)", () => {
+  it("keeps all-caps Turkish names with İ", () => {
+    for (const n of ["MİS PİKNİK", "PİRİ REİS", "ESKİ KİLİSE"]) expect(isNamedSight(n), n).toBe(true);
+  });
+  it("drops ASCII all-caps junk and numbered statues", () => {
+    for (const n of ["INTERNET CAFE", "PLAYSTATION SALONU", "ATATÜRK HEYKELİ 1"]) expect(isNamedSight(n), n).toBe(false);
+  });
 });

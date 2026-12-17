@@ -70,7 +70,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // A name made only of these words names no place ("Sunset view point", "nuestro sunset"); a Latin/Turkish name is required (an Armenian-only copy of "Eski Van").
 const LOOK_WORDS = new Set(["sunset", "view", "point", "viewpoint", "nuestro", "the", "best", "beautiful", "seyir", "noktası", "terası", "manzara", "manzarası", "bakış", "açısı", "gün", "batımı"]);
 const NOT_A_STOP = /(?<!\p{L})(kuru ?yemiş\p{L}*|ekmek|fırın\p{L}*|firin\p{L}*|unlu mamul|tenis kortu|halı saha|spor salonu|market)(?!\p{L})/iu; // fine for a restaurant name ("Etli Ekmek"), not for a stop (live Aydın: "Kervan Kuruyemiş", "Akkuş Ekmek")
-export const isNamedSight = (name: string) => !NOT_A_STOP.test(name.toLocaleLowerCase("tr")) && name.trim().length > 3 && !GENERIC.test(name.trim()) && /[a-zçğıöşüâîû]{3}/i.test(name) && name.trim().split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+// Both lowerings: "tr" folds "MİGROS" to "migros" but turns ASCII "INTERNET" into "ınternet"; plain lowering does the reverse.
+const lows = (name: string) => [name.toLocaleLowerCase("tr"), name.toLowerCase()];
+export const isNamedSight = (name: string) => { const n = name.trim(), lo = n.toLocaleLowerCase("tr"); return !lows(n).some((l) => NOT_A_STOP.test(l) || NOT_A_SIGHT.test(l)) && n.length > 3 && !GENERIC.test(n) && /[a-zçğıöşüâîû]{3}/.test(lo) && n.split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/.test(lo) && !/(?<!\p{L})(heykeli?|büstü?|statue)\s*\d+$/u.test(lo); };
 
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
@@ -156,7 +158,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
   const acts0 = places.filter((p) => kind(p) && ok(p) && (p.category !== "mall" || a.interests.includes("alisveris"))); // a mall is a trip stop only for shoppers, even in a thin province
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
-  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr"))); // "Lokanta" alone is not a place to look for
+  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !lows(p.name).some((l) => NOT_A_SIGHT.test(l))); // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
   // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
   // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
@@ -216,7 +218,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
 
   const days: PlanDay[] = [];
   for (let i = 0; i < a.days; i++) {
-    const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
+    const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7))), dark = [11, 12, 1, 2].includes(Number(date.slice(5, 7))); // swim season ends in April, but March–April light lasts past 18:30
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
     let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false, far = false, hopped = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
@@ -261,7 +263,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       from.filter((p) => cats.includes(p.category) && !seen(p) && (lows < 1 || !LOW(p)) && // at most one plain neighbourhood park or mall a day: Kırşehir day 3 was seven of them
          hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(winter && OUTDOOR.includes(x.p.category) && s >= 16 * 60) && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dark && OUTDOOR.includes(x.p.category) && s >= 16 * 60) && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -269,7 +271,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const spare = () => acts.filter((p) => km(base, p) <= FAR_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2);
     for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3 && spare())) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
-      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits && !lunch && t <= 15 * 60) { lunch = true; idle = 0; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; } /* nothing more near this stop: lunch back in town, then look again from there (Mardin, Sivas day 3 ended at 11:00) */ /* a stay out in a district (Kaş, Alaçatı) runs out of places 12 km around by noon: one longer hop a day, in daylight, while later days keep enough places */ if (visits && !hopped && t < (winter ? 15 : 17) * 60 && acts.filter((p) => km(base, p) <= TRIP_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2)) { far = hopped = true; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
+      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits && !lunch && t <= 15 * 60) { lunch = true; idle = 0; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; } /* nothing more near this stop: lunch back in town, then look again from there (Mardin, Sivas day 3 ended at 11:00) */ /* a stay out in a district (Kaş, Alaçatı) runs out of places 12 km around by noon: one longer hop a day, in daylight, while later days keep enough places */ if (visits && !hopped && t < (dark ? 15 : 17) * 60 && acts.filter((p) => km(base, p) <= TRIP_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2)) { far = hopped = true; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
       const want = wish.length ? pick(wish.map((p) => p.category), visits ? TRIP_KM : SAVED_KM, undefined, 0, Infinity, wish) : undefined; // same hours, Friday-prayer and last-entry checks as any stop
       const lim = visits ? (far ? TRIP_KM : FAR_KM) : reach, hit = want || (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
