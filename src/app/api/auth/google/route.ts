@@ -14,6 +14,11 @@ export async function POST(req: Request) {
   if (!googleLoginReady()) return NextResponse.json({ error: t("Google ile giriş henüz açık değil.", "Google sign-in isn’t available yet.") }, { status: 503 });
   const blocked = limited(req, "auth-google", 10, 10 * 60_000, t("Çok fazla giriş denemesi. Birkaç dakika sonra tekrar dene.", "Too many sign-in attempts. Try again in a few minutes."));
   if (blocked) return blocked;
+  // Login CSRF: another site must not sign this browser in to its own account (this browser's plans would move there).
+  const origin = req.headers.get("origin");
+  if (!origin || new URL(origin).host !== new URL(req.url).host || !req.headers.get("content-type")?.startsWith("application/json") || req.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: t("İstek reddedildi.", "Request refused.") }, { status: 403 });
+  }
   const body = await req.json().catch(() => null);
   const user = typeof body?.accessToken === "string" ? await verifyGoogleUser(body.accessToken).catch(() => null) : null;
   if (!user) return NextResponse.json({ error: t("Google girişi doğrulanamadı. Tekrar dene.", "Couldn’t verify the Google sign-in. Try again.") }, { status: 401 });

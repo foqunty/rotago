@@ -9,7 +9,7 @@ vi.mock("./google-auth", () => ({ googleLoginReady: () => true, verifyGoogleUser
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rg-google-"));
 beforeAll(() => { process.env.DATA_DIR = dir; process.env.APP_SECRET = "y".repeat(40); });
 
-const post = (body: unknown) => new Request("http://x/api/auth/google", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "1.2.3.4" }, body: JSON.stringify(body) });
+const post = (body: unknown) => new Request("http://x/api/auth/google", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "1.2.3.4", origin: "http://x" }, body: JSON.stringify(body) });
 
 test("Google sign-in: guest plans join the account, the account owns them on a new device, every event is logged", async () => {
   const { store } = await import("./store");
@@ -20,6 +20,10 @@ test("Google sign-in: guest plans join the account, the account owns them on a n
   const guest = hashOwner("a".repeat(64));
   await store.saveTrip({ id: "g1", ownerHash: guest, answers: {} as never, plan: { days: [] } as never, createdAt: new Date().toISOString(), packageId: null });
   expect((await POST(post({ accessToken: "bad.jwt.token" }))).status).toBe(401);
+  // Another site posting its own valid token is refused before anything changes.
+  const evil = new Request("http://x/api/auth/google", { method: "POST", headers: { "content-type": "application/json", origin: "https://evil.example" }, body: JSON.stringify({ accessToken: "good.jwt.token" }) });
+  expect((await POST(evil)).status).toBe(403);
+  expect(jar.get("rg_owner")).toBe("a".repeat(64));
   const r = await POST(post({ accessToken: "good.jwt.token" }));
   expect(r.status).toBe(200);
   const j = await r.json();
@@ -41,4 +45,22 @@ test("Google sign-in: guest plans join the account, the account owns them on a n
   expect(deleteAuthUser).toHaveBeenCalledWith("11111111-1111-1111-1111-111111111111");
   expect(await store.getTrip("g1")).toBeNull();
   expect((await store.authLog("11111111-1111-1111-1111-111111111111")).at(-1)?.event).toBe("account_deleted");
+});
+
+test("with accounts on, a guest can't create a plan (401 login), a signed-in account can", async () => {
+  const { POST } = await import("../app/api/trips/route");
+  const { accountToken } = await import("./session");
+  const { store } = await import("./store");
+  const sd = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  const answers = { city: "İstanbul", startDate: sd, days: 1, people: 1, group: "solo", budgetTRY: 5000, stay: "unknown", transport: "public", visitor: "local", student: false, museumCard: false, interests: ["tarih"], foodLevel: 2, vegetarian: false, evening: false, walking: "medium", startTime: "09:00", pace: "normal", mustSee: [] };
+  const req = () => new Request("http://x/api/trips", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "9.9.9.9" }, body: JSON.stringify({ consent: true, answers }) });
+  jar.set("rg_owner", "c".repeat(64));
+  const g = await POST(req());
+  expect(g.status).toBe(401);
+  expect((await g.json()).login).toBe(true);
+  const uid = "22222222-2222-2222-2222-222222222222";
+  jar.set("rg_owner", accountToken(uid));
+  const { hashOwner } = await import("./session");
+  await store.addAuthLog({ at: new Date().toISOString(), userId: uid, ownerHash: hashOwner(accountToken(uid)), event: "signup", ipHash: null, userAgent: null });
+  expect((await POST(req())).status).toBe(201);
 });

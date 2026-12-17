@@ -6,7 +6,8 @@ import { AnswersSchema } from "@/lib/types";
 import { cleanMustSee } from "@/lib/must-see";
 import { plansFor } from "@/lib/plan-for";
 import { store } from "@/lib/store";
-import { getOrCreateOwnerHash } from "@/lib/session";
+import { getOrCreateOwnerHash, getOwnerHash } from "@/lib/session";
+import { googleLoginReady } from "@/lib/google-auth";
 import { tripView } from "@/lib/view";
 import { limited } from "@/lib/ratelimit";
 import { validProof } from "@/lib/student";
@@ -29,6 +30,11 @@ export async function POST(req: Request) {
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   if (answers.startDate < todayTR) return NextResponse.json({ error: t("Başlangıç tarihi geçmişte. Bugün ya da sonrasını seç.", "The start date is in the past. Pick today or later.") }, { status: 400 });
   const T0 = performance.now();
+  // With accounts on, a new plan needs a Google account (browsing, Keşfet and "Bugün" stay open to guests).
+  if (googleLoginReady()) {
+    const o = await getOwnerHash();
+    if (!o || !(await store.authUsers(o)).length) return NextResponse.json({ error: t("Rotanı oluşturmak için hesap aç ya da giriş yap; cevapların kaybolmaz.", "Sign up or sign in to create your trip; your answers are kept."), login: true }, { status: 401 });
+  }
   const ownerHash = await getOrCreateOwnerHash();
   answers.studentEdu = answers.student && validProof(body.studentProof, ownerHash); // never from the request body
   // shortcut: quota is per browser cookie; clearing cookies resets it. Real accounts would close this.

@@ -7,6 +7,7 @@ import { Feedback } from "@/components/Feedback";
 import { Offline } from "@/components/Offline";
 import { ErrorTrack } from "@/components/ErrorTrack";
 import { InstallApp } from "@/components/InstallApp";
+import { Welcome } from "@/components/Welcome";
 import Link from "next/link";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <p className="mx-auto max-w-6xl px-5 pb-28 md:pb-8 text-xs text-muted">{t("Harita ve yer verisi", "Map and place data")}: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
         </footer>
         <BottomNav />
+        <Welcome />
         </LangProvider>
       </body>
     </html>

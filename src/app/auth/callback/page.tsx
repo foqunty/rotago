@@ -25,7 +25,8 @@ export default function AuthCallback() {
       try { mine = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
       localStorage.setItem("rg_trips", JSON.stringify([...new Set([...(j.trips as string[]), ...mine])]));
       track("login_completed");
-      location.replace("/trips");
+      const back = localStorage.getItem("rg_after_login"); localStorage.removeItem("rg_after_login");
+      location.replace(back && /^\/onboarding(\?s=\d+)?$/.test(back) ? back : "/trips"); // only our own wizard page: no open redirect
     })().catch((e: Error) => setErr(e.message && !["exchange", "server"].includes(e.message) ? e.message : t("Giriş tamamlanamadı. Tekrar dene.", "Sign-in didn’t complete. Try again.")));
   }, [t]);
   return (

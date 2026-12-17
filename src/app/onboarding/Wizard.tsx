@@ -1,4 +1,5 @@
 "use client";
+import { GoogleLogin } from "@/components/GoogleLogin";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -105,6 +106,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const [d, setD] = useState<Draft>(DEFAULTS);
   const [loaded, setLoaded] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
   const [error, setError] = useState("");
   const [quota, setQuota] = useState(false); // hit the 3-plans-a-day limit: point to the plans already made
   const [sending, setSending] = useState(false);
@@ -176,6 +178,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       const r = await fetch(editId ? `/api/trips/${editId}/edit` : "/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent, studentProof: proof || undefined }) });
       const j = await r.json();
       if (r.status === 429) try { setQuota(JSON.parse(localStorage.getItem("rg_trips") ?? "[]").length > 0); } catch {} // only when there are plans to go to
+      if (r.status === 401 && j.login) { localStorage.setItem("rg_after_login", `/onboarding?s=${LAST_STEP}`); setNeedLogin(true); }
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
@@ -375,6 +378,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         {/* Say why the button is disabled instead of leaving it silently grey. */}
         {/* The line keeps its space once answered, so the bar doesn't jump and a second tap can't land on another option. */}
         {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
+        {last && needLogin && <GoogleLogin className="w-full" />}
         {last && !consent && <p className="w-full text-sm text-muted" aria-live="polite">{t("Rotayı oluşturmak için yukarıdaki onay kutusunu işaretle.", "Tick the consent box above to create your trip.")}</p>}
       </div>
     </div>
