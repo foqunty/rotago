@@ -31,7 +31,8 @@ export default async function Explore(props: PageProps<"/explore">) {
     familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
     photo: photo(p.id)?.src ?? null,
   }));
-  const last = decodeURIComponent((await cookies()).get("rg_city")?.value ?? "");
+  const raw = (await cookies()).get("rg_city")?.value ?? "";
+  let last = ""; try { last = decodeURIComponent(raw); } catch { /* a hand-edited cookie: ignore it */ }
   const il = isProvince(sp.il) ? sp.il : !sp.tab && !sp.zone && !q && isProvince(last) ? last : "İstanbul"; // the city chosen last in the wizard or Bugün
   const picker = (
     <form action="/explore" className="mt-3 flex flex-wrap items-end gap-2">

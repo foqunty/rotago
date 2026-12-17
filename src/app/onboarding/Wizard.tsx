@@ -179,9 +179,10 @@ export function Wizard({ options }: { options: Opt[] }) {
     const answers = { ...d, stay: d.stay ?? "unknown", vegetarian: false, group: d.people === 1 ? "solo" : d.group, museumCard: d.visitor === "local" && !!d.museumCard };
     try {
       const r = await fetch(editId ? `/api/trips/${editId}/edit` : "/api/trips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers, consent, studentProof: proof || undefined }) });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({})); // a server error page is not JSON: show our own message, not "Unexpected end of JSON input"
       if (r.status === 429 && j.code === "browser") setQuota(true); // the per-connection limit has no plans of this browser to point to
       if (r.status === 401 && j.login) { localStorage.setItem("rg_after_login", `/onboarding?s=${LAST_STEP}`); setNeedLogin(true); }
+      if (r.status === 429 && j.code === "ip" && j.retryAt) { const at = new Date(j.retryAt).toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }); throw new Error(t(`Bu bağlantıdan son 24 saatte çok fazla plan oluşturuldu. ${at} sonrasında tekrar dene.`, `Too many plans from this connection in the last 24 hours. Try again after ${at}.`)); }
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
