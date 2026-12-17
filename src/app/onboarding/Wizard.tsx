@@ -316,7 +316,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         </>);
       default:
         return (<>
-          {(d.city ?? "İstanbul") !== "İstanbul" ? <p className="text-sm text-muted">{t("Plan ilgi alanlarına göre kurulur; durakları sonra tek tek değiştirebilirsin.", "The plan follows your interests; you can swap stops afterwards.")}</p> :
+          {(d.city ?? "İstanbul") !== "İstanbul" ? <ProvinceMustSee city={d.city!} value={d.mustSee ?? []} saved={saved} onChange={(ids) => set("mustSee", ids)} /> :
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Mutlaka görmek istediklerin", "Must-see places")}>
             {sortedOpts.map((o) => {
               const on = d.mustSee?.includes(o.id);
@@ -377,6 +377,36 @@ export function Wizard({ options }: { options: Opt[] }) {
         {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
         {last && !consent && <p className="w-full text-sm text-muted" aria-live="polite">{t("Rotayı oluşturmak için yukarıdaki onay kutusunu işaretle.", "Tick the consent box above to create your trip.")}</p>}
       </div>
+    </div>
+  );
+}
+
+/** Must-see in the other 80 provinces: Ministry museums first, then the province's named sights (OpenStreetMap), at most 6 like İstanbul. */
+function ProvinceMustSee({ city, value, saved, onChange }: { city: string; value: string[]; saved: string[]; onChange: (ids: string[]) => void }) {
+  const t = pick(useLang());
+  const [opts, setOpts] = useState<{ id: string; name: string; official: boolean }[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    fetch(`/api/places?city=${encodeURIComponent(city)}&cats=museum,historic`, { signal: c.signal }).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { places: { id: string; name: string; official?: unknown }[] }) => setOpts(j.places
+        .filter((p) => /^osm-(node|way|relation)-\d+$/.test(p.id) && p.name.trim().length > 3)
+        .map((p) => ({ id: p.id, name: p.name.trim(), official: !!p.official }))
+        .sort((a, b) => Number(b.official) - Number(a.official) || Number(saved.includes(b.id)) - Number(saved.includes(a.id)))
+        .slice(0, 24)))
+      .catch(() => { if (!c.signal.aborted) setFailed(true); });
+    return () => c.abort();
+  }, [city, saved]);
+  if (failed) return <p className="text-sm text-muted">{t("Yer listesi şu an yüklenemedi; plan ilgi alanlarına göre kurulur, durakları sonra değiştirebilirsin.", "Couldn’t load the place list right now; the plan follows your interests and you can swap stops afterwards.")}</p>;
+  if (!opts) return <p className="text-sm text-muted" aria-live="polite">{t("Yerler yükleniyor…", "Loading places…")}</p>;
+  if (!opts.length) return <p className="text-sm text-muted">{t("Plan ilgi alanlarına göre kurulur; durakları sonra tek tek değiştirebilirsin.", "The plan follows your interests; you can swap stops afterwards.")}</p>;
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t("Mutlaka görmek istediklerin", "Must-see places")}>
+      {opts.map((o) => {
+        const on = value.includes(o.id), full = value.length >= 6 && !on;
+        return <button key={o.id} className="chip" aria-pressed={on} disabled={full} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}>
+          {saved.includes(o.id) && <><span aria-hidden>★ </span><span className="sr-only">{t("Kaydettiğin yer:", "Saved place:")} </span></>}{o.name}</button>;
+      })}
     </div>
   );
 }
