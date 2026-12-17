@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "@/components/LangProvider";
+import { istanbulToday, statusRank, tripStatus } from "@/lib/trip-status";
 
 export default function Trips() {
   const t = useT();
@@ -33,6 +34,10 @@ export default function Trips() {
       });
   }, []);
   if (!ids) return null;
+  const today = istanbulToday();
+  const st = (id: string) => info[id] && tripStatus(info[id].startDate, info[id].days, today);
+  // Running trip first, then the nearest upcoming one; unknown and finished keep the list order (stable sort).
+  const shown = [...ids].sort((a, b) => statusRank(st(a) || { kind: "past" }) - statusRank(st(b) || { kind: "past" }));
   return (
     <div className="mx-auto max-w-3xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t("Rotalarım", "My trips")}</h1>
@@ -43,17 +48,19 @@ export default function Trips() {
         </div>
       ) : (
         <ul className="mt-6 space-y-2">
-          {ids.map((id, i) => (
+          {shown.map((id) => { const s = st(id); return (
             <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
-              <span className="font-semibold">{info[id] ? t(`${info[id].city} rotası`, `${info[id].city} trip`) : `${t("Rota", "Trip")} ${ids.length - i}`}</span>
+              <span className="font-semibold">{info[id] ? t(`${info[id].city} rotası`, `${info[id].city} trip`) : `${t("Rota", "Trip")} ${ids.length - ids.indexOf(id)}`}</span>
+              {s && s.kind !== "past" && <span className="ml-2 rounded-full bg-sun/90 px-2 py-0.5 text-xs font-bold text-ink">{s.kind === "now" ? t(`Gezin sürüyor · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın", "Tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}
               {info[id] && <span className="block text-sm text-muted">
                 {new Date(info[id].startDate + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}
                 {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}
                 {" · "}{t(`${info[id].people} kişi`, `${info[id].people} ${info[id].people === 1 ? "person" : "people"}`)}
                 {" · "}{info[id].unlocked ? t("Tam plan açık", "Full plan unlocked") : t("1. gün ücretsiz", "Day 1 free")}
               </span>}
-            </Link></li>
-          ))}
+            </Link>
+            {s?.kind === "now" && <Link href={`/local?intent=today&city=${encodeURIComponent(info[id].city)}`} className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-pine underline">{t(`${info[id].city}: plan dışında bugün ne yapsak?`, `${info[id].city}: something else to do today?`)}</Link>}</li>
+          ); })}
         </ul>
       )}
     </div>
