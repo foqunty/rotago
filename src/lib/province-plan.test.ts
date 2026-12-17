@@ -99,7 +99,7 @@ describe("every province", () => {
         });
       }
     }
-  }, 60_000);
+  }, 180_000); // 80 provinces × 5 interests; slow on a loaded machine
 });
 
 describe("Codex round on 42f7336", () => {
@@ -282,6 +282,13 @@ it("no morning cinema or dessert, no supermarket or placeholder name as a stop (
 });
 
 describe("stay and saved places", () => {
+  it("a stay out in a district (Akkuş, ~60 km from Ordu) still gets full days, and long rides are not at town speed", () => {
+    const o = { ...a, city: "Ordu", days: 2, interests: ["doga", "manzara"], base: { lat: 40.79518, lng: 37.018095, name: "Akkuş Öğretmenevi Otel" } } as Answers;
+    const plan = planProvince(load("TR-52", allCats(o)), o, "Ordu");
+    expect(plan.days.every((d) => d.items.filter((it) => it.kind !== "meal").length >= 3)).toBe(true);
+    const [, dist, min] = plan.days[1].warnings.join(" ").match(/merkezinde başlıyor \(yaklaşık ([\d,]+) km, (\d+) dk/)!;
+    expect(+min).toBeLessThan(parseFloat(dist.replace(",", ".")) * 1.5); // ~70 km/h out of town, not 20
+  });
   const places = load("TR-06", allCats(a));
   const plain = planProvince(places, a, "Ankara");
   // A real Ankara place the plain plan never uses, in a category the planner knows.

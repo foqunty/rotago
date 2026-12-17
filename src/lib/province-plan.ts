@@ -9,7 +9,7 @@ import { interestLabel, type Lang } from "./lang";
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
 export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null; priceTRYCitizen?: number | null; cardCheckedAt?: string }
-export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; fastFood?: boolean; amusement?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
+export interface ProvincePlace { id: string; name: string; nameEn?: string; wikidata?: string; lat: number; lng: number; category: string; fastFood?: boolean; amusement?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
 
 // Interest → OSM categories (taxonomy.ts keys). Food is handled as meals, not stops.
 export const INTEREST_CATS: Record<Interest, string[]> = {
@@ -162,7 +162,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is
 
   const item = (kind: PlanItem["kind"], p: ProvincePlace, start: number, minutes: number, tr: PlanItem["travel"], reason: string, zone: string): PlanItem => ({
-    kind, placeId: p.id, name: p.name.replace(/i\u0307/g, "i"), zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
+    kind, placeId: p.id, name: (lang === "en" && p.nameEn ? p.nameEn : p.name).replace(/i\u0307/g, "i"), // OSM name:en where it differs zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
       ? { perPerson: mealPer(p), total: mealPer(p) * a.people, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı mekân türüne ve seçtiğin fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by kind of place and your price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
@@ -197,12 +197,17 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
-    // Walk only within the chosen leg and daily limits; past them a ride (straight line × 1.3, ~4.5 km/h walk, ~20 km/h ride).
+    // Walk only within the chosen leg and daily limits; past them a ride (straight line × 1.3, ~4.5 km/h walk, ~20 km/h in town, ~70 km/h past 15 km).
     const leg = (from: { lat: number; lng: number }, to: { lat: number; lng: number }): PlanItem["travel"] => {
       const street = km(from, to) * 1.3, walk = street <= WALK_LIMIT_KM[a.walking] && walked + street <= WALK_CAP_KM[a.walking];
-      return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((street / 20) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
+      return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((Math.min(street, 15) / 20 + Math.max(0, street - 15) / 70) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
     };
     const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; back = pos; pos = p; };
+    // A stay out in a district (Akkuş for Ordu) with too few unused places nearby: this day starts in town, after the drive.
+    if (stay && km(stay, centre) > TRIP_KM && t < DAY_END - 180 && acts.filter((p) => !seen(p) && km(stay, p) <= TRIP_KM).length < PACE[a.pace]) {
+      const drive = leg(stay, centre); t += drive.minutes; pos = centre;
+      warnings.push(tx(`Kaldığın yerin çevresinde bu gün için yeterli yer kalmadı; gün ${city} merkezinde başlıyor (yaklaşık ${drive.km.toLocaleString("tr-TR")} km, ${drive.minutes} dk yol, tahmin).`, `Not enough places left near where you stay for this day; it starts in central ${city} (about ${drive.km.toLocaleString("en-US")} km, ${drive.minutes} min away, estimate).`));
+    }
     const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7, month = +date.slice(5, 7) - 1; // 0 = Monday, as in DAYS
     const hours = (p: ProvincePlace) => hoursOn(p.openingHours, dow, month);
     const eat = (when: number, meal: "lunch" | "dinner") => {
@@ -281,7 +286,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // On day 1, not in adjustments: the free preview must say it too.
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const missing = [...(a.mustSee ?? []).filter((id) => !wish.some((p) => p.id === id) && !(a.skip ?? []).includes(id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
-  if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`));
+  if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => km(base, p) > SAVED_KM ? `${p.name} (${Math.round(km(base, p))} km uzakta)` : p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => km(base, p) > SAVED_KM ? `${p.name} (${Math.round(km(base, p))} km away)` : p.name).join(", ")}` : ""}.`));
   const costs = days.flatMap((d) => d.items).map((it) => it.cost);
   const verified = costs.filter((c) => c.status === "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0), estimated = costs.filter((c) => c.status !== "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0);
   // No exchange rate: euro-only tickets stay out of the TL total, so say their sum where the budget verdict is read.

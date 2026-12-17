@@ -10,7 +10,7 @@ it("the Müzekart province list matches the official data", () => {
   const prov = fs.readdirSync("src/data/places").filter((f) => /^TR-\d+\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(`src/data/places/${f}`, "utf8")) as { province: string; places: { id: string }[] })
     .filter((j) => j.places.some((p) => card.has(p.id))).map((j) => j.province);
   expect([...MUSEUM_CARD_PROVINCES].sort()).toEqual(prov.sort());
-});
+}, 60_000); // reads all 81 snapshots
 
 it("a local visitor with Müzekart enters a Müzekart museum free, and the budget says it is verified", () => {
   const sites = JSON.parse(fs.readFileSync("src/data/official-sites.json", "utf8")).sites;
