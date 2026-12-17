@@ -9,6 +9,10 @@ import { RecoverLink } from "@/components/RecoverLink";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import type { Photo } from "@/lib/photos";
 
+// A café or dessert stop is a break with a bill, not a ticketed visit; parks, mosques and the like have no ticket to price.
+const FOOD = new Set(["cafe", "dessert", "restaurant", "burger", "pizza", "streetfood", "local", "breakfast", "international"]);
+const NO_TICKET = new Set(["park", "mall", "beach", "worship", "viewpoint", "nature", "camping"]);
+
 export type StopPhoto = Photo;
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
@@ -301,7 +305,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     <span aria-hidden="true" className="block text-xs text-muted tnum mt-0.5">{at(it, i).end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
-                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-info ml-2">{now && at(it, i).start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
+                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : FOOD.has(it.category ?? "") ? t("Mola", "Break") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-info ml-2">{now && at(it, i).start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : it.kind === "meal" && /^osm-(node|way|relation)-\d+$/.test(it.placeId) ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
@@ -315,7 +319,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     )}
                     {d.date <= (now?.date ?? "") && <label className="no-print mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold cursor-pointer"><input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={!!done[doneKey(it.placeId)]} onChange={() => toggleDone(it.placeId)} />{t("Gittim", "I went")}</label>}
                     <p className="text-sm mt-2">
-                      {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
+                      {it.cost.total == null ? (FOOD.has(it.category ?? "") ? t("Harcama", "Spending") : it.kind === "visit" && !NO_TICKET.has(it.category ?? "") ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{it.cost.status === "dogrulandi" ? t("Resmî fiyat", "Official price") : lang === "en" ? ({ tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]} {/* same words as the place page: "Resmî saat" / "Resmî fiyat" */}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-info ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>

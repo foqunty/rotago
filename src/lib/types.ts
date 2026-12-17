@@ -109,6 +109,7 @@ export interface PlanItem {
   hoursCheckedAt?: string;
   flags: string[];
   reason: string;
+  category?: string; // the place's category in province plans (missing in İstanbul and older plans): a café is no ticketed visit
 }
 
 export interface PlanDay {

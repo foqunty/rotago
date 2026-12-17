@@ -189,6 +189,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // OSM stops are unverified (the day's reality check says so once); a muze.gov.tr match carries its official hours and source.
     hoursVerified: kind !== "meal" && !!p.official, flags: [...(kind !== "meal" && p.official?.boxOffice ? [tx(`Son giriş ${p.official.boxOffice}.`, `Last entry ${p.official.boxOffice}.`)] : []), ...(p.category === "worship" ? [mosque(p) ? tx("Namaz vakitlerinde turist ziyaretine kapanabilir; Cuma 12:00–14:30 arasına (tahmin) bu yüzden konmadı. Omuz ve diz örtülü gir.", "May close to visitors at prayer times; kept out of Friday 12:00–14:30 (estimate) for that reason. Cover shoulders and knees.") : tx("Ayin ya da ibadet sırasında ziyarete kapanabilir; omuz ve diz örtülü gir.", "May close to visitors during services; cover shoulders and knees.")] : [])], reason,
     ...(kind !== "meal" && p.official ? { hoursSource: p.official.source, hoursCheckedAt: p.official.checkedAt } : {}),
+    category: p.category,
   });
   // What the official page says about the ticket when no TL price is listed for Turkish citizens.
   const officialNote = (p: ProvincePlace) => [

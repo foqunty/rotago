@@ -1,5 +1,6 @@
 import type { Lang } from "./lang";
 import type { Trip } from "./store";
+import type { PlanItem } from "./types";
 import { chargeFor, hasCalendar, hasFull, studentPrice } from "./packages";
 
 // A day with only a meal (no visit or evening stop) is not a planned day.
@@ -7,6 +8,13 @@ const hasStops = (d: { items: { kind: string }[] }) => d.items.some((i) => i.kin
 export const plannedDays = (t: Trip) => t.plan.days.filter(hasStops).length;
 
 /** The only shape a trip leaves the server in. Without a paid package only day 1 is included. */
+// The locked-day teaser: two stops of different kinds, mosques last (İzmir's first two were often both mosques).
+export function teaser(items: PlanItem[]) {
+  const visits = items.filter((it) => it.kind !== "meal").sort((a, b) => Number(a.category === "worship") - Number(b.category === "worship"));
+  const firsts = visits.filter((it, i) => !it.category || visits.findIndex((x) => x.category === it.category) === i);
+  return [...firsts, ...visits.filter((it) => !firsts.includes(it))].slice(0, 2).map((it) => it.name);
+}
+
 export function tripView(t: Trip, lang: Lang = "tr") {
   const full = hasFull(t.packageId);
   const plan = lang === "en" && t.planEn ? t.planEn : t.plan;
@@ -31,7 +39,7 @@ export function tripView(t: Trip, lang: Lang = "tr") {
     emptyDays: plan.days.filter((d) => !hasStops(d)).map((d) => d.index),
     // What the locked days hold, as totals only (no names, times or order), so the buyer sees the size of what they pay for.
     lockedSum: full ? null : ((items) => ({ km: Math.round(items.reduce((s, it) => s + (it.travel?.km ?? 0), 0) * 10) / 10, travelMin: items.reduce((s, it) => s + (it.travel?.minutes ?? 0), 0), knownTRY: items.reduce((s, it) => s + (it.cost?.total ?? 0) + (it.travel?.costTotal ?? 0), 0), unknown: items.filter((it) => it.kind !== "meal" && it.cost?.total == null).length }))(plan.days.slice(1).filter(hasStops).flatMap((d) => d.items)),
-    lockedDays: full ? [] : plan.days.slice(1).filter(hasStops).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length, preview: d.items.filter((it) => it.kind !== "meal").slice(0, 2).map((it) => it.name) })), // a teaser: names only, no times or notes
+    lockedDays: full ? [] : plan.days.slice(1).filter(hasStops).map((d) => ({ index: d.index, date: d.date, zone: d.zone, stops: d.items.length, preview: teaser(d.items) })), // a teaser: names only, no times or notes
   };
 }
 export type TripView = ReturnType<typeof tripView> & { sandbox?: boolean; refundable?: { id: string; packageId: string; amountTRY: number; paidAt: string; requested?: boolean }[]; shared?: boolean; shareKey?: string; recoverKey?: string };

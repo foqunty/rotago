@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tripView } from "./view";
+import { teaser, tripView } from "./view";
 import type { Trip } from "./store";
 
 const day = (index: number, stops: number) => ({ index, date: `2026-12-${17 + index}`, zone: "beyoglu", items: Array.from({ length: stops }, () => ({ kind: "visit" })), warnings: [] });
@@ -29,5 +29,13 @@ describe("price by planned days", () => {
     const v = tripView(trip(null));
     expect(v.plannedDays).toBe(3);
     expect(v.prices).toEqual({ tam: 100, "tam-takvim": 160 });
+  });
+});
+
+describe("locked-day teaser", () => {
+  const it2 = (name: string, category: string, kind: "visit" | "meal" = "visit") => ({ name, category, kind }) as unknown as import("./types").PlanItem;
+  it("shows two different kinds, mosques last", () => {
+    expect(teaser([it2("Cami A", "worship"), it2("Cami B", "worship"), it2("Lokanta", "restaurant", "meal"), it2("Kale", "historic"), it2("Müze", "museum")])).toEqual(["Kale", "Müze"]);
+    expect(teaser([it2("Cami A", "worship"), it2("Cami B", "worship")])).toEqual(["Cami A", "Cami B"]);
   });
 });
