@@ -71,7 +71,7 @@ export const AnswersSchema = z.object({
   group: z.enum(["solo", "friends", "couple", "family"]),
   budgetTRY: z.number().int().min(0).max(1_000_000), // konaklama hariç, tüm grup için
   stay: z.union([z.enum(ZONES), z.literal("unknown")]),
-  transport: z.enum(["public", "taxi"]),
+  transport: z.enum(["public", "taxi", "car"]), // car: own or rented; fuel and parking unknown, never priced
   visitor: z.enum(["local", "foreign"]),
   student: z.boolean(),
   studentEdu: z.boolean().optional(), // set by the server only (school email code checked), never taken from the request
@@ -102,7 +102,7 @@ export interface PlanItem {
   lng: number;
   start: string; // HH:MM
   end: string;
-  travel: { mode: "walk" | "public" | "taxi"; minutes: number; km: number; costTotal: number | null };
+  travel: { mode: "walk" | "public" | "taxi" | "car"; minutes: number; km: number; costTotal: number | null };
   cost: { perPerson: number | null; total: number | null; status: CostStatus; savingsTotal: number; note: string };
   hoursVerified: boolean;
   hoursSource?: string; // official page the hours were checked on (missing on plans made before this field)

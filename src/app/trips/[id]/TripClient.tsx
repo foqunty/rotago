@@ -26,7 +26,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const lang = useLang();
   const t = pick(lang);
   const loc = locale(lang);
-  const MODE = { walk: t("Yürüyerek", "Walk"), public: t("Toplu taşıma", "Public transport"), taxi: t("Taksi", "Taxi") };
+  const MODE = { walk: t("Yürüyerek", "Walk"), public: t("Toplu taşıma", "Public transport"), taxi: t("Taksi", "Taxi"), car: t("Araçla", "By car") };
   const fmtDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(loc, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
   const zl = (z: Parameters<typeof zoneLabel>[1]) => zoneLabel(lang, z);
   const [trip, setTrip] = useState<TripView | null>(null);
@@ -289,7 +289,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                   <p className="text-sm text-muted mb-2 pl-[5.5rem] flex flex-wrap items-center gap-x-1.5">
                     <span aria-hidden className="inline-block h-4 border-l-2 border-dotted border-moss mr-1" />
                     {MODE[it.travel.mode]} ~{it.travel.minutes} {t("dk", "min")} · {it.travel.km < 0.1 ? "<100 m" : `${it.travel.km.toLocaleString(lang === "en" ? "en-GB" : "tr-TR")} km`}
-                    {it.travel.mode !== "walk" && (it.travel.costTotal != null ? ` · ${it.travel.costTotal} TL` : t(" · ücret bilinmiyor", " · fare unknown"))}
+                    {it.travel.mode !== "walk" && it.travel.mode !== "car" && (it.travel.costTotal != null ? ` · ${it.travel.costTotal} TL` : t(" · ücret bilinmiyor", " · fare unknown"))}
                   </p>
                 )}
                 {/* Ferry-ticket card: time stub | perforation | details */}
@@ -343,7 +343,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-muted">{t("Panodaki tahmini toplam", "The board’s estimated total")} {d.items.some((it) => it.kind === "meal" && it.cost.total != null) && t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
+          <p className="mt-3 text-sm text-muted">{t("Günün tahmini toplamı yukarıdaki panoda", "The day’s estimated total is on the board above")} {d.items.some((it) => it.kind === "meal" && it.cost.total != null) && t("(yemek tahmini dahil)", "(incl. meal estimate)")}{d.items.some((it) => it.cost.status === "bilinmiyor") && t(`; ücreti bilinmeyen ${d.items.filter((it) => it.cost.status === "bilinmiyor").length} durak toplama eklenmedi`, `; ${((n) => (n === 1 ? "1 stop" : `${n} stops`))(d.items.filter((it) => it.cost.status === "bilinmiyor").length)} with unknown prices not included`)}{d.items.some((it) => it.travel.mode !== "walk" && it.travel.costTotal == null) && t("; ulaşım ücretleri bilinmiyor, eklenmedi", "; transport fares unknown, not included")}</p>
           {/* Google Maps can't do transit with stops, so public-transport plans open as a walking route */}
           {d.items.length > 1 && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">{((u) => u.map((url, k) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline">{trip.answers.transport === "taxi" ? t("Günün rotası (araçla) · Google Haritalar", "Day route (driving) · Google Maps") : t("Günün rotası (yürüyüş) · Google Haritalar", "Day route (walking) · Google Maps")}{u.length > 1 ? ` (${k + 1}/${u.length})` : ""}</a>))(routeUrls(d.items, trip.answers.transport !== "taxi"))}</p>}
           {/* Only this (already visible) day goes out: names, times, map links. No notes, nothing from locked days. */}

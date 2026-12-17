@@ -45,7 +45,7 @@ export default async function PrintTrip(props: PageProps<"/trips/[id]/print">) {
                   <td className="py-2 pr-3 whitespace-nowrap font-semibold">{it.start}–{it.end}</td>
                   <td className="py-2 pr-3">
                     <a href={`https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`} className="font-semibold underline">{it.name}</a>
-                    {it.travel.minutes > 0 && <span className="block text-xs text-muted">{t("Öncesinde:", "Before:")} {it.travel.mode === "walk" ? t("yürüme", "walk") : it.travel.mode === "public" ? t("toplu taşıma", "public transport") : t("taksi", "taxi")} ~{it.travel.minutes} {t("dk", "min")}{it.travel.km ? `, ${it.travel.km.toLocaleString(lang === "en" ? "en-US" : "tr-TR")} km` : ""} {t("(tahmin)", "(estimate)")}</span>}
+                    {it.travel.minutes > 0 && <span className="block text-xs text-muted">{t("Öncesinde:", "Before:")} {it.travel.mode === "walk" ? t("yürüme", "walk") : it.travel.mode === "public" ? t("toplu taşıma", "public transport") : it.travel.mode === "car" ? t("araçla", "by car") : t("taksi", "taxi")} ~{it.travel.minutes} {t("dk", "min")}{it.travel.km ? `, ${it.travel.km.toLocaleString(lang === "en" ? "en-US" : "tr-TR")} km` : ""} {t("(tahmin)", "(estimate)")}</span>}
                     {it.reason && <span className="block text-xs text-muted">{it.reason}</span>}
                     {it.flags.map((f) => <span key={f} className="block text-xs">{f}</span>)}
                     {it.hoursVerified && it.hoursSource && <span className="block text-xs">{t("Resmî saat", "Official hours")}: {new URL(it.hoursSource).hostname}{it.hoursCheckedAt ? ` · ${t("kontrol", "checked")} ${it.hoursCheckedAt.slice(0, 10)}` : ""}</span>}

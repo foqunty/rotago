@@ -13,7 +13,7 @@ let fx: { rate: number; date: string } | null = null; // TCMB euro rate for this
 const ROAD_FACTOR = 1.3; // kuş uçuşu → yol mesafesi, tahmin
 const WALK_KMH = 4.5;
 const PUBLIC_KMH = 18, PUBLIC_WAIT_MIN = 12;
-const TAXI_KMH = 18, TAXI_WAIT_MIN = 6;
+const TAXI_KMH = 18, TAXI_WAIT_MIN = 6, PARK_MIN = 10; // tahmin: finding parking
 const DAY_END = 22 * 60;
 // shortcut: food cost is a labelled per-person estimate by price level, not a menu price.
 export const MEAL_ESTIMATE_TRY: Record<1 | 2 | 3, number> = { 1: 300, 2: 650, 3: 1300 };
@@ -69,6 +69,8 @@ export function travel(
   if (!cross && km <= Math.min(WALK_LIMIT_KM[a.walking], walkLeft)) {
     return { mode: "walk" as const, minutes: Math.round((km / WALK_KMH) * 60), km, costTotal: 0 };
   }
+  // Own car: city driving speed plus parking; fuel and parking fees are unknown, so no cost (said once on day 1).
+  if (a.transport === "car") return { mode: "car" as const, minutes: Math.round(PARK_MIN + extra + (km / TAXI_KMH) * 60), km, costTotal: null };
   if (a.transport === "taxi") {
     const t = fares.taxi;
     const cost = t.openingTRY != null && t.perKmTRY != null
@@ -378,7 +380,7 @@ function totalsOf(days: PlanDay[], a: Answers) {
     else estimated += it.cost.total;
     savings += it.cost.savingsTotal;
     if (it.travel.costTotal != null) dayTransport += it.travel.costTotal;
-    else if (it.travel.mode !== "walk") unknown++;
+    else if (it.travel.mode !== "walk" && it.travel.mode !== "car") unknown++; // car costs are one day-1 note, not one unknown per leg
     }
     transport += Math.round(dayTransport); // the day page rounds each day; the summary must add up to those days
   }
@@ -402,6 +404,8 @@ function generateOnce(places: Place[], a: Answers, fares: Fares, excluded: Set<s
 }
 
 /** keepZones: rebuild with the same district per day (used when a stop is swapped, so the day doesn't jump elsewhere). */
+/** Fuel and parking aren't known for an own car: said once, never priced. */
+export const CAR_NOTE = () => tx("Kendi aracınla: sürüş süreleri tahmin; yakıt ve otopark masrafı bilinmiyor, bütçeye eklenmedi.", "By car: drive times are estimates; fuel and parking costs are unknown and not in the budget.");
 export function generatePlan(places: Place[], a: Answers, fares: Fares, lang: Lang = "tr", keepZones?: Zone[], at = new Date(), rate: typeof fx = null): Plan {
   const prev = tx, prevFx = fx;
   tx = pick(lang); fx = rate;
@@ -443,6 +447,7 @@ function generatePlanIn(places: Place[], a: Answers, fares: Fares, now: Ctx["now
     if (eur > 0 && r.days[0]) r.days[0].warnings.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eur} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi; kurla hesaplayıp bütçene ekle.`, `Some tickets are priced only in euros: ${eur} € in total (${a.people} people). This isn't in the TL budget; convert it and add it yourself.`));
   }
 
+  if (a.transport === "car" && r.days[0]) r.days[0].warnings.push(CAR_NOTE());
   // A must-see that didn't make it (other zone, closed, no time) is said out loud, never dropped silently.
   const placed = new Set(r.days.flatMap((d) => d.items.map((it) => it.placeId)));
   for (const id of a.mustSee) {
