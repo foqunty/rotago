@@ -36,6 +36,7 @@ export default function Trips() {
         try { now = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
         const keep = now.filter((id) => !dead.has(id));
         localStorage.setItem("rg_trips", JSON.stringify(keep));
+        try { if (!keep.includes(JSON.parse(localStorage.getItem("rg_last") ?? "null")?.id)) localStorage.removeItem("rg_last"); } catch { localStorage.removeItem("rg_last"); } // home card cache of a dropped plan
         setIds(keep);
       });
   }, []);

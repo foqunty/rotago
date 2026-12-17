@@ -5,7 +5,7 @@ import { useT } from "./LangProvider";
 import { istanbulToday, tripStatus } from "@/lib/trip-status";
 import { track } from "@/lib/client";
 
-/** Returning visitor: one link back to the latest plan made in this browser. Nothing shows until that plan answers. */
+/** Returning visitor: one link back to the latest plan made in this browser. Shown at once from the last answer cached here (rg_last), then checked with the server: a 404 removes it. */
 export function ResumeTrip() {
   const t = useT();
   const [trip, setTrip] = useState<{ id: string; city: string; startDate: string; days: number } | null>(null);
@@ -15,8 +15,14 @@ export function ResumeTrip() {
     let id: string | undefined;
     try { id = JSON.parse(localStorage.getItem("rg_trips") ?? "[]")[0]; } catch {}
     if (!id) return;
-    fetch(`/api/trips/${id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => {
-      if (v?.answers) setTrip({ id: id!, city: v.answers.city ?? "İstanbul", startDate: v.answers.startDate, days: v.answers.days });
+    try { const c = JSON.parse(localStorage.getItem("rg_last") ?? "null"); if (c?.id === id && c.city && c.startDate && c.days) setTrip(c); } catch {}
+    fetch(`/api/trips/${id}`, { cache: "no-store" }).then(async (r) => {
+      if (r.status === 404) { setTrip(null); localStorage.removeItem("rg_last"); return; } // expired or not ours any more
+      const v = r.ok ? await r.json().catch(() => null) : null;
+      if (!v?.answers) return;
+      const next = { id: id!, city: v.answers.city ?? "İstanbul", startDate: v.answers.startDate, days: v.answers.days };
+      setTrip(next);
+      try { localStorage.setItem("rg_last", JSON.stringify(next)); } catch {}
     }, () => {});
   }, []);
   if (!trip) return null;
