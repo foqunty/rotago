@@ -21,7 +21,7 @@ export const INTEREST_CATS: Record<Interest, string[]> = {
   kultur: ["museum", "culturecentre", "theatre", "worship"],
   sanat: ["gallery", "museum", "theatre"],
   yemek: ["dessert"],
-  eglence: ["cinema", "themepark", "escape", "bowling", "livemusic", "arcade"],
+  eglence: ["cinema", "themepark", "escape", "bowling", "livemusic"], // no "arcade": in OSM that is mostly internet and PlayStation cafés (17.12, 24 of 80 fun plans); Keşfet still lists them
   doga: ["park", "nature", "lake", "beach", "picnic"],
   alisveris: ["mall"],
   fotograf: ["viewpoint", "historic"],
@@ -45,7 +45,7 @@ const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low:
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25, SAVED_KM = 50; // a place they saved is worth a longer first leg // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
-const NOT_A_SIGHT = /\b(otopark|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
+const NOT_A_SIGHT = /\b(otopark|internet ?ka?fe|internet ?cafe|playstation|ps ?ka?fe|bilardo|fatura|züccaciye|hırdavat|manifatura|toptan|ev fon|çocuk parkı|oyun parkı|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
 const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
@@ -148,7 +148,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
   const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
-  const acts0 = places.filter((p) => kind(p) && ok(p));
+  const acts0 = places.filter((p) => kind(p) && ok(p) && (p.category !== "mall" || a.interests.includes("alisveris"))); // a mall is a trip stop only for shoppers, even in a thin province
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
   const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr"))); // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
@@ -162,8 +162,9 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const base = stay ? { lat: stay.lat, lng: stay.lng } : centre;
   // Plain neighbourhood parks and malls only fill a thin area: with enough other places around where the days start (a full first three days) they never become a stop
   // (a mall stays when shopping was asked for). Counted near the start, so Hakkâri or Giresun keep their parks instead of an empty day 1.
-  const strong = acts0.filter((p) => !LOW(p) && km(base, p) <= FAR_KM).length;
-  const acts = strong >= PACE[a.pace] * Math.min(a.days, 3) ? acts0.filter((p) => (p.category === "mall" ? a.interests.includes("alisveris") : !LOW(p))) : acts0;
+  const coldStart = [11, 12, 1, 2, 3, 4].includes(Number(a.startDate.slice(5, 7))); // beaches are skipped in winter: they must not count as alternatives either (Antalya family nature plan fell to 2 stops)
+  const strong = acts0.filter((p) => !LOW(p) && km(base, p) <= FAR_KM && !(coldStart && (p.category === "beach" || p.category === "themepark" || p.amusement))).length;
+  const acts = strong >= PACE[a.pace] * Math.min(a.days, 3) ? acts0.filter((p) => p.category === "mall" || !LOW(p)) : acts0;
   // Places the traveller saved go first on the first day they are open and within reach.
   const wish = (a.mustSee ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category) && ok(p)); // a swapped-out saved place stays out
   const used = new Set<string>();
