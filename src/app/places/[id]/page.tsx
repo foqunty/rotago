@@ -43,7 +43,7 @@ export default async function PlacePage(props: PageProps<"/places/[id]">) {
   return (
     <article className="mx-auto max-w-4xl px-5 pt-8">
       <Track name="location_viewed" props={{ place: p.id }} />
-      <Link href="/explore" className="text-sm font-semibold text-pine underline">{t("Keşfet’e dön", "Back to Explore")}</Link>
+      <Link href="/explore?il=İstanbul" className="text-sm font-semibold text-pine underline">{t("Keşfet’e dön", "Back to Explore")}</Link>
       <p className="mt-4 text-sm font-semibold text-muted">{categoryLabel(lang, p.category)}, {p.district}, {zoneLabel(lang, p.zone)}</p>
       <h1 className="font-display text-4xl md:text-5xl font-bold text-pine mt-1 leading-tight">{p.name}</h1>
       {ph && (

@@ -118,6 +118,7 @@ export function planLocal(i: LocalInput): LocalPlan {
     }
     usedMinutes.push(t);
   }
-  const missing = ok.filter((k) => !stops.some((s) => s.place.category === k)); // asked for but not in the plan: said, not hidden
+  // asked for but not in the plan: said, not hidden. A second meal left out on purpose (one meal per outing) is not "nothing found".
+  const missing = ok.filter((k) => !stops.some((s) => s.place.category === k) && !(MEALS.has(k) && stops.some((s) => MEALS.has(s.place.category))));
   return { stops, usedMinutes, wants: ok, dropped, missing, center };
 }

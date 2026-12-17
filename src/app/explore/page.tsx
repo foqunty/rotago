@@ -56,7 +56,7 @@ export default async function Explore(props: PageProps<"/explore">) {
       <h1 className="font-display text-4xl font-bold text-pine">{t("Keşfet: İstanbul", "Explore: İstanbul")}</h1>
       {picker}
       <nav aria-label={t("Bölümler", "Sections")} className="mt-4 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
+        {TABS.map(([k, tr, en]) => <Link key={k} href={k === "yerler" ? "/explore?il=İstanbul" : `/explore?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="chip shrink-0">{t(tr, en)}</Link>)}
       </nav>
       {tab === "ulasim" ? <Transport lang={lang} /> : tab === "yeme" || tab === "konaklama" ? <Venues lang={lang} kind={tab === "yeme" ? "food" : "stay"} sp={sp} /> : <ExploreClient key={`${q}|${zone ?? ""}`} places={places} initialQ={q} initialZone={zone} elsewhere={q ? searchProvinces(q) : []} />}
     </div>
