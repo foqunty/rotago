@@ -54,11 +54,11 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const toggle = (k: string) => setWants((w) => (w.includes(k) ? w.filter((x) => x !== k) : [...w, k].slice(0, 6)));
   function useLocation() {
     setGeoMsg("");
-    if (!navigator.geolocation) return setGeoMsg(t("Tarayıcın konum paylaşmayı desteklemiyor; şehir seç.", "Your browser can’t share location; pick a city."));
+    if (!navigator.geolocation) return setGeoMsg(t("Tarayıcın konum paylaşmayı desteklemiyor; il seç.", "Your browser can’t share location; pick a city."));
     navigator.geolocation.getCurrentPosition(
       // Rounded to ~1 km before it leaves the device: enough for "near me", not a precise location.
       (p) => setHere({ lat: Math.round(p.coords.latitude * 100) / 100, lng: Math.round(p.coords.longitude * 100) / 100 }),
-      () => setGeoMsg(t("Konum izni verilmedi. Sorun değil, şehir seçerek devam et.", "Location wasn’t shared. That’s fine, pick a city instead.")),
+      () => setGeoMsg(t("Konum izni verilmedi. Sorun değil, il seçerek devam et.", "Location wasn’t shared. That’s fine, pick a city instead.")),
       { timeout: 10_000, maximumAge: 600_000 },
     );
   }
@@ -151,7 +151,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
         <fieldset className="min-w-0">
           <legend className="font-semibold">{t("1. Neredesin?", "1. Where are you?")}</legend>
           <div className="mt-2 flex flex-wrap gap-2 items-end">
-            <label className="text-sm">{t("Şehir", "City")}
+            <label className="text-sm">{t("İl", "Province")}
               <select className="block mt-1 h-11 rounded-xl border border-field bg-white px-3" value={city} disabled={!!here} onChange={(e) => setCity(e.target.value as typeof city)}>
                 {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((p) => <option key={p}>{p}</option>)}
               </select>
@@ -160,7 +160,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
               <input placeholder={t("İlçe adı", "District name")} className="block mt-1 h-11 w-44 rounded-xl border border-field bg-white px-3" value={district} disabled={!!here} onChange={(e) => setDistrict(e.target.value)} />
             </label>
             {here
-              ? <button className="btn btn-ghost" onClick={() => setHere(null)}>{t("Konumu bırak, şehir seç", "Stop using my location")}</button>
+              ? <button className="btn btn-ghost" onClick={() => setHere(null)}>{t("Konumu bırak, il seç", "Stop using my location")}</button>
               : <button className="btn btn-ghost" onClick={useLocation}>{t("Yakınımdakiler", "Near me")}</button>}
           </div>
           {here && <p role="status" className="text-sm mt-2">{t("Konumunun yaklaşık 4 km çevresi aranıyor.", "Searching about 4 km around you.")}</p>}

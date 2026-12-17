@@ -44,7 +44,7 @@ export function Venues({ lang, kind, sp }: { lang: Lang; kind: "food" | "stay"; 
         <input type="hidden" name="tab" value={tab} />
         <label className="grid gap-1 text-sm font-semibold">{t("Ara", "Search")}
           <input name="q" defaultValue={q} type="search" placeholder={t("Mekân adı", "Venue name")} className={`${field} w-56`} /></label>
-        <label className="grid gap-1 text-sm font-semibold">{t("Şehir", "City")}
+        <label className="grid gap-1 text-sm font-semibold">{t("İl", "Province")}
           <select name="il" defaultValue={city} className={field}><option value="hepsi">{t("Tüm Türkiye", "All of Türkiye")}</option>{cities.map((d) => <option key={d}>{d}</option>)}</select></label>
         {!allCities && <label className="grid gap-1 text-sm font-semibold">{t("İlçe", "District")}
           <select name="ilce" defaultValue={ilce} className={field}><option value="">{t("Hepsi", "All")}</option>{districts.map((d) => <option key={d}>{d}</option>)}</select></label>}

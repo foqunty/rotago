@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   let where: Where;
   const city = p.get("city");
   if (city) {
-    if (!isProvince(city)) return NextResponse.json({ error: t("Şehir 81 il listesinde yok.", "That city isn’t one of the 81 provinces.") }, { status: 400 });
+    if (!isProvince(city)) return NextResponse.json({ error: t("Bu il 81 il listesinde yok.", "That city isn’t one of the 81 provinces.") }, { status: 400 });
     // OSM names are capitalised Turkish-style: "çiğli" / "KADIKÖY" → "Çiğli" / "Kadıköy".
     const district = p.get("district")?.trim().slice(0, 60).toLocaleLowerCase("tr").replace(/(^|[\s-])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("tr")) || undefined;
     where = { city, district };

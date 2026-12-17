@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "@/components/LangProvider";
-import { InstallApp } from "@/components/InstallApp";
 import { GoogleLogin } from "@/components/GoogleLogin";
 import { readDone } from "@/lib/client";
 import { istanbulToday, statusRank, tripStatus } from "@/lib/trip-status";
@@ -76,7 +75,6 @@ export default function Trips() {
           ); })}
         </ul>
       )}
-      {ids.length > 0 && <InstallApp className="mt-8" />}
     </div>
   );
 }

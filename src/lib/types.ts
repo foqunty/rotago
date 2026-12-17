@@ -69,7 +69,7 @@ export const AnswersSchema = z.object({
   days: z.number().int().min(1).max(14),
   people: z.number().int().min(1).max(12),
   group: z.enum(["solo", "friends", "couple", "family"]),
-  budgetTRY: z.number().int().min(0).max(1_000_000), // konaklama hariç, tüm grup için
+  budgetTRY: z.number().int().min(1).max(1_000_000), // konaklama hariç, tüm grup için
   stay: z.union([z.enum(ZONES), z.literal("unknown")]),
   transport: z.enum(["public", "taxi", "car"]), // car: own or rented; fuel and parking unknown, never priced
   visitor: z.enum(["local", "foreign"]),

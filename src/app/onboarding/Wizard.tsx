@@ -31,7 +31,7 @@ type T = (tr: string, en: string) => string;
 const steps = (t: T) => [
   { title: t("Ne zaman başlıyorsun?", "When do you start?"), valid: (d: Draft) => !!d.startDate && d.startDate >= minStart() },
   { title: t("Kaç kişisiniz?", "How many of you?"), valid: (d: Draft) => !!d.people && (d.people === 1 || !!d.group) },
-  { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => d.budgetTRY != null },
+  { title: t("Toplam bütçen ne kadar?", "What's your total budget?"), valid: (d: Draft) => (d.budgetTRY ?? 0) > 0 },
   { title: t("Nereye gidiyorsun?", "Where are you going?"), valid: (d: Draft) => !!d.city && (d.city !== "İstanbul" || !!d.stay) },
   { title: t("Sana uyanları seç", "Pick what applies"), valid: () => true },
   { title: t("Neler ilgini çeker?", "What are you into?"), valid: (d: Draft) => !!d.interests?.length },
@@ -232,10 +232,10 @@ export function Wizard({ options }: { options: Opt[] }) {
         return (<>
           <p className="mb-2 text-sm font-semibold">{t("Konaklama hariç, tüm grup için", "Excluding accommodation, for the whole group")}</p>
           <output className="font-display text-4xl tnum text-pine" aria-live="polite">{(d.budgetTRY ?? 0).toLocaleString(locale(lang))} TL</output>
-          <input type="range" min={0} max={Math.max(50000, d.budgetTRY ?? 0)} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
+          <input type="range" min={250} max={Math.max(50000, d.budgetTRY ?? 0)} step={250} value={d.budgetTRY ?? 0} onChange={(e) => set("budgetTRY", Number(e.target.value))}
             aria-label={t("Bütçe", "Budget")} className="w-full mt-3 accent-[#1F3D2B] h-11" />
           <label className="mt-2 flex items-center gap-2 text-sm">{t("Elle yaz:", "Type it:")}
-            <input type="number" inputMode="numeric" min={0} max={1000000} value={d.budgetTRY ?? 0}
+            <input type="number" inputMode="numeric" min={1} max={1000000} value={d.budgetTRY ?? 0}
               onChange={(e) => set("budgetTRY", Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
               className="h-11 w-36 rounded-xl border-2 border-field px-3" /> TL
           </label>
@@ -254,7 +254,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       case 3:
         return (
           <>
-            <label htmlFor="trip-city" className="block text-sm font-semibold">{t("Şehir", "City")}</label>
+            <label htmlFor="trip-city" className="block text-sm font-semibold">{t("İl", "Province")}</label>
             <select id="trip-city" disabled={!!editId} value={d.city ?? ""} onChange={(e) => setD((x) => ({ ...x, city: e.target.value as Answers["city"], base: undefined, mustSee: [] }))} className="mt-1 h-12 w-full sm:w-80 rounded-[10px] border-2 border-field bg-white px-3 text-base">
               <option value="" disabled>{t("İl seç", "Pick a province")}</option>
               {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
@@ -399,7 +399,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         {pos > 0 && <button className="btn btn-ghost" disabled={sending} onClick={() => go(order[pos - 1])}>{t("Geri", "Back")}</button>}
         {!last ? (<>
           <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{editId ? t("Özete dön", "Back to summary") : t("Devam", "Continue")}</button>
-          {"skip" in s && !editId && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(LAST_STEP)}>{t("Son adıma geç", "Go to the last step")}</button>}
+          {("skip" in s || firstInvalid === -1 || firstInvalid === LAST_STEP) && !editId && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(LAST_STEP)}>{t("Son adıma geç", "Go to the last step")}</button>}
         </>) : (
           <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid !== LAST_STEP} onClick={submit}>
             {sending ? t("Rotan hazırlanıyor", "Building your trip") : editId ? t("Planı güncelle", "Update the plan") : t("Rotanı planla", "Plan your trip")}
@@ -408,6 +408,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         {/* Say why the button is disabled instead of leaving it silently grey. */}
         {/* The line keeps its space once answered, so the bar doesn't jump and a second tap can't land on another option. */}
         {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
+        {last && sending && <Building />}
         {last && needLogin && <GoogleLogin className="w-full" />}
         {last && !consent && !editId && <button type="button" className="w-full text-left text-sm text-muted underline min-h-11" onClick={() => { const c = document.getElementById("consent"); c?.scrollIntoView({ block: "center" }); c?.focus(); }}>{t("Rotayı oluşturmak için onay kutusunu işaretle.", "Tick the consent box to create your trip.")}</button>}
       </div>
@@ -544,6 +545,20 @@ function StudentEmail({ verified, onProof }: { verified: boolean; onProof: (p: s
       )}
       {token && !msg && <p role="status" className="mt-2 text-sm text-muted">{t(`Kod ${email} adresine gönderildi (15 dakika geçerli).`, `Code sent to ${email} (valid 15 minutes).`)}</p>}
       {msg && <p role="alert" className="mt-2 text-sm font-semibold text-signal-ink">{msg}</p>}
+    </div>
+  );
+}
+
+// The build takes 20–40 s; a button label alone looks frozen. Stages follow elapsed time, not server progress (the API answers once).
+function Building() {
+  const t = pick(useLang());
+  const [sec, setSec] = useState(0);
+  useEffect(() => { const id = setInterval(() => setSec((x) => x + 1), 1000); return () => clearInterval(id); }, []);
+  const stage = sec < 6 ? t("İldeki yerleri topluyoruz", "Gathering places in the province") : sec < 18 ? t("Günlere sığdırıyoruz: açılış saatleri, yol süreleri", "Fitting the days: opening hours, travel times") : t("Fiyatları ve bütçeyi kontrol ediyoruz", "Checking prices and the budget");
+  return (
+    <div role="status" className="w-full text-sm">
+      <p className="font-semibold">{stage}…</p>
+      <p className="text-muted">{t("Genelde 20–40 saniye sürer. Bu sayfada kal.", "Usually takes 20–40 seconds. Stay on this page.")}</p>
     </div>
   );
 }
