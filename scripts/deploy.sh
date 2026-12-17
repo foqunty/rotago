@@ -12,6 +12,6 @@ ln -s "$REPO/node_modules" "$D/node_modules"
 cd "$D"
 ./node_modules/.bin/next typegen >/dev/null
 ./node_modules/.bin/tsc --noEmit -p . || { echo "DEPLOY STOPPED: tsc failed"; exit 1; }
-./node_modules/.bin/vitest run --testTimeout=300000 src/lib/must-see.test.ts src/lib/recover.test.ts src/lib/packages.test.ts src/lib/settle.test.ts src/lib/museum-card.test.ts src/lib/student.test.ts src/lib/google-auth.test.ts src/lib/demo.test.ts src/lib/car.test.ts >/dev/null || { echo "DEPLOY STOPPED: tests failed"; exit 1; }
+./node_modules/.bin/vitest run --testTimeout=300000 src/lib/must-see.test.ts src/lib/recover.test.ts src/lib/packages.test.ts src/lib/settle.test.ts src/lib/museum-card.test.ts src/lib/student.test.ts src/lib/google-auth.test.ts src/lib/demo.test.ts src/lib/calendar.test.ts src/lib/car.test.ts >/dev/null || { echo "DEPLOY STOPPED: tests failed"; exit 1; }
 rm node_modules
 npx -y vercel@latest deploy --prod --yes 2>&1 | grep -oE '"message": "[^"]*"|Error.*' | head -2

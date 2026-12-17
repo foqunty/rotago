@@ -207,6 +207,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
             {payErr && <p role="alert" className="self-center text-sm text-signal-ink">{payErr}</p>}
           </div>
         )}
+        {!trip.unlocked && <a className="btn btn-ghost no-print self-start whitespace-nowrap" href={`/api/trips/${id}/calendar${q}`} onClick={() => track("calendar_downloaded", { free: true })}>{t("1. günü takvime ekle", "Add day 1 to calendar")}</a>}
         {trip.shareKey && (
           <p className="no-print w-full text-sm text-muted">{t("Paylaşım linki: gönderdiğin herkes tam planı görür ve takvimine ekler; değiştiremez.", "Share link: anyone you send it to sees the full plan and can add it to their calendar; they can't change it.")}{" "}
             <button type="button" className="inline-flex min-h-11 items-center font-semibold text-pine underline" onClick={async () => { const url = `${location.origin}/trips/${id}?k=${trip.shareKey}`; if (navigator.share && await navigator.share({ url }).then(() => true, (e) => e?.name === "AbortError")) return; if (await navigator.clipboard?.writeText(url).then(() => true, () => false)) setCopied(true); else window.prompt(t("Linki kopyala", "Copy the link"), url); }}>{copied ? t("Kopyalandı", "Copied") : t("Linki paylaş", "Share the link")}</button></p>

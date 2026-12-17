@@ -1,7 +1,7 @@
 import { getLang } from "@/lib/lang-server";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual, validShareKey } from "@/lib/session";
-import { hasCalendar, hasGroup } from "@/lib/packages";
+import { hasFull, hasGroup } from "@/lib/packages";
 import { fold } from "@/lib/ics";
 
 
@@ -16,10 +16,10 @@ export async function GET(req: Request, ctx: RouteContext<"/api/trips/[id]/calen
   const en = (await getLang()) === "en";
   const shared = !!trip && hasGroup(trip.packageId) && validShareKey(trip.id, new URL(req.url).searchParams.get("k"));
   if (!trip || (!shared && (!owner || !safeEqual(trip.ownerHash, owner)))) return new Response(en ? "Not found" : "Bulunamadı", { status: 404 });
-  if (!hasCalendar(trip.packageId)) return new Response(en ? "Adding to the calendar opens with the full plan." : "Takvime ekleme tam planla açılır.", { status: 402 });
   const plan = en && trip.planEn ? trip.planEn : trip.plan;
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const events = plan.days.flatMap((d) => d.items.map((it, i) => [
+  // Free since 18.12: a locked plan exports only its free day, so the calendar never leaks the paid days.
+  const events = (hasFull(trip.packageId) ? plan.days : plan.days.slice(0, 1)).flatMap((d) => d.items.map((it, i) => [
     "BEGIN:VEVENT",
     `UID:${trip.id}-${d.index}-${i}-${it.placeId.replace(/[^\w-]/g, "")}@rotago`, // a swapped stop gets its own UID, so a re-import doesn't overwrite another place's event
     `DTSTAMP:${now}`,

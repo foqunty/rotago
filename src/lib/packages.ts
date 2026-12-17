@@ -6,8 +6,8 @@ export const PACKAGES: Record<PackageId, { name: string; nameEn: string; priceTR
     name: "Tam Rota",
     nameEn: "Full Trip",
     priceTRY: 100,
-    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF", "Add to your calendar (Google / Apple)"],
-    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan", "Takvimine ekle (Google / Apple takvim)"],
+    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF"],
+    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan"],
   },
   // The id stays "tam-takvim" (stored on paid orders); since 16.12 it is the group package and the calendar comes with Tam Rota.
   "tam-takvim": {
@@ -39,7 +39,7 @@ export function chargeFor(id: PackageId, plannedDays: number, current: PackageId
 
 export const isPackageId = (x: unknown): x is PackageId => x === "tam" || x === "tam-takvim";
 export const hasFull = (p: PackageId | null) => p === "tam" || p === "tam-takvim";
-export const hasCalendar = (p: PackageId | null) => hasFull(p); // free with any paid plan since 16.12
+export const hasCalendar = (_p: PackageId | null) => true; // free for every plan since 18.12 (a locked plan exports day 1 only)
 export const hasGroup = (p: PackageId | null) => p === "tam-takvim";
 
 /** What paid orders entitle a plan to: the largest payment per package (a duplicate charge doesn't buy a bigger plan). */
