@@ -13,6 +13,10 @@ function secret() {
 /** The guest owner token lives only in an httpOnly cookie; the database stores its HMAC. */
 export const hashOwner = (token: string) => crypto.createHmac("sha256", secret()).update(token).digest("hex");
 
+/** Recovery link for one paid plan: bound to the trip and its current owner, so it moves only that trip and dies once used. */
+export const recoverKey = (tripId: string, ownerHash: string) => crypto.createHmac("sha256", secret()).update(`recover:${tripId}|${ownerHash}`).digest("hex").slice(0, 32);
+export const validRecoverKey = (tripId: string, ownerHash: string, k: unknown) => typeof k === "string" && /^[a-f0-9]{32}$/.test(k) && safeEqual(k, recoverKey(tripId, ownerHash));
+
 /** Group package: a read-only link to one plan. An HMAC of the trip id, so it needs no table and dies with the plan. */
 export const shareKey = (tripId: string) => crypto.createHmac("sha256", secret()).update("share:" + tripId).digest("hex").slice(0, 32);
 export const validShareKey = (tripId: string, k: string | null | undefined) => !!k && /^[a-f0-9]{32}$/.test(k) && safeEqual(k, shareKey(tripId));
@@ -29,17 +33,6 @@ export async function getOrCreateOwnerHash(): Promise<string> {
   // Renewed on every plan or payment: 90 days from the latest one, matching how long plans are kept (privacy page).
   jar.set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
   return hashOwner(token);
-}
-
-/** The raw owner token, only for the recovery link on the payment page (the page tells the buyer to keep it private). */
-export async function getOwnerToken(): Promise<string | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  return token && /^[a-f0-9]{64}$/.test(token) ? token : null;
-}
-
-/** Recovery link opened: this browser becomes the owner again, exactly as the lost cookie made it. */
-export async function setOwnerToken(token: string) {
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
 }
 
 export async function clearOwner() {

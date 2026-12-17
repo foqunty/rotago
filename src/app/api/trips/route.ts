@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: t("Cevaplar geçersiz.", "Some answers are invalid."), issues: parsed.error.issues.slice(0, 5) }, { status: 400 });
   // Must-see: İstanbul catalog ids, or saved OSM places in other provinces. A base (where they stay) only steers provincial plans.
   const istanbul = (parsed.data.city ?? "İstanbul") === "İstanbul";
-  const answers = { ...parsed.data, studentEdu: false, skip: undefined, edits: undefined, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group, // people and group can't disagree (the planner scores by group)
+  const answers = { ...parsed.data, studentEdu: false, skip: undefined, skipSteps: undefined, edits: undefined, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group, // people and group can't disagree (the planner scores by group)
     interests: [...new Set(parsed.data.interests)], stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: cleanMustSee(parsed.data.mustSee, istanbul), base: istanbul ? undefined : parsed.data.base };
   // A new plan can't start in the past (Türkiye date, UTC+3); older saved trips with past dates are still swapped elsewhere.
   const todayTR = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);

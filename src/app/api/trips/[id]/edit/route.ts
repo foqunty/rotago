@@ -37,7 +37,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/trips/[id]/edit
   const istanbul = city === "İstanbul";
   // A school email checked once stays checked for this plan; unticking "Öğrenciyim" drops it.
   const studentEdu = parsed.data.student && (trip.answers.studentEdu === true || validProof(body?.studentProof, trip.ownerHash));
-  const answers = { ...parsed.data, studentEdu, skip: trip.answers.skip, edits, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group,
+  const answers = { ...parsed.data, studentEdu, skip: trip.answers.skip, skipSteps: trip.answers.skipSteps, edits, group: parsed.data.people === 1 ? "solo" as const : parsed.data.group === "solo" ? "friends" as const : parsed.data.group,
     stay: istanbul ? parsed.data.stay : "unknown" as const, mustSee: cleanMustSee(parsed.data.mustSee, istanbul), base: istanbul ? undefined : parsed.data.base };
   let plans;
   try { plans = await plansFor(answers, new Date()); }

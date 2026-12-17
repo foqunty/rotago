@@ -165,6 +165,14 @@ const fileStore = {
   addEvent: (e: EventRow) => tx((db) => { db.events.push(e); if (db.events.length > 50000) { const keep = db.events.slice(0, 10000).filter((x) => x.name === "refund_requested"); db.events.splice(0, 10000, ...keep); } }),
   refundRequests: () => load().events.filter((e) => e.name === "refund_requested"),
   events: () => load().events,
+  /** Recovery link: the trip and its orders move to the browser that opened it, only if the owner is still the one the link was made for. */
+  transferTrip: (id: string, from: string, to: string) => tx((db) => {
+    const x = db.trips[id];
+    if (!x || x.ownerHash !== from) return false;
+    x.ownerHash = to;
+    for (const o of Object.values(db.orders)) if (o.tripId === id && o.ownerHash === from) o.ownerHash = to;
+    return true;
+  }),
   addFeedback: (message: string) => tx((db) => void db.feedback.push({ at: new Date().toISOString(), message })),
   feedback: () => load().feedback,
 };

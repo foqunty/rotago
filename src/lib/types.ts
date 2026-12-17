@@ -86,6 +86,7 @@ export const AnswersSchema = z.object({
   mustSee: z.array(z.string().max(80)).max(6), // İstanbul: catalog ids; other provinces: saved OSM ids (osm-node-…), checked by the routes
   base: z.object({ lat: z.number().min(35.8).max(42.2), lng: z.number().min(25.6).max(44.9), name: z.string().trim().min(1).max(80) }).optional(), // where they stay: days start here
   skip: z.array(z.string().max(80)).max(10).optional(), // stops the user swapped out
+  skipSteps: z.array(z.number().int().min(0).max(10)).max(10).optional(), // skip length after each swap, so undo takes back a whole swap; set by the server only
   edits: z.number().int().min(0).max(1000).optional(), // "Cevaplarını değiştir" count; set by the server only
 });
 export type Answers = z.infer<typeof AnswersSchema>;

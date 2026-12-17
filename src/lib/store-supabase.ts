@@ -44,6 +44,12 @@ export const supabaseStore: Store = {
     if (r.error) throw new Error(`Supabase: ${r.error.message}`);
     return r.count ?? 0;
   },
+  async transferTrip(id, from, to) {
+    const rows = must(await db().from("trips").update({ owner_hash: to }).eq("id", id).eq("owner_hash", from).select("id"));
+    if ((rows ?? []).length !== 1) return false;
+    must(await db().from("payment_orders").update({ owner_hash: to }).eq("trip_id", id).eq("owner_hash", from)); // refunds check the order's owner too
+    return true;
+  },
   async updatePlan(id, answers, plan, planEn, expectedPackage, expectedAnswers) {
     const q = db().from("trips").update({ answers, plan, plan_en: planEn ?? null }).eq("id", id).eq("answers", JSON.stringify(expectedAnswers)); // jsonb equality
     const rows = must(await (expectedPackage ? q.eq("package_id", expectedPackage) : q.is("package_id", null)).select("id"));
