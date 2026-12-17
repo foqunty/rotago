@@ -203,9 +203,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((Math.min(street, 15) / 20 + Math.max(0, street - 15) / 70) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
     };
     const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; back = pos; pos = p; };
+    let drive: PlanItem["travel"] | null = null;
     // A stay out in a district (Akkuş for Ordu) with too few unused places nearby: this day starts in town, after the drive.
-    if (stay && km(stay, centre) > TRIP_KM && t < DAY_END - 180 && acts.filter((p) => !seen(p) && km(stay, p) <= TRIP_KM).length < PACE[a.pace]) {
-      const drive = leg(stay, centre); t += drive.minutes; pos = centre;
+    if (stay && km(stay, centre) > TRIP_KM && t < DAY_END - 180 && acts.filter((p) => !seen(p) && km(stay, p) <= TRIP_KM).length < PACE[a.pace] && !wish.some((p) => !seen(p) && km(stay, p) <= SAVED_KM)) { // a saved place near the stay keeps the day there
+      drive = leg(stay, centre); t += drive.minutes; pos = centre;
       warnings.push(tx(`Kaldığın yerin çevresinde bu gün için yeterli yer kalmadı; gün ${city} merkezinde başlıyor (yaklaşık ${drive.km.toLocaleString("tr-TR")} km, ${drive.minutes} dk yol, tahmin).`, `Not enough places left near where you stay for this day; it starts in central ${city} (about ${drive.km.toLocaleString("en-US")} km, ${drive.minutes} min away, estimate).`));
     }
     const dow = (new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7, month = +date.slice(5, 7) - 1; // 0 = Monday, as in DAYS
@@ -280,6 +281,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       else warnings.push(tx("Bu gün için kayıtlı yeni bir yer kalmadı; serbest gün.", "No more listed places for this day; it's a free day."));
     }
     items.sort((x, y) => toMin(x.start) - toMin(y.start));
+    // The drive into town is part of the first stop's leg, so travel time, distance and the transport total show it.
+    if (drive && items[0]) items[0] = { ...items[0], travel: { mode: a.transport, minutes: drive.minutes + items[0].travel.minutes, km: Math.round((drive.km + items[0].travel.km) * 10) / 10, costTotal: null } };
     days.push({ index: i, date, weekday: weekdayOf(date), zone: label(zone), items, walkedKm: Math.round(walked * 10) / 10, warnings });
   }
 

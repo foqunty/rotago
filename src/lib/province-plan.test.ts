@@ -288,6 +288,8 @@ describe("stay and saved places", () => {
     expect(plan.days.every((d) => d.items.filter((it) => it.kind !== "meal").length >= 3)).toBe(true);
     const [, dist, min] = plan.days[1].warnings.join(" ").match(/merkezinde başlıyor \(yaklaşık ([\d,]+) km, (\d+) dk/)!;
     expect(+min).toBeLessThan(parseFloat(dist.replace(",", ".")) * 1.5); // ~70 km/h out of town, not 20
+    expect(plan.days[1].items[0].travel.km).toBeGreaterThan(parseFloat(dist.replace(",", "."))); // the drive is in the first leg
+    expect(plan.totals.transportTRY).toBeNull(); // a drive is never "0 TL transport"
   });
   const places = load("TR-06", allCats(a));
   const plain = planProvince(places, a, "Ankara");
