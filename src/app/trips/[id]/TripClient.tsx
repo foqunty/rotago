@@ -296,7 +296,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                   <div className="p-3 pr-2 text-center">
                     <span className="sr-only">{t(`Durak ${i + 1}, ${at(it, i).start}–${at(it, i).end}`, `Stop ${i + 1}, ${at(it, i).start}–${at(it, i).end}`)}</span>
                     <span aria-hidden="true" className="mx-auto grid size-7 place-items-center rounded-full text-white text-sm font-bold" style={{ background: DAY_COLORS[day % 5] }}>{i + 1}</span>
-                    <span aria-hidden="true" className="mt-1 block font-display text-[1.7rem] font-bold leading-none tnum text-pine">{at(it, i).start}</span>
+                    <span aria-hidden="true" className="mt-1 block font-display text-2xl font-bold leading-none tnum text-pine">{at(it, i).start}</span>
                     <span aria-hidden="true" className="block text-xs text-muted tnum mt-0.5">{at(it, i).end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">

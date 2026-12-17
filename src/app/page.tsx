@@ -34,43 +34,40 @@ export default async function Home() {
       <Track name="landing_viewed" />
       {/* One grid cell for map and card: the section grows with the card, so a tall card never covers the next section. */}
       <section className="relative border-b border-line md:grid">
-        <div className="h-[300px] md:h-auto md:min-h-[640px] md:[grid-area:1/1] bg-tint">
+        <div className="h-[170px] md:h-auto md:min-h-[640px] md:[grid-area:1/1] bg-tint">
           <TurkeyMap provinces={provinceCenters(places)} />
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
             <ResumeTrip />
-            <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
+            <h1 className="font-display text-[2.6rem] leading-[1] md:text-5xl font-bold tracking-tight text-pine text-balance">
               {t("81 ilde saatli, bütçeli gezi planı.", "A timed, budgeted trip plan for any of Türkiye’s 81 provinces.")}
             </h1>
-            <p className="mt-4 text-ink/80">
+            <p className="mt-4 text-ink/80 text-pretty">
               {t("Nerede kalacağını, ne yiyeceğini, nasıl gideceğini ve neler yapacağını birlikte planla. Rotan saatleri ve bütçesiyle hazır olsun.", "Plan where to stay, what to eat, how to get around and what to do. Your plan comes with times and a budget.")}
             </p>
             {/* Two doors, one province: plan a trip there, or find something to do there today. Plain GET form, works without JS. */}
             <form action="/onboarding" className="mt-5">
               <label htmlFor="hero-city" className="text-sm font-semibold">{t("Hangi il?", "Which province?")}</label>
-              <select id="hero-city" name="city" defaultValue="İstanbul" className="mt-1 h-11 w-full rounded-xl border-2 border-field bg-white px-3">
+              <select id="hero-city" name="city" required defaultValue="" className="mt-1 h-11 w-full rounded-xl border-2 border-field bg-white px-3">
+                <option value="" disabled>{t("İl seç", "Pick a province")}</option>
                 {[...PROVINCES].sort((a, b) => a.localeCompare(b, "tr")).map((c) => <option key={c}>{c}</option>)}
               </select>
-              <button className="btn btn-primary w-full mt-3">{t("Gezi planla", "Plan a trip")}</button>
+              <button className="btn btn-primary w-full mt-3">{t("Rotanı planla", "Plan your trip")}</button>
               <button formAction="/local" name="intent" value="today" className="btn btn-ghost w-full mt-2">{t("Bu ilde bugün ne yapsak?", "What to do here today?")}</button>
-              <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
-                {([["food", "Yemek & kahve", "Food & coffee"], ["fun", "Eğlence", "Fun"], ["stay", "Konaklama", "Stay"], ["surprise", "Sürpriz", "Surprise me"]] as const).map(([v, tr, en]) => (
-                  <button key={v} formAction="/local" name="intent" value={v} className="min-h-11 font-semibold text-pine underline">{t(tr, en)}</button>
-                ))}
-              </p>
             </form>
-            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; tam plan${WEEKEND < FIVE ? ` hafta sonu (2 gün) ${WEEKEND} TL,` : ""} 5 güne kadar ${FIVE} TL, tek seferlik.`, `No sign-up. Day one is free; the full plan is${WEEKEND < FIVE ? ` ${WEEKEND} TL for a weekend (2 days),` : ""} ${FIVE} TL for up to 5 days, one-off.`)}</p>
-            <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
-              {t("Haritada: rota oluşturabileceğin 81 il. Her nokta, o ildeki kayıtlı yerlerin ortası.", "On the map: the 81 provinces you can plan a trip in. Each dot is the middle of the places listed for it.")}
-            </p>
+            <p className="mt-3 text-sm text-muted">{t("Üyelik yok. İlk gün ücretsiz.", "No sign-up. Day one is free.")} <a href="#fiyatlar" className="underline">{t("Fiyatlar", "Pricing")}</a></p>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 mt-16">
-        <h2 className="font-display text-4xl font-bold text-pine">{t("İstanbul’da hangi semtten başlayalım?", "Where in İstanbul should we start?")}</h2>
-        <p className="mt-2 text-muted">{t("Başka bir ildesin?", "Somewhere else?")} <Link href="/explore" className="font-semibold text-pine underline">{t("81 ili Keşfet’te gör", "See all 81 provinces in Explore")}</Link></p>
+        <h2 className="font-display text-4xl font-bold text-pine">{t("Nereye gidiyorsun?", "Where are you going?")}</h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {["İstanbul", "Antalya", "İzmir", "Nevşehir", "Muğla", "Trabzon", "Ankara", "Mardin"].map((c) => <li key={c}><Link href={`/onboarding?city=${encodeURIComponent(c)}`} className="chip">{c}</Link></li>)}
+          <li><Link href="/explore" className="inline-flex min-h-11 items-center px-2 font-semibold text-pine underline">{t("81 ilin hepsi", "All 81 provinces")}</Link></li>
+        </ul>
+        <h3 className="mt-12 font-display text-2xl font-bold text-pine">{t("İstanbul’da semt semt", "İstanbul by district")}</h3>
         <ul className="mt-6 grid gap-4 grid-cols-2 lg:grid-cols-4">
           {ZONES.map((z) => {
             const ph = photo(`zone-${z}`);
@@ -105,7 +102,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 mt-20">
+      <section id="fiyatlar" className="mx-auto max-w-6xl px-5 mt-20 scroll-mt-20">
         <h2 className="font-display text-4xl font-bold text-pine">{t("Fiyatlar", "Pricing")}</h2>
         <div className="ticket mt-6 p-6 max-w-2xl">
           <p className="font-display text-2xl font-bold text-pine">{t(`İlk gün ücretsiz · Tam rota ${WEEKEND < FIVE ? `${WEEKEND}–` : ""}${FIVE} TL`, `Day one free · Full plan ${WEEKEND < FIVE ? `${WEEKEND}–` : ""}${FIVE} TL`)}</p>
