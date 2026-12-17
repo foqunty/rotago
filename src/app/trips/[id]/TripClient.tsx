@@ -319,7 +319,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                       {opts?.placeId === it.placeId && <div className="mt-2 rounded-xl bg-tint p-3 text-sm" role="region" aria-label={t(`${it.name} yerine`, `Instead of ${it.name}`)} aria-live="polite">
                         {!opts.list ? <p>{t("Plana uyan seçenekler aranıyor…", "Looking for places that fit the plan…")}</p>
                           : opts.err ? <p className="text-signal-ink font-semibold">{opts.err}</p>
-                          : !opts.list.length ? <p>{t("Yakında bunun yerine plana uyan başka kayıtlı yer yok.", "No other listed place nearby fits the plan instead.")}</p>
+                          : !opts.list.length ? <><p>{t("Burada yerine koyacak uygun yer yok.", "There’s no suitable place to put here instead.")}</p>
+                            <button type="button" className="btn btn-ghost !min-h-11 mt-2 !text-sm" disabled={swapping !== null} onClick={() => swap(it.placeId, it.name)}>{t("Bu durağı çıkar", "Remove this stop")}</button></>
                           : <><p className="font-semibold">{t(`${it.name} yerine:`, `Instead of ${it.name}:`)}</p>
                             <div className="mt-2 flex flex-col gap-2">{opts.list.map((c) => <button key={c.id} type="button" className="btn btn-ghost !min-h-11 !justify-start text-left !text-sm" disabled={swapping !== null} onClick={() => swap(it.placeId, it.name, false, c.id)}>{c.name} <span className="text-muted font-normal">· {t(`${c.day}. gün`, `day ${c.day}`)}{c.km != null ? ` · ${c.km.toLocaleString(loc)} km` : ""}</span></button>)}</div></>}
                         <button type="button" className="mt-2 min-h-11 text-sm font-semibold underline" onClick={() => setOpts(null)}>{t("Vazgeç", "Cancel")}</button>
