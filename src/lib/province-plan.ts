@@ -6,6 +6,10 @@ import { km } from "./local";
 import { category } from "./taxonomy";
 import type { Answers, Interest, Plan, PlanDay, PlanItem, Zone } from "./types";
 import { interestLabel, type Lang } from "./lang";
+import fares from "../data/province-fares.json";
+
+// City bus single rides (card fare) seen on the official page; a province not listed has no known fare.
+const FARES = fares.cities as Record<string, { card: string | null; busFullTRY: number; busStudentTRY: number | null; source: string; fareDate: string | null }>;
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
 export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null; priceTRYCitizen?: number | null; cardCheckedAt?: string }
@@ -125,6 +129,7 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 /** `at` is when the trip was made: a plan for today never starts before that moment (Türkiye is UTC+3 all year). */
 export function planProvince(places: ProvincePlace[], a: Answers, city: string, lang: Lang = "tr", at = new Date(), fx: { rate: number; date: string } | null = null): Plan {
   const tx = (tr: string, en: string) => (lang === "en" ? en : tr);
+  const fare = a.transport === "public" ? FARES[city] : undefined, ride = fare && (a.student && fare.busStudentTRY != null ? fare.busStudentTRY : fare.busFullTRY);
   const local = new Date(at.getTime() + 3 * 3600e3), today = local.toISOString().slice(0, 10);
   const nowMin = Math.ceil((local.getUTCHours() * 60 + local.getUTCMinutes()) / 15) * 15;
   const wanted = activityCats(a), extra = FALLBACK_CATS.filter((c) => !wanted.includes(c));
@@ -200,7 +205,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // Walk only within the chosen leg and daily limits; past them a ride (straight line × 1.3, ~4.5 km/h walk, ~20 km/h in town, ~70 km/h past 15 km).
     const leg = (from: { lat: number; lng: number }, to: { lat: number; lng: number }): PlanItem["travel"] => {
       const street = km(from, to) * 1.3, walk = street <= WALK_LIMIT_KM[a.walking] && walked + street <= WALK_CAP_KM[a.walking];
-      return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((Math.min(street, 15) / 20 + Math.max(0, street - 15) / 70) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: null };
+      return { mode: walk ? "walk" : a.transport, minutes: walk ? Math.round((street / 4.5) * 60) : Math.round((Math.min(street, 15) / 20 + Math.max(0, street - 15) / 70) * 60) + 8, km: Math.round(street * 10) / 10, costTotal: !walk && ride && street <= TRIP_KM ? ride * a.people : null }; // a town bus fare, not an intercity one
     };
     const go = (tr: PlanItem["travel"], p: ProvincePlace, end: number) => { take(p); if (tr.mode === "walk") walked += tr.km; t = end; back = pos; pos = p; };
     let drive: PlanItem["travel"] | null = null;
@@ -289,6 +294,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // On day 1, not in adjustments: the free preview must say it too.
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const missing = [...(a.mustSee ?? []).filter((id) => !wish.some((p) => p.id === id) && !(a.skip ?? []).includes(id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
+  if (ride && days[0] && days.some((d) => d.items.some((it) => it.travel.costTotal != null))) days[0].warnings.push(tx(`Toplu taşıma: ${fare!.card ?? "kart"} ile tek biniş ${ride} TL${a.student && fare!.busStudentTRY != null ? " (öğrenci)" : ""}, resmî tarife (${fare!.source}${fare!.fareDate ? `, ${fare!.fareDate}` : ""}). Aktarma ve şehirler arası yolculuk dahil değil.`, `Public transport: one ride ${ride} TL with ${fare!.card ?? "the city card"}${a.student && fare!.busStudentTRY != null ? " (student)" : ""}, official tariff (${fare!.source}${fare!.fareDate ? `, ${fare!.fareDate}` : ""}). Transfers and intercity trips not included.`));
   if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => km(base, p) > SAVED_KM ? `${p.name} (${Math.round(km(base, p))} km uzakta)` : p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => km(base, p) > SAVED_KM ? `${p.name} (${Math.round(km(base, p))} km away)` : p.name).join(", ")}` : ""}.`));
   const costs = days.flatMap((d) => d.items).map((it) => it.cost);
   const verified = costs.filter((c) => c.status === "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0), estimated = costs.filter((c) => c.status !== "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0);
@@ -301,7 +307,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   return {
     days,
     base: { ...base, label: stay ? stay.name : city, zone: label(city), recommended: false },
-    totals: { budgetTRY: a.budgetTRY, verifiedTRY: verified, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: costs.reduce((s, c) => s + c.savingsTotal, 0), transportTRY: days.some((d) => d.items.some((it) => it.travel.mode !== "walk")) ? null : 0, overBudget: verified + estimated > a.budgetTRY },
+    totals: { budgetTRY: a.budgetTRY, verifiedTRY: verified, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: costs.reduce((s, c) => s + c.savingsTotal, 0), transportTRY: ((legs) => legs.some((tr) => tr.mode !== "walk" && tr.costTotal == null) ? null : legs.reduce((s, tr) => s + (tr.costTotal ?? 0), 0))(days.flatMap((d) => d.items.map((it) => it.travel))), overBudget: verified + estimated > a.budgetTRY },
     adjustments: [],
     museumCardNote: null,
   };

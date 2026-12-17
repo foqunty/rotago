@@ -65,7 +65,7 @@ describe("planProvince", () => {
     const all = p.days.flatMap((d) => d.items);
     expect(all.filter((it) => it.travel.mode === "walk").every((it) => it.travel.km <= 0.8)).toBe(true);
     for (const d of p.days) { const ev = d.items.find((it) => it.kind === "evening"); if (ev) expect(ev.start >= "19:00").toBe(true); }
-    expect(p.totals.unknownCount).toBe(all.filter((it) => it.cost.status === "bilinmiyor").length + all.filter((it) => it.travel.mode !== "walk").length);
+    expect(p.totals.unknownCount).toBe(all.filter((it) => it.cost.status === "bilinmiyor").length + all.filter((it) => it.travel.mode !== "walk" && it.travel.costTotal == null).length); // official town bus fares are known (Ankara)
   });
 
   it("a thin province with an unmatched interest still gets stops, said as such", () => {
@@ -120,7 +120,8 @@ describe("Codex round on 42f7336", () => {
     const late = { ...a, startDate: "2026-12-16", days: 1, interests: ["alisveris" as const] };
     const q = planProvince(load("TR-06", allCats(late)), late, "Ankara", "tr", new Date("2026-12-16T16:00:00Z")); // 19:00
     expect(q.days[0].items.some((it) => it.kind !== "meal")).toBe(true);
-    expect(p.totals.transportTRY === null || p.days[0].items.every((it) => it.travel.mode === "walk")).toBe(true);
+    const legs = p.days.flatMap((d) => d.items.map((it) => it.travel));
+    expect(p.totals.transportTRY).toBe(legs.some((tr) => tr.mode !== "walk" && tr.costTotal == null) ? null : legs.reduce((s, tr) => s + (tr.costTotal ?? 0), 0));
   });
 });
 
@@ -279,6 +280,21 @@ it("no morning cinema or dessert, no supermarket or placeholder name as a stop (
     expect(its.filter((it) => cat(it.placeId) === "dessert").every((it) => it.start >= "11:00")).toBe(true);
     expect(its.some((it) => /migros|ev yaşam|^(pastry|main|sinema)$/i.test(it.name.toLocaleLowerCase("tr")))).toBe(false);
   }
+});
+
+describe("official town bus fares", () => {
+  const af = { ...a, city: "Afyonkarahisar", interests: ["tarih"], transport: "public", people: 2 } as Answers;
+  it("a bus leg costs the official card fare × people, and the source is named", () => {
+    const plan = planProvince(load("TR-03", allCats(af)), af, "Afyonkarahisar");
+    const bus = plan.days.flatMap((d) => d.items).filter((it) => it.travel.mode === "public");
+    expect(bus.length).toBeGreaterThan(0);
+    expect(bus.every((it) => it.travel.costTotal === 60)).toBe(true); // 30 TL AfyonKart × 2
+    expect(plan.days[0].warnings.join(" ")).toMatch(/AfyonKart ile tek biniş 30 TL, resmî tarife \(https:\/\/www\.afyon\.bel\.tr/);
+  });
+  it("students pay the student fare; taxis and provinces without a known fare stay unknown", () => {
+    expect(planProvince(load("TR-03", allCats(af)), { ...af, student: true } as Answers, "Afyonkarahisar").days.flatMap((d) => d.items).find((it) => it.travel.mode === "public")!.travel.costTotal).toBe(40);
+    expect(planProvince(load("TR-03", allCats(af)), { ...af, transport: "taxi" } as Answers, "Afyonkarahisar").days.flatMap((d) => d.items).every((it) => it.travel.costTotal == null)).toBe(true);
+  });
 });
 
 describe("stay and saved places", () => {
