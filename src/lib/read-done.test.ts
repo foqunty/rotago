@@ -8,3 +8,11 @@ it("reads only a plain object from rg_done", () => {
     expect(readDone()).toEqual(want);
   }
 });
+
+it("reads saved places only from an array of objects with an id, notes as text", async () => {
+  const { getSaved } = await import("./client");
+  for (const [raw, want] of [["{}", []], ["null", []], ['[null,{"id":3}]', []], ['[{"id":"x","note":42}]', [{ id: "x", note: "" }]], ['[{"id":"y","note":"a"}]', [{ id: "y", note: "a" }]]] as const) {
+    vi.stubGlobal("localStorage", { getItem: () => raw });
+    expect(getSaved()).toEqual(want);
+  }
+});

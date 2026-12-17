@@ -22,7 +22,7 @@ export interface Saved { id: string; note: string; savedAt: string; name?: strin
 const KEY = "rg_saved";
 /** "Gittim" marks (tripId:date:placeId → 1), this phone only. Anything but a plain object reads as none. */
 export const readDone = (): Record<string, 1> => { try { const v = JSON.parse(localStorage.getItem("rg_done") ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-export const getSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
+export const getSaved = (): Saved[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => x && typeof x.id === "string").map((x) => (typeof x.note === "string" ? x : { ...x, note: "" })) : []; } catch { return []; } }; // an old or broken shape reads as nothing, never crashes a page
 /** false when the browser refused the write (private mode, storage full): the caller says so instead of showing it as saved. */
 export const setSaved = (s: Saved[]): boolean => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { return false; } window.dispatchEvent(new Event("rg-saved")); return true; };
 
