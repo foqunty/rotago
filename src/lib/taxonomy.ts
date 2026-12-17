@@ -39,10 +39,10 @@ export const CATEGORIES: Category[] = [
   { key: "picnic", group: "outdoor", tr: "Piknik alanı", en: "Picnic area", osm: ['["tourism"="picnic_site"]'], minutes: 120, cost: 0, fits: ["family", "friends", "group"] },
   { key: "lake", group: "outdoor", tr: "Göl", en: "Lake", osm: ['["natural"="water"]["water"="lake"]["name"]'], minutes: 60, cost: 0, fits: ["couple", "family", "friends"] },
   { key: "camping", group: "outdoor", tr: "Kamp alanı", en: "Campsite", osm: ['["tourism"="camp_site"]'], minutes: 240, cost: 1, fits: ["friends", "family", "group"] },
-  { key: "nature", group: "outdoor", tr: "Doğa / mesire", en: "Nature area", osm: ['["leisure"="nature_reserve"]', '["boundary"="national_park"]'], minutes: 120, cost: 0, fits: ["family", "friends", "couple", "solo"] },
+  { key: "nature", group: "outdoor", tr: "Doğa / mesire", en: "Nature area", osm: ['["leisure"="nature_reserve"]', '["boundary"="national_park"]', '["waterway"="waterfall"]', '["natural"~"^(waterfall|cave_entrance|hot_spring)$"]'], minutes: 120, cost: 0, fits: ["family", "friends", "couple", "solo"] },
   // Kültür (isteğe bağlı: seçilmezse plana girmez)
   { key: "museum", group: "culture", tr: "Müze", en: "Museum", osm: ['["tourism"="museum"]'], minutes: 90, cost: 1, fits: ["solo", "couple", "family"] },
-  { key: "historic", group: "culture", tr: "Tarihi yer", en: "Historic site", osm: ['["historic"~"^(castle|monument|ruins|archaeological_site|fort|city_gate|tower)$"]'], minutes: 45, cost: 0, fits: ["solo", "couple", "family"] },
+  { key: "historic", group: "culture", tr: "Tarihi yer", en: "Historic site", osm: ['["historic"~"^(castle|monument|ruins|archaeological_site|fort|city_gate|tower|tomb|caravanserai|bridge|church|monastery)$"]'], minutes: 45, cost: 0, fits: ["solo", "couple", "family"] },
   { key: "gallery", group: "culture", tr: "Sanat galerisi", en: "Art gallery", osm: ['["tourism"="gallery"]'], minutes: 45, cost: 0, fits: ["solo", "couple"] },
   { key: "culturecentre", group: "culture", tr: "Kültür merkezi", en: "Cultural centre", osm: ['["amenity"="arts_centre"]'], minutes: 90, cost: 1, fits: ["solo", "couple", "friends"] },
   { key: "worship", group: "culture", tr: "İbadet yeri", en: "Place of worship", osm: ['["amenity"="place_of_worship"]["historic"]', '["amenity"="place_of_worship"]["wikidata"]'], minutes: 30, cost: 0, fits: ["solo", "couple", "family"] },

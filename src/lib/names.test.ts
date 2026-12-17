@@ -16,3 +16,14 @@ describe("isNamedSight: both case foldings (agy review 18.12)", () => {
     for (const n of ["INTERNET CAFE", "PLAYSTATION SALONU", "ATATÜRK HEYKELİ 1"]) expect(isNamedSight(n), n).toBe(false);
   });
 });
+
+describe("isNamedSight: yufka shops are no stop (live Gaziantep 18.12)", () => {
+  it("drops them", () => { for (const n of ["Mirac Yufka", "Badısabah Yufkacısı"]) expect(isNamedSight(n), n).toBe(false); });
+});
+
+describe("isNamedSight: bare type names from the 18.12 tag widening", () => {
+  it("drops them, keeps named ones", () => {
+    for (const n of ["Mağara", "Ice Cave", "Kilise", "Buhar Çıkışı"]) expect(isNamedSight(n), n).toBe(false);
+    for (const n of ["Çır Şelalesi", "Sofular Cave", "Arak Manastırı"]) expect(isNamedSight(n), n).toBe(true);
+  });
+});

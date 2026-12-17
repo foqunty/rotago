@@ -28,6 +28,8 @@ export const INTEREST_CATS: Record<Interest, string[]> = {
   manzara: ["viewpoint", "lake", "park"],
 };
 export const MEAL_CATS = ["local", "restaurant"];
+const SWEETS = /baklava|pastane|pastaneleri|dondurma|tatlıcı|yufka/;
+const SNACKS = ["dessert", "cafe", "streetfood", "cinema", "theatre", "bowling", "karting", "escape", "billiards", "themepark"]; // one of each a day: Gaziantep day 3 was five baklava shops in a row, day 1 two cinemas
 export const activityCats = (a: Pick<Answers, "interests">) => [...new Set(a.interests.flatMap((i) => INTEREST_CATS[i]))];
 // Asked-for interests come first; when nothing nearby fits them, these keep the day from going empty (said in the stop's reason).
 export const FALLBACK_CATS = ["museum", "historic", "park", "viewpoint", "mall", "worship", "culturecentre", "nature", "lake", "gallery"];
@@ -47,7 +49,7 @@ const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25, SAVED_KM = 50; // a place th
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
 // Letter lookarounds, not \b: \b sees "ç", "ş" as non-letters, so "Çocuk Parkı" slipped through (live Rize plan, 17.12).
 const NOT_A_SIGHT = /(?<!\p{L})(otopark|internet ?ka?fe|internet ?cafe|playstation|ps ?ka?fe|bilardo|fatura|züccaciye|hırdavat|manifatura|toptan|ev fon|çocuk parkı|oyun parkı|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)(?!\p{L})/iu;
-const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
+const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı|mağara|cave|ice cave|şelale|waterfall|kilise|church|kaplıca|buhar çıkışı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
 // Friday noon prayer: mosques close to visitors roughly 12:00-14:30 (an estimate; the exact time moves with the season).
@@ -69,10 +71,10 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 /** A place the planner will put in as a sight: not a bare "Park"/"Harabeler", not a shop. Shared with the must-see picker (/api/places?named=1). */
 // A name made only of these words names no place ("Sunset view point", "nuestro sunset"); a Latin/Turkish name is required (an Armenian-only copy of "Eski Van").
 const LOOK_WORDS = new Set(["sunset", "view", "point", "viewpoint", "nuestro", "the", "best", "beautiful", "seyir", "noktası", "terası", "manzara", "manzarası", "bakış", "açısı", "gün", "batımı"]);
-const NOT_A_STOP = /(?<!\p{L})(kuru ?yemiş\p{L}*|ekmek|fırın\p{L}*|firin\p{L}*|unlu mamul|tenis kortu|halı saha|spor salonu|market)(?!\p{L})/iu; // fine for a restaurant name ("Etli Ekmek"), not for a stop (live Aydın: "Kervan Kuruyemiş", "Akkuş Ekmek")
+const NOT_A_STOP = /(?<!\p{L})(kuru ?yemiş\p{L}*|ekmek|fırın\p{L}*|firin\p{L}*|unlu mamul|yufka\p{L}*|tenis kortu|halı saha|spor salonu|market)(?!\p{L})/iu; // fine for a restaurant name ("Etli Ekmek"), not for a stop (live Aydın: "Kervan Kuruyemiş", "Akkuş Ekmek")
 // Both lowerings: "tr" folds "MİGROS" to "migros" but turns ASCII "INTERNET" into "ınternet"; plain lowering does the reverse.
-const lows = (name: string) => [name.toLocaleLowerCase("tr"), name.toLowerCase()];
-export const isNamedSight = (name: string) => { const n = name.trim(), lo = n.toLocaleLowerCase("tr"); return !lows(n).some((l) => NOT_A_STOP.test(l) || NOT_A_SIGHT.test(l)) && n.length > 3 && !GENERIC.test(n) && /[a-zçğıöşüâîû]{3}/.test(lo) && n.split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/.test(lo) && !/(?<!\p{L})(heykeli?|büstü?|statue)\s*\d+$/u.test(lo); };
+const folds = (name: string) => [name.toLocaleLowerCase("tr"), name.toLowerCase()];
+export const isNamedSight = (name: string) => { const n = name.trim(), lo = n.toLocaleLowerCase("tr"); return !folds(n).some((l) => NOT_A_STOP.test(l) || NOT_A_SIGHT.test(l)) && n.length > 3 && !GENERIC.test(n) && /[a-zçğıöşüâîû]{3}/.test(lo) && n.split(/\s+/).some((w) => !LOOK_WORDS.has(w.toLocaleLowerCase("tr"))) && !/^(viewpoint|view|lookout)\b/.test(lo) && !/(?<!\p{L})(heykeli?|büstü?|statue)\s*\d+$/u.test(lo); };
 
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
@@ -158,7 +160,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
   const acts0 = places.filter((p) => kind(p) && ok(p) && (p.category !== "mall" || a.interests.includes("alisveris"))); // a mall is a trip stop only for shoppers, even in a thin province
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
-  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !lows(p.name).some((l) => NOT_A_SIGHT.test(l))); // "Lokanta" alone is not a place to look for
+  const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !folds(p.name).some((l) => NOT_A_SIGHT.test(l) || SWEETS.test(l))); // live Gaziantep: dinner at "Baklavaci Gulluoglu" // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
   // Restaurants count too, so the start is a town centre, not a cluster of remote lakes with nowhere to eat.
   // Skipped places still count here, so swapping one stop never moves the whole trip to another part of the province.
@@ -220,7 +222,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7))), dark = [11, 12, 1, 2].includes(Number(date.slice(5, 7))); // swim season ends in April, but March–April light lasts past 18:30
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false, far = false, hopped = false;
+    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, snacks = new Set<string>(), lunch = false, far = false, hopped = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -260,7 +262,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const rank = (p: ProvincePlace, d: number) => (i === 0 && p.official ? d * 0.05 : weight(p, d)) + (back ? Math.max(0, km(back, pos) - km(back, p)) : 0);
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35, from = acts) =>
-      from.filter((p) => cats.includes(p.category) && !seen(p) && (lows < 1 || !LOW(p)) && // at most one plain neighbourhood park or mall a day: Kırşehir day 3 was seven of them
+      from.filter((p) => cats.includes(p.category) && !seen(p) && (lows < 1 || !LOW(p)) && !snacks.has(p.category) && // at most one plain neighbourhood park or mall a day: Kırşehir day 3 was seven of them
          hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dark && OUTDOOR.includes(x.p.category) && s >= 16 * 60) && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
@@ -285,7 +287,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       const asked = wanted.includes(hit.p.category), saved = hit === want;
       const why = a.interests.find((x) => INTEREST_CATS[x].includes(hit.p.category));
       items.push(item("visit", hit.p, start, len, tr, saved ? tx("Kaydettiğin yer.", "A place you saved.") : asked && why ? tx(`${interestLabel("tr", why)} ilgine uyuyor (${c.tr.toLocaleLowerCase("tr")}).`, `Matches your interest: ${interestLabel("en", why)} (${c.en.toLowerCase()}).`) : asked ? tx(`İlgi alanına uyuyor: ${c.tr}.`, `Fits your interests: ${c.en}.`) : tx(`Yakında ilgi alanına uyan yer kalmadı; yakındaki bir seçenek: ${c.tr}.`, `Nothing nearby matched your interests; a nearby option: ${c.en}.`), zone));
-      go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++; if (LOW(hit.p)) lows++;
+      go(tr, hit.p, start + len); visits++; if (hit.p.category === "worship") worship++; if (LOW(hit.p)) lows++; if (SNACKS.includes(hit.p.category)) snacks.add(hit.p.category);
     }
     // Today chosen late: regular visits are over, but an evening stop can still fill the day.
     if (visits || (a.evening && date === today)) {
