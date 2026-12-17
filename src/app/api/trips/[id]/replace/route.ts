@@ -16,7 +16,8 @@ import { haversineKm } from "@/lib/engine";
 type Candidate = { id: string; name: string; day: number; km: number | null; skip: string[] };
 /** Up to 3 places that can take a stop's place, only from days this buyer can see; the stop itself goes last in skip, so undo's "expect" still names it. */
 async function candidates(trip: Trip, prev: string[], placeId: string, at: Date, zones: Zone[]): Promise<Candidate[]> {
-  const old = new Set(trip.plan.days.flatMap((d) => d.items.map((it) => it.placeId)));
+  // New = not on the days the buyer already sees; a stop pulled in from a locked day is what a plain swap shows too.
+  const old = new Set(tripView(trip).days.flatMap((d) => d.items.map((it) => it.placeId)));
   const gone = trip.plan.days.flatMap((d) => d.items).find((it) => it.placeId === placeId);
   const out: Candidate[] = [];
   for (let i = 0; i < 3; i++) {
