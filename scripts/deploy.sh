@@ -3,8 +3,9 @@
 # (CI no longer runs: nothing is pushed to GitHub; Vercel's build has shipped through a type error before.)
 set -e
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-D=${DEPLOY_DIR:-/private/tmp/claude-501/s/945532243615/scratchpad/deploy}
-rm -rf "$D" && mkdir -p "$D/.vercel"
+D=$(mktemp -d) # private 0700 dir, removed on exit
+trap 'rm -rf "$D"' EXIT
+mkdir -p "$D/.vercel"
 git -C "$REPO" archive HEAD | tar -x -C "$D"
 cp "$REPO/.vercel/project.json" "$D/.vercel/"
 ln -s "$REPO/node_modules" "$D/node_modules"
