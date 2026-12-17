@@ -59,8 +59,8 @@ export default function Trips() {
           {shown.map((id) => { const s = st(id), went = Object.keys(done).filter((k) => k.startsWith(`${id}:`)).length; return (
             <li key={id}><Link href={`/trips/${id}`} className="block rounded-2xl bg-white border border-line p-4 hover:border-pine">
               <span className="font-semibold">{info[id] ? t(`${info[id].city} rotası`, `${info[id].city} trip`) : `${t("Rota", "Trip")} ${ids.length - ids.indexOf(id)}`}</span>
-              {s && s.kind !== "past" && <span className="ml-2 rounded-full bg-sun/90 px-2 py-0.5 text-xs font-bold text-ink">{s.kind === "now" ? t(`Gezidesin · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın", "Tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}
-              {s?.kind === "past" && <span className="ml-2 rounded-full bg-tint px-2 py-0.5 text-xs font-bold text-muted">{t("Tamamlandı", "Done")}</span>}
+              {s && s.kind !== "past" && <span className={`ml-2 tag ${s.kind === "now" ? "bg-pine text-white" : "tag-info"}`}>{s.kind === "now" ? t(`Gezidesin · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın", "Tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}
+              {s?.kind === "past" && <span className="ml-2 tag tag-info text-muted">{t("Tamamlandı", "Done")}</span>}
               {info[id] && <span className="block text-sm text-muted">
                 {new Date(info[id].startDate + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}
                 {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}
