@@ -37,13 +37,12 @@ export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
           : p.openingHours ? <>{hoursText(p.openingHours, lang)} <span className="tag tag-unk">{t("doğrulanmadı, gitmeden kontrol et", "unverified, check before you go")}</span></>
           : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
         <p><span className="font-semibold">{t("Giriş ücreti", "Entry fee")}: </span>{p.official?.free
-          ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {t("Ücretsiz", "Free")}</>
+          ? <><span className="tag tag-ok">{t("Resmî fiyat", "Official price")}</span> {t("Ücretsiz", "Free")}</>
           : p.official && (p.official.priceEUR != null || p.official.priceTRYCitizen != null || p.official.museumCard != null)
-            ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {[
-                p.official.priceTRYCitizen != null ? t(`T.C. vatandaşı ${p.official.priceTRYCitizen} TL`, `Turkish citizens ${p.official.priceTRYCitizen} TL`) : t("T.C. vatandaşı fiyatı bilinmiyor", "Turkish citizen price unknown"),
-                p.official.priceEUR != null ? t(`yabancı ziyaretçi ${p.official.priceEUR} €`, `foreign visitors €${p.official.priceEUR}`) : "",
-                p.official.museumCard === true ? t("Müzekart geçerli", "Müzekart valid") : p.official.museumCard === false ? t("Müzekart geçmez", "Müzekart not valid") : "",
-              ].filter(Boolean).join("; ")}</>
+            ? <>{/* each value carries its own tag: an unknown citizen price never sits under a green one */}
+                {p.official.priceTRYCitizen != null ? <><span className="tag tag-ok">{t("Resmî fiyat", "Official price")}</span> {t(`T.C. vatandaşı ${p.official.priceTRYCitizen} TL`, `Turkish citizens ${p.official.priceTRYCitizen} TL`)}</> : <><span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span> {t("T.C. vatandaşı fiyatı", "Turkish citizen price")}</>}
+                {p.official.priceEUR != null && <>; <span className="tag tag-ok">{t("Resmî fiyat", "Official price")}</span> {t(`yabancı ziyaretçi ${p.official.priceEUR} €`, `foreign visitors €${p.official.priceEUR}`)}</>}
+                {p.official.museumCard != null && <>; <span className="tag tag-ok">{t("Resmî", "Official")}</span> {p.official.museumCard ? t("Müzekart geçerli", "Müzekart valid") : t("Müzekart geçmez", "Müzekart not valid")}</>}</>
             : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
         {p.phone && <p><span className="font-semibold">{t("Telefon", "Phone")}: </span><a className="underline" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a></p>}
         {site && <p><a className="underline inline-flex min-h-11 items-center" href={site} target="_blank" rel="noopener noreferrer nofollow">{p.official ? t("Bakanlık sayfası", "Ministry page") : t("Web sitesi", "Website")}</a></p>}
@@ -53,7 +52,7 @@ export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
         <DirectionsLinks lat={p.lat} lng={p.lng} name={p.name} placeId={p.id} />
       </div>
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link className="btn btn-primary" href={`/onboarding?city=${encodeURIComponent(city)}`}>{t(`${city} için rotanı planla`, `Plan your trip to ${city}`)}</Link>
+        <Link className="btn btn-ghost" href={`/onboarding?city=${encodeURIComponent(city)}`}>{t(`${city} için rotanı planla`, `Plan your trip to ${city}`)}</Link>
         <Link className="btn btn-ghost" href={`/local?intent=today&city=${encodeURIComponent(city)}`}>{t("Bugün ne yapsak?", "What shall we do today?")}</Link>
       </div>
     </article>

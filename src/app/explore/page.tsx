@@ -12,6 +12,7 @@ import { Transport } from "./Transport";
 import { Venues } from "./Venues";
 import { ProvinceExplore } from "./ProvinceExplore";
 import { PROVINCES, isProvince } from "@/lib/provinces";
+import { cookies } from "next/headers";
 
 const TABS = [["yerler", "Gezilecek yerler", "Places"], ["yeme", "Yeme-içme & eğlence", "Food & nightlife"], ["konaklama", "Konaklama", "Stay"], ["ulasim", "Ulaşım", "Getting around"]] as const;
 
@@ -30,7 +31,8 @@ export default async function Explore(props: PageProps<"/explore">) {
     familyFriendly: p.familyFriendly, indoor: p.indoor, description: p.description,
     photo: photo(p.id)?.src ?? null,
   }));
-  const il = isProvince(sp.il) ? sp.il : "İstanbul";
+  const last = decodeURIComponent((await cookies()).get("rg_city")?.value ?? "");
+  const il = isProvince(sp.il) ? sp.il : !sp.tab && !sp.zone && !q && isProvince(last) ? last : "İstanbul"; // the city chosen last in the wizard or Bugün
   const picker = (
     <form action="/explore" className="mt-3 flex flex-wrap items-end gap-2">
       <label className="text-sm font-semibold">{t("İl", "Province")}

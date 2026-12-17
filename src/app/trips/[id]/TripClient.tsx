@@ -315,7 +315,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     {d.date <= (now?.date ?? "") && <label className="no-print mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold cursor-pointer"><input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={!!done[doneKey(it.placeId)]} onChange={() => toggleDone(it.placeId)} />{t("Gittim", "I went")}</label>}
                     <p className="text-sm mt-2">
                       {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
-                      {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
+                      {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{it.cost.status === "dogrulandi" ? t("Resmî fiyat", "Official price") : lang === "en" ? ({ tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]} {/* same words as the place page: "Resmî saat" / "Resmî fiyat" */}</span>
                       {it.cost.savingsTotal > 0 && <span className="tag tag-info ml-1">{it.cost.savingsTotal} TL {t("tasarruf", "saved")}</span>}
                     </p>
                     {it.cost.note && <p className="text-xs text-muted mt-1">{it.cost.note}</p>}

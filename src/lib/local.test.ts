@@ -15,6 +15,13 @@ describe("planLocal", () => {
     expect(p.stops.length).toBeGreaterThan(0);
     expect(p.stops.every((s) => ["cafe", "park"].includes(s.place.category))).toBe(true);
   });
+  it("a 3-hour outing gets one meal, then cafe or dessert, never two meals back to back", () => {
+    const food = [P("kebab1", "local", 37.066, 37.383), P("burger1", "burger", 37.067, 37.384), P("cafe9", "cafe", 37.068, 37.385), P("tatli1", "dessert", 37.069, 37.386)];
+    const p = planLocal({ places: food, wants: ["local", "burger", "cafe", "dessert"], who: "friends", budget: 3, minutes: 180 });
+    const meals = p.stops.filter((s) => ["local", "burger"].includes(s.place.category));
+    expect(meals).toHaveLength(1);
+    expect(p.stops.length).toBeGreaterThan(1);
+  });
   it("fits the time: a 30-minute plan has one shortened stop", () => {
     const p = planLocal({ places, wants: ["cafe", "bowling"], who: "friends", budget: 3, minutes: 30 });
     expect(p.stops).toHaveLength(1);

@@ -115,6 +115,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   // "Cevaplarını değiştir" on a plan: the same trip rebuilt from its answers, no new plan and no draft overwritten.
   const [editFailed, setEditFailed] = useState(false);
   const editId = editFailed ? null : params.get("edit")?.match(/^[0-9a-f-]{36}$/i)?.[0] ?? null;
+  useEffect(() => { if (d.city && isProvince(d.city)) try { localStorage.setItem("rg_local_city", d.city); document.cookie = `rg_city=${encodeURIComponent(d.city)}; path=/; max-age=31536000; samesite=lax`; } catch {} }, [d.city]); // Bugün and Keşfet open on this city
   useEffect(() => { if (!editId) fetch("/api/trips").then((r) => (r.ok ? r.json() : null)).then((j) => { if (typeof j?.left === "number") setLeft(j.left); }).catch(() => {}); }, [editId]);
   const sfx = editId ? `&edit=${editId}` : "";
   const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? ORDER[0])) || 0, 0), STEP_COUNT - 1);

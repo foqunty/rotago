@@ -27,7 +27,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const [district, setDistrict] = useState(shared.district ?? "");
   // The last city is remembered on this device, unless the link names one.
   useEffect(() => { const c = localStorage.getItem("rg_local_city"); if (!shared.city && !isProvince(initialCity) && c && isProvince(c)) setCity(c); }, [shared.city, initialCity]);
-  useEffect(() => { localStorage.setItem("rg_local_city", city); }, [city]);
+  useEffect(() => { localStorage.setItem("rg_local_city", city); document.cookie = `rg_city=${encodeURIComponent(city)}; path=/; max-age=31536000; samesite=lax`; }, [city]); // Keşfet opens on the same city
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [geoMsg, setGeoMsg] = useState("");
   const [who, setWho] = useState<Who>(shared.who ?? "friends");
@@ -45,6 +45,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const [err, setErr] = useState("");
   const [places, setPlaces] = useState<Place[]>([]);
   const [plan, setPlan] = useState<LocalPlan | null>(null);
+  const [when, setWhen] = useState<((day: number, startMin: number) => number) | null>(null); // minute of day each stop starts
   const [tap, setTap] = useState(1);
   const [lastMinutes, setLastMinutes] = useState(0);
   const [meta, setMeta] = useState<{ fetchedAt: string; cached: boolean } | null>(null);
@@ -87,6 +88,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
       setPlaces(j.places); setMeta({ fetchedAt: j.fetchedAt, cached: j.cached });
       // Readable OSM hours are respected: closed then, across a lunch break or out of season means not in the plan.
       const hrs = localHours(new Date(), "days" in opt);
+      if (!stayMode) setWhen(() => (day: number, m: number) => hrs.when(day, m).min);
       if (!stayMode) setPlan(planLocal({ places: j.places, wants: cats, who, budget, minutes, days: hrs.days("days" in opt ? opt.days : 1), start: here, seed, open: hrs.open }));
       setState("done");
       track("local_plan_created", { mode: stayMode ? "stay" : surpriseMe ? "surprise" : "chosen" }); // no answers in analytics (privacy page)
@@ -210,7 +212,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
         <div ref={resultRef} tabIndex={-1} aria-label={t("Sonuçlar", "Results")} className="mt-10 grid scroll-mt-20 gap-8 outline-none lg:grid-cols-[1fr_minmax(0,520px)]">
           <div>
             {plan && plan.dropped.length > 0 && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Bütçen için pahalı olabileceği için plana eklenmedi: ${plan.dropped.map((k) => category(k)!.tr).join(", ")}.`, `Left out as likely over budget: ${plan.dropped.map((k) => category(k)!.en).join(", ")}.`)}</p>}
-            {plan && plan.stops.length > 0 && plan.missing.length > 0 && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Planda yok: ${plan.missing.map((k) => category(k)!.tr).join(", ")}. Bu bölgede şu saatlerde açık ya da yakın yer bulamadık. İlçeyi boş bırak, süreyi uzat ya da başka tür seç.`, `Not in the plan: ${plan.missing.map((k) => category(k)!.en).join(", ")}. We found nothing open or nearby for these times. Clear the district, allow more time or pick another type.`)}</p>}
+            {plan && plan.stops.length > 0 && plan.missing.some((k) => wants.includes(k)) && <p className="mb-4 rounded-xl bg-tint p-4 text-sm">{t(`Planda yok: ${plan.missing.filter((k) => wants.includes(k)).map((k) => category(k)!.tr).join(", ")}. Bu bölgede şu saatlerde açık ya da yakın yer bulamadık. İlçeyi boş bırak, süreyi uzat ya da başka tür seç.`, `Not in the plan: ${plan.missing.filter((k) => wants.includes(k)).map((k) => category(k)!.en).join(", ")}. We found nothing open or nearby for these times. Clear the district, allow more time or pick another type.`)}</p>}
             {plan && plan.stops.length === 0 && places.length > 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu seçimlerle süreye sığan yer bulunamadı. Başka kategori ekle, süreyi uzat ya da ilçeyi boş bırak.", "Nothing matched in this time. Add a category, allow more time or clear the district.")}</p>}
             {state === "done" && places.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center">{t("Seçtiğin kategorilerde bu bölgede kayıtlı yer yok. Başka kategori seç ya da komşu ili dene.", "No places in these categories here. Pick another category or try a neighbouring province.")}</p>}
             <ol className="space-y-4">
@@ -218,7 +220,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
                 <li key={p.id} id={`stop-${i}`} className={`ticket p-5 scroll-mt-24 ${sel === i ? "!border-pine ring-2 ring-pine" : ""}`}>
                   {s && (i === 0 || plan!.stops[i - 1].day !== s.day) && plan!.usedMinutes.length > 1 && <p className="font-display text-xl mb-2">{s.day ? t("2. gün", "Day 2") : t("1. gün", "Day 1")}</p>}
                   {s && s.travelMin > 0 && <p className="text-sm text-muted mb-2">{s.travel === "walk" ? t(`Yürüyerek ~${s.travelMin} dk`, `~${s.travelMin} min walk`) : t(`Araçla ~${s.travelMin} dk`, `~${s.travelMin} min by car/taxi`)} · {s.km} km <span className="tag tag-est">{t("Tahmin", "Estimate")}</span></p>}
-                  <p className="text-sm text-muted">{t(category(s?.place.category ?? p.category)!.tr, category(s?.place.category ?? p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
+                  <p className="text-sm text-muted">{s && when && <span className="mr-2 font-display text-2xl font-bold leading-none tnum text-pine">{((m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`)(when(s.day, s.startMin))}</span>}{t(category(s?.place.category ?? p.category)!.tr, category(s?.place.category ?? p.category)!.en)}{s && ` · ${t("yaklaşık", "about")} ${s.minutes} ${t("dk", "min")}`}</p>
                   <h2 className="font-display text-2xl">{i + 1}. {p.name}</h2>
                   {p.address && <p className="text-sm mt-1">{p.address}</p>}
                   {!here && i === 0 && plan?.center && km(plan.center, p) > 3 && <p className="text-sm mt-1 text-muted">{t(`Şehir merkezine ~${Math.round(km(plan.center, p))} km`, `~${Math.round(km(plan.center, p))} km from the centre`)}</p>}
@@ -250,7 +252,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
               {!here && <button className="btn btn-primary" onClick={share}>{t("Planı paylaş", "Share this plan")}</button>}
             </div>}
             {copied && <p role="status" className="text-sm mt-2 break-all">{copied}</p>}
-            {plan && plan.usedMinutes.length === 1 && <p className="text-sm mt-3 font-semibold">{t(`${clock(lastMinutes)} vaktinin ${clock(plan.usedMinutes[0])}’si dolu`, `${clock(plan.usedMinutes[0])} of your ${clock(lastMinutes)} planned`)}</p>}
+            {plan && plan.usedMinutes.length === 1 && <p className="text-sm mt-3 font-semibold">{t(`Plan ${clock(plan.usedMinutes[0])} sürüyor (${clock(lastMinutes)} vaktin var)`, `The plan takes ${clock(plan.usedMinutes[0])} (you have ${clock(lastMinutes)})`)}</p>}
             {plan && <p className="text-sm mt-1">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
             {plan && !here && <p className="text-sm mt-3"><a href={`/onboarding?city=${encodeURIComponent(city)}`} onClick={() => track("local_to_plan_clicked")} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Birkaç gün kalacaksan gün gün bir gezi planı da çıkarabiliriz.", "Staying a few days? We can map out a day-by-day trip too.")}</a></p>}
             {meta && <p className="text-xs text-muted mt-2">{t("Veri tarihi", "Data date")}: {new Date(meta.fetchedAt).toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR")}</p>}

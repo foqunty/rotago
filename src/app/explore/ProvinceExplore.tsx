@@ -10,6 +10,9 @@ const SHOWN: Group[] = ["culture", "outdoor", "food", "fun"]; // no stay: the we
 const MAX = 60;
 
 /** Keşfet for the 80 provinces outside İstanbul: the province's places from the weekly snapshot, by group and category. */
+// Second-level filter: text links, so the group chips above read as the main choice.
+const SUB = "inline-flex min-h-11 items-center px-2 text-sm font-semibold text-muted underline-offset-4 aria-[current=page]:text-pine aria-[current=page]:underline";
+
 export function ProvinceExplore({ lang, city, group, cat, q = "" }: { lang: Lang; city: Province; group?: string; cat?: string; q?: string }) {
   const t = pick(lang);
   // OSM often has one place twice ("Anzavur Tepe" / "Anzavurtepe"): same letters, a few hundred metres apart.
@@ -57,19 +60,19 @@ export function ProvinceExplore({ lang, city, group, cat, q = "" }: { lang: Lang
         </nav>
         {cats.length > 1 && (
           <nav aria-label={t("Türler", "Types")} className="mt-3 flex flex-wrap gap-2">
-            <Link href={href({ g })} aria-current={!c ? "page" : undefined} className="chip !min-h-11 text-sm">{t("Hepsi", "All")}</Link>
-            {cats.map(([k, n]) => <Link key={k} href={href({ g, cat: k })} aria-current={c === k ? "page" : undefined} className="chip !min-h-11 text-sm">{t(category(k)!.tr, category(k)!.en)} <span className="ml-1 text-xs opacity-70 tnum">{n}</span></Link>)}
+            <Link href={href({ g })} aria-current={!c ? "page" : undefined} className={SUB}>{t("Hepsi", "All")}</Link>
+            {cats.map(([k, n]) => <Link key={k} href={href({ g, cat: k })} aria-current={c === k ? "page" : undefined} className={SUB}>{t(category(k)!.tr, category(k)!.en)} <span className="ml-1 text-xs opacity-70 tnum">{n}</span></Link>)}
           </nav>
         )}
         </>}
-        {folded > 0 && <p className="mt-4 text-sm"><Link className="underline inline-flex min-h-11 items-center" href={href({ g, cat: "worship" })}>{t(`İbadet yerleri (${folded}) ayrı listede: hepsini gör`, `Places of worship (${folded}) are listed apart: see all`)}</Link></p>}
+        {folded > 0 && <p className="mt-4 text-sm"><Link className="underline inline-flex min-h-11 items-center" href={href({ g, cat: "worship" })}>{t(`İbadet yerleri (${counts.get("worship") ?? folded}) ayrı listede: hepsini gör`, `Places of worship (${counts.get("worship") ?? folded}) are listed apart: see all`)}</Link></p>}
         <p className="mt-5 text-sm text-muted" role="status">{t(`${list.length} yer`, `${list.length} place${list.length === 1 ? "" : "s"}`)}{list.length > MAX ? t(`, ilk ${MAX} tanesi`, `, first ${MAX} shown`) : ""}</p>
         {!list.length && <p className="mt-3 rounded-2xl border border-dashed border-line p-8 text-center">{t("Bu bölümde kayıtlı yer yok. Başka bir bölüm seç.", "No places in this section. Pick another one.")}</p>}
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, MAX).map((p) => (
             <li key={p.id} className="ticket p-4">
               <p className="text-xs font-semibold text-muted">{(own(p).length ? own(p) : [p.category]).map((k) => t(category(k)!.tr, category(k)!.en)).join(" · ")}</p>
-              <h2 className="font-display text-xl leading-tight mt-0.5"><Link className="hover:underline" href={`/places/${p.id}`}>{lang === "en" && p.nameEn ? p.nameEn : p.name}</Link></h2>
+              <h2 className="font-display text-xl leading-tight mt-0.5"><Link className="underline decoration-line underline-offset-4 hover:decoration-pine" href={`/places/${p.id}`}>{lang === "en" && p.nameEn ? p.nameEn : p.name}</Link></h2>
               {p.address && <p className="text-sm text-muted mt-1">{p.address}</p>}
               <p className="text-sm mt-2">
                 {p.official ? <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice ? t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`) : ""}</>

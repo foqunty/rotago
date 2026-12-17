@@ -65,6 +65,9 @@ export function surprise(who: Who, budget: number, seed = 1, n = 4): string[] {
     .sort((a, b) => a.s - b.s).slice(0, n).map((x) => x.k);
 }
 
+// A proper meal fills you up: two in one short outing (kebab, then burgers) reads like a bot. Cafe and dessert still pair with one.
+const MEALS = new Set(["restaurant", "breakfast", "burger", "pizza", "local", "international", "streetfood"]);
+
 export function planLocal(i: LocalInput): LocalPlan {
   const wants = (i.wants.length ? i.wants : surprise(i.who, i.budget, i.seed)).filter((k) => category(k) && category(k)!.group !== "stay");
   const dropped = wants.filter((k) => category(k)!.cost > i.budget); // over budget: said out loud, not silently swapped
@@ -87,6 +90,9 @@ export function planLocal(i: LocalInput): LocalPlan {
       const cat = order[n % order.length];
       const c = category(cat)!;
       const first = !stops.length || stops[stops.length - 1].day !== day;
+      // One meal per day for outings up to 6 hours; a longer day gets a second one at least 4 hours after the first.
+      const meals = stops.filter((s) => s.day === day && MEALS.has(s.place.category));
+      if (MEALS.has(cat) && meals.length && (i.minutes <= 360 || t - meals[meals.length - 1].startMin < 240)) { idle++; continue; }
       const from = here;
       // The nearest few by travel time; the first that fits the time left (and is open then) wins, not only the very nearest.
       const cands = pool.filter((p) => cats(p).includes(cat) && !used.has(p.id) && !used.has(p.name.toLocaleLowerCase("tr")))
