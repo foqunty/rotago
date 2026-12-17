@@ -61,7 +61,13 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({}); // personal notes from Saved: this phone only, never sent, shared or printed
-  useEffect(() => setNotes(Object.fromEntries(getSaved().filter((x) => x.note?.trim()).map((x) => [x.id, x.note]))), []);
+  useEffect(() => {
+    const read = () => setNotes(Object.fromEntries(getSaved().filter((x) => x.note.trim()).map((x) => [x.id, x.note])));
+    read();
+    const sync = (e: StorageEvent) => { if (e.key === "rg_saved" || e.key === null) read(); }; // a note removed or "Verimi sil" in another tab leaves this screen too
+    addEventListener("storage", sync);
+    return () => removeEventListener("storage", sync);
+  }, []);
   const [done, setDoneState] = useState<Record<string, 1>>({}); // "I went": this phone only, never sent anywhere
   useEffect(() => {
     setDoneState(readDone());
@@ -171,7 +177,11 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const mins = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3);
   const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && mins(it.start) + shift(i) > mins(le))(lastEntry(it.flags))).map((it) => it.name); // in minutes: a shift past midnight still counts as late
   const doneKey = (placeId: string) => `${id}:${d.date}:${placeId}`, nDone = d.items.filter((it) => done[doneKey(it.placeId)]).length;
-  const toggleDone = (placeId: string) => { const next = readDone(); /* latest copy: another tab may have ticked stops of another plan */ if (next[doneKey(placeId)]) delete next[doneKey(placeId)]; else next[doneKey(placeId)] = 1; setDoneState(next); try { localStorage.setItem("rg_done", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
+  const toggleDone = (placeId: string) => {
+    const k = doneKey(placeId), flip = (m: Record<string, 1>) => { const n = { ...m }; if (done[k]) delete n[k]; else n[k] = 1; return n; };
+    const next = flip(readDone()); // latest copy: another tab may have ticked stops of another plan
+    try { localStorage.setItem("rg_done", JSON.stringify(next)); setDoneState(next); } catch { setDoneState(flip(done)); /* storage refused (private mode): keep this screen's marks */ }
+  };
   const setLate = (min: number) => { const next = { ...late }; if (min && nextIdx >= 0) next[lateKey] = [...steps, { from: nextIdx, min }]; else if (!min) delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
 
   return (
@@ -249,7 +259,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
               <div><dt className="text-xs text-sage/75">{t("Tahmini toplam", "Estimated total")}</dt><dd className="font-display text-2xl font-bold">{dayCost === 0 && priceUnknown > 0 ? t("hesaplanamadı", "not known") : `${Math.round(dayCost).toLocaleString(loc)} TL`}</dd></div>
             </dl>
           )}
-          {nDone > 0 && <p className="mt-2 text-sm font-semibold text-pine" aria-live="polite">{t(`Tamamlanan durak: ${nDone}/${d.items.length}`, `Stops done: ${nDone}/${d.items.length}`)}</p>}
+          {nDone > 0 && <p className="no-print mt-2 text-sm font-semibold text-pine" aria-live="polite">{t(`Tamamlanan durak: ${nDone}/${d.items.length}`, `Stops done: ${nDone}/${d.items.length}`)}</p>}
           {d.items.some((it) => it.travel.minutes > 0) && <p className="mt-2 text-xs text-muted">{t("Yol süreleri ve mesafeler tahmindir (kuş uçuşu × 1,3).", "Travel times and distances are estimates (straight line × 1.3).")}</p>}
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer min-h-11 flex items-center gap-2 text-muted">
