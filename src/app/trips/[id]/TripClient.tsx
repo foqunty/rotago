@@ -12,7 +12,7 @@ import type { Photo } from "@/lib/photos";
 export type StopPhoto = Photo;
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
-import { abVariant, directionsUrl, readDone, track } from "@/lib/client";
+import { abVariant, directionsUrl, getSaved, readDone, track } from "@/lib/client";
 import { routeUrls } from "@/lib/local-share";
 
 const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, loading: () => <div className="h-72 md:min-h-[480px] rounded-2xl bg-tint animate-pulse" /> });
@@ -60,6 +60,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({}); // personal notes from Saved: this phone only, never sent, shared or printed
+  useEffect(() => setNotes(Object.fromEntries(getSaved().filter((x) => x.note?.trim()).map((x) => [x.id, x.note]))), []);
   const [done, setDoneState] = useState<Record<string, 1>>({}); // "I went": this phone only, never sent anywhere
   useEffect(() => {
     setDoneState(readDone());
@@ -291,6 +293,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : it.kind === "meal" && /^osm-(node|way|relation)-\d+$/.test(it.placeId) ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
+                    {!trip.shared && notes[it.placeId] && <p className="no-print mt-1 rounded-lg bg-tint px-2 py-1 text-sm"><span className="font-semibold">{t("Notun: ", "Your note: ")}</span>{notes[it.placeId]}</p>}
                     {props.photos?.[it.placeId] && (
                       <figure className="mt-2">
                         {/* eslint-disable-next-line @next/next/no-img-element -- Wikimedia original, no remotePatterns for next/image */}
