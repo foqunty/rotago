@@ -34,7 +34,7 @@ export function ProvinceExplore({ lang, city, group, cat, q = "" }: { lang: Lang
   const rank = (p: (typeof all)[number]) => (p.official ? 0 : p.openingHours ? 1 : 2);
   // Mosques are most of "Kültür" in many provinces: folded into one line unless asked for, so landmarks are seen first.
   const folded = !c && !nq && g === "culture" ? inGroup.filter(onlyWorship).length : 0;
-  const list = (nq ? all.filter((p) => key(p.name).includes(nq)) : inGroup.filter((p) => (!c || own(p).includes(c)) && !(folded && onlyWorship(p)))).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
+  const list = (nq ? all.filter((p) => key(p.name).includes(nq) || (!!p.nameEn && key(p.nameEn).includes(nq))) : inGroup.filter((p) => (!c || own(p).includes(c)) && !(folded && onlyWorship(p)))).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
   const href = (q: Record<string, string | undefined>) => `/explore?${new URLSearchParams(Object.entries({ il: city as string, ...q }).filter((e): e is [string, string] => !!e[1]))}`;
 
   return (
@@ -69,7 +69,7 @@ export function ProvinceExplore({ lang, city, group, cat, q = "" }: { lang: Lang
           {list.slice(0, MAX).map((p) => (
             <li key={p.id} className="ticket p-4">
               <p className="text-xs font-semibold text-muted">{(own(p).length ? own(p) : [p.category]).map((k) => t(category(k)!.tr, category(k)!.en)).join(" · ")}</p>
-              <h2 className="font-display text-xl leading-tight mt-0.5"><Link className="hover:underline" href={`/places/${p.id}`}>{p.name}</Link></h2>
+              <h2 className="font-display text-xl leading-tight mt-0.5"><Link className="hover:underline" href={`/places/${p.id}`}>{lang === "en" && p.nameEn ? p.nameEn : p.name}</Link></h2>
               {p.address && <p className="text-sm text-muted mt-1">{p.address}</p>}
               <p className="text-sm mt-2">
                 {p.official ? <><span className="tag tag-ok">{t("Resmî saat", "Official hours")}</span> {hoursText(p.openingHours ?? "", lang)}{p.official.boxOffice ? t(` · son giriş ${p.official.boxOffice}`, ` · last entry ${p.official.boxOffice}`) : ""}</>

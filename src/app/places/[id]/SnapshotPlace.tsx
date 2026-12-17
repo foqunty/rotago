@@ -6,6 +6,8 @@ import { hoursText } from "@/lib/local-share";
 import { pick, type Lang } from "@/lib/lang";
 import { SaveButton } from "@/components/SaveButton";
 import { DirectionsLinks } from "@/components/DirectionsLinks";
+import { PhotoCredit } from "@/components/PhotoCredit";
+import { provincePhoto } from "@/lib/province-photos";
 
 /** A place outside the İstanbul catalogue (a province's weekly snapshot): what we know, honestly marked, and what to do next. */
 export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
@@ -15,10 +17,19 @@ export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
   const t = pick(lang);
   const cats = [...new Set(p.categories ?? [p.category])].map((k) => category(k)).filter((c) => !!c);
   const site = p.official?.source ?? safeWebsite(p.website);
+  const ph = provincePhoto(p.id), name = lang === "en" && p.nameEn ? p.nameEn : p.name;
   return (
     <article className="mx-auto max-w-3xl px-5 pt-8">
       <p className="text-sm font-semibold text-muted"><Link className="underline" href={`/explore?il=${encodeURIComponent(city)}`}>{t(`Keşfet: ${city}`, `Explore: ${city}`)}</Link> · {cats.map((c) => t(c.tr, c.en)).join(", ")}</p>
-      <h1 className="font-display text-4xl font-bold text-pine mt-1">{p.name}</h1>
+      <h1 className="font-display text-4xl font-bold text-pine mt-1">{name}</h1>
+      {name !== p.name && <p lang="tr" className="mt-1 text-muted">{p.name}</p>}
+      {ph && (
+        <figure className="mt-5">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Wikimedia original, no remotePatterns for next/image */}
+          <img src={ph.url} alt={name} loading="lazy" className="aspect-[16/9] w-full rounded-2xl bg-tint object-cover" />
+          <figcaption className="mt-1.5 text-xs text-muted"><PhotoCredit p={{ src: ph.url, file: ph.file, page: ph.page, license: ph.license, licenseUrl: ph.licenseUrl ?? "", author: ph.author }} label={t("Fotoğraf", "Photo")} /></figcaption>
+        </figure>
+      )}
       {p.address && <p className="mt-2 text-muted">{p.address}</p>}
       <div className="ticket mt-6 p-5 space-y-3">
         <p><span className="font-semibold">{t("Saat", "Hours")}: </span>{p.official
@@ -27,8 +38,12 @@ export function SnapshotPlace({ id, lang }: { id: string; lang: Lang }) {
           : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
         <p><span className="font-semibold">{t("Giriş ücreti", "Entry fee")}: </span>{p.official?.free
           ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {t("Ücretsiz", "Free")}</>
-          : p.official?.priceEUR != null
-            ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {t(`Yabancı ziyaretçi ${p.official.priceEUR} €; T.C. vatandaşı fiyatı bilinmiyor`, `Foreign visitors €${p.official.priceEUR}; Turkish citizen price unknown`)}{p.official.museumCard ? t(" · Müzekart geçerli", " · Müzekart valid") : ""}</>
+          : p.official && (p.official.priceEUR != null || p.official.priceTRYCitizen != null || p.official.museumCard != null)
+            ? <><span className="tag tag-ok">{t("Resmî", "Official")}</span> {[
+                p.official.priceTRYCitizen != null ? t(`T.C. vatandaşı ${p.official.priceTRYCitizen} TL`, `Turkish citizens ${p.official.priceTRYCitizen} TL`) : t("T.C. vatandaşı fiyatı bilinmiyor", "Turkish citizen price unknown"),
+                p.official.priceEUR != null ? t(`yabancı ziyaretçi ${p.official.priceEUR} €`, `foreign visitors €${p.official.priceEUR}`) : "",
+                p.official.museumCard === true ? t("Müzekart geçerli", "Müzekart valid") : p.official.museumCard === false ? t("Müzekart geçmez", "Müzekart not valid") : "",
+              ].filter(Boolean).join("; ")}</>
             : <span className="tag tag-unk">{t("Bilinmiyor", "Unknown")}</span>}</p>
         {p.phone && <p><span className="font-semibold">{t("Telefon", "Phone")}: </span><a className="underline" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a></p>}
         {site && <p><a className="underline inline-flex min-h-11 items-center" href={site} target="_blank" rel="noopener noreferrer nofollow">{p.official ? t("Bakanlık sayfası", "Ministry page") : t("Web sitesi", "Website")}</a></p>}

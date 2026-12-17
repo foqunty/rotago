@@ -6,6 +6,10 @@ import type { TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY } from "@/lib/packages";
 import { RecoverLink } from "@/components/RecoverLink";
+import { PhotoCredit } from "@/components/PhotoCredit";
+import type { Photo } from "@/lib/photos";
+
+export type StopPhoto = Photo;
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
 import { abVariant, directionsUrl, track } from "@/lib/client";
@@ -15,7 +19,7 @@ const TripMap = dynamic(() => import("@/components/TripMap"), { ssr: false, load
 
 const DAY_COLORS = ["#1F3D2B", "#A1381C", "#3A6EA5", "#8A5A9E", "#876000"];
 
-export default function TripClient(props: { params: Promise<{ id: string }>; k?: string; eur?: number }) {
+export default function TripClient(props: { params: Promise<{ id: string }>; k?: string; eur?: number; photos?: Record<string, StopPhoto> }) {
   const { id } = use(props.params);
   const q = props.k ? `?k=${props.k}` : ""; // Group share link: read only, the API answers it without the owner cookie
   const [copied, setCopied] = useState(false);
@@ -278,6 +282,13 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : it.kind === "meal" && /^osm-(node|way|relation)-\d+$/.test(it.placeId) ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
+                    {props.photos?.[it.placeId] && (
+                      <figure className="mt-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- Wikimedia original, no remotePatterns for next/image */}
+                        <img src={props.photos[it.placeId].src} alt={it.name} loading="lazy" className="aspect-[16/9] w-full max-w-sm rounded-lg bg-tint object-cover" />
+                        <figcaption className="mt-1 text-xs text-muted"><PhotoCredit p={props.photos[it.placeId]} label={t("Fotoğraf", "Photo")} /></figcaption>
+                      </figure>
+                    )}
                     {d.date <= (now?.date ?? "") && <label className="no-print mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold cursor-pointer"><input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={!!done[doneKey(it.placeId)]} onChange={() => toggleDone(it.placeId)} />{t("Gittim", "I went")}</label>}
                     <p className="text-sm mt-2">
                       {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}

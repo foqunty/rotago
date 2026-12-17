@@ -15,7 +15,7 @@ const ALL_KEYS = CATEGORIES.map((c) => c.key);
 const MAX = 300;
 
 export interface Place {
-  id: string; name: string; lat: number; lng: number; category: string;
+  id: string; name: string; nameEn?: string; wikidata?: string; lat: number; lng: number; category: string;
   address: string | null; phone: string | null; website: string | null; openingHours: string | null; categories?: string[];
   osmUrl: string; official?: OfficialSite;
 }
