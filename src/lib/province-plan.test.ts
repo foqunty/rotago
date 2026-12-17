@@ -290,6 +290,8 @@ describe("official town bus fares", () => {
     expect(bus.length).toBeGreaterThan(0);
     expect(bus.every((it) => it.travel.costTotal === 60)).toBe(true); // 30 TL AfyonKart × 2
     expect(plan.days[0].warnings.join(" ")).toMatch(/AfyonKart ile tek biniş 30 TL, resmî tarife \(https:\/\/www\.afyon\.bel\.tr/);
+    const fares = bus.reduce((s, it) => s + it.travel.costTotal!, 0), spend = plan.totals.verifiedTRY + plan.totals.estimatedTRY;
+    expect(planProvince(load("TR-03", allCats(af)), { ...af, budgetTRY: spend + fares - 1 } as Answers, "Afyonkarahisar").totals.overBudget).toBe(true); // fares push it over
   });
   it("students pay the student fare; taxis and provinces without a known fare stay unknown", () => {
     expect(planProvince(load("TR-03", allCats(af)), { ...af, student: true } as Answers, "Afyonkarahisar").days.flatMap((d) => d.items).find((it) => it.travel.mode === "public")!.travel.costTotal).toBe(40);
