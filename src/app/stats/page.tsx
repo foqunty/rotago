@@ -20,7 +20,8 @@ async function login(form: FormData) {
 export const metadata = { title: "Ölçüm", robots: { index: false } };
 
 // 17.12 UX commits: a before/after cut at their deploy, not an A/B test.
-const UX_SINCE = "2026-12-17T14:15:00.000Z"; // same shape as toISOString(), so string compare is exact // first deploy with these commits (9632e14); main: set to the exact deploy time if it differs
+const UX_SINCE = "2026-12-17T14:15:00.000Z";
+const CUT = Date.parse(UX_SINCE); // compare instants: the database may return "+00:00" instead of "Z" // first deploy with these commits (9632e14); main: set to the exact deploy time if it differs
 const UX_EVENTS = ["resume_clicked", "stop_marked_done", "local_to_plan_clicked", "shared_guest_plan_clicked", "saved_undo"];
 const FUNNEL = ["landing_viewed", "onboarding_started", "onboarding_completed", "preview_viewed", "paywall_viewed", "checkout_started", "payment_completed"];
 
@@ -75,7 +76,7 @@ export default async function Stats() {
         <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
           <tbody>
             {([["Paywall gördü → ödemeye geçti", paywallToCheckout], ["Tarayıcı → 2+ farklı günde geldi", cameBack]] as const).map(([label, f]) => (
-              <tr key={label} className="border-t border-line"><td>{label}</td>{[f(ev.filter((e) => e.at < UX_SINCE)), f(ev.filter((e) => e.at >= UX_SINCE))].map(([n, k], i) => <td key={i}>{k}/{n}{n ? ` (%${Math.round((k / n) * 100)})` : ""}</td>)}</tr>
+              <tr key={label} className="border-t border-line"><td>{label}</td>{[f(ev.filter((e) => Date.parse(e.at) < CUT)), f(ev.filter((e) => Date.parse(e.at) >= CUT))].map(([n, k], i) => <td key={i}>{k}/{n}{n ? ` (%${Math.round((k / n) * 100)})` : ""}</td>)}</tr>
             ))}
             {UX_EVENTS.map((name) => <tr key={name} className="border-t border-line"><td>{name}</td><td>—</td><td>{users(name)}</td></tr>)}
           </tbody></table>
