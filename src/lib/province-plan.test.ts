@@ -291,6 +291,11 @@ describe("stay and saved places", () => {
     const it2 = plan.days.flatMap((d) => d.items).find((x) => x.placeId === far.id);
     expect(it2?.reason).toBe("Kaydettiğin yer.");
   });
+  it("a swapped-out saved place stays out, with no warning", () => {
+    const plan = planProvince(places, { ...a, mustSee: [far.id], skip: [far.id] } as Answers, "Ankara");
+    expect(plan.days.flatMap((d) => d.items).some((x) => x.placeId === far.id)).toBe(false);
+    expect(plan.days[0].warnings.join(" ")).not.toMatch(/Kaydettiğin/);
+  });
   it("warns about a saved place it cannot find", () => {
     const plan = planProvince(places, { ...a, mustSee: ["osm-node-0"] } as Answers, "Ankara");
     expect(plan.days[0].warnings.join(" ")).toMatch(/Kaydettiğin 1 yer plana sığmadı/);

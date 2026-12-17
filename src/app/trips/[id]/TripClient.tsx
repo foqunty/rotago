@@ -55,8 +55,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
-  const [late, setLateState] = useState<Record<string, { min: number; from: number }>>({});
-  useEffect(() => { try { setLateState(JSON.parse(localStorage.getItem("rg_late") ?? "{}")); } catch { /* unreadable: start clean */ } }, []);
+  const [late, setLateState] = useState<Record<string, { from: number; min: number }[]>>({});
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("rg_late") ?? "{}"); setLateState(Object.fromEntries(Object.entries(v).filter(([, x]) => Array.isArray(x))) as Record<string, { from: number; min: number }[]>); } catch { /* unreadable: start clean */ } }, []);
   useEffect(() => {
     const tick = () => { const n = new Date(); setNow({ date: n.toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }), time: n.toLocaleTimeString("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }); };
     tick(); const iv = setInterval(tick, 60_000); return () => clearInterval(iv);
@@ -132,14 +132,16 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const dayCost = d.items.reduce((s, it) => s + (it.cost.total ?? 0) + (it.travel.costTotal ?? 0), 0);
   // Counted apart: "2/6 hours checked" next to "6 stops unverified hours or price" read as a contradiction.
   const hoursUnchecked = d.items.filter((it) => !it.hoursVerified).length, priceUnknown = d.items.filter((it) => it.cost.status === "bilinmiyor").length;
-  const nextIdx = day === todayIdx && now ? d.items.findIndex((it) => it.end > now.time) : -1;
   // "Running late": shifts today's remaining stops on this screen only (the plan, PDF and calendar keep their times).
-  const lateKey = `${id}:${d.date}`, lt = late[lateKey];
+  // Each press moves only the stops still ahead at that moment; earlier presses keep their own starting stop.
+  const lateKey = `${id}:${d.date}`, steps = late[lateKey] ?? [], lateMin = steps.reduce((s, x) => s + x.min, 0);
   const add = (hhmm: string, m: number) => { const x = +hhmm.slice(0, 2) * 60 + +hhmm.slice(3) + m; return `${String(Math.floor(x / 60) % 24).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
-  const at = (it: { start: string; end: string }, i: number) => lt && i >= lt.from ? { start: add(it.start, lt.min), end: add(it.end, lt.min) } : it;
+  const shift = (i: number) => steps.reduce((s, x) => s + (i >= x.from ? x.min : 0), 0);
+  const at = (it: { start: string; end: string }, i: number) => shift(i) ? { start: add(it.start, shift(i)), end: add(it.end, shift(i)) } : it;
+  const nextIdx = day === todayIdx && now ? d.items.findIndex((it, i) => at(it, i).end > now.time) : -1;
   const lastEntry = (flags: string[]) => flags.map((f) => f.match(/(?:Son giriş|Last entry) (\d\d:\d\d)/)?.[1]).find(Boolean); // official last entry, when the stop has one
-  const missed = lt ? d.items.filter((it, i) => i >= lt.from && it.kind !== "meal" && ((le) => le && at(it, i).start > le)(lastEntry(it.flags))).map((it) => it.name) : [];
-  const setLate = (min: number) => { const next = { ...late }; if (min) next[lateKey] = { min: (lt?.min ?? 0) + min, from: lt?.from ?? nextIdx }; else delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
+  const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && at(it, i).start > le)(lastEntry(it.flags))).map((it) => it.name);
+  const setLate = (min: number) => { const next = { ...late }; if (min && nextIdx >= 0) next[lateKey] = [...steps, { from: nextIdx, min }]; else if (!min) delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6">
@@ -200,18 +202,18 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
             <p role="status" className="text-sm font-semibold text-pine empty:hidden">{swapMsg}</p>
             {!trip.shared && (lastSwap || (trip.answers.skip?.length ?? 0) > 0) && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" disabled={swapping !== null} onClick={() => swap(lastSwap?.placeId ?? "", lastSwap?.name ?? t("Son değiştirdiğin durak", "The last stop you swapped"), true)}>{t("Geri al", "Undo")}</button>}
           </div>
-          {day === todayIdx && (nextIdx >= 0 || lt) && d.items.length > 0 && <div className="mt-3 rounded-xl bg-tint p-3">
-            <p className="text-sm font-semibold">{lt ? t(`Kalan duraklar ${lt.min} dk kaydırıldı (sadece bu ekranda; PDF, takvim ve WhatsApp metni planın saatleriyle kalır).`, `Remaining stops moved by ${lt.min} min (this screen only; the PDF, calendar and WhatsApp text keep the plan’s times).`) : t("Geç mi kaldın? Kalan durakların saatini kaydır:", "Running late? Move the remaining stops:")}</p>
+          {day === todayIdx && (nextIdx >= 0 || lateMin > 0) && d.items.length > 0 && <div className="mt-3 rounded-xl bg-tint p-3">
+            <p className="text-sm font-semibold">{lateMin ? t(`Kalan duraklar toplam ${lateMin} dk kaydırıldı (sadece bu ekranda; PDF, takvim ve WhatsApp metni planın saatleriyle kalır).`, `Remaining stops moved by ${lateMin} min in all (this screen only; the PDF, calendar and WhatsApp text keep the plan’s times).`) : t("Geç mi kaldın? Kalan durakların saatini kaydır:", "Running late? Move the remaining stops:")}</p>
             {missed.length > 0 && <p className="mt-1 text-sm text-signal-ink font-semibold">{t(`Son girişe yetişmeyebilir: ${missed.join(", ")}. Bunu atlayıp sıradakine geçebilirsin.`, `May miss last entry: ${missed.join(", ")}. You can skip it and go on to the next stop.`)}</p>}
             <div className="mt-2 flex flex-wrap gap-2">
-              {[15, 30, 60].map((m) => <button key={m} type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" onClick={() => setLate(m)}>+{m} {t("dk", "min")}</button>)}
-              {lt && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" onClick={() => setLate(0)}>{t("Planın saatine dön", "Back to plan times")}</button>}
+              {nextIdx >= 0 && [15, 30, 60].map((m) => <button key={m} type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" onClick={() => setLate(m)}>+{m} {t("dk", "min")}</button>)}
+              {lateMin > 0 && <button type="button" className="btn btn-ghost !min-h-11 !px-4 !text-sm" onClick={() => setLate(0)}>{t("Planın saatine dön", "Back to plan times")}</button>}
             </div>
           </div>}
           {d.items.length > 0 && (
             <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-pine p-4 text-sage tnum">
-              <div><dt className="text-xs text-sage/75">{t("Çıkış", "Start")}</dt><dd className="font-display text-2xl font-bold text-sun">{d.items[0].start}</dd></div>
-              <div><dt className="text-xs text-sage/75">{t("Bitiş", "Finish")}</dt><dd className="font-display text-2xl font-bold text-sun">{d.items.at(-1)!.end}</dd></div>
+              <div><dt className="text-xs text-sage/75">{t("Çıkış", "Start")}</dt><dd className="font-display text-2xl font-bold text-sun">{at(d.items[0], 0).start}</dd></div>
+              <div><dt className="text-xs text-sage/75">{t("Bitiş", "Finish")}</dt><dd className="font-display text-2xl font-bold text-sun">{at(d.items.at(-1)!, d.items.length - 1).end}</dd></div>
               <div><dt className="text-xs text-sage/75">{t("Durak · yürüme", "Stops · walking")}</dt><dd className="font-display text-2xl font-bold">{d.items.length} · {d.walkedKm.toLocaleString(loc)} km</dd></div>
               <div><dt className="text-xs text-sage/75">{t("Tahmini toplam", "Estimated total")}</dt><dd className="font-display text-2xl font-bold">{dayCost === 0 && priceUnknown > 0 ? t("hesaplanamadı", "not known") : `${Math.round(dayCost).toLocaleString(loc)} TL`}</dd></div>
             </dl>
@@ -251,7 +253,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     <span aria-hidden="true" className="block text-xs text-muted tnum mt-0.5">{at(it, i).end}</span>
                   </div>
                   <div className="ticket-perf p-4 min-w-0">
-                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{now && it.start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
+                    <p className="text-xs font-semibold text-muted">{it.kind === "meal" ? t("Yemek", "Meal") : it.kind === "evening" ? t("Akşam", "Evening") : t("Ziyaret", "Visit")}{i === nextIdx && <span className="tag tag-ok ml-2">{now && at(it, i).start <= now.time ? t("Şu an", "Now") : t("Sıradaki", "Up next")}</span>}</p>
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : it.kind === "meal" && /^osm-(node|way|relation)-\d+$/.test(it.placeId) ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
