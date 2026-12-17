@@ -71,7 +71,7 @@ export default async function Stats() {
       </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">17.12 değişiklikleri: önce / sonra</h2>
-        <p className="text-sm text-muted">Önce/sonra karşılaştırması, A/B değil: başka şeyler de değişti ve örneklem küçükken yalnız ipucudur. Ayrım: {UX_SINCE.slice(0, 16).replace("T", " ")} UTC.</p>
+        <p className="text-sm text-muted">Önce/sonra karşılaştırması, A/B değil: başka şeyler de değişti ve örneklem küçükken yalnız ipucudur. Ayrım: {UX_SINCE.slice(0, 16).replace("T", " ")} UTC. Dikkat: 17.12 ~15:30 UTC’de 2 günlük fiyat kademesi (Tam 80 / Grup 140) geldi; paywall → ödeme farkının bir kısmı fiyattan olabilir.</p>
         <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
           <tbody>
             {([["Paywall gördü → ödemeye geçti", paywallToCheckout], ["Tarayıcı → 2+ farklı günde geldi", cameBack]] as const).map(([label, f]) => (
