@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pick } from "@/lib/lang";
 import { store } from "@/lib/store";
 import { getOwnerHash, safeEqual, validShareKey } from "@/lib/session";
 import { hasFull, hasGroup } from "@/lib/packages";
@@ -8,6 +10,17 @@ import { provincePhoto } from "@/lib/province-photos";
 import { photo } from "@/lib/photos";
 import { tripView } from "@/lib/view";
 import TripClient, { type StopPhoto } from "./TripClient";
+
+// The tab says which trip it is, for its owner only; never indexed (a private plan).
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const t = pick(await getLang());
+  const robots = { index: false, follow: false };
+  try {
+    const owner = await getOwnerHash(), trip = await store.getTrip((await props.params).id);
+    if (trip && owner && safeEqual(trip.ownerHash, owner)) { const city = trip.answers.city ?? "İstanbul"; return { title: t(`${city} rotan · ${trip.answers.days} gün`, `Your ${city} trip · ${trip.answers.days} day${trip.answers.days === 1 ? "" : "s"}`), robots }; }
+  } catch { /* store down: the generic title */ }
+  return { title: t("Rotan", "Your trip"), robots };
+}
 
 // A missing (or someone else's) trip answers 404, the same rule as the API; the page itself loads on the client.
 export default async function TripPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ k?: string }> }) {

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TripView } from "@/lib/view";
+import { teaser, type TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES, STUDENT_OFF_TRY } from "@/lib/packages";
 import { RecoverLink } from "@/components/RecoverLink";
@@ -166,7 +166,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   if (err) return <div className="mx-auto max-w-xl px-5 pt-16 text-center"><p>{t("Rota yüklenemedi. Bağlantını kontrol edip tekrar dene; ödenmiş plan bu telefonda bir kez açıldıysa internetsiz de açılır.", "Couldn’t load the trip. Check your connection and try again; a paid plan opened once on this phone also opens offline.")}</p><button type="button" className="btn btn-primary mt-4" onClick={() => location.reload()}>{t("Tekrar dene", "Try again")}</button></div>;
   if (!trip || !d) return <div className="mx-auto max-w-6xl px-5 pt-10" role="status"><p className="text-sm font-semibold text-muted">{t("Rotan yükleniyor…", "Loading your trip…")}</p><div className="mt-2 h-10 w-64 bg-tint rounded animate-pulse" /><div className="mt-6 h-96 bg-tint/60 rounded-2xl animate-pulse" /></div>;
 
-  const allDays = [...trip.days.map((x) => ({ index: x.index, date: x.date, zone: x.zone, locked: false, stops: undefined as number | undefined, preview: x.items.filter((it) => it.kind !== "meal").slice(0, 2).map((it) => it.name) })), ...trip.lockedDays.map((x) => ({ ...x, locked: true }))];
+  const allDays = [...trip.days.map((x) => ({ index: x.index, date: x.date, zone: x.zone, locked: false, stops: undefined as number | undefined, preview: teaser(x.items) })), ...trip.lockedDays.map((x) => ({ ...x, locked: true }))];
   const dayCost = d.items.reduce((s, it) => s + (it.cost.total ?? 0) + (it.travel.costTotal ?? 0), 0);
   // Counted apart: "2/6 hours checked" next to "6 stops unverified hours or price" read as a contradiction.
   const hoursUnchecked = d.items.filter((it) => !it.hoursVerified).length, priceUnknown = d.items.filter((it) => it.cost.status === "bilinmiyor").length;

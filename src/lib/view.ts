@@ -8,9 +8,11 @@ const hasStops = (d: { items: { kind: string }[] }) => d.items.some((i) => i.kin
 export const plannedDays = (t: Trip) => t.plan.days.filter(hasStops).length;
 
 /** The only shape a trip leaves the server in. Without a paid package only day 1 is included. */
-// The locked-day teaser: two stops of different kinds, mosques last (İzmir's first two were often both mosques).
+// The day teaser: two stops of different kinds; sights first, then mosques, cafés last (İzmir's first two were often both mosques).
+const FOOD = ["cafe", "dessert", "restaurant", "burger", "pizza", "streetfood", "local", "breakfast", "international"];
+const rank = (it: PlanItem) => (FOOD.includes(it.category ?? "") ? 2 : it.category === "worship" ? 1 : 0);
 export function teaser(items: PlanItem[]) {
-  const visits = items.filter((it) => it.kind !== "meal").sort((a, b) => Number(a.category === "worship") - Number(b.category === "worship"));
+  const visits = items.filter((it) => it.kind !== "meal").sort((a, b) => rank(a) - rank(b));
   const firsts = visits.filter((it, i) => !it.category || visits.findIndex((x) => x.category === it.category) === i);
   return [...firsts, ...visits.filter((it) => !firsts.includes(it))].slice(0, 2).map((it) => it.name);
 }
