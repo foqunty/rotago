@@ -64,7 +64,7 @@ export default function Trips() {
                 {" · "}{t(`${info[id].days} gün`, `${info[id].days} ${info[id].days === 1 ? "day" : "days"}`)}
                 {" · "}{t(`${info[id].people} kişi`, `${info[id].people} ${info[id].people === 1 ? "person" : "people"}`)}
                 {" · "}{info[id].unlocked ? t("Tam plan açık", "Full plan unlocked") : t("1. gün ücretsiz", "Day 1 free")}
-                {went > 0 && <>{" · "}{t(`${went} durağa gittin`, `you went to ${went} stop${went === 1 ? "" : "s"}`)}</>}
+                {went > 0 && <span className="no-print">{" · "}{t(`${went} durağa gittin`, `you went to ${went} stop${went === 1 ? "" : "s"}`)}</span>}
               </span>}
             </Link>
             {s?.kind === "now" && <Link href={`/local?intent=today&city=${encodeURIComponent(info[id].city)}`} className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-pine underline">{t(`${info[id].city}: plan dışında bugün ne yapsak?`, `${info[id].city}: something else to do today?`)}</Link>}</li>
