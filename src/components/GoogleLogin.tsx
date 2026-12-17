@@ -17,10 +17,15 @@ export function GoogleLogin({ className = "" }: { className?: string }) {
       <p>{t("Google hesabınla giriş yaptın:", "Signed in with Google:")} <strong>{email}</strong>. {t("Planların bu hesaba bağlı; başka cihazda da giriş yapınca görünür.", "Your plans are tied to this account and show up when you sign in on another device.")}</p>
       <button className="mt-2 underline min-h-11" disabled={busy} onClick={async () => {
         setBusy(true);
-        await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        // Not signed out on the server (offline, error): say so instead of looking signed out on a shared device.
+        const r = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+        if (!r?.ok) { setBusy(false); setErr(t("Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene.", "Couldn’t sign out. Check your connection and try again.")); return; }
+        // Offline copies of the account's plans (with their recovery links) must not stay for the next person on this device.
+        if ("caches" in window) await caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("rotago-")).map((k) => caches.delete(k)))).catch(() => {});
         localStorage.removeItem(ACCOUNT_KEY); localStorage.setItem("rg_trips", "[]");
         location.href = "/";
       }}>{t("Çıkış yap", "Sign out")}</button>
+      {err && <p role="alert" className="mt-1 text-sm text-red-700">{err}</p>}
     </div>
   );
   return (
