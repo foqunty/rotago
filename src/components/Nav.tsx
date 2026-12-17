@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { Logo } from "./Logo";
 import { LangToggle, useT } from "./LangProvider";
 
@@ -48,15 +49,18 @@ export function SiteHeader() {
 export function BottomNav() {
   const path = usePathname();
   const t = useT();
+  // The tapped tab lights up at once, not when the next page arrives; it is dropped once the path has changed.
+  const [tap, setTap] = useState<{ href: string; from: string } | null>(null);
+  const here = tap && tap.from === path ? tap.href : path;
   return (
     <nav aria-label={t("Alt menü", "Bottom menu")}
       className="md:hidden fixed inset-x-2 z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
       <ul className={`grid grid-cols-5 rounded-[28px] p-1 ${GLASS}`}>
         {items.map((i) => {
-          const active = path.startsWith(i.href);
+          const active = here.startsWith(i.href);
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={active ? "page" : undefined}
+              <Link href={i.href} aria-current={path.startsWith(i.href) ? "page" : undefined} onClick={() => setTap({ href: i.href, from: path })}
                 className={`flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-[22px] text-xs tracking-tight leading-tight transition-colors active:scale-95 motion-safe:transition-transform ${active ? "glass-active text-pine font-bold" : "text-ink/75 font-medium active:bg-sage"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={i.icon} /></svg>
                 {t(i.label[0], i.label[1])}
