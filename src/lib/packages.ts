@@ -39,6 +39,7 @@ export function chargeFor(id: PackageId, plannedDays: number, current: PackageId
 
 export const isPackageId = (x: unknown): x is PackageId => x === "tam" || x === "tam-takvim";
 export const hasFull = (p: PackageId | null) => p === "tam" || p === "tam-takvim";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- keeps the call sites' signature
 export const hasCalendar = (_p: PackageId | null) => true; // free for every plan since 18.12 (a locked plan exports day 1 only)
 export const hasGroup = (p: PackageId | null) => p === "tam-takvim";
 

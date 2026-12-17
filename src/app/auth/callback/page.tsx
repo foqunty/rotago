@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useT } from "@/components/LangProvider";
 import { ACCOUNT_KEY, supabaseBrowser } from "@/lib/supabase-browser";
 import { track } from "@/lib/client";
@@ -31,7 +32,7 @@ export default function AuthCallback() {
   }, [t]);
   return (
     <div className="mx-auto max-w-md px-5 pt-16 text-center" aria-live="polite">
-      {err ? <><p role="alert" className="font-semibold">{err}</p><a className="btn btn-primary mt-4" href="/trips">{t("Rotalarıma dön", "Back to my trips")}</a></>
+      {err ? <><p role="alert" className="font-semibold">{err}</p><Link className="btn btn-primary mt-4" href="/trips">{t("Rotalarıma dön", "Back to my trips")}</Link></>
         : <p>{t("Google ile giriş yapılıyor…", "Signing in with Google…")}</p>}
     </div>
   );
