@@ -37,6 +37,7 @@ export interface Order {
   createdAt: string;
   paidAt?: string;
 }
+export interface AuthLogRow { at: string; userId: string; ownerHash: string; event: "login" | "signup" | "logout" | "account_deleted"; ipHash: string | null; userAgent: string | null }
 export interface EventRow { name: string; at: string; sid: string; props?: Record<string, string | number | boolean> }
 interface DB {
   trips: Record<string, Trip>;
@@ -44,6 +45,7 @@ interface DB {
   processed: Record<string, string>; // idempotency keys for payment events
   events: EventRow[];
   feedback: { at: string; message: string }[];
+  authLog?: AuthLogRow[];
 }
 
 function load(): DB {
@@ -75,6 +77,8 @@ const fileStore = {
     return t && Date.now() - Date.parse(t.createdAt) <= TRIP_TTL_MS ? t : null; // expired = gone, even before the next cleanup
   },
   /** Trips this browser created in the last 24h: free-preview quota so a plan can't be rebuilt day by day for free. */
+  /** Ids of every live plan this owner has (a Google account's plans on any device). */
+  ownerTrips: (ownerHash: string) => Object.values(load().trips).filter((t) => t.ownerHash === ownerHash).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((t) => t.id),
   recentTrips: (ownerHash: string) => Object.values(load().trips).filter((t) => t.ownerHash === ownerHash && Date.now() - Date.parse(t.createdAt) < 24 * 3600_000).length,
   /** Rewrites answers and plans only, and only if the package is still the one read before; false if a payment landed meanwhile. */
   /** Saves only if neither the package nor the answers changed since they were read: two tabs swapping at once can't erase each other's swap. */
@@ -175,6 +179,11 @@ const fileStore = {
   }),
   addFeedback: (message: string) => tx((db) => void db.feedback.push({ at: new Date().toISOString(), message })),
   feedback: () => load().feedback,
+  /** Sign-in log (Google accounts), kept 2 years. */
+  addAuthLog: (r: AuthLogRow) => tx((db) => { const cut = Date.now() - 730 * 864e5; db.authLog = [...(db.authLog ?? []).filter((x) => Date.parse(x.at) >= cut), r]; }),
+  /** Auth users that ever signed in with this owner (for deleting the account with the data). */
+  authUsers: (ownerHash: string) => [...new Set((load().authLog ?? []).filter((r) => r.ownerHash === ownerHash).map((r) => r.userId))],
+  authLog: (userId: string) => (load().authLog ?? []).filter((r) => r.userId === userId),
 };
 
 // Every method async so the Supabase backend is a drop-in. Picked once from env; in production a missing

@@ -35,6 +35,16 @@ export async function getOrCreateOwnerHash(): Promise<string> {
   return hashOwner(token);
 }
 
+/** Google account: the owner token is derived from the verified Supabase user id, so every device signed in to it owns the same plans. */
+export const accountToken = (userId: string) => crypto.createHmac("sha256", secret()).update("account:" + userId).digest("hex");
+export async function setAccountOwner(userId: string): Promise<string> {
+  const token = accountToken(userId);
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
+  return hashOwner(token);
+}
+/** IP kept only as an HMAC in the sign-in log. */
+export const hashIp = (ip: string | null) => (ip ? crypto.createHmac("sha256", secret()).update("ip:" + ip).digest("hex").slice(0, 32) : null);
+
 export async function clearOwner() {
   (await cookies()).delete(COOKIE);
 }

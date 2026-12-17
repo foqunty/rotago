@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "@/components/LangProvider";
 import { InstallApp } from "@/components/InstallApp";
+import { GoogleLogin } from "@/components/GoogleLogin";
 import { readDone } from "@/lib/client";
 import { istanbulToday, statusRank, tripStatus } from "@/lib/trip-status";
 
@@ -45,6 +46,7 @@ export default function Trips() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-8">
       <h1 className="font-display text-4xl font-bold text-pine">{t("Rotalarım", "My trips")}</h1>
+      <GoogleLogin className="mt-4" />
       {ids.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">{t("Bu tarayıcıda henüz rota yok.", "No trips in this browser yet.")}</p>

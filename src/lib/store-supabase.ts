@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { EventRow, Order, Store, Trip } from "./store";
+import type { AuthLogRow, EventRow, Order, Store, Trip } from "./store";
 import { sumOnePerPackage } from "./packages";
 import { OrderConflict } from "./order-conflict";
 
@@ -38,6 +38,10 @@ export const supabaseStore: Store = {
     if (!UUID.test(id)) return null; // uuid column: a malformed id would be a query error, not "not found"
     const r = must(await db().from("trips").select("*").eq("id", id).gte("created_at", ago(TRIP_TTL_MS)).maybeSingle());
     return r ? toTrip(r as TripRow) : null;
+  },
+  async ownerTrips(ownerHash) {
+    const rows = must(await db().from("trips").select("id").eq("owner_hash", ownerHash).gte("created_at", ago(TRIP_TTL_MS)).order("created_at", { ascending: false }).limit(200)) as { id: string }[];
+    return rows.map((r) => r.id);
   },
   async recentTrips(ownerHash) {
     const r = await db().from("trips").select("id", { count: "exact", head: true }).eq("owner_hash", ownerHash).gte("created_at", ago(24 * 3600_000));
@@ -154,6 +158,18 @@ export const supabaseStore: Store = {
   },
   async deleteOwner(ownerHash, sid) {
     return must(await db().rpc("delete_owner", { p_owner: ownerHash, p_sid: sid })) as number;
+  },
+  async addAuthLog(r: AuthLogRow) {
+    must(await db().from("auth_log").insert({ at: r.at, user_id: r.userId, owner_hash: r.ownerHash, event: r.event, ip_hash: r.ipHash, user_agent: r.userAgent }));
+    must(await db().from("auth_log").delete().lt("at", ago(730 * 24 * 3600_000))); // kept 2 years (privacy page)
+  },
+  async authUsers(ownerHash: string) {
+    const rows = must(await db().from("auth_log").select("user_id").eq("owner_hash", ownerHash)) as { user_id: string }[];
+    return [...new Set(rows.map((r) => r.user_id))];
+  },
+  async authLog(userId: string) {
+    const rows = must(await db().from("auth_log").select("at, user_id, owner_hash, event, ip_hash, user_agent").eq("user_id", userId).order("at")) as { at: string; user_id: string; owner_hash: string; event: AuthLogRow["event"]; ip_hash: string | null; user_agent: string | null }[];
+    return rows.map((r) => ({ at: r.at, userId: r.user_id, ownerHash: r.owner_hash, event: r.event, ipHash: r.ip_hash, userAgent: r.user_agent }));
   },
   async addEvent(e) {
     must(await db().from("analytics_events").insert({ name: e.name, sid: e.sid, at: e.at, props: e.props ?? null }));

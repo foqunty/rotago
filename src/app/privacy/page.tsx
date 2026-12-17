@@ -4,6 +4,8 @@ import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
 export async function generateMetadata() { return { title: pick(await getLang())("KVKK aydınlatma metni ve gizlilik", "Privacy notice (KVKK)") }; }
 
+const google = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+
 export default async function Privacy() {
   const lang = await getLang();
   return (
@@ -21,7 +23,8 @@ export default async function Privacy() {
       <h2 className="font-display text-2xl font-bold pt-6">Hangi verileri işliyoruz?</h2>
       <ul className="list-disc pl-6 space-y-1">
         <li><b>Plan cevapların:</b> tarih, gün ve kişi sayısı, bütçe, kalacağın bölge, ulaşım tercihi, öğrenci/Müzekart durumu, ilgi alanları ve yemek tercihleri.</li>
-        <li><b>Tarayıcı kimliği:</b> rastgele bir anahtar, yalnızca senin tarayıcında httpOnly çerez olarak durur; sunucuda bunun tek yönlü özeti tutulur. Adını, e-postanı, telefonunu istemiyoruz.</li>
+        <li><b>Tarayıcı kimliği:</b> rastgele bir anahtar, yalnızca senin tarayıcında httpOnly çerez olarak durur; sunucuda bunun tek yönlü özeti tutulur. Adını, e-postanı, telefonunu istemiyoruz{google ? " (Google ile giriş yapmayı seçmezsen)" : ""}.</li>
+        {google && <li><b>Google hesabı (isteğe bağlı):</b> “Google ile devam et”i seçersen Google’ın bize ilettiği e-posta adresin ve hesap numaran Supabase’in kimlik hizmetinde saklanır; planların bu hesaba bağlanır. Her giriş, çıkış ve hesap silme için bir kayıt tutarız: zaman, olay, tarayıcı bilgisi ve IP adresinin tek yönlü özeti (IP’nin kendisi saklanmaz). Bu kayıtlar güvenlik ve kötüye kullanımı tespit için 2 yıl saklanır, sonra silinir. “Verimi sil” Google hesap kaydını da siler; silme olayının kaydı 2 yıl kalır.</li>}
         <li><b>Ödeme kaydı:</b> sipariş numarası, paket, tutar ve iyzico ödeme numarası. Kart bilgilerin iyzico’nun sayfasına girilir; bize ulaşmaz.</li>
         <li><b>Kullanım olayları:</b> hangi adımların tamamlandığı (ör. “onboarding adımı 5”), tarayıcında üretilen rastgele bir numarayla. Bu numara seni tanımlamaz ama olayları birbirine bağlar; yani anonim değil, takma adlıdır. Konum, isim ya da cevaplarının içeriğini kaydetmeyiz.</li>
         <li><b>Cevap taslağı:</b> soruları doldururken cevapların yalnızca kendi tarayıcında saklanır; rıza kutusunu işaretleyip “Rotanı planla”a basmadan sunucuya gönderilmez.</li>
