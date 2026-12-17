@@ -160,10 +160,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // Where the traveller sleeps, when they said: every day starts there (a pick from another province is ignored).
   const stay = a.base && places.some((p) => km(a.base!, p) <= 15) ? a.base : null; // in this province: close to one of its places (Alanya counts for Antalya)
   const base = stay ? { lat: stay.lat, lng: stay.lng } : centre;
-  // Plain neighbourhood parks and malls only fill a thin area: with enough other places around where the days start they never become a stop
+  // Plain neighbourhood parks and malls only fill a thin area: with enough other places around where the days start (a full first three days) they never become a stop
   // (a mall stays when shopping was asked for). Counted near the start, so Hakkâri or Giresun keep their parks instead of an empty day 1.
   const strong = acts0.filter((p) => !LOW(p) && km(base, p) <= FAR_KM).length;
-  const acts = strong >= 20 ? acts0.filter((p) => (p.category === "mall" ? a.interests.includes("alisveris") : !LOW(p))) : acts0;
+  const acts = strong >= PACE[a.pace] * Math.min(a.days, 3) ? acts0.filter((p) => (p.category === "mall" ? a.interests.includes("alisveris") : !LOW(p))) : acts0;
   // Places the traveller saved go first on the first day they are open and within reach.
   const wish = (a.mustSee ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category) && ok(p)); // a swapped-out saved place stays out
   const used = new Set<string>();
