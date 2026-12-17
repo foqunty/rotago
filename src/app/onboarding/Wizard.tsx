@@ -134,7 +134,7 @@ export function Wizard({ options }: { options: Opt[] }) {
     }
     restoreDraft();
     const c = params.get("city"); // "Rotanı planla" from a city page or the home form
-    if (c && isProvince(c)) setD((x) => ({ ...x, city: c as Answers["city"] }));
+    if (c && isProvince(c)) setD((x) => (x.city === c ? x : { ...x, city: c as Answers["city"], mustSee: [], base: undefined })); // another province: old must-see ids and stay don't belong there
     setLoaded(true);
     track("onboarding_started");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- runs once on load; lang only picks the first default
@@ -392,7 +392,7 @@ function ProvinceMustSee({ city, value, saved, onChange }: { city: string; value
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const c = new AbortController();
-    fetch(`/api/places?city=${encodeURIComponent(city)}&cats=museum,historic`, { signal: c.signal }).then((r) => (r.ok ? r.json() : Promise.reject()))
+    fetch(`/api/places?city=${encodeURIComponent(city)}&cats=museum,historic&named=1`, { signal: c.signal }).then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j: { places: { id: string; name: string; official?: unknown }[] }) => setOpts(j.places
         .filter((p) => /^osm-(node|way|relation)-\d+$/.test(p.id) && p.name.trim().length > 3)
         .map((p) => ({ id: p.id, name: p.name.trim(), official: !!p.official }))

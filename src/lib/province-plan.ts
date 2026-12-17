@@ -60,6 +60,9 @@ const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.websit
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Minutes from midnight; `close` past 1440 means it runs past midnight. `parts` lists the windows when there is a break. */
+/** A place the planner will put in as a sight: not a bare "Park"/"Harabeler", not a shop. Shared with the must-see picker (/api/places?named=1). */
+export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
 const D = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)", M = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
@@ -137,7 +140,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const nm = memo((p) => p.name.toLocaleLowerCase("tr").trim());
   // Same name without filler words: "… Evi Müzesi" and "… Evi ve Müzesi" are one place (only equality, prefixes would join different museums).
   const core = memo((p) => nm(p).replace(/\b(ve|and|müzesi|müze|museum|camii|cami)\b|\([^)]*\)|[^\p{L}\p{N}]/gu, ""));
-  const named = (p: ProvincePlace) => p.name.trim().length > 3 && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+  const named = (p: ProvincePlace) => isNamedSight(p.name); // "MİGROS": the Turkish İ never matches /i
   const kind = (p: ProvincePlace) => wanted.includes(p.category) || extra.includes(p.category);
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
   const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
@@ -307,7 +310,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   return {
     days,
     base: { ...base, label: stay ? stay.name : city, zone: label(city), recommended: false },
-    totals: { budgetTRY: a.budgetTRY, verifiedTRY: verified, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: costs.reduce((s, c) => s + c.savingsTotal, 0), transportTRY: ((legs) => legs.some((tr) => tr.mode !== "walk" && tr.costTotal == null) ? null : legs.reduce((s, tr) => s + (tr.costTotal ?? 0), 0))(days.flatMap((d) => d.items.map((it) => it.travel))), overBudget: verified + estimated > a.budgetTRY },
+    totals: { budgetTRY: a.budgetTRY, verifiedTRY: verified, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: costs.reduce((s, c) => s + c.savingsTotal, 0), transportTRY: ((legs) => legs.some((tr) => tr.mode !== "walk" && tr.costTotal == null) ? null : legs.reduce((s, tr) => s + (tr.costTotal ?? 0), 0))(days.flatMap((d) => d.items.map((it) => it.travel))), overBudget: verified + estimated + days.flatMap((d) => d.items).reduce((s, it) => s + (it.travel.costTotal ?? 0), 0) > a.budgetTRY }, // known bus fares count too
     adjustments: [],
     museumCardNote: null,
   };

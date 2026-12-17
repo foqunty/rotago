@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { findPlaces, type Where } from "@/lib/providers/overpass";
 import { isProvince } from "@/lib/provinces";
 import { isCategory } from "@/lib/taxonomy";
+import { isNamedSight } from "@/lib/province-plan";
 import { limited } from "@/lib/ratelimit";
 import { getLang } from "@/lib/lang-server";
 import { pick } from "@/lib/lang";
@@ -32,7 +33,8 @@ export async function GET(req: Request) {
     where = { lat, lng, radius };
   }
   try {
-    const r = await findPlaces(where, cats);
+    const found = await findPlaces(where, cats);
+    const r = p.get("named") === "1" ? { ...found, places: found.places.filter((x) => isNamedSight(x.name)) } : found; // must-see picker: only places the planner keeps
     // A location search never goes into shared caches (CDN, proxies): only city searches are public.
     return NextResponse.json(r, { headers: { "Cache-Control": "city" in where ? "public, max-age=600" : "private, no-store" } });
   } catch {

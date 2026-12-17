@@ -22,8 +22,9 @@ const ORDER = [...DAY_KEYS.slice(1), DAY_KEYS[0]];
 
 export async function generateMetadata(props: PageProps<"/places/[id]">): Promise<Metadata> {
   const id = (await props.params).id;
-  const name = id.startsWith("osm-") ? snapshotPlace(id)?.place.name : getPlace(id)?.name;
-  return { title: name ?? pick(await getLang())("Yer bulunamadı", "Place not found") };
+  const lang = await getLang(), osm = id.startsWith("osm-") ? snapshotPlace(id)?.place : null;
+  const name = osm ? (lang === "en" && osm.nameEn) || osm.name : getPlace(id)?.name;
+  return { title: name ?? pick(lang)("Yer bulunamadı", "Place not found") };
 }
 
 export default async function PlacePage(props: PageProps<"/places/[id]">) {
