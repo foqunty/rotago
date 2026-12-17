@@ -222,7 +222,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7))), dark = [11, 12, 1, 2].includes(Number(date.slice(5, 7))); // swim season ends in April, but March–April light lasts past 18:30
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, snacks = new Set<string>(), lunch = false, far = false, hopped = false;
+    const snacks = new Set<string>();
+    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false, far = false, hopped = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
