@@ -14,7 +14,7 @@ export default function Trips() {
   const [done, setDone] = useState<Record<string, 1>>({});
   const [, setSeen] = useState(0); // back on screen (phone unlocked next morning): re-render so "N gün kaldı" uses today's date
   useEffect(() => { const f = () => { if (document.visibilityState === "visible") setSeen((n) => n + 1); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
-  const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean; city: string }>>({});
+  const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean; city: string; locked: number; price?: number; first?: { start: string; name: string } }>>({});
   useEffect(() => {
     let list: string[] = [];
     try { list = JSON.parse(localStorage.getItem("rg_trips") ?? "[]"); } catch {}
@@ -26,7 +26,7 @@ export default function Trips() {
       if (r.status === 404) return false;
       // The same answer gives the list a date and length, so "Trip 2" can be told apart from "Trip 1".
       const v = r.ok ? await r.json().catch(() => null) : null;
-      if (v?.answers) setInfo((m) => ({ ...m, [id]: { startDate: v.answers.startDate, days: v.answers.days, people: v.answers.people, unlocked: !!v.unlocked, city: v.answers.city ?? "İstanbul" } }));
+      if (v?.answers) setInfo((m) => ({ ...m, [id]: { startDate: v.answers.startDate, days: v.answers.days, people: v.answers.people, unlocked: !!v.unlocked, city: v.answers.city ?? "İstanbul", locked: v.lockedDays?.length ?? 0, price: typeof v.prices?.tam === "number" ? v.prices.tam : undefined, first: v.days?.[0]?.items?.[0] && { start: v.days[0].items[0].start, name: v.days[0].items[0].name } } }));
       return true;
     }, () => true)))
       .then((alive) => {
@@ -68,6 +68,9 @@ export default function Trips() {
                 {" · "}{info[id].unlocked ? t("Tam plan açık", "Full plan unlocked") : t("1. gün ücretsiz", "Day 1 free")}
                 {went > 0 && <span className="no-print">{" · "}{t(`${went} durak tamam`, `${went} stop${went === 1 ? "" : "s"} done`)}</span>}
               </span>}
+              {/* what's next for this plan: the server's own price for it, and tomorrow's first stop */}
+              {info[id] && !info[id].unlocked && info[id].locked > 0 && <span className="block text-sm text-ink">{t(`Kalan ${info[id].locked} gün kilitli`, `${info[id].locked} more day${info[id].locked === 1 ? "" : "s"} locked`)}{info[id].price != null && ` · ${info[id].price} TL`}</span>}
+              {s?.kind === "soon" && info[id]?.first && <span className="block text-sm text-ink">{t("İlk durak", "First stop")} <span className="tnum">{info[id].first!.start}</span> · {info[id].first!.name}</span>}
             </Link>
             {s?.kind === "now" && <Link href={`/local?intent=today&city=${encodeURIComponent(info[id].city)}`} className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-pine underline">{t("Bugün plan dışı bir şey mi arıyorsun?", "Looking for something off-plan today?")}</Link>}</li>
           ); })}
