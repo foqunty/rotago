@@ -1,0 +1,27 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useT } from "./LangProvider";
+import { istanbulToday, tripStatus } from "@/lib/trip-status";
+
+/** Returning visitor: one link back to the latest plan made in this browser. Nothing shows until that plan answers. */
+export function ResumeTrip() {
+  const t = useT();
+  const [trip, setTrip] = useState<{ id: string; city: string; startDate: string; days: number } | null>(null);
+  useEffect(() => {
+    let id: string | undefined;
+    try { id = JSON.parse(localStorage.getItem("rg_trips") ?? "[]")[0]; } catch {}
+    if (!id) return;
+    fetch(`/api/trips/${id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+      if (v?.answers) setTrip({ id: id!, city: v.answers.city ?? "İstanbul", startDate: v.answers.startDate, days: v.answers.days });
+    }, () => {});
+  }, []);
+  if (!trip) return null;
+  const s = tripStatus(trip.startDate, trip.days, istanbulToday());
+  return (
+    <Link href={`/trips/${trip.id}`} className="mb-5 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-tint px-4 py-3 font-semibold text-pine hover:underline">
+      <span>{t(`Son rotan: ${trip.city}`, `Your last trip: ${trip.city}`)}{s.kind !== "past" && <span className="block text-sm font-normal text-ink/80">{s.kind === "now" ? t(`Gezin sürüyor · ${s.day}. gün`, `On your trip · day ${s.day}`) : s.daysLeft === 1 ? t("Yarın başlıyor", "Starts tomorrow") : t(`${s.daysLeft} gün kaldı`, `${s.daysLeft} days to go`)}</span>}</span>
+      <span aria-hidden>→</span>
+    </Link>
+  );
+}
