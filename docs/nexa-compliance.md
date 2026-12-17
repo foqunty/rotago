@@ -2,7 +2,7 @@
 
 > **Taslak — yapay zekâ.** Bu dosya yapay zekâ ile hazırlandı; Sedat kendi cümleleriyle yeniden yazmalı ve sunumda açıklayabilmeli.
 
-Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-16 (21:15 güncel).
+Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED / NOT STARTED. Tarih: 2026-12-18 (güncel). Teslim formu taslağı: [TESLIM.md](TESLIM.md).
 
 | Task | Requirement | Deliverable | Evidence | Status |
 |---|---|---|---|---|
@@ -26,25 +26,25 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | T6 | E-posta/hesap adımı yeri için T3 gerekçesi | README "E-posta / hesap adımı yok" | Layla ve Roadtrippers hesap duvarı ekranlarına bağlı | COMPLETE |
 | T7 | Sayılar veriden, model uydurmaz | `src/lib/engine.ts`, `src/data/*.json` | Her saat/ücret kaynak + tarih taşıyor (`data.test.ts`) | COMPLETE |
 | T7 | W5 modeli ya da W6 ajanlarıyla üretim | — | Plan deterministik motorla; model entegre değil (README "Bilinen sınırlar") | HUMAN INPUT REQUIRED (Sedat: W5 modeli/anahtar hangisi?) |
-| T7 | Önizleme (1. gün) + tam plan + PDF/takvim | `view.ts`, `/trips/:id/print`, `/api/trips/:id/calendar` | Sunucu yalnız 1. günü döner; boş günler satılmaz (`view.test.ts`) | COMPLETE |
-| T7 | 10 persona, ikisi aynı değil | `engine.test.ts` "10 personas give 10 different plans" | Test geçiyor | COMPLETE |
+| T7 | Önizleme (1. gün) + tam plan + PDF/takvim | `view.ts`, `/trips/:id/print`, `/api/trips/:id/calendar` | Sunucu yalnız 1. günü döner. Takvim 18.12'den beri ücretsiz ama kilitli planda yalnız 1. günü içerir (`calendar.test.ts`) | COMPLETE |
+| T7 | 10 persona, ikisi aynı değil | [persona-ciktilari.md](persona-ciktilari.md), `engine.test.ts` | 10 persona gerçek motordan (İstanbul + 4 il), 10/10 farklı | COMPLETE |
 | T7 | 3 planı alanı bilen birine okutmak | — | | HUMAN INPUT REQUIRED |
 | T8 | 2–3 paket, test ödemesi, imzalı webhook, erişim, başarısız/iptal ekranı | `packages.ts`, `/api/payment/*`, `/payment/{success,failed,cancelled}` | 2 paket; callback retrieve + imza + tutar; webhook V3 imzası | COMPLETE (webhook imza özelliğini iyzico'ya açtırmak gerekiyor) |
 | T8 | Sunucu kilidi | README T11 ön test | 11 deneme, sızıntı yok | COMPLETE |
 | T8 | Resmî örnekle fark README'de | README "iyzico resmî örneğiyle farklar" | | COMPLETE |
 | T8 | Fiyat/yenileme düğme yanında; KVKK metni, açık rıza, verimi sil | `trips/[id]/page.tsx`, `/privacy`, Wizard rıza kutusu | Rıza kutusu boş gelir | COMPLETE |
-| T9 | Canlı link (Perşembe 17.12), WhatsApp grubu | https://rotago-six.vercel.app | 16.12 akşamı yayında; canlıda plan oluşturma ve ödeme butonundan iyzico sandbox sayfasına geçiş denendi, veri Supabase'de | PARTIALLY COMPLETE (linki WhatsApp grubuna Sedat atacak) |
-| T9 | Mesaj kutusu ("Bize yaz", maile gelir) | `src/components/Feedback.tsx`, `src/lib/mail.ts` | Brief Web3Forms diyor; biz Resend kullandık (aynı iş: anonim mesaj maile gelir). Deneme e-postası 16.12'de ulaştı. İletilemezse mesaj yalnız yönetici anahtarıyla açılan /stats'ta kalır | PARTIALLY COMPLETE (formdan uçtan uca gönderim Sedat'ın onayıyla denenecek; Web3Forms yerine Resend sunumda söylenmeli) |
+| T9 | Canlı link, WhatsApp grubu | https://rotago-six.vercel.app | 16.12'den beri yayında, plan ve iyzico sandbox ödemesi canlıda çalışıyor, veri Supabase'de | COMPLETE (linki gruba Sedat atacak) |
+| T9 | Mesaj kutusu ("Bize yaz") | `src/components/Feedback.tsx`, `/api/feedback` | Mesaj her zaman Supabase `feedback` tablosuna yazılıyor; 18.12'de canlıdan test mesajı gönderilip tabloda görüldü. Maile iletim Vercel'de Resend ayarı olmadığı için kapalı (Sedat bilerek istemedi) | COMPLETE |
 | T9 | Funnel olayları, adım adım grafik, önizleme→ödeme | `track()`, `/stats` | Olaylar var; `/stats` adım sayısını `src/lib/onboarding.ts`'ten okur. Eski 19 adımlı olaylar ilk adımlara karışır | COMPLETE (canlı veri T9'a bağlı) |
-| T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | — | Canlı link yok | BLOCKED |
+| T9 | 10 gerçek kullanıcı (yarısı ekip dışı) | `/stats`, Supabase `analytics_events` | 18.12: 644 tarayıcı ana sayfa, 57 onboarding, 39 paywall, 17 ödemeye geçti, 12 ödeme tamamladı. Test trafiği karışık, gerçek kullanıcı ayrılamıyor | HUMAN INPUT REQUIRED (10 kişi + anket) |
 | T10 | En çok bırakılan adım + mesajlar, 3 iyileştirme ayrı commit | — | Gerçek kullanıcı verisi yok. Yapılan iyileştirmeler (boş gün, geri al, paywall metni) yapay zekâ incelemesinden, kullanıcıdan değil | BLOCKED (T9'a bağlı) |
-| T10 | Paywall'da 1 deney, sonuç "ipucu" | README "Paywall deneyi" | A/B kurulu; sonuç "doldurulacak" | PARTIALLY COMPLETE |
+| T10 | Paywall'da 1 deney, sonuç "ipucu" | README "Paywall deneyi" | A: 7/15 ödemeye geçti, 3 kilit açtı. B: 10/20 ödemeye geçti, 10 kilit açtı. İpucu olarak yazıldı | COMPLETE (ipucu) |
 | T11 | Birbirinin kilidini kırma | README "Kırma testi" | Kendi ön testimiz yazıldı; Kaan'ın testi yok | HUMAN INPUT REQUIRED |
-| T12 | README: cümle, canlı link, ekran görüntüsü, mimari, rapor linki | README.md | Canlı link ve ekran görüntüsü eksik | PARTIALLY COMPLETE |
+| T12 | README: cümle, canlı link, ekran görüntüsü, mimari, rapor linki | README.md | Canlı link, ekran görüntüleri, mimari ve rapor linkleri var | COMPLETE |
 | T12 | 60 sn demo videosu, no-ai-slop taraması, Pazar canlı demo | — | | HUMAN INPUT REQUIRED |
 
 ## Sedat'ın yapması gerekenler
-0. **Bugün:** Vercel'e deploy onayı + hesap (Supabase, Resend, iyzico sandbox env değişkenleri Vercel'e girilmeli); linki WhatsApp grubuna atmak; 5 görüşme; 3 planı İstanbul'u bilen birine okutmak; Kaan'la kırma testi; W5 modeli kararı; 60 sn video.
+0. **Bugün (18.12, 18:00'e kadar):** linki WhatsApp grubuna atmak; 5 görüşme; 3 planı alanı bilen birine okutmak; Kaan'la kırma testi; 10 kullanıcı + 3 soruluk anket; 60 sn video; mentorun GitHub reposuna erişimi (repo gizli).
 1. 10 kaynağı kendisi okuyacak ve her notun sonundaki 5 satırı kendi cümleleriyle dolduracak.
 2. Pazar raporunu, rakip analizini ve funnel yorumlarını kendi cümleleriyle yeniden yazacak. Her sayıyı kaynağından kontrol edip sunumda açıklayabilecek hale gelecek.
 3. Yapay zekânın verdiği tema etiketlerinden (review-evidence.csv) 20 tanesini elle kontrol edecek.

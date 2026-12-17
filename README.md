@@ -44,7 +44,7 @@ Tarayıcı ──► Next.js (App Router, Node runtime)
 
 - **Plan motoru** (`src/lib/engine.ts`): sayıların hepsi `src/data/places.json` / `fares.json` (kaynak linki + kontrol tarihi) ya da belgelenmiş bir formülden gelir. Model sayı üretmez.
 - **Sahiplik:** misafir kimliği httpOnly çerezde rastgele 32 bayt; sunucuda HMAC özeti tutulur. Başkasının rotası “bulunamadı” (404) döner.
-- **Kilit:** tam plan, takvim ve yazdırma sayfası ödeme doğrulanmadan sunucudan çıkmaz. Tarayıcıda gizleme yok.
+- **Kilit:** tam plan ve yazdırma sayfası ödeme doğrulanmadan sunucudan çıkmaz. Takvim dosyası ücretsiz, ama ödenmemiş planda yalnız 1. günü içerir. Tarayıcıda gizleme yok.
 
 ## iyzico resmî örneğiyle farklar (T8)
 
@@ -68,11 +68,11 @@ Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekt
 - **Değişen tek şey:** fiyat sunumu. İki sürümde de büyük yazan rakam, çekilecek toplam tutardır. A: yalnız toplam. B: toplamın altında küçük "kilitli gün başına yaklaşık … TL" satırı. Tek kilitli günü olan planda iki sürüm aynı görünür; bu planlar `ab: "none"` diye kaydedilir ve deneye sayılmaz. (16.12.2026 öğlene kadar B gün başına fiyatı büyük gösteriyordu; toplamla çeliştiği için değiştirildi, o tarihten önceki B verisi ayrı okunmalı.)
 - **Atama:** tarayıcı kimliğinin (`rg_sid`) ilk karakterine göre yarı yarıya, tarayıcı başına sabit (`abVariant`, `src/lib/client.ts`). Her olay `ab` etiketi taşır.
 - **Ölçüm:** `/stats` → "Paywall deneyi": paywall gören, ödemeye geçen, ödeme sonrası sayfayı gören tekil tarayıcı.
-- **Sonuç:** _doldurulacak_. Örneklem küçük, sonuç "ipucu"dur.
+- **Sonuç (18.12.2026, Supabase olayları, tekil tarayıcı):** paywall gören A 15, B 20; ödemeye geçen A 7, B 10; kilidi açılan A 3, B 10. B önde görünüyor ama örneklem çok küçük ve canlı test trafiğimiz de bu sayılara karışıyor. Bu bir ipucu, kesin sonuç değil.
 
 ## Bilinen sınırlar
 
-- Veri deposu tek JSON dosyası: yerelde ve tek sunucuda çalışır. Vercel gibi çok örnekli ortama geçmeden Supabase'e taşınmalı.
+- Canlıda veri Supabase'de; tek JSON dosyası yalnız yerel geliştirme içindir.
 - Webhook imzası için iyzico hesabında “webhook signature” özelliğinin entegrasyon@iyzico.com üzerinden açtırılması gerekiyor; açılmadan webhook gelmez, callback yolu yine çalışır.
 - Yol süreleri kuş uçuşu × 1,3 tahminidir; gerçek rota motoru (OpenRouteService vb.) yok.
 - Week 5 modeli entegre değil: plan tamamen deterministik motorla üretiliyor (T7 açık madde).
@@ -86,7 +86,7 @@ Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekt
 | Başkasının rotası, çerezsiz `GET /api/trips/:id` | 404 (yok ile başkasının aynı cevap) |
 | Ödenmemiş rota API'si | Yalnız 1. gün; bütçe özeti `null` |
 | Ödenmemiş `/trips/:id/print` | Plan yok, "Yazdırma tam planla açılır" |
-| Ödenmemiş `/api/trips/:id/calendar` | 402 |
+| Ödenmemiş `/api/trips/:id/calendar` | 200, ama yalnız 1. gün (18.12'den beri takvim ücretsiz; kilitli günler dosyaya girmez, `calendar.test.ts`) |
 | İmzasız webhook / sahte `X-IYZ-SIGNATURE-V3` | 401 / 401 |
 | Callback'e uydurma token | `/payment/failed`'a yönlendirme, kilit açılmadı |
 | Checkout gövdesine `price: 1` | Yok sayıldı, fiyat sunucudaki paketten |

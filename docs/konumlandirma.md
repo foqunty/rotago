@@ -18,7 +18,7 @@ Alternatif seçimi: [rakip-analizi.md](rakip-analizi.md) "asıl rakip Sheets ile
 
 ## Fiyat önerisi ve gerekçesi
 
-**İlk gün ücretsiz; tam plan tek seferlik, plandaki dolu gün sayısına göre: 5 güne kadar 100 TL, 6–10 gün 140 TL, 11–14 gün 180 TL (takvimli paket +20 TL). Abonelik ve otomatik yenileme yok.**
+**İlk gün ücretsiz; tam plan tek seferlik, plandaki dolu gün sayısına göre. Tam Rota: 2 gün 80 TL, 3–5 gün 100 TL, 6–10 gün 140 TL, 11–14 gün 180 TL. Grup Rotası (paylaşım linkiyle gruptaki herkes tam planı görür): 140 / 160 / 200 / 240 TL. Öğrenciye indirim var. Takvime ekleme ücretsiz. Abonelik ve otomatik yenileme yok.** (Fiyatlar 18.12.2026, `src/lib/packages.ts`.)
 
 - Fiyat istenen güne değil, dolu güne bağlı: katalog şu an çoğu planda 5–8 güne yetiyor, boş gün satılmıyor.
 
