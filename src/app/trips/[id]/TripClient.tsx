@@ -103,7 +103,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
       const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true, expect: placeId || trip?.answers.skip?.at(-1) } : target ? { placeId, target } : { placeId }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
-      if (g !== gen.current || startLang !== langRef.current) { const f = await fetch(`/api/trips/${id}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null); if (f) setTrip(f); } else setTrip(j); // language switched meanwhile: take the current-language copy
+      if (g !== gen.current || startLang !== langRef.current) { const f = await fetch(`/api/trips/${id}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null); if (f) setTrip(f); } else setTrip((prev) => ({ ...j, recoverKey: j.recoverKey ?? prev?.recoverKey })); // the swap answer carries no recovery key; language switched meanwhile: take the current-language copy
       setSel(null);
       fetch(`/api/trips/${id}`, { cache: "no-store" }).catch(() => {}); // refreshes the offline copy kept by the service worker
       setSwapMsg(undo ? t(`${name} geri geldi.`, `${name} is back.`) : t(`${name} çıkarıldı; plan saatler ve bütçe yeniden hesaplanarak kuruldu.`, `${name} removed; the plan was rebuilt with times and budget recalculated.`));
@@ -155,7 +155,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const at = (it: { start: string; end: string }, i: number) => shift(i) ? { start: add(it.start, shift(i)), end: add(it.end, shift(i)) } : it;
   const nextIdx = day === todayIdx && now ? d.items.findIndex((it, i) => at(it, i).end > now.time) : -1;
   const lastEntry = (flags: string[]) => flags.map((f) => f.match(/(?:Son giriş|Last entry) (\d\d:\d\d)/)?.[1]).find(Boolean); // official last entry, when the stop has one
-  const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && at(it, i).start > le)(lastEntry(it.flags))).map((it) => it.name);
+  const mins = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3);
+  const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && mins(it.start) + shift(i) > mins(le))(lastEntry(it.flags))).map((it) => it.name); // in minutes: a shift past midnight still counts as late
   const setLate = (min: number) => { const next = { ...late }; if (min && nextIdx >= 0) next[lateKey] = [...steps, { from: nextIdx, min }]; else if (!min) delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
 
   return (
