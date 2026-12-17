@@ -264,6 +264,10 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
           </details>
 
           {!d.items.some((i) => i.kind !== "meal") && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
+          {day === todayIdx && nextIdx >= 0 && ((it) => <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-sun/90 px-4 py-3 text-ink" role="status">
+            <span><span className="text-sm font-semibold">{now && at(it, nextIdx).start <= now.time ? t("Şu an", "Now") : t(`Sıradaki · ${at(it, nextIdx).start}`, `Up next · ${at(it, nextIdx).start}`)}</span><span className="block font-display text-xl font-bold leading-tight">{it.name}</span></span>
+            <a className="inline-flex min-h-11 items-center text-sm font-bold underline" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
+          </div>)(d.items[nextIdx])}
           <ol className="mt-4 space-y-3">
             {d.items.map((it, i) => (
               <li key={i} id={`stop-${i}`}>
