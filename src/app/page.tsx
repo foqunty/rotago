@@ -60,7 +60,7 @@ export default async function Home() {
                 ))}
               </p>
             </form>
-            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; tam plan tek seferlik${WEEKEND < FIVE ? ` hafta sonu (2 gün) ${WEEKEND} TL,` : ""} 5 güne kadar ${FIVE} TL.`, `No sign-up. Day one is free; the full plan is a one-off${WEEKEND < FIVE ? ` ${WEEKEND} TL for a weekend (2 days),` : ""} ${FIVE} TL for up to 5 days.`)}</p>
+            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; tam plan${WEEKEND < FIVE ? ` hafta sonu (2 gün) ${WEEKEND} TL,` : ""} 5 güne kadar ${FIVE} TL, tek seferlik.`, `No sign-up. Day one is free; the full plan is${WEEKEND < FIVE ? ` ${WEEKEND} TL for a weekend (2 days),` : ""} ${FIVE} TL for up to 5 days, one-off.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
               {t("Haritada: rota oluşturabileceğin 81 il. Her nokta, o ildeki kayıtlı yerlerin ortası.", "On the map: the 81 provinces you can plan a trip in. Each dot is the middle of the places listed for it.")}
             </p>
