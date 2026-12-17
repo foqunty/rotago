@@ -9,7 +9,7 @@ const items = [
   { href: "/local", label: ["Bugün", "Today"], icon: "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8" },
   { href: "/onboarding", label: ["Planla", "Plan"], icon: "M5 19V5m0 0 6 4 8-4v14l-8 4-6-4" },
   { href: "/trips", label: ["Rotalarım", "My trips"], icon: "M4 6h16M4 12h10M4 18h7" },
-  { href: "/saved", label: ["Kaydedilenler", "Saved"], icon: "M6 4h12v16l-6-4-6 4z" },
+  { href: "/saved", label: ["Kayıtlı", "Saved"], icon: "M6 4h12v16l-6-4-6 4z" },
 ];
 
 // Frosted glass, solid where backdrop-filter is missing so text stays readable.
@@ -38,7 +38,7 @@ export function SiteHeader() {
             })}
           </ul>
           <LangToggle />
-          <Link href="/onboarding" className="btn btn-accent rounded-full">{t("Rotanı planla", "Plan your trip")}</Link>
+          {!path.startsWith("/onboarding") && <Link href="/onboarding" className="btn btn-accent rounded-full">{t("Rotanı planla", "Plan your trip")}</Link>} {/* inside the wizard it competed with the submit button */}
         </nav>
       </div>
     </header>
