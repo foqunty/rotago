@@ -340,3 +340,16 @@ describe("stay and saved places", () => {
     expect(planProvince(places, { ...a, base: { lat: 41.0, lng: 28.97, name: "İstanbul" } } as Answers, "Ankara").base.label).toBe("Ankara");
   });
 });
+
+describe("a stay out in a district (Kaş, Antalya)", () => {
+  const kas: Answers = { ...a, city: "Antalya", days: 2, transport: "taxi", interests: ["doga", "manzara"], startDate: "2026-12-21", base: { lat: 36.226593, lng: 29.659348, name: "Kaş" } };
+  const plan = planProvince(load("TR-07", allCats(kas)), kas, "Antalya", "tr", new Date("2026-12-17T21:00:00Z"));
+  const open = ["nature", "lake", "viewpoint", "picnic", "park", "beach"];
+  it("hops once past the 12 km around Kaş instead of ending the day at 10:00", () => {
+    expect(plan.days[0].items.filter((it) => it.kind !== "meal").length).toBeGreaterThanOrEqual(3);
+  });
+  it("starts no open-air stop after 16:00 in winter (dark by about 16:30)", () => {
+    const late = plan.days.flatMap((d) => d.items).filter((it) => open.includes(it.category ?? "") && toMin(it.start) >= 16 * 60);
+    expect(late).toEqual([]);
+  });
+});

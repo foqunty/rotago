@@ -55,6 +55,8 @@ const MOSQUE = /cami|mescit|mescid|mosque/i, mosque = (p: { name: string }) => M
   JUMA = [12 * 60, 14 * 60 + 30];
 // A Wikidata entry means the place is known beyond the street (most have a Commons photo): almost as strong as official hours.
 // Plain neighbourhood parks and malls (no Wikidata, no website) are what made plans look random (17.12, 12 provinces: 36% known stops): they count as 3× farther.
+// Open-air stops need daylight: in winter it is dark by about 16:30 across Türkiye.
+const OUTDOOR = ["nature", "lake", "viewpoint", "picnic", "park", "beach"];
 const LOW = (p: ProvincePlace) => !p.wikidata && !p.website && !p.official && (p.category === "park" || p.category === "mall");
 const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.wikidata ? d * 0.45 : p.website || p.openingHours ? d * 0.6 : d) * (LOW(p) ? 3 : 1);
 
@@ -216,7 +218,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   for (let i = 0; i < a.days; i++) {
     const date = addDays(a.startDate, i), winter = [11, 12, 1, 2, 3, 4].includes(Number(date.slice(5, 7)));
     const items: PlanItem[] = [], warnings: string[] = [], mealsToday = new Set<string>();
-    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false;
+    let pos = base, back: { lat: number; lng: number } | null = null, t = toMin(a.startTime), walked = 0, visits = 0, worship = 0, lows = 0, lunch = false, far = false, hopped = false;
     const zone = city; // OSM addresses rarely carry a reliable district, so days are labelled by province
     if (date === today && nowMin > t) t = nowMin;
     if (date < today) t = DAY_END; // a swap long after the trip was made never re-plans days already over
@@ -259,7 +261,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
       from.filter((p) => cats.includes(p.category) && !seen(p) && (lows < 1 || !LOW(p)) && // at most one plain neighbourhood park or mall a day: Kırşehir day 3 was seven of them
          hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
-        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
+        .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(winter && OUTDOOR.includes(x.p.category) && s >= 16 * 60) && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
     // Interests take turns, so a "history + nature" day gets both, nearest first; only when none fits nearby, other kinds of places.
     // Extra afternoon stops only from places the remaining days won't need (thin provinces keep their later days).
@@ -267,15 +269,15 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     const spare = () => acts.filter((p) => km(base, p) <= FAR_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2);
     for (let n = 0, idle = 0, reach = FAR_KM; (visits < PACE[a.pace] || (t < FILL_UNTIL[a.pace] && visits < PACE[a.pace] + 3 && spare())) && t < DAY_END - 90; n++) {
       const round = groups.length || 1;
-      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits && !lunch && t <= 15 * 60) { lunch = true; idle = 0; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; } /* nothing more near this stop: lunch back in town, then look again from there (Mardin, Sivas day 3 ended at 11:00) */ if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
+      if (idle >= round) { if (!visits && reach > FAR_KM && t < 11 * 60) { t += 30; reach = FAR_KM; idle = 0; continue; } if (visits && !lunch && t <= 15 * 60) { lunch = true; idle = 0; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; } /* nothing more near this stop: lunch back in town, then look again from there (Mardin, Sivas day 3 ended at 11:00) */ /* a stay out in a district (Kaş, Alaçatı) runs out of places 12 km around by noon: one longer hop a day, in daylight, while later days keep enough places */ if (visits && !hopped && t < (winter ? 15 : 17) * 60 && acts.filter((p) => km(base, p) <= TRIP_KM && !seen(p)).length > (a.days - i - 1) * (PACE[a.pace] + 2)) { far = hopped = true; idle = 0; continue; } if (visits || reach > FAR_KM) break; reach = TRIP_KM; idle = 0; }
       const group = groups[n % round]; // turns go by interest, not by OSM category (history has many categories, nature few)
       const want = wish.length ? pick(wish.map((p) => p.category), visits ? TRIP_KM : SAVED_KM, undefined, 0, Infinity, wish) : undefined; // same hours, Friday-prayer and last-entry checks as any stop
-      const lim = visits ? FAR_KM : reach, hit = want || (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
+      const lim = visits ? (far ? TRIP_KM : FAR_KM) : reach, hit = want || (group && pick(group, lim)) || pick(wanted, lim) || pick(extra, lim) || (visits < 3 ? pick(wanted, lim, undefined, 0, visits ? 55 : Infinity) || pick(extra, lim, undefined, 0, visits ? 55 : Infinity) : undefined);
       if (!hit) { idle++; continue; }
       const c = category(hit.p.category)!, tr = leg(pos, hit.p), f = EARLIEST[hit.p.category] ?? 0, start = startAt(hit.p, f);
       const len = Math.min(c.minutes, endBy(hit.p, DAY_END - 90, f) - start); // late in the day a shorter visit beats none; dinner keeps its room
       if (len < Math.min(45, c.minutes)) { idle++; continue; }
-      idle = 0;
+      idle = 0; far = false;
       // Lunch at noon, or once half the day's stops are done after 11:30, so the afternoon isn't left empty.
       if (!lunch && t <= 15 * 60 && (start >= 12 * 60 || (visits >= Math.ceil(PACE[a.pace] / 2) && t >= 11 * 60 + 30))) { lunch = true; eat(Math.max(t, 12 * 60 + 30), "lunch"); continue; }
       const asked = wanted.includes(hit.p.category), saved = hit === want;
