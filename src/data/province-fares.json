@@ -235,7 +235,8 @@
     "minimumTRY": 180,
     "source": "https://ulasim.sakarya.bel.tr/ulasim/ucret-tarifeleri/ticari-taksi",
     "date": "2026-06-04"
-   }
+   },
+   "note": "Kaynak 1 numaralı hattın (Sakaryapark–Küpçüler–K. Terminal) tarifesi; diğer hatlar farklı olabilir."
   },
   "Samsun": {
    "card": "Samkart",
@@ -275,14 +276,7 @@
    "busStudentTRY": 17.5,
    "source": "https://www.izmirimkart.com.tr/tarife-ve-ucretlendirme",
    "fareDate": "2026-04-01",
-   "checkedAt": "2026-12-17",
-   "taxi": {
-    "openingTRY": 34.5,
-    "perKmTRY": 49.5,
-    "minimumTRY": 180,
-    "source": "https://izmir.bel.tr/tr/Haberler/toplu-ulasimda-ramazan-bayrami-indirimi/58150/156",
-    "date": "2026-03-13"
-   }
+   "checkedAt": "2026-12-17"
   }
  }
 }
