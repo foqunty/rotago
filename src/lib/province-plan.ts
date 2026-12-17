@@ -45,14 +45,17 @@ const WALK_LIMIT_KM = { low: 0.8, medium: 1.5, high: 2.5 }, WALK_CAP_KM = { low:
 const DAY_END = 22 * 60, FAR_KM = 12, TRIP_KM = 25, SAVED_KM = 50; // a place they saved is worth a longer first leg // one leg; the day's first stop may be a day trip (straight line)
 // OSM names that are only a kind ("Heykel", "Anıt", "view") tell a visitor nothing: never a stop.
 // Everyday shops and rooms OSM tags as mall/cinema: a 90-minute visit to them makes no trip.
-const NOT_A_SIGHT = /\b(migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
+const NOT_A_SIGHT = /\b(otopark|migros|carrefour|a101|bim|şok market|file market|ev yaşam|şarküteri|erzak|kafeterya|konferans salonu|kuaför|berber|güzellik salonu|eczane|emlak)\b/i;
 const GENERIC = /^(pastry|main|sinema|cinema|restoran|restaurant|cafe|kafe|lokanta|dönerci|pastane|anıt|heykel|büst|harabe(ler)?|kalıntı|view(point)?|manzara|seyir|park|cami(i)?|mescit|türbe|çeşme|mezarlık|kale|plaj|göl|gölet|piknik( alanı)?|mesire( alanı)?|çarşı|pazar|avm|meydan|meydanı)$/i;
 // Places with a website or listed hours are usually the notable ones: they count as 40% closer.
 // A place with official hours (muze.gov.tr) counts as nearer still: the plan should lean on what we could verify.
 // Friday noon prayer: mosques close to visitors roughly 12:00-14:30 (an estimate; the exact time moves with the season).
 const MOSQUE = /cami|mescit|mescid|mosque/i, mosque = (p: { name: string }) => MOSQUE.test(p.name.toLocaleLowerCase("tr")), // "ULU CAMİ": the Turkish İ never matches /i
   JUMA = [12 * 60, 14 * 60 + 30];
-const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.website || p.openingHours ? d * 0.6 : d);
+// A Wikidata entry means the place is known beyond the street (most have a Commons photo): almost as strong as official hours.
+// Plain neighbourhood parks and malls (no Wikidata, no website) are what made plans look random (17.12, 12 provinces: 36% known stops): they count as 3× farther.
+const LOW = (p: ProvincePlace) => !p.wikidata && !p.website && !p.official && (p.category === "park" || p.category === "mall");
+const weight = (p: ProvincePlace, d: number) => (p.official ? d * 0.3 : p.wikidata ? d * 0.45 : p.website || p.openingHours ? d * 0.6 : d) * (LOW(p) ? 3 : 1);
 
 // OSM opening_hours, read only as far as it is safe: month ranges ("Apr-Oct"), day ranges, one or more "HH:MM-HH:MM" windows, "off"/"closed";
 // holiday selectors (PH, SH) are dropped ("Mo,PH off" = closed on Mondays). Anything else (dates, "sunrise-sunset", week numbers…)
@@ -61,7 +64,7 @@ const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Minutes from midnight; `close` past 1440 means it runs past midnight. `parts` lists the windows when there is a break. */
 /** A place the planner will put in as a sight: not a bare "Park"/"Harabeler", not a shop. Shared with the must-see picker (/api/places?named=1). */
-export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
+export const isNamedSight = (name: string) => name.trim().length > 3 && !GENERIC.test(name.trim()) && /\p{L}{3}/u.test(name) && !/^(viewpoint|view|lookout)\b/i.test(name.trim()) && !/\b(heykeli?|büstü?|statue)\s*\d+$/i.test(name.trim()) && !NOT_A_SIGHT.test(name.toLocaleLowerCase("tr")); // "MİGROS": the Turkish İ never matches /i
 
 export type Win = { open: number; close: number; parts?: { open: number; close: number }[] };
 type Rule = { days: Set<number> | null; months: Set<number> | null; win: Win | false | null };
@@ -145,7 +148,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // A swapped-out place stays out, and so does its OSM twin (node + area of the same place, a few metres apart).
   const skipped = places.filter((p) => (a.skip ?? []).includes(p.id));
   const ok = (p: ProvincePlace) => named(p) && !skipped.some((s) => s.id === p.id || (nm(s) === nm(p) && km(s, p) < 0.5));
-  const acts = places.filter((p) => kind(p) && ok(p));
+  const acts0 = places.filter((p) => kind(p) && ok(p));
   const groups = a.interests.map((i) => INTEREST_CATS[i]).filter((g) => g.length);
   const meals = places.filter((p) => MEAL_CATS.includes(p.category) && !GENERIC.test(p.name.trim()) && !NOT_A_SIGHT.test(p.name.toLocaleLowerCase("tr"))); // "Lokanta" alone is not a place to look for
   // Start from the province's busiest spot (the place with most others within 3 km): the old town, not a far-off district.
@@ -157,6 +160,10 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   // Where the traveller sleeps, when they said: every day starts there (a pick from another province is ignored).
   const stay = a.base && places.some((p) => km(a.base!, p) <= 15) ? a.base : null; // in this province: close to one of its places (Alanya counts for Antalya)
   const base = stay ? { lat: stay.lat, lng: stay.lng } : centre;
+  // Plain neighbourhood parks and malls only fill a thin area: with enough other places around where the days start they never become a stop
+  // (a mall stays when shopping was asked for). Counted near the start, so Hakkâri or Giresun keep their parks instead of an empty day 1.
+  const strong = acts0.filter((p) => !LOW(p) && km(base, p) <= FAR_KM).length;
+  const acts = strong >= 20 ? acts0.filter((p) => (p.category === "mall" ? a.interests.includes("alisveris") : !LOW(p))) : acts0;
   // Places the traveller saved go first on the first day they are open and within reach.
   const wish = (a.mustSee ?? []).map((id) => places.find((p) => p.id === id)).filter((p): p is ProvincePlace => !!p && !!category(p.category) && ok(p)); // a swapped-out saved place stays out
   const used = new Set<string>();
@@ -241,7 +248,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     // Places open this day that fit before `until` (and before they close) with at most an hour's wait, nearest first.
     const rank = (p: ProvincePlace, d: number) => (i === 0 && p.official ? d * 0.05 : weight(p, d)) + (back ? Math.max(0, km(back, pos) - km(back, p)) : 0);
     const pick = (cats: string[], maxKm: number, until = DAY_END - 90, floor = 0, shortLeg = 35, from = acts) =>
-      from.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
+      from.filter((p) => cats.includes(p.category) && !seen(p) && hours(p) !== false && !(winter && (/\b(aqua|su ?park|water ?park)\b/i.test(p.name) || p.category === "beach" || p.category === "themepark" || p.amusement || /luna ?park|aktur ?park/i.test(p.name))) && (p.category !== "worship" || worship < 2) && (category(p.category)!.minutes > 45 || leg(pos, p).minutes <= (p.category === "worship" ? Math.min(shortLeg, 55) : shortLeg)))
         .map((p) => ({ p, d: km(pos, p) })).filter((x) => x.d <= maxKm)
         .filter((x) => { const f = Math.max(floor, EARLIEST[x.p.category] ?? 0), s = startAt(x.p, f); return s - (t + leg(pos, x.p).minutes) <= 20 && !(dow === 4 && mosque(x.p) && s < JUMA[1] && s + category(x.p.category)!.minutes > JUMA[0]) && (!x.p.official?.boxOffice || s <= toMin(x.p.official.boxOffice)) && s + Math.min(category(x.p.category)!.minutes, 45) <= endBy(x.p, until, f); })
         .sort((x, y) => rank(x.p, x.d) - rank(y.p, y.d))[0];
