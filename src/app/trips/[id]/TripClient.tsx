@@ -5,6 +5,7 @@ import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TripView } from "@/lib/view";
 import { STATUS_LABEL } from "@/lib/engine";
 import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY } from "@/lib/packages";
+import { RecoverLink } from "@/components/RecoverLink";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel } from "@/lib/lang";
 import { abVariant, directionsUrl, track } from "@/lib/client";
@@ -77,15 +78,29 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const onSelect = useCallback((i: number) => { setSel(i); document.getElementById(`stop-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, []);
 
   const [swapping, setSwapping] = useState<string | null>(null);
+  // "Değiştir" first shows up to 3 places that fit instead (the server tries each); picking one swaps to it.
+  const [opts, setOpts] = useState<{ placeId: string; name: string; list: { id: string; name: string; day: number; km: number | null }[] | null; err?: string } | null>(null);
+  async function options(placeId: string, name: string) {
+    setOpts({ placeId, name, list: null });
+    try {
+      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ placeId, list: true }), signal: AbortSignal.timeout(30_000) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      setOpts((o) => (o?.placeId === placeId ? { placeId, name, list: j.candidates ?? [] } : o));
+    } catch (e) {
+      setOpts((o) => (o?.placeId === placeId ? { placeId, name, list: [], err: e instanceof Error && e.message && e.name !== "TimeoutError" && e.name !== "AbortError" ? e.message : t("Seçenekler yüklenemedi; bağlantını kontrol edip tekrar dene.", "Couldn’t load options; check your connection and try again.") } : o));
+    }
+  }
   const [swapMsg, setSwapMsg] = useState("");
   const [lastSwap, setLastSwap] = useState<{ placeId: string; name: string } | null>(null);
   useEffect(() => setSwapMsg(""), [lang]); // the message was written in the old language
-  async function swap(placeId: string, name: string, undo = false) {
+  async function swap(placeId: string, name: string, undo = false, target?: string) {
+    setOpts(null);
     setSwapping(placeId); setSwapMsg("");
     const g = ++gen.current, startLang = lang;
     try {
       // Undo names the stop it expects to bring back: if another tab swapped since, the server refuses instead of undoing that one.
-      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true, expect: placeId || trip?.answers.skip?.at(-1) } : { placeId }) });
+      const r = await fetch(`/api/trips/${id}/replace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(undo ? { undo: true, expect: placeId || trip?.answers.skip?.at(-1) } : target ? { placeId, target } : { placeId }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? t("Durak değiştirilemedi.", "Couldn’t swap the stop."));
       if (g !== gen.current || startLang !== langRef.current) { const f = await fetch(`/api/trips/${id}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null); if (f) setTrip(f); } else setTrip(j); // language switched meanwhile: take the current-language copy
@@ -270,7 +285,15 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                       <a className="inline-flex min-h-11 items-center text-sm font-bold text-pine underline" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer"
                         onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
                       <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer" aria-pressed={sel === i} aria-label={t(`${it.name}: haritada göster`, `Show ${it.name} on map`)} onClick={() => { setSel(i); if (!matchMedia("(min-width: 768px)").matches) document.getElementById("trip-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{t("Haritada", "On map")}</button>
-                      {it.kind !== "meal" && !trip.shared && <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => swap(it.placeId, it.name)}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Değiştir", "Swap")}</button>}
+                      {it.kind !== "meal" && !trip.shared && <button type="button" className="min-h-11 text-sm font-semibold text-pine underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={swapping !== null || (trip.answers.skip?.length ?? 0) >= 10} aria-label={t(`${it.name}: bunu değiştir`, `Swap ${it.name}`)} title={(trip.answers.skip?.length ?? 0) >= 10 ? t("En fazla 10 durak değiştirebilirsin; önce birini geri al.", "You can swap at most 10 stops; undo one first.") : undefined} onClick={() => (opts?.placeId === it.placeId ? setOpts(null) : options(it.placeId, it.name))} aria-expanded={opts?.placeId === it.placeId}>{swapping === it.placeId ? t("Yeni durak aranıyor", "Finding another stop") : t("Değiştir", "Swap")}</button>}
+                      {opts?.placeId === it.placeId && <div className="mt-2 rounded-xl bg-tint p-3 text-sm" role="region" aria-label={t(`${it.name} yerine`, `Instead of ${it.name}`)} aria-live="polite">
+                        {!opts.list ? <p>{t("Plana uyan seçenekler aranıyor…", "Looking for places that fit the plan…")}</p>
+                          : opts.err ? <p className="text-signal-ink font-semibold">{opts.err}</p>
+                          : !opts.list.length ? <p>{t("Yakında bunun yerine plana uyan başka kayıtlı yer yok.", "No other listed place nearby fits the plan instead.")}</p>
+                          : <><p className="font-semibold">{t(`${it.name} yerine:`, `Instead of ${it.name}:`)}</p>
+                            <div className="mt-2 flex flex-col gap-2">{opts.list.map((c) => <button key={c.id} type="button" className="btn btn-ghost !min-h-11 !justify-start text-left !text-sm" disabled={swapping !== null} onClick={() => swap(it.placeId, it.name, false, c.id)}>{c.name} <span className="text-muted font-normal">· {t(`${c.day}. gün`, `day ${c.day}`)}{c.km != null ? ` · ${c.km.toLocaleString(loc)} km` : ""}</span></button>)}</div></>}
+                        <button type="button" className="mt-2 min-h-11 text-sm font-semibold underline" onClick={() => setOpts(null)}>{t("Vazgeç", "Cancel")}</button>
+                      </div>}
                     </div>
                   </div>
                 </div>
@@ -318,6 +341,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
         </section>
       )}
 
+      {trip.recoverKey && !trip.shared && <RecoverLink recoverKey={trip.recoverKey} tripId={id} />}
       {!trip.unlocked && (trip.lockedDays.length > 0 || trip.days[0]?.items.some((i) => i.kind !== "meal")) && (
         <section id="paywall" className="mt-10 scroll-mt-20 rounded-2xl bg-pine text-sage p-6 md:p-8" ref={(el) => {
           if (!el || viewedRef.current) return; // once per page: the ref callback runs again on every re-render (the clock ticks each minute)
