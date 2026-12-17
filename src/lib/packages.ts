@@ -6,8 +6,8 @@ export const PACKAGES: Record<PackageId, { name: string; nameEn: string; priceTR
     name: "Tam Rota",
     nameEn: "Full Trip",
     priceTRY: 100,
-    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF", "Add to calendar (.ics)"],
-    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan", "Takvime ekleme (.ics)"],
+    featuresEn: ["The plan for every day", "A map for each day", "Detailed budget and student savings", "Printable plan / save as PDF", "Add to your calendar (Google / Apple)"],
+    features: ["Bütün günlerin planı", "Her günün haritası", "Detaylı bütçe ve öğrenci tasarrufu", "Yazdırılabilir / PDF olarak kaydedilebilir plan", "Takvimine ekle (Google / Apple takvim)"],
   },
   // The id stays "tam-takvim" (stored on paid orders); since 16.12 it is the group package and the calendar comes with Tam Rota.
   "tam-takvim": {

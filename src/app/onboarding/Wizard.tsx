@@ -269,7 +269,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                 {/* Citizenship is asked on the next step ("Sana uyanları seç"), now shown in every province */}
                 <StayPicker city={d.city} value={d.base} onChange={(b) => set("base", b)} />
                 <SavedPicker city={d.city} value={d.mustSee ?? []} onChange={(ids) => set("mustSee", ids)} />
-                <p className="mt-4 text-sm text-muted">{t("Bakanlık sayfasında saati olan müzeler “Resmî saat” diye işaretlenir; diğer yerlerin saat ve ücretlerini gitmeden kontrol et.", "Museums with hours on the Ministry site are marked “Official hours”; check hours and prices for other places before you go.")}</p>
+                <p className="mt-4 text-sm text-muted">{t("Müze saatleri muze.gov.tr’den alınır ve “Resmî saat” diye işaretlenir. Diğer yerlerin saatleri OpenStreetMap’ten gelir ve resmî olmadığı yanında yazar.", "Museum hours come from muze.gov.tr and are marked “Official hours”. Other hours come from OpenStreetMap and say so next to them.")}</p>
               </>
             )}
           </>
