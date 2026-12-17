@@ -118,7 +118,8 @@ export function Wizard({ options }: { options: Opt[] }) {
   useEffect(() => { if (d.city && isProvince(d.city)) try { localStorage.setItem("rg_local_city", d.city); document.cookie = `rg_city=${encodeURIComponent(d.city)}; path=/; max-age=31536000; samesite=lax`; } catch {} }, [d.city]); // Bugün and Keşfet open on this city
   useEffect(() => { if (!editId) fetch("/api/trips").then((r) => (r.ok ? r.json() : null)).then((j) => { if (typeof j?.left === "number") setLeft(j.left); }).catch(() => {}); }, [editId]);
   const sfx = editId ? `&edit=${editId}` : "";
-  const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? ORDER[0])) || 0, 0), STEP_COUNT - 1);
+  // Editing a plan opens on the summary, where each answer has its own "değiştir": no walking through every screen again.
+  const step = Math.min(Math.max(Math.trunc(Number(params.get("s") ?? (params.get("edit") ? LAST_STEP : ORDER[0]))) || 0, 0), STEP_COUNT - 1);
   // Moving between steps puts focus on the new question, so screen readers announce it.
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
@@ -167,7 +168,7 @@ export function Wizard({ options }: { options: Opt[] }) {
   const next = () => {
     if (!s.valid(d)) return;
     track("onboarding_step_completed", { step });
-    go(order[pos + 1]);
+    go(editId ? LAST_STEP : order[pos + 1]); // editing: one answer changed, straight back to the summary
   };
 
   const saved = useMemo(() => (loaded ? getSaved().map((x) => x.id) : []), [loaded]);
@@ -182,7 +183,7 @@ export function Wizard({ options }: { options: Opt[] }) {
       const j = await r.json().catch(() => ({})); // a server error page is not JSON: show our own message, not "Unexpected end of JSON input"
       if (r.status === 429 && j.code === "browser") setQuota(true); // the per-connection limit has no plans of this browser to point to
       if (r.status === 401 && j.login) { localStorage.setItem("rg_after_login", `/onboarding?s=${LAST_STEP}`); setNeedLogin(true); }
-      if (r.status === 429 && j.code === "ip" && j.retryAt) { const at = new Date(j.retryAt).toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }); throw new Error(t(`Bu bağlantıdan son 24 saatte çok fazla plan oluşturuldu. ${at} sonrasında tekrar dene.`, `Too many plans from this connection in the last 24 hours. Try again after ${at}.`)); }
+      if (r.status === 429 && j.code === "ip" && j.retryAt) { const r0 = new Date(j.retryAt), day = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }); const at = (day(r0) !== day(new Date()) ? t("yarın ", "tomorrow ") : "") + r0.toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }); throw new Error(t(`Bu bağlantıdan son 24 saatte çok fazla plan oluşturuldu. ${at} sonrasında tekrar dene.`, `Too many plans from this connection in the last 24 hours. Try again after ${at}.`)); }
       if (!r.ok) throw new Error(j.error ?? t("Plan oluşturulamadı.", "Couldn’t create the plan."));
       try {
         const ids: string[] = JSON.parse(localStorage.getItem("rg_trips") ?? "[]");
@@ -314,7 +315,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             { v: "low", label: t("Az", "A little") }, { v: "medium", label: t("Orta", "Moderate") }, { v: "high", label: t("Çok", "A lot") }]} />
           <Label>{t("Uzak yerlere", "Longer trips")}</Label>
           <Choice label={t("Uzak yerlere", "Longer trips")} value={d.transport} onChange={(v) => set("transport", v)} options={[
-            { v: "public", label: t("Toplu taşıma", "Public transport") }, { v: "taxi", label: t("Taksi", "Taxi") }]} />
+            { v: "public", label: t("Toplu taşıma", "Public transport") }, { v: "taxi", label: t("Taksi", "Taxi") }, { v: "car", label: t("Kendi aracımla", "My own car") }]} />
         </>);
       case 8:
         return (<>
@@ -363,7 +364,7 @@ export function Wizard({ options }: { options: Opt[] }) {
                   ...(d.city && d.city !== "İstanbul" ? [[3, t("Kaldığın yer", "Stay"), d.base?.name ?? t("belli değil", "not set")]] : []),
                   [4, t("İndirimler", "Discounts"), [d.visitor === "foreign" ? t("yabancı ziyaretçi", "foreign visitor") : t("T.C. vatandaşı", "Turkish citizen"), d.student ? t("öğrenci", "student") : "", d.museumCard ? "Müzekart" : ""].filter(Boolean).join(", ")],
                   [6, t("Yemek", "Food"), [t("uygun", "cheap"), t("orta", "mid-range"), t("fark etmez", "any")][(d.foodLevel ?? 2) - 1]],
-                  [7, t("Yürüme / ulaşım", "Walking / transport"), `${({ low: t("az", "a little"), medium: t("orta", "moderate"), high: t("çok", "a lot") } as Record<string, string>)[d.walking ?? "medium"]} · ${d.transport === "taxi" ? t("taksi", "taxi") : t("toplu taşıma", "public transport")}`],
+                  [7, t("Yürüme / ulaşım", "Walking / transport"), `${({ low: t("az", "a little"), medium: t("orta", "moderate"), high: t("çok", "a lot") } as Record<string, string>)[d.walking ?? "medium"]} · ${d.transport === "taxi" ? t("taksi", "taxi") : d.transport === "car" ? t("kendi aracınla", "own car") : t("toplu taşıma", "public transport")}`],
                   [8, t("Tempo", "Pace"), `${({ relaxed: t("sakin", "relaxed"), normal: t("dengeli", "balanced"), packed: t("yoğun", "packed") } as Record<string, string>)[d.pace ?? "normal"]} · ${d.startTime ?? "09:00"}${d.evening ? t(" · akşam da", " · evenings too") : ""}`],
                 ] as [number, string, string][]).map(([k, label, v]) => <div key={k} className="contents">
                   <dt className="py-2 font-semibold">{label}</dt><dd className="py-2">{v}</dd>
@@ -397,8 +398,8 @@ export function Wizard({ options }: { options: Opt[] }) {
       <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage md:bg-transparent border-t border-line md:border-0 flex flex-wrap items-center gap-3">
         {pos > 0 && <button className="btn btn-ghost" disabled={sending} onClick={() => go(order[pos - 1])}>{t("Geri", "Back")}</button>}
         {!last ? (<>
-          <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{t("Devam", "Continue")}</button>
-          {"skip" in s && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(LAST_STEP)}>{t("Son adıma geç", "Go to the last step")}</button>}
+          <button className="btn btn-primary flex-1 sm:flex-none sm:px-8" disabled={!s.valid(d)} onClick={next}>{editId ? t("Özete dön", "Back to summary") : t("Devam", "Continue")}</button>
+          {"skip" in s && !editId && <button className="min-h-11 px-3 underline text-moss text-sm" onClick={() => go(LAST_STEP)}>{t("Son adıma geç", "Go to the last step")}</button>}
         </>) : (
           <button className="btn btn-accent flex-1 sm:flex-none sm:px-8" disabled={!consent || sending || firstInvalid !== -1 && firstInvalid !== LAST_STEP} onClick={submit}>
             {sending ? t("Rotan hazırlanıyor", "Building your trip") : editId ? t("Planı güncelle", "Update the plan") : t("Rotanı planla", "Plan your trip")}
@@ -408,7 +409,7 @@ export function Wizard({ options }: { options: Opt[] }) {
         {/* The line keeps its space once answered, so the bar doesn't jump and a second tap can't land on another option. */}
         {!last && <p className={`w-full text-sm text-muted ${s.valid(d) ? "invisible" : ""}`} aria-live="polite">{t("Devam etmek için bu soruyu cevapla.", "Answer this question to continue.")}</p>}
         {last && needLogin && <GoogleLogin className="w-full" />}
-        {last && !consent && !editId && <button type="button" className="w-full text-left text-sm text-muted underline min-h-11" aria-live="polite" onClick={() => { const c = document.getElementById("consent"); c?.scrollIntoView({ block: "center" }); c?.focus(); }}>{t("Rotayı oluşturmak için onay kutusunu işaretle.", "Tick the consent box to create your trip.")}</button>}
+        {last && !consent && !editId && <button type="button" className="w-full text-left text-sm text-muted underline min-h-11" onClick={() => { const c = document.getElementById("consent"); c?.scrollIntoView({ block: "center" }); c?.focus(); }}>{t("Rotayı oluşturmak için onay kutusunu işaretle.", "Tick the consent box to create your trip.")}</button>}
       </div>
     </div>
   );
