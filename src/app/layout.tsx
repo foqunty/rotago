@@ -6,6 +6,7 @@ import { SiteHeader, BottomNav } from "@/components/Nav";
 import { Feedback } from "@/components/Feedback";
 import { Offline } from "@/components/Offline";
 import { ErrorTrack } from "@/components/ErrorTrack";
+import { InstallApp } from "@/components/InstallApp";
 import Link from "next/link";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
@@ -18,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = pick(await getLang());
   return {
     title: { default: t("RotaGo — Türkiye’de rotanı birlikte planla", "RotaGo — Plan your trip in Türkiye"), template: "%s · RotaGo" },
+    appleWebApp: { capable: true, title: "RotaGo", statusBarStyle: "default" },
+    formatDetection: { telephone: false },
     description: t("Bütçene, zamanına ve ilgi alanlarına göre 81 ilde gezi planı. İstanbul’da saatler ve fiyatlar kaynaklı.", "A trip plan in any of Türkiye’s 81 provinces, for your budget, time and interests. Istanbul plans come with sourced hours and prices."),
   };
 }
@@ -45,6 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <Link className="underline" href="/privacy#sil">{t("Verimi sil", "Delete my data")}</Link>
                 <Link className="underline" href="/credits">{t("Fotoğraf kaynakları", "Photo credits")}</Link>
               </p>
+              <InstallApp className="pt-2" />
             </div>
             <Feedback />
           </div>
