@@ -21,5 +21,5 @@ export const clientKey = (req: Request) =>
 
 export function limited(req: Request, name: string, max: number, windowMs: number, message: string): Response | null {
   const r = allow(`${name}:${clientKey(req)}`, max, windowMs);
-  return r.ok ? null : Response.json({ error: message }, { status: 429, headers: { "Retry-After": String(r.retryAfter) } });
+  return r.ok ? null : Response.json({ code: "ip", retryAt: new Date(Date.now() + r.retryAfter * 1000).toISOString(), error: message }, { status: 429, headers: { "Retry-After": String(r.retryAfter) } });
 }
