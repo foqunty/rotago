@@ -56,6 +56,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   useEffect(() => { if (tripId) track(unlocked ? "itinerary_unlocked" : "preview_viewed", { trip: tripId.slice(0, 8) }); }, [tripId, unlocked]);
   // Today mode: on a trip day, open that day and point at the next stop (Istanbul time).
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
+  const [done, setDoneState] = useState<Record<string, 1>>({}); // "I went": this phone only, never sent anywhere
+  useEffect(() => { try { setDoneState(JSON.parse(localStorage.getItem("rg_done") ?? "{}")); } catch { /* unreadable: start clean */ } }, []);
   const [late, setLateState] = useState<Record<string, { from: number; min: number }[]>>({});
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("rg_late") ?? "{}"); setLateState(Object.fromEntries(Object.entries(v).filter(([, x]) => Array.isArray(x))) as Record<string, { from: number; min: number }[]>); } catch { /* unreadable: start clean */ } }, []);
   useEffect(() => {
@@ -157,6 +159,8 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const lastEntry = (flags: string[]) => flags.map((f) => f.match(/(?:Son giriş|Last entry) (\d\d:\d\d)/)?.[1]).find(Boolean); // official last entry, when the stop has one
   const mins = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3);
   const missed = d.items.filter((it, i) => shift(i) > 0 && it.kind !== "meal" && ((le) => le && mins(it.start) + shift(i) > mins(le))(lastEntry(it.flags))).map((it) => it.name); // in minutes: a shift past midnight still counts as late
+  const doneKey = (placeId: string) => `${id}:${d.date}:${placeId}`, nDone = d.items.filter((it) => done[doneKey(it.placeId)]).length;
+  const toggleDone = (placeId: string) => { const next = { ...done }; if (next[doneKey(placeId)]) delete next[doneKey(placeId)]; else next[doneKey(placeId)] = 1; setDoneState(next); try { localStorage.setItem("rg_done", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
   const setLate = (min: number) => { const next = { ...late }; if (min && nextIdx >= 0) next[lateKey] = [...steps, { from: nextIdx, min }]; else if (!min) delete next[lateKey]; setLateState(next); try { localStorage.setItem("rg_late", JSON.stringify(next)); } catch { /* private mode: this screen only */ } };
 
   return (
@@ -234,6 +238,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
               <div><dt className="text-xs text-sage/75">{t("Tahmini toplam", "Estimated total")}</dt><dd className="font-display text-2xl font-bold">{dayCost === 0 && priceUnknown > 0 ? t("hesaplanamadı", "not known") : `${Math.round(dayCost).toLocaleString(loc)} TL`}</dd></div>
             </dl>
           )}
+          {nDone > 0 && <p className="mt-2 text-sm font-semibold text-pine" aria-live="polite">{t(`Bu günün ${d.items.length} durağından ${nDone} tanesine gittin.`, `You went to ${nDone} of this day’s ${d.items.length} stops.`)}</p>}
           {d.items.some((it) => it.travel.minutes > 0) && <p className="mt-2 text-xs text-muted">{t("Yol süreleri ve mesafeler tahmindir (kuş uçuşu × 1,3).", "Travel times and distances are estimates (straight line × 1.3).")}</p>}
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer min-h-11 flex items-center gap-2 text-muted">
@@ -273,6 +278,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
                     {/* Province plans hold OpenStreetMap places, which have no page of ours: link to their OSM page. */}
                     <Link href={it.placeId.startsWith("venue-") ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${it.name} ${trip.answers.city ?? ""}`)}` : it.kind === "meal" && /^osm-(node|way|relation)-\d+$/.test(it.placeId) ? `https://www.openstreetmap.org/${it.placeId.slice(4).replace("-", "/")}` : `/places/${it.placeId}`} className="font-display text-xl font-bold leading-tight hover:underline">{it.name}</Link>
                     <p className="text-sm text-ink/80 mt-1">{it.reason}</p>
+                    {d.date <= (now?.date ?? "") && <label className="no-print mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold cursor-pointer"><input type="checkbox" className="size-5 accent-[var(--color-pine)]" checked={!!done[doneKey(it.placeId)]} onChange={() => toggleDone(it.placeId)} />{t("Gittim", "I went")}</label>}
                     <p className="text-sm mt-2">
                       {it.cost.total == null ? (it.kind === "visit" ? t("Giriş ücreti", "Ticket price") : t("Ücret", "Price")) : it.cost.total === 0 ? t("Ücretsiz", "Free") : `${it.cost.total.toLocaleString(loc)} TL ${t("toplam", "total")}`}
                       {" "}<span className={`tag ${it.cost.status === "dogrulandi" ? "tag-ok" : it.cost.status === "tahmin" ? "tag-est" : "tag-unk"}`}>{lang === "en" ? ({ dogrulandi: "verified", tahmin: "estimate", bilinmiyor: "unknown" })[it.cost.status] : STATUS_LABEL[it.cost.status]}</span>
