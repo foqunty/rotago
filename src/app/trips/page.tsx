@@ -12,6 +12,8 @@ export default function Trips() {
   const lang = useLang();
   const [ids, setIds] = useState<string[] | null>(null);
   const [done, setDone] = useState<Record<string, 1>>({});
+  const [, setSeen] = useState(0); // back on screen (phone unlocked next morning): re-render so "N gün kaldı" uses today's date
+  useEffect(() => { const f = () => { if (document.visibilityState === "visible") setSeen((n) => n + 1); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   const [info, setInfo] = useState<Record<string, { startDate: string; days: number; people: number; unlocked: boolean; city: string }>>({});
   useEffect(() => {
     let list: string[] = [];

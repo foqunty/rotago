@@ -8,6 +8,8 @@ import { istanbulToday, tripStatus } from "@/lib/trip-status";
 export function ResumeTrip() {
   const t = useT();
   const [trip, setTrip] = useState<{ id: string; city: string; startDate: string; days: number } | null>(null);
+  const [, setSeen] = useState(0); // back on screen (phone unlocked next morning): re-render so "N gün kaldı" uses today's date
+  useEffect(() => { const f = () => { if (document.visibilityState === "visible") setSeen((n) => n + 1); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   useEffect(() => {
     let id: string | undefined;
     try { id = JSON.parse(localStorage.getItem("rg_trips") ?? "[]")[0]; } catch {}
