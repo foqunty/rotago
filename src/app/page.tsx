@@ -13,6 +13,7 @@ import { photo } from "@/lib/photos";
 import { ZONES } from "@/lib/types";
 import { zoneLabel } from "@/lib/lang";
 import { PROVINCES } from "@/lib/provinces";
+import { ResumeTrip } from "@/components/ResumeTrip";
 
 export default async function Home() {
   const lang = await getLang(); // reading the language cookie also keeps "next Saturday" fresh (dynamic page)
@@ -36,6 +37,7 @@ export default async function Home() {
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-10 md:py-12 md:[grid-area:1/1] md:self-start md:pointer-events-none">
           <div className="relative z-10 -mt-12 md:mt-0 md:max-w-[460px] md:pointer-events-auto rounded-2xl bg-white border border-line p-6 md:p-8 shadow-[0_10px_40px_rgba(22,35,26,.14)]">
+            <ResumeTrip />
             <h1 className="font-display text-[2.6rem] leading-[1] md:text-[3.4rem] font-bold tracking-tight text-pine">
               {t("81 ilde saatli, bütçeli gezi planı.", "A timed, budgeted trip plan for any of Türkiye’s 81 provinces.")}
             </h1>
