@@ -20,7 +20,8 @@ export const PACKAGES: Record<PackageId, { name: string; nameEn: string; priceTR
 };
 
 /** Price grows with the days that actually have stops, never with days asked for: empty days are not sold. */
-export const PRICE_TIERS = [{ maxDays: 5, addTRY: 0 }, { maxDays: 10, addTRY: 40 }, { maxDays: 14, addTRY: 80 }] as const;
+/** A 2-day (weekend) plan costs 20 TL less: Tam 80, Grup 140 (Sedat 17.12, after Codex/agy review; Codex: 80 not 70, students floor at 40). */
+export const PRICE_TIERS = [{ maxDays: 2, addTRY: -20 }, { maxDays: 5, addTRY: 0 }, { maxDays: 10, addTRY: 40 }, { maxDays: 14, addTRY: 80 }] as const;
 /** Students (self-declared in the wizard, not verified: Sedat's decision 17.12) pay 40 TL less: Tam 60, Grup 120; the day tiers and the +60 upgrade stay. */
 export const STUDENT_OFF_TRY = 40;
 /** The student price needs a verified school email (studentEdu), not just the wizard's "Öğrenciyim" box. */
