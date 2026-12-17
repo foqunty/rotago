@@ -162,7 +162,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   const label = (z: string) => z as Zone; // shortcut: province days carry a district name where İstanbul has a Zone; zoneLabel shows it as is
 
   const item = (kind: PlanItem["kind"], p: ProvincePlace, start: number, minutes: number, tr: PlanItem["travel"], reason: string, zone: string): PlanItem => ({
-    kind, placeId: p.id, name: (lang === "en" && p.nameEn ? p.nameEn : p.name).replace(/i\u0307/g, "i"), // OSM name:en where it differs zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
+    kind, placeId: p.id, name: (lang === "en" && p.nameEn ? p.nameEn : p.name).replace(/i\u0307/g, "i"), zone: label(zone), lat: p.lat, lng: p.lng, start: toHHMM(start), end: toHHMM(start + minutes), travel: tr,
     cost: kind === "meal"
       ? { perPerson: mealPer(p), total: mealPer(p) * a.people, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı mekân türüne ve seçtiğin fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by kind of place and your price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
