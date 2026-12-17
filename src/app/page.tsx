@@ -3,7 +3,9 @@ import { pick } from "@/lib/lang";
 import Link from "next/link";
 import { isSandbox } from "@/lib/iyzico";
 import { getPlaces } from "@/lib/data";
-import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY } from "@/lib/packages";
+import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY, packagePrice } from "@/lib/packages";
+
+const WEEKEND = packagePrice("tam", 2), FIVE = packagePrice("tam", 5); // a cheaper 2-day tier shows up in the headline by itself
 import { mailReady } from "@/lib/mail";
 import { Track } from "@/components/Track";
 import TurkeyMap from "@/components/TurkeyMap";
@@ -58,7 +60,7 @@ export default async function Home() {
                 ))}
               </p>
             </form>
-            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; 5 güne kadar tam plan tek seferlik ${PACKAGES.tam.priceTRY} TL.`, `No sign-up. Day one is free; the full plan for up to 5 days is a one-off ${PACKAGES.tam.priceTRY} TL.`)}</p>
+            <p className="mt-3 text-sm text-muted">{t(`Üyelik yok. İlk gün ücretsiz; tam plan tek seferlik${WEEKEND < FIVE ? ` hafta sonu (2 gün) ${WEEKEND} TL,` : ""} 5 güne kadar ${FIVE} TL.`, `No sign-up. Day one is free; the full plan is a one-off${WEEKEND < FIVE ? ` ${WEEKEND} TL for a weekend (2 days),` : ""} ${FIVE} TL for up to 5 days.`)}</p>
             <p className="mt-4 pt-4 border-t border-line text-xs text-muted">
               {t("Haritada: rota oluşturabileceğin 81 il. Her nokta, o ildeki kayıtlı yerlerin ortası.", "On the map: the 81 provinces you can plan a trip in. Each dot is the middle of the places listed for it.")}
             </p>
@@ -106,14 +108,14 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 mt-20">
         <h2 className="font-display text-4xl font-bold text-pine">{t("Fiyatlar", "Pricing")}</h2>
         <div className="ticket mt-6 p-6 max-w-2xl">
-          <p className="font-display text-2xl font-bold text-pine">{t(`İlk gün ücretsiz · Tam rota ${PACKAGES.tam.priceTRY} TL`, `Day one free · Full plan ${PACKAGES.tam.priceTRY} TL`)}</p>
-          <p className="mt-1 text-sm text-muted">{t("5 güne kadar, tek seferlik ödeme; abonelik yok.", "Up to 5 days, one-off payment; no subscription.")}</p>
+          <p className="font-display text-2xl font-bold text-pine">{t(`İlk gün ücretsiz · Tam rota ${WEEKEND < FIVE ? `${WEEKEND}–` : ""}${FIVE} TL`, `Day one free · Full plan ${WEEKEND < FIVE ? `${WEEKEND}–` : ""}${FIVE} TL`)}</p>
+          <p className="mt-1 text-sm text-muted">{t(`${WEEKEND < FIVE ? `Hafta sonu (2 gün) ${WEEKEND} TL, ` : ""}5 güne kadar ${FIVE} TL; tek seferlik ödeme, abonelik yok.`, `${WEEKEND < FIVE ? `Weekend (2 days) ${WEEKEND} TL, ` : ""}up to 5 days ${FIVE} TL; one-off payment, no subscription.`)}</p>
           <details className="mt-3 text-sm">
             <summary className="min-h-11 inline-flex items-center cursor-pointer font-semibold text-pine underline">{t("Fiyat ayrıntıları", "Price details")}</summary>
             <ul className="mt-2 space-y-1.5 text-ink/85 list-disc pl-5">
               <li>{t("Ücretsiz: Keşfet, kaydetme ve planın ilk günü, saatleri ve maliyetiyle.", "Free: Explore, saving, and day one of your plan with times and costs.")}</li>
               <li>{t("Tam rota: ", "Full plan: ")}{(lang === "en" ? PACKAGES.tam.featuresEn : PACKAGES.tam.features).join(", ")}.</li>
-              <li>{t(`Plandaki dolu gün sayısına göre: 6–10 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 gün ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`, `By days with stops: 6–10 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[1].addTRY} TL, 11–14 days ${PACKAGES.tam.priceTRY + PRICE_TIERS[2].addTRY} TL.`)}</li>
+              <li>{t(`Tam rota, plandaki dolu gün sayısına göre: ${PRICE_TIERS.map((x, i) => `${i ? `${PRICE_TIERS[i - 1].maxDays + 1}–${x.maxDays} gün` : `${x.maxDays} güne kadar`} ${PACKAGES.tam.priceTRY + x.addTRY} TL`).join(", ")}.`, `Full plan, by days with stops: ${PRICE_TIERS.map((x, i) => `${i ? `${PRICE_TIERS[i - 1].maxDays + 1}–${x.maxDays} days` : `up to ${x.maxDays} days`} ${PACKAGES.tam.priceTRY + x.addTRY} TL`).join(", ")}.`)}</li>
               {mailReady() && <li>{t(`Öğrenciysen okul e-postanı (.edu.tr) doğrulayınca her paket ${STUDENT_OFF_TRY} TL indirimli: Tam rota ${PACKAGES.tam.priceTRY - STUDENT_OFF_TRY} TL.`, `Students who verify a school email (.edu / .edu.tr) get ${STUDENT_OFF_TRY} TL off every package: Full plan ${PACKAGES.tam.priceTRY - STUDENT_OFF_TRY} TL.`)}</li>} {/* only while the code mail can actually be sent */}
               {Object.entries(PACKAGES).filter(([id]) => id !== "tam").map(([id, p]) => <li key={id}>{t(`${p.name}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`, `${p.nameEn}: +${p.priceTRY - PACKAGES.tam.priceTRY} TL.`)} {(lang === "en" ? p.featuresEn : p.features).at(-1)}</li>)}
             </ul>
