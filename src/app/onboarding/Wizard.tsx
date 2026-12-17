@@ -270,7 +270,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{(d.people ?? 1) > 1 ? t("Grubun hepsi öğrenci", "Everyone in the group is a student") : t("Öğrenciyim", "I’m a student")}</Toggle>
             {d.student && <StudentEmail verified={!!proof || !!d.studentEdu} onProof={(p) => { setProof(p); try { localStorage.setItem(PROOF_KEY, p); } catch {} }} />}
-            {d.visitor === "local" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
+            {d.visitor === "local" && (d.city ?? "İstanbul") === "İstanbul" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
       case 5: {
@@ -465,7 +465,7 @@ function StudentEmail({ verified, onProof }: { verified: boolean; onProof: (p: s
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="edu-email">{t("Okul e-postası", "School email")}</label>
           <input id="edu-email" type="email" inputMode="email" autoComplete="email" placeholder="ad@ogr.universite.edu.tr" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 flex-1 min-w-56 rounded-[10px] border-2 border-field bg-white px-3 text-base" />
-          <button type="button" className="btn btn-ghost" disabled={busy || !/\.edu(\.[a-z]{2})?$/i.test(email.trim())} onClick={async () => { const j = await post("/api/student/code", { email }); if (j?.token) setToken(j.token); }}>{t("Kod gönder", "Send code")}</button>
+          <button type="button" className="btn btn-ghost" disabled={busy || email.length > 120 || !/^[^\s@]+@([a-z0-9-]+\.)+edu(\.[a-z]{2})?$/i.test(email.trim())} onClick={async () => { const j = await post("/api/student/code", { email }); if (j?.token) setToken(j.token); }}>{t("Kod gönder", "Send code")}</button>
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
