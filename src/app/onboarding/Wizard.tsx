@@ -13,6 +13,7 @@ import { PACKAGES, PRICE_TIERS, STUDENT_OFF_TRY } from "@/lib/packages";
 import { useLang } from "@/components/LangProvider";
 import { interestLabel, locale, pick, zoneLabel, type Lang } from "@/lib/lang";
 import { MEAL_ESTIMATE_TRY } from "@/lib/engine";
+import { MUSEUM_CARD_PROVINCES } from "@/lib/museum-card";
 
 type Draft = Partial<Answers>;
 type Opt = { id: string; name: string; zone: Zone };
@@ -270,7 +271,7 @@ export function Wizard({ options }: { options: Opt[] }) {
             <Toggle on={d.visitor === "local"} onChange={(v) => setD((x) => ({ ...x, visitor: v ? "local" : "foreign", museumCard: v && x.museumCard }))}>{(d.people ?? 1) > 1 ? t("Gruptaki herkes T.C. vatandaşı", "Everyone in the group is a Turkish citizen") : t("T.C. vatandaşıyım", "I’m a Turkish citizen")}</Toggle>
             <Toggle on={!!d.student} onChange={(v) => set("student", v)}>{(d.people ?? 1) > 1 ? t("Grubun hepsi öğrenci", "Everyone in the group is a student") : t("Öğrenciyim", "I’m a student")}</Toggle>
             {d.student && <StudentEmail verified={!!proof || !!d.studentEdu} onProof={(p) => { setProof(p); try { localStorage.setItem(PROOF_KEY, p); } catch {} }} />}
-            {d.visitor === "local" && (d.city ?? "İstanbul") === "İstanbul" && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
+            {d.visitor === "local" && MUSEUM_CARD_PROVINCES.includes(d.city ?? "İstanbul") && <Toggle on={!!d.museumCard} onChange={(v) => set("museumCard", v)}>{(d.people ?? 1) > 1 ? t("Gruptaki herkesin geçerli Müzekart’ı var", "Everyone in the group has a valid Müzekart") : t("Müzekart’ım var", "I have a Müzekart")}</Toggle>}
           </div>
         );
       case 5: {

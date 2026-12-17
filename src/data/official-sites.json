@@ -10,8 +10,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-15552863": {
@@ -22,8 +24,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2428195154": {
@@ -34,8 +38,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-9854965906": {
@@ -47,7 +53,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1370713107": {
@@ -59,7 +67,9 @@
     "boxOffice": "17:00",
     "priceEUR": 4,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-499528118": {
@@ -71,7 +81,9 @@
     "boxOffice": "16:45",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-5363404321": {
@@ -83,7 +95,9 @@
     "boxOffice": null,
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-363095473": {
@@ -95,7 +109,9 @@
     "boxOffice": "16:45",
     "priceEUR": 12,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-217483084": {
@@ -107,7 +123,9 @@
     "boxOffice": "17:00",
     "priceEUR": 4,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-318274938": {
@@ -119,7 +137,9 @@
     "boxOffice": "17:00",
     "priceEUR": 4,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-419393082": {
@@ -131,7 +151,9 @@
     "boxOffice": null,
     "priceEUR": 6,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-3223333": {
@@ -143,7 +165,9 @@
     "boxOffice": "17:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-419393108": {
@@ -155,7 +179,9 @@
     "boxOffice": null,
     "priceEUR": 6,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-363095481": {
@@ -167,7 +193,9 @@
     "boxOffice": "16:45",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-485953102": {
@@ -178,8 +206,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-475024457": {
@@ -191,7 +221,9 @@
     "boxOffice": "16:30",
     "priceEUR": 12,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-432156876": {
@@ -202,8 +234,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "18:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1452438262": {
@@ -214,8 +248,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "18:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-9978802317": {
@@ -226,8 +262,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "18:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1452372826": {
@@ -239,7 +277,9 @@
     "boxOffice": "17:15",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-93621665": {
@@ -250,8 +290,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "18:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-131469472": {
@@ -263,7 +305,9 @@
     "boxOffice": "16:30",
     "priceEUR": 15,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-501429197": {
@@ -275,7 +319,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-28320690": {
@@ -287,7 +333,9 @@
     "boxOffice": "16:30",
     "priceEUR": 13,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-114278851": {
@@ -299,7 +347,9 @@
     "boxOffice": "18:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-18919096": {
@@ -311,7 +361,9 @@
     "boxOffice": "17:00",
     "priceEUR": 12,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-116960340": {
@@ -322,8 +374,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-517638951": {
@@ -335,7 +389,9 @@
     "boxOffice": null,
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-32255827": {
@@ -347,7 +403,9 @@
     "boxOffice": "17:00",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-1482502689": {
@@ -359,7 +417,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-267142600": {
@@ -371,7 +431,9 @@
     "boxOffice": "17:00",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1058263325": {
@@ -382,8 +444,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-598840585": {
@@ -395,7 +459,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1195605141": {
@@ -407,7 +473,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-5731766721": {
@@ -419,7 +487,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2248515658": {
@@ -431,7 +501,9 @@
     "boxOffice": "18:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-172796805": {
@@ -443,7 +515,9 @@
     "boxOffice": "17:00",
     "priceEUR": 8,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2794515664": {
@@ -454,8 +528,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2794515662": {
@@ -466,8 +542,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-407484818": {
@@ -479,7 +557,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-463271712": {
@@ -491,7 +571,9 @@
     "boxOffice": "16:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-12875025174": {
@@ -502,8 +584,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-13388465316": {
@@ -515,7 +599,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1271253817": {
@@ -527,7 +613,9 @@
     "boxOffice": "16:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-350088064": {
@@ -538,8 +626,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "19:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-875872272": {
@@ -551,7 +641,9 @@
     "boxOffice": "17:00",
     "priceEUR": 11,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-10216826112": {
@@ -563,7 +655,9 @@
     "boxOffice": "16:15",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": 100,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-7330312": {
@@ -575,7 +669,9 @@
     "boxOffice": "18:15",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": 250,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2605564781": {
@@ -587,7 +683,9 @@
     "boxOffice": "16:15",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-303662236": {
@@ -598,8 +696,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-126601204": {
@@ -611,7 +711,9 @@
     "boxOffice": "17:00",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-100647354": {
@@ -623,7 +725,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-4346936690": {
@@ -634,8 +738,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-519357353": {
@@ -647,7 +753,9 @@
     "boxOffice": "17:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-52287241": {
@@ -659,7 +767,9 @@
     "boxOffice": "17:00",
     "priceEUR": 30,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-183386552": {
@@ -671,7 +781,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-8250864317": {
@@ -683,7 +795,9 @@
     "boxOffice": "16:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-8836322687": {
@@ -695,7 +809,9 @@
     "boxOffice": "18:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-699975100": {
@@ -707,7 +823,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2181137651": {
@@ -719,7 +837,9 @@
     "boxOffice": "18:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-655487472": {
@@ -731,7 +851,9 @@
     "boxOffice": "18:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-97700117": {
@@ -742,8 +864,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "18:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1592322208": {
@@ -754,8 +878,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-15310579": {
@@ -767,7 +893,9 @@
     "boxOffice": "16:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-273507558": {
@@ -779,7 +907,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-29487496": {
@@ -790,8 +920,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-237058550": {
@@ -803,7 +935,9 @@
     "boxOffice": null,
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": false,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-322631331": {
@@ -815,7 +949,9 @@
     "boxOffice": "16:30",
     "priceEUR": 12,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-174944218": {
@@ -826,8 +962,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2351822486": {
@@ -838,8 +976,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1039441368": {
@@ -851,7 +991,9 @@
     "boxOffice": null,
     "priceEUR": 11,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-12840609718": {
@@ -863,7 +1005,9 @@
     "boxOffice": "16:30",
     "priceEUR": 8,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-173069876": {
@@ -875,7 +1019,9 @@
     "boxOffice": "16:45",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-473703078": {
@@ -886,8 +1032,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-3254468506": {
@@ -898,8 +1046,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-11867279469": {
@@ -911,7 +1061,9 @@
     "boxOffice": "19:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": false,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-23236783": {
@@ -923,7 +1075,9 @@
     "boxOffice": "18:14",
     "priceEUR": 30,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-335374188": {
@@ -935,7 +1089,9 @@
     "boxOffice": "17:30",
     "priceEUR": 15,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-8071687535": {
@@ -947,7 +1103,9 @@
     "boxOffice": "18:30",
     "priceEUR": 13,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-5113500256": {
@@ -959,7 +1117,9 @@
     "boxOffice": "17:30",
     "priceEUR": 17,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1411430425": {
@@ -971,7 +1131,9 @@
     "boxOffice": "17:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": false,
+    "priceTRYCitizen": 600,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-183275604": {
@@ -982,8 +1144,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-4167431689": {
@@ -994,8 +1158,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1167760456": {
@@ -1007,7 +1173,9 @@
     "boxOffice": "17:00",
     "priceEUR": 10,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1058901042": {
@@ -1019,7 +1187,9 @@
     "boxOffice": "16:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-455450081": {
@@ -1030,8 +1200,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-12025416061": {
@@ -1043,7 +1215,9 @@
     "boxOffice": "17:15",
     "priceEUR": 4,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-407744366": {
@@ -1054,8 +1228,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:15",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-13858887": {
@@ -1066,8 +1242,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:15",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-584248875": {
@@ -1078,8 +1256,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1080801378": {
@@ -1090,8 +1270,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-441675118": {
@@ -1102,8 +1284,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:20",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-366780475": {
@@ -1114,8 +1298,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-290648759": {
@@ -1126,8 +1312,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:40",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2654297042": {
@@ -1138,8 +1326,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-287702175": {
@@ -1150,8 +1340,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": null,
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2967996766": {
@@ -1162,8 +1354,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-192214686": {
@@ -1174,8 +1368,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "17:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-729254849": {
@@ -1187,7 +1383,9 @@
     "boxOffice": null,
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-1516504211": {
@@ -1198,8 +1396,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1411083878": {
@@ -1211,7 +1411,9 @@
     "boxOffice": "16:45",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-137723136": {
@@ -1223,7 +1425,9 @@
     "boxOffice": "16:45",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-11980754538": {
@@ -1235,7 +1439,9 @@
     "boxOffice": null,
     "priceEUR": 7,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-4942649709": {
@@ -1247,7 +1453,9 @@
     "boxOffice": "17:00",
     "priceEUR": 4,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-599846748": {
@@ -1259,7 +1467,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-183321146": {
@@ -1271,7 +1481,9 @@
     "boxOffice": "17:30",
     "priceEUR": 5,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-257975372": {
@@ -1283,7 +1495,9 @@
     "boxOffice": "19:30",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-6532291920": {
@@ -1295,7 +1509,9 @@
     "boxOffice": "17:00",
     "priceEUR": 6,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-9685368": {
@@ -1307,7 +1523,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-281777097": {
@@ -1319,7 +1537,9 @@
     "boxOffice": "16:15",
     "priceEUR": 13,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-3217976316": {
@@ -1331,7 +1551,9 @@
     "boxOffice": "16:15",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-27151654": {
@@ -1343,7 +1565,9 @@
     "boxOffice": "16:15",
     "priceEUR": 13,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-233586090": {
@@ -1355,7 +1579,9 @@
     "boxOffice": null,
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-144468459": {
@@ -1367,7 +1593,9 @@
     "boxOffice": "16:15",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-1628116735": {
@@ -1379,7 +1607,9 @@
     "boxOffice": "16:15",
     "priceEUR": 6,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-4911455287": {
@@ -1391,7 +1621,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1223946040": {
@@ -1403,7 +1635,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-497867612": {
@@ -1415,7 +1649,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-2179955797": {
@@ -1427,7 +1663,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-11763662": {
@@ -1439,7 +1677,9 @@
     "boxOffice": "16:30",
     "priceEUR": 6,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-443114316": {
@@ -1451,7 +1691,9 @@
     "boxOffice": "16:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-856740625": {
@@ -1463,7 +1705,9 @@
     "boxOffice": "16:30",
     "priceEUR": 20,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-relation-6680755": {
@@ -1475,7 +1719,9 @@
     "boxOffice": "17:00",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-188882056": {
@@ -1487,7 +1733,9 @@
     "boxOffice": null,
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-135564251": {
@@ -1499,7 +1747,9 @@
     "boxOffice": "17:00",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-895580700": {
@@ -1511,7 +1761,9 @@
     "boxOffice": null,
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-375464877": {
@@ -1523,7 +1775,9 @@
     "boxOffice": null,
     "priceEUR": null,
     "free": true,
-    "museumCard": null
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-1303447544": {
@@ -1535,7 +1789,9 @@
     "boxOffice": "17:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-359634500": {
@@ -1546,8 +1802,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:00",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-3090482562": {
@@ -1559,7 +1817,9 @@
     "boxOffice": "18:30",
     "priceEUR": 3,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-998973655": {
@@ -1570,8 +1830,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-637850711": {
@@ -1583,7 +1845,9 @@
     "boxOffice": "16:30",
     "priceEUR": 5,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-way-370875212": {
@@ -1595,7 +1859,9 @@
     "boxOffice": "19:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-1461413594": {
@@ -1606,8 +1872,10 @@
     "checkedAt": "2026-12-16",
     "boxOffice": "16:30",
     "priceEUR": null,
-    "free": null,
-    "museumCard": null
+    "free": true,
+    "museumCard": null,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   },
   "osm-node-723107094": {
@@ -1619,8 +1887,11 @@
     "boxOffice": "17:30",
     "priceEUR": null,
     "free": null,
-    "museumCard": null
+    "museumCard": true,
+    "priceTRYCitizen": null,
+    "cardCheckedAt": "2026-12-17"
    }
   }
- }
+ },
+ "cardCheckedAt": "2026-12-17"
 }

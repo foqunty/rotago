@@ -8,7 +8,7 @@ import type { Answers, Interest, Plan, PlanDay, PlanItem, Zone } from "./types";
 import { interestLabel, type Lang } from "./lang";
 
 /** A state museum or site matched to its muze.gov.tr page: openingHours then holds the official hours. */
-export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null }
+export interface OfficialSite { name: string; source: string; checkedAt: string; boxOffice: string | null; priceEUR: number | null; free: boolean | null; museumCard: boolean | null; priceTRYCitizen?: number | null; cardCheckedAt?: string }
 export interface ProvincePlace { id: string; name: string; lat: number; lng: number; category: string; fastFood?: boolean; amusement?: boolean; address?: string | null; website?: string | null; openingHours?: string | null; official?: OfficialSite }
 
 // Interest → OSM categories (taxonomy.ts keys). Food is handled as meals, not stops.
@@ -166,6 +166,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
     cost: kind === "meal"
       ? { perPerson: mealPer(p), total: mealPer(p) * a.people, status: "tahmin", savingsTotal: 0, note: tx("Yemek tutarı mekân türüne ve seçtiğin fiyat seviyesine göre tahmindir, menü fiyatı değildir.", "Meal amount is an estimate by kind of place and your price level, not a menu price.") }
       : p.official?.free ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: 0, note: tx("Giriş ücretsiz (resmî sayfa).", "Free entry (official page).") }
+      : a.visitor === "local" && a.museumCard && p.official?.museumCard ? { perPerson: 0, total: 0, status: "dogrulandi", savingsTotal: (p.official.priceTRYCitizen ?? 0) * a.people, note: tx("Müzekart geçerli (resmî sayfa): Müzekart ile giriş ücretsiz.", "Müzekart is valid (official page): free entry with the card.") }
+      : a.visitor === "local" && p.official?.priceTRYCitizen != null ? { perPerson: p.official.priceTRYCitizen, total: p.official.priceTRYCitizen * a.people, status: "dogrulandi", savingsTotal: 0, note: tx(`T.C. vatandaşı tam bilet ${p.official.priceTRYCitizen} TL (resmî sayfa).${p.official.museumCard === false ? " Müzekart geçmez." : ""}`, `Turkish citizens, full ticket ${p.official.priceTRYCitizen} TL (official page).${p.official.museumCard === false ? " Müzekart not valid." : ""}`) }
       : a.visitor === "foreign" && p.official?.priceEUR != null && fx ? ((tl) => ({ perPerson: tl, total: tl * a.people, status: "tahmin" as const, savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official!.priceEUR} € (resmî sayfa) ≈ ${tl.toLocaleString("tr-TR")} TL, TCMB ${fx.date} satış kuruyla (${fx.rate.toLocaleString("tr-TR")}). Gişede kur farklı olabilir.`, `Foreign visitors: €${p.official!.priceEUR} per person (official page) ≈ ${tl.toLocaleString("en-US")} TL at the TCMB selling rate of ${fx.date} (${fx.rate}). The rate at the ticket office may differ.`) }))(Math.round(p.official.priceEUR * fx.rate))
       : a.visitor === "foreign" && p.official?.priceEUR != null ? { perPerson: null, total: null, status: "dogrulandi", savingsTotal: 0, note: tx(`Yabancı ziyaretçi: kişi başı ${p.official.priceEUR} € (resmî sayfa). Avro olduğu için TL toplamına eklenmedi.`, `Foreign visitors: €${p.official.priceEUR} per person (official page). Not added to the TL total, as it is in euros.`) }
       : { perPerson: null, total: null, status: "bilinmiyor", savingsTotal: 0, note: officialNote(p) }, // the "unknown" tag and the day's reality check already say the rest
@@ -280,7 +282,8 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   days[0]?.warnings.unshift(tx(`${city} planında “resmî kaynak” linki olmayan yerlerin açılış saatleri, giriş ücretleri ve ulaşım ücretleri doğrulanmadı. Gitmeden kontrol et.`, `In this ${city} plan, unless a stop links an official source, its opening hours, ticket and transport fares are not verified. Check before you go.`));
   const missing = [...(a.mustSee ?? []).filter((id) => !wish.some((p) => p.id === id) && !(a.skip ?? []).includes(id)), ...wish.filter((p) => !used.has(p.id)).map((p) => p.name)];
   if (missing.length && days[0]) days[0].warnings.push(tx(`Kaydettiğin ${missing.length} yer plana sığmadı (o günlerde kapalı, çok uzak ya da haritada bulunamadı)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`, `${missing.length} saved ${missing.length === 1 ? "place didn’t" : "places didn’t"} fit (closed those days, too far, or not found on the map)${wish.some((p) => !used.has(p.id)) ? `: ${wish.filter((p) => !used.has(p.id)).map((p) => p.name).join(", ")}` : ""}.`));
-  const estimated = days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total ?? 0), 0);
+  const costs = days.flatMap((d) => d.items).map((it) => it.cost);
+  const verified = costs.filter((c) => c.status === "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0), estimated = costs.filter((c) => c.status !== "dogrulandi").reduce((s, c) => s + (c.total ?? 0), 0);
   // No exchange rate: euro-only tickets stay out of the TL total, so say their sum where the budget verdict is read.
   const eurOut = a.visitor === "foreign" && !fx ? days.flatMap((d) => d.items).reduce((s, it) => s + (it.cost.total == null ? (places.find((p) => p.id === it.placeId)?.official?.priceEUR ?? 0) * a.people : 0), 0) : 0;
   if (eurOut > 0 && days[0]) days[0].warnings.push(tx(`Bazı biletler yalnızca euro ile fiyatlı: toplam ${eurOut} € (${a.people} kişi). Bu tutar TL bütçeye eklenmedi.`, `Some tickets are priced only in euros: €${eurOut} in all (${a.people} people). This is not in the TL budget.`));
@@ -290,7 +293,7 @@ export function planProvince(places: ProvincePlace[], a: Answers, city: string, 
   return {
     days,
     base: { ...base, label: stay ? stay.name : city, zone: label(city), recommended: false },
-    totals: { budgetTRY: a.budgetTRY, verifiedTRY: 0, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: 0, transportTRY: days.some((d) => d.items.some((it) => it.travel.mode !== "walk")) ? null : 0, overBudget: estimated > a.budgetTRY },
+    totals: { budgetTRY: a.budgetTRY, verifiedTRY: verified, estimatedTRY: estimated, unknownCount: unknown, savingsTRY: costs.reduce((s, c) => s + c.savingsTotal, 0), transportTRY: days.some((d) => d.items.some((it) => it.travel.mode !== "walk")) ? null : 0, overBudget: verified + estimated > a.budgetTRY },
     adjustments: [],
     museumCardNote: null,
   };
