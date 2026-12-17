@@ -179,6 +179,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
   const doneKey = (placeId: string) => `${id}:${d.date}:${placeId}`, nDone = d.items.filter((it) => done[doneKey(it.placeId)]).length;
   const toggleDone = (placeId: string) => {
     const k = doneKey(placeId), flip = (m: Record<string, 1>) => { const n = { ...m }; if (done[k]) delete n[k]; else n[k] = 1; return n; };
+    if (!done[k]) track("stop_marked_done"); // ticking only, no place or trip id
     const next = flip(readDone()); // latest copy: another tab may have ticked stops of another plan
     try { localStorage.setItem("rg_done", JSON.stringify(next)); setDoneState(next); } catch { setDoneState(flip(done)); /* storage refused (private mode): keep this screen's marks */ }
   };
@@ -205,7 +206,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
           <p className="no-print w-full text-sm text-muted">{t("Paylaşım linki: gönderdiğin herkes tam planı görür ve takvimine ekler; değiştiremez.", "Share link: anyone you send it to sees the full plan and can add it to their calendar; they can't change it.")}{" "}
             <button type="button" className="inline-flex min-h-11 items-center font-semibold text-pine underline" onClick={async () => { const url = `${location.origin}/trips/${id}?k=${trip.shareKey}`; if (navigator.share && await navigator.share({ url }).then(() => true, (e) => e?.name === "AbortError")) return; if (await navigator.clipboard?.writeText(url).then(() => true, () => false)) setCopied(true); else window.prompt(t("Linki kopyala", "Copy the link"), url); }}>{copied ? t("Kopyalandı", "Copied") : t("Linki paylaş", "Share the link")}</button></p>
         )}
-        {trip.shared && <p className="no-print w-full text-sm text-muted">{t("Sana paylaşılan bir plan: görüntüleyebilir ve takvimine ekleyebilirsin.", "A plan shared with you: you can view it and add it to your calendar.")}{" "}<Link href={`/onboarding?city=${encodeURIComponent(trip.answers.city ?? "İstanbul")}`} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Kendi rotanı planla", "Plan your own trip")}</Link></p>}
+        {trip.shared && <p className="no-print w-full text-sm text-muted">{t("Sana paylaşılan bir plan: görüntüleyebilir ve takvimine ekleyebilirsin.", "A plan shared with you: you can view it and add it to your calendar.")}{" "}<Link href={`/onboarding?city=${encodeURIComponent(trip.answers.city ?? "İstanbul")}`} onClick={() => track("shared_guest_plan_clicked")} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Kendi rotanı planla", "Plan your own trip")}</Link></p>}
         {(trip.refundable ?? []).map((o) => (
           <p key={o.id} className="no-print w-full text-sm text-muted" aria-live="polite">
             {refund[o.id] === "done" || o.requested ? (trip.sandbox ? t("İade isteğin kaydedildi. Bu bir test ödemesi: gerçek para çekilmedi, iade gerekmez.", "Your refund request is recorded. This was a test payment: no real money was taken, so nothing to refund.")
@@ -278,7 +279,7 @@ export default function TripClient(props: { params: Promise<{ id: string }>; k?:
           {!d.items.some((i) => i.kind !== "meal") && <p className="mt-4 text-sm rounded-xl bg-tint p-3">{t("Bu gün için katalogda uygun yer kalmadı; serbest gün.", "No places left in our catalogue for this day; free time.")}</p>}
           {day === todayIdx && nextIdx >= 0 && ((it) => <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-sun/90 px-4 py-3 text-ink" role="status">
             <span><span className="text-sm font-semibold">{now && at(it, nextIdx).start <= now.time ? t("Şu an", "Now") : t(`Sıradaki · ${at(it, nextIdx).start}`, `Up next · ${at(it, nextIdx).start}`)}</span><span className="block font-display text-xl font-bold leading-tight">{it.name}</span></span>
-            <a className="inline-flex min-h-11 items-center text-sm font-bold underline" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "google" })}>{t("Yol tarifi al", "Get directions")}</a>
+            <a className="inline-flex min-h-11 items-center text-sm font-bold underline" href={directionsUrl(it.lat, it.lng)} target="_blank" rel="noopener noreferrer" onClick={() => track("external_navigation_launched", { app: "next_card" })}>{t("Yol tarifi al", "Get directions")}</a>
           </div>)(d.items[nextIdx])}
           <ol className="mt-4 space-y-3">
             {d.items.map((it, i) => (

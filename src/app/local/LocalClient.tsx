@@ -252,7 +252,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
             {copied && <p role="status" className="text-sm mt-2 break-all">{copied}</p>}
             {plan && plan.usedMinutes.length === 1 && <p className="text-sm mt-3 font-semibold">{t(`${clock(lastMinutes)} vaktinin ${clock(plan.usedMinutes[0])}’si dolu`, `${clock(plan.usedMinutes[0])} of your ${clock(lastMinutes)} planned`)}</p>}
             {plan && <p className="text-sm mt-1">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
-            {plan && !here && <p className="text-sm mt-3"><a href={`/onboarding?city=${encodeURIComponent(city)}`} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Birkaç gün kalacaksan gün gün bir gezi planı da çıkarabiliriz.", "Staying a few days? We can map out a day-by-day trip too.")}</a></p>}
+            {plan && !here && <p className="text-sm mt-3"><a href={`/onboarding?city=${encodeURIComponent(city)}`} onClick={() => track("local_to_plan_clicked")} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Birkaç gün kalacaksan gün gün bir gezi planı da çıkarabiliriz.", "Staying a few days? We can map out a day-by-day trip too.")}</a></p>}
             {meta && <p className="text-xs text-muted mt-2">{t("Veri tarihi", "Data date")}: {new Date(meta.fetchedAt).toLocaleDateString(lang === "en" ? "en-GB" : "tr-TR")}</p>}
           </div>
         </div>
