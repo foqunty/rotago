@@ -125,7 +125,7 @@ export function ExploreClient({ places, initialQ = "", initialZone, elsewhere = 
                     {p.free && (p.freeVerified ? <span className="tag tag-ok">{t("Ücretsiz", "Free")}</span> : <span className="tag tag-est">{t("Ücretsiz (doğrulanmadı)", "Free (unconfirmed)")}</span>)}
                     {p.studentPrice && <span className="tag tag-info">{t("Öğrenci fiyatı", "Student price")}</span>}
                     {p.priceLevel && <span className="tag tag-est" aria-label={t(`Fiyat seviyesi ${p.priceLevel} / 4`, `Price level ${p.priceLevel} of 4`)}>{"₺".repeat(p.priceLevel)}</span>}
-                    {!p.hours && <span className="tag tag-unk">{t("Saat doğrulanmadı", "Hours not verified")}</span>}
+                    {!p.hours && <span className="tag tag-unk">{t("Saat: Bilinmiyor", "Hours: unknown")}</span>}
                   </p>
                   </div>
                 </Link>

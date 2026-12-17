@@ -35,8 +35,8 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const [wants, setWants] = useState<string[]>(shared.wants ?? []);
   const [pickedGroup, setPickedGroup] = useState(false); // a group chosen on the surprise page means "plan this", not a surprise
   const [budget, setBudget] = useState<0 | 1 | 2 | 3>(shared.budget ?? 2);
-  // "Bugün ne yapsak?" after 16:00 most likely means tonight.
-  const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>(shared.time ?? (intent === "today" && new Date().getHours() >= 16 ? "tonight" : "3h"));
+  // After 16:00 in Türkiye "today" most likely means tonight (Istanbul time, not the device clock: same answer on the server render).
+  const [time, setTime] = useState<(typeof TIME_OPTIONS)[number]["key"]>(shared.time ?? (Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Istanbul" }).format(new Date())) >= 16 ? "tonight" : "3h"));
   const [usedSeed, setUsedSeed] = useState<number | undefined>(); // the surprise behind the plan on screen, for the share link
   const [copied, setCopied] = useState("");
   const [sel, setSel] = useState<number | null>(null); // stop picked on the map
@@ -143,7 +143,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
   const clock = (m: number) => t(`${Math.floor(m / 60)} sa ${m % 60} dk`, `${Math.floor(m / 60)} h ${m % 60} min`);
 
   return (
-    <section className="mx-auto max-w-6xl px-5 py-10">
+    <section className="mx-auto max-w-6xl px-5 pt-10 pb-36 md:pb-10">
       <h1 className="font-display text-4xl font-bold text-pine">{stayMode ? t("Nerede kalsam?", "Where should I stay?") : preset === "food" ? t("Ne yesek, nerede kahve içsek?", "Where shall we eat?") : preset === "surprise" ? t("Bana sürpriz yap", "Surprise me") : t("Bugün ne yapsak?", "What shall we do today?")}</h1>
       <p className="mt-2 text-muted max-w-2xl">{t("Ücretsiz, hesap gerekmez, 81 ilde. Saat ve fiyatı gitmeden kontrol et.", "Free, no account, all 81 provinces. Check hours and prices before you go.")}</p>
 
@@ -204,6 +204,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
       <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:static mt-8 -mx-5 px-5 py-3 md:mx-0 md:px-0 md:py-0 bg-sage md:bg-transparent flex flex-wrap gap-3">
         <button className="btn btn-primary" disabled={state === "loading"} onClick={() => go(preset === "surprise" && !pickedGroup && !wants.length)}>{state === "loading" ? t("Yerler aranıyor…", "Finding places…") : stayMode ? t("Konaklama yerlerini göster", "Show places to stay") : t("Planımı çıkar", "Make my plan")}</button>
         {!stayMode && <button className="btn btn-ghost" disabled={state === "loading"} onClick={() => go(true)}>{t("Bana sürpriz yap", "Surprise me")}</button>}
+        {Object.values(shared).some((v) => v != null && v !== "") && <a className="btn btn-ghost" href="/local">{t("Sıfırla", "Reset")}</a>}
       </div>
       {state === "loading" && <p role="status" className="mt-3 text-sm text-muted">{t("Yoğun saatlerde 1 dakikaya kadar sürebilir.", "This can take up to a minute at busy times.")}</p>}
       {state === "error" && <p role="alert" className="mt-3 text-signal-ink">{err}</p>}
@@ -252,6 +253,7 @@ export function LocalClient({ intent, city: initialCity, shared: sharedRaw = {} 
               {!here && <button className="btn btn-primary" onClick={share}>{t("Planı paylaş", "Share this plan")}</button>}
             </div>}
             {copied && <p role="status" className="text-sm mt-2 break-all">{copied}</p>}
+            {plan && plan.usedMinutes.length === 1 && plan.stops.length > 0 && lastMinutes > 0 && plan.usedMinutes[0] < lastMinutes / 2 && <p className="text-sm mt-3 rounded-xl bg-tint p-3">{t("Plan vaktinin yarısını doldurmuyor: bu saatlerde seçtiğin türlerde açık ve yakın başka yer bulamadık.", "The plan fills less than half your time: we found nothing else open and near in the kinds you picked.")}{!(wants.includes("cafe") && wants.includes("dessert")) && <> <button type="button" className="inline-flex min-h-11 items-center font-semibold underline" onClick={() => setWants((w) => [...new Set([...w, "cafe", "dessert"])])}>{t("Kafe ve tatlıcı ekle", "Add cafés and desserts")}</button></>}</p>}
             {plan && plan.usedMinutes.length === 1 && <p className="text-sm mt-3 font-semibold">{t(`Plan ${clock(plan.usedMinutes[0])} sürüyor (${clock(lastMinutes)} vaktin var)`, `The plan takes ${clock(plan.usedMinutes[0])} (you have ${clock(lastMinutes)})`)}</p>}
             {plan && <p className="text-sm mt-1">{plan.usedMinutes.map((m, d) => `${plan.usedMinutes.length > 1 ? t(`${d + 1}. gün: `, `Day ${d + 1}: `) : ""}${clock(m)}`).join(" · ")} {t("(yol dahil, tahmin)", "(incl. travel, estimate)")}</p>}
             {plan && !here && <p className="text-sm mt-3"><a href={`/onboarding?city=${encodeURIComponent(city)}`} onClick={() => track("local_to_plan_clicked")} className="inline-flex min-h-11 items-center font-semibold text-pine underline">{t("Birkaç gün kalacaksan gün gün bir gezi planı da çıkarabiliriz.", "Staying a few days? We can map out a day-by-day trip too.")}</a></p>}
