@@ -1,0 +1,288 @@
+{
+ "note": "Şehir içi otobüs/tramvay tek biniş (elektronik kart, tam ve öğrenci) ve taksi tarifesi; yalnız belediye/ulaşım şirketi/UKOME resmî sayfasında rakamı görülen değerler. Listede olmayan ilde ücret bilinmiyor.",
+ "checkedAt": "2026-12-17",
+ "cities": {
+  "Adıyaman": {
+   "card": "Yaman Kart",
+   "busFullTRY": 35,
+   "busStudentTRY": 20,
+   "source": "https://otobus.adiyaman.bel.tr/tarifeler",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Afyonkarahisar": {
+   "card": "AfyonKart",
+   "busFullTRY": 30,
+   "busStudentTRY": 20,
+   "source": "https://www.afyon.bel.tr/ulasim/ucret-tarifeleri",
+   "fareDate": "2026-10-13",
+   "checkedAt": "2026-12-17"
+  },
+  "Ankara": {
+   "card": "Başkent Kart Ulaşım",
+   "busFullTRY": 40,
+   "busStudentTRY": 20,
+   "source": "https://www.ego.gov.tr/tr/sayfa/2098/tasima-ucretleri/",
+   "fareDate": "2026-08-23",
+   "checkedAt": "2026-12-17"
+  },
+  "Bolu": {
+   "card": "BoluKart",
+   "busFullTRY": 44,
+   "busStudentTRY": 29,
+   "source": "https://www.bolukart.com.tr/bolukart-tarifeler",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Burdur": {
+   "card": "Kentkart",
+   "busFullTRY": 50,
+   "busStudentTRY": 30,
+   "source": "https://burdur.bel.tr/2026-ekim-ayi-belediye-meclis-toplantisi-karar-ozetleri/",
+   "fareDate": "2026-10-13",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 30,
+    "perKmTRY": 50,
+    "minimumTRY": 180,
+    "source": "https://burdur.bel.tr/wp-content/uploads/2026/04/TICARI-TAKSI-UCRET-TARIFESI-KOMISYON-RAPORUNUN-EKI.pdf",
+    "date": "2026-04-01"
+   }
+  },
+  "Bursa": {
+   "card": "BursaKart",
+   "busFullTRY": 50,
+   "busStudentTRY": 12.5,
+   "source": "https://www.burulas.com.tr/bilgi-merkezi/fiyat-tarifeleri",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Denizli": {
+   "card": "Denizli Kart",
+   "busFullTRY": 35,
+   "busStudentTRY": 20,
+   "source": "https://denizliulasim.com.tr/haberler/denizli-kart-ucret-tarifeleri-guncellemesi",
+   "fareDate": "2026-11-04",
+   "checkedAt": "2026-12-17"
+  },
+  "Edirne": {
+   "card": "Kent Kart",
+   "busFullTRY": 42,
+   "busStudentTRY": null,
+   "source": "https://adminweb.edirne.bel.tr/Upload/Meclis%20Kararlar%C4%B1_merged_20261012114051018.pdf",
+   "fareDate": "2026-10-07",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 85,
+    "perKmTRY": 55,
+    "minimumTRY": 200,
+    "source": "https://www.edirne.bel.tr/gundem/haberdetay?haberid=7b2b51cc-e3e5-41c9-91b5-bdca09c31ac2",
+    "date": "2026-11-04"
+   }
+  },
+  "Elazığ": {
+   "card": "Elz-Kart",
+   "busFullTRY": 23,
+   "busStudentTRY": 16,
+   "source": "https://www.elazig.bel.tr/belediye-rehberi/ulasim-ucret-tarifesi/312/",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Erzincan": {
+   "card": "CanKart",
+   "busFullTRY": 37,
+   "busStudentTRY": 30.5,
+   "source": "https://erzincankenticiulasim.com.tr/",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Eskişehir": {
+   "card": "ESKART",
+   "busFullTRY": 40,
+   "busStudentTRY": 20,
+   "source": "https://www.eskisehir.bel.tr/tarifeler",
+   "fareDate": "2026-02-17",
+   "checkedAt": "2026-12-17"
+  },
+  "Gaziantep": {
+   "card": "Gaziantep Kart",
+   "busFullTRY": 45,
+   "busStudentTRY": 22.5,
+   "source": "https://gaziantepkart.com.tr/index.php",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Hatay": {
+   "card": "Hatay Kart",
+   "busFullTRY": 28,
+   "busStudentTRY": null,
+   "source": "https://hatay.bel.tr/Uploads/Docs/2026-elektronik-ucret-tarifesi.pdf",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Isparta": {
+   "card": "Gülkent Kart",
+   "busFullTRY": 40,
+   "busStudentTRY": 28,
+   "source": "https://ispartahalkotobusleri.com/ucret-tarifesi",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Kahramanmaraş": {
+   "card": "KahramanKart",
+   "busFullTRY": 38,
+   "busStudentTRY": 18,
+   "source": "https://www.kahramankart.com.tr/tarifeler",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Karabük": {
+   "card": null,
+   "busFullTRY": 35.5,
+   "busStudentTRY": 27,
+   "source": "https://www.karabuk.bel.tr/icerik.asp?i_id=98",
+   "fareDate": "2026-11-02",
+   "checkedAt": "2026-12-17"
+  },
+  "Kayseri": {
+   "card": "Kart38",
+   "busFullTRY": 48,
+   "busStudentTRY": 27,
+   "source": "https://www.kayseriulasim.com/tr/kayseri-ulasim/online-islemler/kart38-online-islemler/kart-turleri-ve-ucretler",
+   "fareDate": "2026-10-17",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 75,
+    "perKmTRY": 65,
+    "minimumTRY": 225,
+    "source": "https://kayseri.bel.tr/uploads/karar-ozet/report-22-05-2026-14-52.PDF#page=27",
+    "date": "2026-05-11"
+   }
+  },
+  "Kocaeli": {
+   "card": "KocaeliKart",
+   "busFullTRY": 42,
+   "busStudentTRY": 27.25,
+   "source": "https://www.kocaeli.bel.tr/files/uploads/documents/1780989122_2026-248-sayili-meclis-karari-ekipdf.pdf",
+   "fareDate": "2026-05-14",
+   "checkedAt": "2026-12-17"
+  },
+  "Konya": {
+   "card": "KONYAKART",
+   "busFullTRY": 35,
+   "busStudentTRY": 15,
+   "source": "https://konyakart.konya.bel.tr/",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Kırklareli": {
+   "card": "39 Kart",
+   "busFullTRY": 39,
+   "busStudentTRY": null,
+   "source": "https://www.kirklareli.bel.tr/meclis-belge/meclis/karar/bL1EyvpDssVa0nz3L1eoQ43ouOZ8Wj1ncfqiQwpv.pdf#page=4",
+   "fareDate": "2026-04-15",
+   "checkedAt": "2026-12-17"
+  },
+  "Kırşehir": {
+   "card": null,
+   "busFullTRY": 32,
+   "busStudentTRY": 24,
+   "source": "https://www.kirsehir.bel.tr/storage/files/ZgJiDZBiL6PaCPnUyTZfvM463dEKpgNV3kA0wkIE.pdf#page=180",
+   "fareDate": "2026-11-19",
+   "checkedAt": "2026-12-17"
+  },
+  "Malatya": {
+   "card": "Malatya Kart",
+   "busFullTRY": 35,
+   "busStudentTRY": 20,
+   "source": "https://motas.com.tr/malatya-kart/ucret",
+   "fareDate": "2026-08-01",
+   "checkedAt": "2026-12-17"
+  },
+  "Manisa": {
+   "card": "Manisa Kart",
+   "busFullTRY": 30,
+   "busStudentTRY": 20,
+   "source": "https://www.manisa.bel.tr/upload/teskilat/dosya/cfca779802dd4e1e9e6b2663245076e2.pdf#page=100",
+   "fareDate": "2026-08-14",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 45,
+    "perKmTRY": 50,
+    "minimumTRY": 200,
+    "source": "https://www.manisa.bel.tr/upload/teskilat/dosya/cfca779802dd4e1e9e6b2663245076e2.pdf#page=19",
+    "date": "2026-08-14"
+   }
+  },
+  "Nevşehir": {
+   "card": "NevKart",
+   "busFullTRY": 37,
+   "busStudentTRY": 25,
+   "source": "https://www.nevkart.com.tr/tarifeler",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Sakarya": {
+   "card": "Kart54",
+   "busFullTRY": 20,
+   "busStudentTRY": 10,
+   "source": "https://ulasim.sakarya.bel.tr/ulasim/ucret-tarifeleri/belediye/1-numara-sakaryapark-kupculer-k-terminal-2",
+   "fareDate": "2025-12-18",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 70,
+    "perKmTRY": 50,
+    "minimumTRY": 180,
+    "source": "https://ulasim.sakarya.bel.tr/ulasim/ucret-tarifeleri/ticari-taksi",
+    "date": "2026-06-04"
+   }
+  },
+  "Samsun": {
+   "card": "Samkart",
+   "busFullTRY": 34.5,
+   "busStudentTRY": 23,
+   "source": "https://samulas.com.tr/ucret-tarifeleri",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Sivas": {
+   "card": "KentKart",
+   "busFullTRY": 40,
+   "busStudentTRY": 30,
+   "source": "https://ulasim.sivas.bel.tr/Sehirici-Ulasim-Bilet-Ucretleri",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "Tekirdağ": {
+   "card": "Tekirdağ Kart",
+   "busFullTRY": 39,
+   "busStudentTRY": 20,
+   "source": "https://www.tekulas.com.tr/ulasim/152/",
+   "fareDate": "2026-08-01",
+   "checkedAt": "2026-12-17"
+  },
+  "Çanakkale": {
+   "card": "Kent Kart",
+   "busFullTRY": 30,
+   "busStudentTRY": 19,
+   "source": "https://ulasim.canakkale.bel.tr/sss",
+   "fareDate": null,
+   "checkedAt": "2026-12-17"
+  },
+  "İzmir": {
+   "card": "İzmirim Kart",
+   "busFullTRY": 35,
+   "busStudentTRY": 17.5,
+   "source": "https://www.izmirimkart.com.tr/tarife-ve-ucretlendirme",
+   "fareDate": "2026-04-01",
+   "checkedAt": "2026-12-17",
+   "taxi": {
+    "openingTRY": 34.5,
+    "perKmTRY": 49.5,
+    "minimumTRY": 180,
+    "source": "https://izmir.bel.tr/tr/Haberler/toplu-ulasimda-ramazan-bayrami-indirimi/58150/156",
+    "date": "2026-03-13"
+   }
+  }
+ }
+}
