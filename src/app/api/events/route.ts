@@ -8,6 +8,7 @@ const ALLOWED = new Set([
   "onboarding_step_completed", "onboarding_completed", "itinerary_generated", "preview_viewed", "paywall_viewed",
   "package_selected", "checkout_started", "payment_success_viewed", "payment_failed", "itinerary_unlocked",
   "external_navigation_launched", "calendar_downloaded", "print_opened", "feedback_submitted", "stop_swapped", "stop_swap_undone", "local_plan_created", "local_plan_shared", "app_install_clicked", "app_installed", "login_started", "login_completed", "welcome_guest",
+  "resume_clicked", "stop_marked_done", "local_to_plan_clicked", "shared_guest_plan_clicked", "saved_undo", // 17.12 UX changes, no props (counted on /stats)
   "client_error", // ErrorTrack: uncaught browser errors (masked message, file, line, path)
 ]);
 

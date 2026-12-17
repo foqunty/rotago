@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { safeEqual } from "@/lib/session";
-import { abRow } from "@/lib/ab-stats";
+import { abRow, cameBack, paywallToCheckout } from "@/lib/ab-stats";
 
 // Admin key is posted once; the browser keeps only an HMAC of it in an httpOnly cookie (never in the URL or Referer).
 const adminToken = (key: string) => crypto.createHmac("sha256", process.env.APP_SECRET!).update("admin:" + key).digest("hex");
@@ -19,6 +19,9 @@ async function login(form: FormData) {
 }
 export const metadata = { title: "Ölçüm", robots: { index: false } };
 
+// 17.12 UX commits: a before/after cut at their deploy, not an A/B test.
+const UX_SINCE = "2026-12-17T14:15:00Z"; // first deploy with these commits (9632e14); main: set to the exact deploy time if it differs
+const UX_EVENTS = ["resume_clicked", "stop_marked_done", "local_to_plan_clicked", "shared_guest_plan_clicked", "saved_undo"];
 const FUNNEL = ["landing_viewed", "onboarding_started", "onboarding_completed", "preview_viewed", "paywall_viewed", "checkout_started", "payment_completed"];
 
 export default async function Stats() {
@@ -65,6 +68,17 @@ export default async function Stats() {
             const { seen, went, paid: paidN } = abRow(ev, v);
             return <tr key={v} className="border-t border-line"><td className="font-semibold">{v}</td><td>{seen}</td><td>{went}</td><td>{paidN}</td><td>{seen ? `%${Math.round((paidN / seen) * 100)}` : "—"}</td></tr>;
           })}</tbody></table>
+      </section>
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">17.12 değişiklikleri: önce / sonra</h2>
+        <p className="text-sm text-muted">Önce/sonra karşılaştırması, A/B değil: başka şeyler de değişti ve örneklem küçükken yalnız ipucudur. Ayrım: {UX_SINCE.slice(0, 16).replace("T", " ")} UTC.</p>
+        <table className="mt-2 w-full text-sm tnum"><thead><tr className="text-left text-muted"><th>Ölçü</th><th>Önce</th><th>Sonra</th></tr></thead>
+          <tbody>
+            {([["Paywall gördü → ödemeye geçti", paywallToCheckout], ["Tarayıcı → 2+ farklı günde geldi", cameBack]] as const).map(([label, f]) => (
+              <tr key={label} className="border-t border-line"><td>{label}</td>{[f(ev.filter((e) => e.at < UX_SINCE)), f(ev.filter((e) => e.at >= UX_SINCE))].map(([n, k], i) => <td key={i}>{k}/{n}{n ? ` (%${Math.round((k / n) * 100)})` : ""}</td>)}</tr>
+            ))}
+            {UX_EVENTS.map((name) => <tr key={name} className="border-t border-line"><td>{name}</td><td>—</td><td>{users(name)}</td></tr>)}
+          </tbody></table>
       </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold">Tarayıcı hataları (son 30)</h2>
