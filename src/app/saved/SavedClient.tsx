@@ -10,16 +10,16 @@ type P = { id: string; name: string; district: string; lat: number; lng: number 
 export function SavedClient({ places }: { places: P[] }) {
   const t = useT();
   const [list, setList] = useState<Saved[] | null>(null);
+  const [removed, setRemoved] = useState<{ item: Saved; at: number; name: string } | null>(null); // last removal, until undone or another one
   useEffect(() => {
     setList(getSaved());
     // Another tab saved, removed or deleted everything ("Verimi sil"): show what is stored now, not stale notes.
-    const sync = (e: StorageEvent) => { if (e.key === "rg_saved" || e.key === null) setList(getSaved()); };
+    const sync = (e: StorageEvent) => { if (e.key === "rg_saved" || e.key === null) setList(getSaved()); if (e.key === "rg_deleted" || e.key === null) setRemoved(null); }; // after "Verimi sil" an undo must not bring a deleted note back
     addEventListener("storage", sync);
     return () => removeEventListener("storage", sync);
   }, []);
   const [failed, setFailed] = useState(false); // the browser refused the write (private mode, storage full)
   const update = (next: Saved[]) => { const ok = setSaved(next); setFailed(!ok); if (ok) setList(next); };
-  const [removed, setRemoved] = useState<{ item: Saved; at: number; name: string } | null>(null); // last removal, until undone or another one
   const remove = (id: string, name: string) => { const now = getSaved(), at = now.findIndex((x) => x.id === id); if (at < 0) return; update(now.filter((x) => x.id !== id)); setRemoved({ item: now[at], at, name }); };
   const undo = () => { if (!removed) return; const now = getSaved(); if (!now.some((x) => x.id === removed.item.id)) update([...now.slice(0, removed.at), removed.item, ...now.slice(removed.at)]); setRemoved(null); };
   const undoBar = removed && <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 rounded-xl bg-tint px-4 py-2 text-sm">{removed.name} {t("kaldırıldı.", "removed.")}<button type="button" className="min-h-11 font-semibold text-pine underline" onClick={undo}>{t("Geri al", "Undo")}</button></p>;
