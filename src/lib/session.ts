@@ -49,6 +49,11 @@ export async function clearOwner() {
   (await cookies()).delete(COOKIE);
 }
 
+/** Same-site POST guard: the browser's Origin must be this host. A malformed or "null" Origin is refused, not a 500. */
+export const sameOrigin = (req: Request) => {
+  try { const o = req.headers.get("origin"); return !!o && new URL(o).host === new URL(req.url).host; } catch { return false; }
+};
+
 export const safeEqual = (a: string, b: string) => {
   const x = Buffer.from(a), y = Buffer.from(b);
   return x.length === y.length && crypto.timingSafeEqual(x, y);

@@ -64,3 +64,19 @@ test("with accounts on, a guest can't create a plan (401 login), a signed-in acc
   await store.addAuthLog({ at: new Date().toISOString(), userId: uid, ownerHash: hashOwner(accountToken(uid)), event: "signup", ipHash: null, userAgent: null });
   expect((await POST(req())).status).toBe(201);
 });
+
+test("Sign-in and sign-out: a malformed or 'null' Origin is refused (403, not a 500); the log's IP hash follows the proxy-set address, not a client-sent first hop", async () => {
+  const { POST } = await import("../app/api/auth/google/route");
+  const { POST: LOGOUT } = await import("../app/api/auth/logout/route");
+  const { store } = await import("./store");
+  const { hashIp } = await import("./session");
+  for (const origin of ["null", "not a url"]) {
+    expect((await POST(new Request("http://x/api/auth/google", { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ accessToken: "good.jwt.token" }) }))).status).toBe(403);
+    expect((await LOGOUT(new Request("http://x/api/auth/logout", { method: "POST", headers: { origin } }))).status).toBe(403);
+  }
+  jar.delete("rg_owner");
+  const r = await POST(new Request("http://x/api/auth/google", { method: "POST", headers: { "content-type": "application/json", origin: "http://x", "x-real-ip": "9.9.9.9", "x-forwarded-for": "6.6.6.6, 9.9.9.9" }, body: JSON.stringify({ accessToken: "good.jwt.token" }) }));
+  expect(r.status).toBe(200);
+  const log = await store.authLog("11111111-1111-1111-1111-111111111111");
+  expect(log.at(-1)!.ipHash).toBe(hashIp("9.9.9.9"));
+});
