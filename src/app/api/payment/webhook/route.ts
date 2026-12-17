@@ -3,9 +3,14 @@ import { verifyHppWebhook } from "@/lib/iyzico";
 import { settle } from "@/lib/settle";
 import { store } from "@/lib/store";
 import { paymentsEnabled } from "@/lib/iyzico";
+import { limited } from "@/lib/ratelimit";
+import { errText } from "@/lib/log";
 
 export async function POST(req: Request) {
   if (!paymentsEnabled()) return NextResponse.json({ error: "payments disabled" }, { status: 503 });
+  // Unauthenticated endpoint that writes a log row per request: cap it so nobody can flood analytics_events.
+  const blocked = limited(req, "webhook", 120, 60_000, "Too many requests.");
+  if (blocked) return blocked;
   const raw = await req.text();
   if (raw.length > 16_000) return NextResponse.json({ error: "too large" }, { status: 413 });
   let body: Record<string, unknown>;
@@ -29,7 +34,7 @@ export async function POST(req: Request) {
       // No final answer from iyzico yet: a non-2xx makes iyzico send the event again, so a charged card doesn't stay locked.
       if (r.pending) return NextResponse.json({ error: "pending, retry" }, { status: 503 });
     } catch (e) {
-      console.error("webhook settle", e);
+      console.error("webhook settle", errText(e));
       return NextResponse.json({ error: "retry" }, { status: 500 }); // iyzico retries non-2xx
     }
   }

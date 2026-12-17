@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { settle } from "@/lib/settle";
+import { errText } from "@/lib/log";
 
 // iyzico posts the browser back here with a token. We never trust the post itself: settle() asks iyzico.
 export async function POST(req: Request) {
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
     const page = r.ok ? "success" : r.attempted === false ? "cancelled" : "failed";
     return NextResponse.redirect(`${appUrl}/payment/${page}${q}${r.duplicate ? "&r=duplicate" : r.review ? "&r=review" : r.pending ? "&r=pending" : ""}`, 303);
   } catch (e) {
-    console.error("callback", e);
+    console.error("callback", errText(e));
     return NextResponse.redirect(`${appUrl}/payment/failed?r=pending`, 303); // we can't tell if the card was charged
   }
 }

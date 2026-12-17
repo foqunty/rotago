@@ -8,7 +8,8 @@ import { getOrCreateOwnerHash, safeEqual } from "@/lib/session";
 import { chargeFor, isPackageId, PACKAGES, REFUND_DAYS, studentPrice } from "@/lib/packages";
 import { plannedDays } from "@/lib/view";
 import { initCheckout, paymentsEnabled } from "@/lib/iyzico";
-import { limited } from "@/lib/ratelimit";
+import { clientKey, limited } from "@/lib/ratelimit";
+import { errText } from "@/lib/log";
 import { OrderConflict } from "@/lib/order-conflict";
 
 export async function POST(req: Request) {
@@ -83,13 +84,13 @@ export async function POST(req: Request) {
     const { paymentPageUrl, token } = await initCheckout({
       orderId: order.id, amountTRY, itemName: `RotaGo ${lang === "en" ? pkg.nameEn : pkg.name}`, lang,
       callbackUrl: `${appUrl}/api/payment/callback`,
-      ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
+      ip: clientKey(req) === "local" ? "" : clientKey(req),
     });
     // Only the payment fields, and only if the order is still this owner's: "Verimi sil" during this call must stay done.
     if (!await store.attachCheckout(order.id, owner, token, paymentPageUrl)) return NextResponse.json({ error: t("Bu plan artık yok.", "This plan no longer exists.") }, { status: 410 });
     return NextResponse.json({ url: paymentPageUrl, orderId: order.id });
   } catch (e) {
-    console.error("checkout init", e);
+    console.error("checkout init", errText(e));
     await store.failOrder(order.id);
     return NextResponse.json({ error: t("Ödeme sayfası açılamadı, tekrar dene.", "Couldn’t open the payment page, try again.") }, { status: 502 });
   }
