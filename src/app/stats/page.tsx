@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { safeEqual } from "@/lib/session";
 import { abRow, cameBack, paywallToCheckout } from "@/lib/ab-stats";
+import { DEMO_COOKIE, demoCookie, isDemo } from "@/lib/demo";
 
 // Admin key is posted once; the browser keeps only an HMAC of it in an httpOnly cookie (never in the URL or Referer).
 const adminToken = (key: string) => crypto.createHmac("sha256", process.env.APP_SECRET!).update("admin:" + key).digest("hex");
@@ -15,6 +16,14 @@ async function login(form: FormData) {
   if (admin && typeof key === "string" && safeEqual(key, admin)) {
     (await cookies()).set("rg_admin", adminToken(admin), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", maxAge: 8 * 3600, path: "/stats" });
   }
+  redirect("/stats");
+}
+/** Demo view: the owner's own plans open fully on screen for a presentation; nothing is paid or saved. */
+async function demo(form: FormData) {
+  "use server";
+  const jar = await cookies(), admin = process.env.ADMIN_KEY, c = jar.get("rg_admin")?.value;
+  if (!admin || !c || !safeEqual(c, adminToken(admin))) redirect("/stats");
+  if (form.get("on") === "1") { const d = demoCookie(); jar.set(d.name, d.value, d.options); } else jar.delete(DEMO_COOKIE);
   redirect("/stats");
 }
 export const metadata = { title: "Ölçüm", robots: { index: false } };
@@ -47,6 +56,12 @@ export default async function Stats() {
   const errs = ev.filter((e) => e.name === "client_error").slice(-30).reverse();
   return (
     <div className="mx-auto max-w-4xl px-5 pt-8">
+      <form action={demo} className="mb-6 rounded-xl border border-line p-4 text-sm">
+        <p className="font-semibold">Demo modu {await isDemo() ? "açık" : "kapalı"}</p>
+        <p className="text-muted mt-1">Açıkken bu tarayıcıda oluşturduğun planların tüm günleri ekranda açılır (8 saat). Ödeme yapılmış sayılmaz, hiçbir şey kaydedilmez; takvim ve paylaşım linki gibi ücretli işlemler çalışmaz.</p>
+        <input type="hidden" name="on" value={await isDemo() ? "0" : "1"} />
+        <button className="btn btn-primary mt-2">{await isDemo() ? "Demo modunu kapat" : "Demo modunu aç"}</button>
+      </form>
       <h1 className="font-display text-3xl font-bold text-pine">Funnel (tekil tarayıcı)</h1>
       <p className="text-sm text-muted">Gerçek olaylardan sayılır; örneklem küçükse sonuçlar ipucudur.</p>
       {[["Ana akış", top.map((t) => ({ label: t.name, n: t.n }))], ["Onboarding adımları", steps.map((s) => ({ label: STEP_NAMES[s.i], n: s.n }))]].map(([title, rows]) => (
