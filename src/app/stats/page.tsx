@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
 import { STEP_NAMES, STEP_ORDER } from "@/lib/onboarding";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { safeEqual } from "@/lib/session";
+import { allow, clientKey } from "@/lib/ratelimit";
 import { abRow, cameBack, paywallToCheckout } from "@/lib/ab-stats";
 import { DEMO_COOKIE, demoCookie, isDemo } from "@/lib/demo";
 
@@ -13,6 +14,8 @@ const adminToken = (key: string) => crypto.createHmac("sha256", process.env.APP_
 async function login(form: FormData) {
   "use server";
   const admin = process.env.ADMIN_KEY, key = form.get("key");
+  // Key guessing: 10 tries per IP per 15 minutes (per instance, like every limit here).
+  if (!allow(`stats-login:${clientKey(new Request("http://x", { headers: await headers() }))}`, 10, 15 * 60_000).ok) redirect("/stats");
   if (admin && typeof key === "string" && safeEqual(key, admin)) {
     (await cookies()).set("rg_admin", adminToken(admin), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", maxAge: 8 * 3600, path: "/stats" });
   }
