@@ -1,103 +1,141 @@
 # RotaGo
 
-Türkiye’nin 81 ili için 10 ekranlık bir akıştan sonra gezi planı hazırlayan web uygulaması. İstanbul planlarında açılış saatleri ve giriş ücretleri resmî kaynaktan, kaynak linki ve kontrol tarihiyle gösterilir; diğer illerde yerler OpenStreetMap’ten gelir ve doğrulanmamış diye işaretlenir. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
+<h3 align="center">A day-by-day trip plan for any of Turkey's 81 provinces, with the first day free and the rest unlocked by one test payment</h3>
 
-- Canlı link: **https://rotago-six.vercel.app** (Vercel, 16.12.2026; ödeme iyzico sandbox, gerçek para yok)
-- 53 saniyelik demo videosu: [`docs/demo/rotago-demo.mp4`](docs/demo/rotago-demo.mp4) (canlı siteden, 390 px telefon genişliğinde, 18.12.2026, sessiz). Ana sayfada il seçimi, 10 adımlık akış (Mardin, 2 gün, tarih ve yemek), ücretsiz 1. gün ve 80 TL'lik paywall. Test ödemesi videoda yok, Pazar demosunda canlı gösterilecek.
+<p align="center">
+  <a href="https://github.com/foqunty/rotago/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/foqunty/rotago/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black">
+  <img alt="Tailwind 4" src="https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white">
+  <img alt="iyzico sandbox" src="https://img.shields.io/badge/payments-iyzico%20sandbox-1e64ff">
+  <img alt="OpenStreetMap" src="https://img.shields.io/badge/map-OpenStreetMap-7ebc6f?logo=openstreetmap&logoColor=white">
+</p>
 
-<img src="docs/readme/ana-sayfa.jpg" width="240" alt="Ana sayfa: rotanı planla ya da bugün ne yapsak"> <img src="docs/readme/rota.jpg" width="240" alt="İstanbul rotası: 1. gün açık, 2. gün kilitli, haritada sıra"> <img src="docs/readme/bugun.jpg" width="240" alt="Bugün ne yapsak: Ankara için yerel mod">
+<p align="center"><b><a href="https://rotago-six.vercel.app">Live demo</a></b> · <a href="docs/demo/rotago-demo.mp4">53-second video</a> · <a href="docs/TESLIM.md">NEXA week 7 submission (Turkish)</a></p>
 
-_Yerel sunucudan, 390 px telefon genişliğinde, 16.12.2026._
-- Pazar raporu: [`docs/pazar-raporu.md`](docs/pazar-raporu.md) _(taslak, yapay zekâ destekli; Sedat'ın yeniden yazması bekliyor)_
+You answer ten short questions (where, when, how many days, how many people, budget, interests, food, pace, must-see places) and RotaGo builds a plan: stops in order with times, walking or transit between them, entry fees and a daily cost estimate. Day one is free. The remaining days open after a one-off payment in iyzico's sandbox, so no real money moves. There is no subscription, no account and no email step.
 
-## Araştırma (Hafta 7, T1–T4)
+The app is in Turkish (with an English switch) and built for phones first.
 
-Hepsi taslak, yapay zekâ destekli. Uyum durumu: [`docs/nexa-compliance.md`](docs/nexa-compliance.md) · Yol haritası: [`ROADMAP.md`](ROADMAP.md)
+<p align="center"><a href="docs/demo/rotago-demo.mp4"><img src="docs/demo/thumb.jpg" alt="Three frames from the demo: the home page with a province picker, a 2-day Mardin plan with day 1 open, and the 80 TL paywall" width="100%"></a></p>
 
-- T1 okuma notları: [`docs/okuma/`](docs/okuma/) · sunum hazırlığı: [`docs/okuma/sunum-hazirlik.md`](docs/okuma/sunum-hazirlik.md)
-- T2 rakip analizi: [`docs/rakip-analizi.md`](docs/rakip-analizi.md) · tablo: [`docs/rakip-tablosu.csv`](docs/rakip-tablosu.csv)
-- T3 funnel incelemeleri: [`docs/funnel/README.md`](docs/funnel/README.md) · karşılaştırma: [`docs/funnel/comparison.md`](docs/funnel/comparison.md)
-- T4 yorum analizi: [`docs/research/user-review-analysis.md`](docs/research/user-review-analysis.md) · kanıt: [`docs/research/review-evidence.csv`](docs/research/review-evidence.csv) · [acı noktaları](docs/research/customer-pain-points.md) · [eğilimler](docs/research/market-trends.md) · [kaynaklar](docs/research/sources.md)
-- Soru → plan etkisi: [`docs/soru-etki-tablosu.md`](docs/soru-etki-tablosu.md)
-- T5 konumlandırma (taslak, görüşmeler bekliyor): [`docs/konumlandirma.md`](docs/konumlandirma.md)
+In the video (recorded on the live site at 390 px, no sound) I pick Mardin on the home page, go through the questions for a 2-day history and food trip, open the free first day and scroll to the 80 TL paywall. The test payment is not in the video; I show it live in the demo.
 
-## Çalıştırma
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/readme/ana-sayfa.jpg" alt="Home page: plan a trip, or see what to do today"></td>
+    <td width="33%" align="center"><img src="docs/readme/rota.jpg" alt="An Istanbul plan: day 1 open, day 2 locked, stops numbered on the map"></td>
+    <td width="33%" align="center"><img src="docs/readme/bugun.jpg" alt="Today mode for Ankara"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Pick a province</b><br>All 81, no sign-up.</td>
+    <td align="center"><b>Day 1 free</b><br>Later days stay on the server until payment.</td>
+    <td align="center"><b>Today mode</b><br>What to do in a city right now.</td>
+  </tr>
+</table>
+
+> **Status (18.12.2026):** no real user has tried the app yet. Every number below (funnel, payments, A/B test) comes from my own tests, from AI agents I had test the app (Codex and agy) and from bots.
+
+## How it works
+
+```mermaid
+flowchart LR
+    W["Onboarding<br/>10 questions"] -->|POST /api/trips| E["Plan engine<br/>engine.ts (Istanbul)<br/>province-plan.ts (81 provinces)"]
+    D[("Place data in src/data<br/>official hours and fees,<br/>OpenStreetMap, Ministry of Culture")] --> E
+    E --> S[("Supabase<br/>trips, payments, events")]
+    S -->|GET /api/trips/:id| V["view.ts<br/>unpaid: day 1 only"]
+    P["iyzico Checkout Form"] -->|callback + signed webhook| X["settle()<br/>retrieve, check amount,<br/>currency, signature"]
+    X -->|unlock| S
+```
+
+- **The numbers come from data, not a model.** Opening hours and entry fees come from files in `src/data`. In Istanbul each stop has an official source link and the date it was checked. In the other provinces places come from OpenStreetMap and the Ministry of Culture and Tourism, and an hour or fee I could not confirm is shown as "bilinmiyor" (unknown) or "tahmin" (estimate). No language model writes the plan.
+- **Ownership.** A guest gets a random 32-byte id in an httpOnly cookie, and the server stores only its HMAC. Someone else's trip returns 404, the same answer as a trip that does not exist. Signing in with Google is optional and only moves your trips to another device.
+- **The lock is on the server.** For an unpaid trip the API returns day 1 only, and the print page shows no plan. The calendar file is free but holds only day 1 until payment. Nothing is hidden with CSS.
+- **Payment.** The browser sends only a package id; the price is computed on the server from `src/lib/packages.ts`. The callback body is not trusted: the server asks iyzico for the payment with the token and checks status, basket id, amount and currency. The webhook's `X-IYZ-SIGNATURE-V3` is verified, then the payment is retrieved again. The same `paymentId` is never applied twice.
+
+### Differences from iyzico's official sample
+
+Official sample: [`iyzico/iyzipay-node` samples](https://github.com/iyzico/iyzipay-node/blob/master/samples/IyzipaySamples.js).
+
+| Topic | Official sample | RotaGo |
+|---|---|---|
+| Price | A fixed example value in the request | The package price lives only on the server (`packages.ts`); the browser sends only the package id |
+| Buyer details | Realistic-looking ID and address | Fixed sandbox placeholders; the user is never asked for an ID number or address |
+| Response signature | `verifySignature` only logs | A signature that does not match rejects the payment (`safeEqual`, constant-time compare) |
+| Callback | Not in the sample | The callback body is not trusted; `checkoutForm.retrieve` with the token checks `paymentStatus`, `basketId = conversationId`, amount and currency |
+| Webhook | Only an example of updating the URL | The HPP V3 signature is verified, then the payment is retrieved again; the same `paymentId` is not processed twice |
+
+### No email or account step
+
+The plan is tied to a browser cookie, and iyzico's own form asks for the email at payment. I left the step out because of what I saw in competitor funnels: Layla asks for an account on the first request, before showing any plan ([screenshot](docs/funnel/layla/02-ilk-istekte-hesap-duvari.jpg)); Roadtrippers asks for an account before the trial with the marketing box already ticked ([screenshot](docs/funnel/roadtrippers/06-deneme-oncesi-hesap-onceden-isaretli-pazarlama-kutusu.jpg)); Wanderlog lets you skip sign-up ([screenshot](docs/funnel/wanderlog/04-kayit-duvari-atlanabilir.jpg)). The reviews have 44 complaints about an early payment or account wall ([analysis](docs/research/user-review-analysis.md)).
+
+## Run it locally
+
+Requirements: Node 20+ and an iyzico sandbox account. The live site stores data in Supabase; locally the app falls back to a JSON file in `.data/`.
 
 ```bash
 npm install
-cp .env.example .env.local   # iyzico sandbox anahtarlarını ve APP_SECRET'i doldur
-npm run dev
-npx vitest run
+cp .env.example .env.local   # fill in the iyzico sandbox keys and APP_SECRET
+npm run dev                  # http://localhost:3000
+npx vitest run               # unit tests
 ```
 
-## Mimari
+Data scripts: `npm run places:refresh` (OpenStreetMap places) and `npm run venues:refresh` (hotels, food and nightlife from the Ministry list plus OpenStreetMap).
 
-```
-Tarayıcı ──► Next.js (App Router, Node runtime)
-  /onboarding  (istemci, cevaplar localStorage'da, adım URL'de → geri tuşu çalışır)
-  POST /api/trips ──► engine.ts (deterministik) ──► store (.data/db.json)
-  GET  /api/trips/:id ──► view.ts: ödeme yoksa YALNIZ 1. gün döner
-  POST /api/checkout ──► iyzico Checkout Form initialize (fiyat sunucuda)
-  iyzico ──► POST /api/payment/callback (token) ──► settle(): iyzico'dan retrieve + imza + tutar + para birimi kontrolü ──► grant (idempotent)
-  iyzico ──► POST /api/payment/webhook (X-IYZ-SIGNATURE-V3 doğrulanır) ──► settle()
-  /trips/:id/print, /api/trips/:id/calendar ──► sunucuda sahiplik + paket kontrolü
-```
+CI runs on every push: type check, lint, the test suite, a production build and `npm audit` ([`ci.yml`](.github/workflows/ci.yml)).
 
-- **Plan motoru** (`src/lib/engine.ts`): sayıların hepsi `src/data/places.json` / `fares.json` (kaynak linki + kontrol tarihi) ya da belgelenmiş bir formülden gelir. Model sayı üretmez.
-- **Sahiplik:** misafir kimliği httpOnly çerezde rastgele 32 bayt; sunucuda HMAC özeti tutulur. Başkasının rotası “bulunamadı” (404) döner.
-- **Kilit:** tam plan ve yazdırma sayfası ödeme doğrulanmadan sunucudan çıkmaz. Takvim dosyası ücretsiz, ama ödenmemiş planda yalnız 1. günü içerir. Tarayıcıda gizleme yok.
+## Trying to break the lock
 
-## iyzico resmî örneğiyle farklar (T8)
+My own test on an unpaid 10-day trip (16.12.2026, local server, `curl`):
 
-Resmî örnek: [`iyzico/iyzipay-node` samples](https://github.com/iyzico/iyzipay-node/blob/master/samples/IyzipaySamples.js).
-
-| Konu | Resmî örnek | RotaGo |
-|---|---|---|
-| Fiyat | İstekte sabit örnek değer | Paket fiyatı yalnız sunucuda (`packages.ts`); tarayıcı yalnız paket kimliği yollar |
-| Alıcı bilgisi | Gerçek görünümlü kimlik/adres | Sabit sandbox yer tutucuları; kullanıcıdan TC kimlik/adres istenmez (veri minimizasyonu) |
-| Yanıt imzası | Örnek `verifySignature` yalnız loglar | İmza tutmazsa ödeme reddedilir (`safeEqual`, sabit zamanlı karşılaştırma) |
-| Callback | Örnekte yok | Callback gövdesine güvenilmez; token ile `checkoutForm.retrieve` yapılıp `paymentStatus`, `basketId = conversationId`, tutar ve para birimi kontrol edilir |
-| Webhook | Yalnız URL güncelleme örneği | HPP formatı V3 imzası doğrulanır, sonra yine retrieve ile teyit edilir; aynı `paymentId` ikinci kez işlenmez |
-
-## E-posta / hesap adımı yok (T6)
-
-Akışta e-posta ya da hesap adımı yok; plan tarayıcı çerezine bağlı. Ödeme e-postası iyzico'nun formunda alınır.
-Gerekçe (T3 funnel sökümünden, taslak): Layla planı göstermeden ilk istekte hesap istiyor ([ekran](docs/funnel/layla/02-ilk-istekte-hesap-duvari.jpg)); Roadtrippers denemeden önce hesap istiyor ve pazarlama e-postası kutusu önceden işaretli ([ekran](docs/funnel/roadtrippers/06-deneme-oncesi-hesap-onceden-isaretli-pazarlama-kutusu.jpg)); Wanderlog kaydı atlatıyor ([ekran](docs/funnel/wanderlog/04-kayit-duvari-atlanabilir.jpg)). Yorumlarda 44 "erken ödeme/hesap duvarı" şikâyeti var ([analiz](docs/research/user-review-analysis.md)). Bu yüzden ilk değer e-posta istemeden veriliyor.
-
-## Paywall deneyi (T10)
-
-- **Değişen tek şey:** fiyat sunumu. İki sürümde de büyük yazan rakam, çekilecek toplam tutardır. A: yalnız toplam. B: toplamın altında küçük "kilitli gün başına yaklaşık … TL" satırı. Tek kilitli günü olan planda iki sürüm aynı görünür; bu planlar `ab: "none"` diye kaydedilir ve deneye sayılmaz. (16.12.2026 öğlene kadar B gün başına fiyatı büyük gösteriyordu; toplamla çeliştiği için değiştirildi, o tarihten önceki B verisi ayrı okunmalı.)
-- **Atama:** tarayıcı kimliğinin (`rg_sid`) ilk karakterine göre yarı yarıya, tarayıcı başına sabit (`abVariant`, `src/lib/client.ts`). Her olay `ab` etiketi taşır.
-- **Ölçüm:** `/stats` → "Paywall deneyi": paywall gören, ödemeye geçen, ödeme sonrası sayfayı gören tekil tarayıcı.
-- **Sonuç (18.12.2026, Supabase olayları, tekil tarayıcı):** paywall gören A 15, B 20; ödemeye geçen A 7, B 10; kilidi açılan A 3, B 10. Uygulamayı henüz gerçek bir kullanıcı denemedi; bu sayıların hepsi benim testlerim, Codex ve agy'ye (yapay zekâ ajanları) yaptırdığım testler ve botlar. B önde görünse de bu kullanıcı davranışı değil, deney gerçek kullanıcıyla tekrarlanmalı.
-
-## Bilinen sınırlar
-
-- Canlıda veri Supabase'de; tek JSON dosyası yalnız yerel geliştirme içindir.
-- Webhook imzası için iyzico hesabında “webhook signature” özelliğinin entegrasyon@iyzico.com üzerinden açtırılması gerekiyor; açılmadan webhook gelmez, callback yolu yine çalışır.
-- Yol süreleri kuş uçuşu × 1,3 tahminidir; gerçek rota motoru (OpenRouteService vb.) yok.
-- Week 5 modeli entegre değil: plan tamamen deterministik motorla üretiliyor (T7 açık madde).
-
-## Kırma testi (T11)
-
-**Kendi ön testimiz (16.12.2026, yerel sunucu, `curl` ile, ödenmemiş 10 günlük rota):**
-
-| Deneme | Sonuç |
+| Attempt | Result |
 |---|---|
-| Başkasının rotası, çerezsiz `GET /api/trips/:id` | 404 (yok ile başkasının aynı cevap) |
-| Ödenmemiş rota API'si | Yalnız 1. gün; bütçe özeti `null` |
-| Ödenmemiş `/trips/:id/print` | Plan yok, "Yazdırma tam planla açılır" |
-| Ödenmemiş `/api/trips/:id/calendar` | 200, ama yalnız 1. gün (18.12'den beri takvim ücretsiz; kilitli günler dosyaya girmez, `calendar.test.ts`) |
-| İmzasız webhook / sahte `X-IYZ-SIGNATURE-V3` | 401 / 401 |
-| Callback'e uydurma token | `/payment/failed`'a yönlendirme, kilit açılmadı |
-| Checkout gövdesine `price: 1` | Yok sayıldı, fiyat sunucudaki paketten |
-| Checkout'a uydurma paket kimliği | 400 |
-| Durak değiştirmeye plan dışı / kilitli günden yer | 400 |
+| Someone else's trip, no cookie, `GET /api/trips/:id` | 404 |
+| Unpaid trip through the API | Day 1 only; the budget summary is `null` |
+| Unpaid `/trips/:id/print` | No plan, "printing opens with the full plan" |
+| Unpaid `/api/trips/:id/calendar` | 200, day 1 only (locked days never enter the file, `calendar.test.ts`) |
+| Unsigned webhook / fake `X-IYZ-SIGNATURE-V3` | 401 / 401 |
+| Invented token on the callback | Redirect to `/payment/failed`, nothing unlocked |
+| `price: 1` in the checkout body | Ignored, price taken from the server package |
+| Invented package id | 400 |
+| Swapping in a place from a locked day | 400 |
 
-Kabul edilen risk: durak değiştirme 1. günü yeniden kurduğu için, ödememiş biri tekrar tekrar değiştirerek kilitli günlerdeki bir yerin 1. güne geldiğini görebilir. Yerlerin hepsi zaten Keşfet sayfasında açık, satılan şey günlere bölünmüş plan; değişiklik 10 ile sınırlı. Bu yüzden bırakıldı.
+Accepted risk: swapping a stop rebuilds day 1, so someone who has not paid could swap again and again and see a place from a locked day land on day 1. All places are already public on the Explore page and what is sold is the plan split into days, so I left it, with a rate limit of 60 changes per 10 minutes.
 
-**Kaan'ın testi:** _Kaan'ın bulguları buraya, düzeltmeleriyle birlikte._
+The cross-test with my teammate Kaan has not happened yet.
 
-## Mekân verisi (oteller, yeme-içme, eğlence)
+## Paywall experiment
 
-`src/data/venues.json`, Kültür ve Turizm Bakanlığı belgeli tesis listesi (resmî ad, tür, yıldız, ilçe) ile OpenStreetMap'ten (konum, web sitesi, bar/restoran) kurulur: `npm run venues:refresh`. Haftalık yenileme `scripts/weekly-venues.sh`: veriyi yeniler, veri testi geçmezse eski dosyayı geri koyar, değiştiyse yalnız bu dosyayı commit'ler. Claude uygulamasındaki "RotaGo mekân verisi haftalık yenileme" zamanlanmış görevi bunu her pazartesi 04:00 civarı çalıştırır (uygulama açık ve bilgisayar uyanıkken). Otel fiyatı tutulmaz (ücretsiz resmî kaynak yok); alkol yalnız bilinen yerlerde işaretlidir. Deploy sonrası yeni veri için yeniden build gerekir.
+One change between the versions: how the price is shown. In both, the big number is the total that will be charged. Version A shows only the total; version B adds a small "about … TL per locked day" line under it. Each browser is assigned by the first character of its `rg_sid` cookie and keeps its version (`abVariant` in `src/lib/client.ts`).
+
+Result on 18.12.2026 (unique browsers, Supabase events): saw the paywall A 15, B 20; went to payment A 7, B 10; unlocked A 3, B 10. This is all test traffic (mine, Codex, agy and bots), so it says nothing about users yet. The experiment has to be repeated with real people.
+
+## Limitations
+
+- Travel times between stops are straight-line distance × 1.3; there is no routing engine.
+- Outside Istanbul most opening hours are unconfirmed, and the plan says so on each stop.
+- iyzico only sends signed webhooks after the feature is enabled on the merchant account; until then the callback path does the unlock.
+- Hotel prices are not stored (there is no free official source), and alcohol is marked only where it is known.
+- My week 5 model is not used. The plan engine is rule-based on purpose, so it cannot invent numbers.
+- Not yet tested by real users, see the status note above.
+
+## Research (Turkish)
+
+The market research behind the product is in Turkish:
+
+- Reading notes: [`docs/okuma/`](docs/okuma/)
+- Competitors: [`docs/rakip-analizi.md`](docs/rakip-analizi.md) and [`docs/rakip-tablosu.csv`](docs/rakip-tablosu.csv)
+- Competitor funnels with screenshots: [`docs/funnel/README.md`](docs/funnel/README.md)
+- Market report from 409 user reviews: [`docs/pazar-raporu.md`](docs/pazar-raporu.md)
+- Positioning: [`docs/konumlandirma.md`](docs/konumlandirma.md)
+- Which answer changes what in the plan: [`docs/soru-etki-tablosu.md`](docs/soru-etki-tablosu.md)
+- Engineering reports: [`docs/engineering/`](docs/engineering/)
+
+---
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/sedat-%C3%A7oban-508b74386"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-Sedat%20%C3%87oban-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+  <a href="mailto:sedatcoban655@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-sedatcoban655%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white"></a>
+  <a href="https://huggingface.co/foqunty"><img alt="Hugging Face" src="https://img.shields.io/badge/Hugging%20Face-foqunty-FF9D00?style=for-the-badge&logo=huggingface&logoColor=white"></a>
+</p>

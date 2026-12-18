@@ -48,7 +48,7 @@
 - Sağlayıcı: **iyzico sandbox.**
 - Kilit (3–4 cümle): Plan sunucuda tutuluyor. `/api/trips/:id` ödenmemiş planda yalnız 1. günü döndürüyor, PDF sayfası planı hiç göstermiyor. Kilit yalnız iyzico'dan gelen ödeme sunucuda doğrulanınca açılıyor: callback'te iyzico'ya geri sorup tutarı, paketi ve imzayı kontrol ediyoruz, webhook'ta da V3 imzasını doğruluyoruz. Fiyat istemciden alınmıyor, sunucudaki paketten hesaplanıyor.
 - 2 paket: Tam Rota ve Grup Rotası. Başarısız, iptal ve iade ekranları var. Fiyat ve "tek seferlik, otomatik yenileme yok" metni düğmenin yanında.
-- Kanıt: https://github.com/foqunty/rotago/blob/main/README.md#kırma-testi-t11 (11 deneme) ve testler `src/lib/settle.test.ts`, `src/lib/packages.test.ts`. Supabase'de 12 tekil tarayıcıdan `payment_completed` olayı var.
+- Kanıt: https://github.com/foqunty/rotago/blob/main/README.md#trying-to-break-the-lock (9 deneme) ve testler `src/lib/settle.test.ts`, `src/lib/packages.test.ts`. Supabase'de 12 tekil tarayıcıdan `payment_completed` olayı var.
 - **[SEDAT]** Test ödemesinin ekran görüntüsü varsa repoya koyup linkle.
 
 ## Task 9: Canlı, ölçüm, 10 kullanıcı
@@ -76,7 +76,7 @@
 - Deney (paywall fiyat sunumu): A sürümü yalnız toplam tutarı, B sürümü toplamın altında "gün başına yaklaşık … TL" satırını da gösteriyor. Ödemeye geçme oranı A'da 7/15, B'de 10/20; ödeme sonrası kilidi açan A'da 3, B'de 10. **Bu kullanıcı davranışı değil:** sayıların hepsi kendi test trafiğimiz, deney gerçek kullanıcıyla tekrarlanmalı.
 
 ## Task 11: Birbirinizin kilidini kırın
-- Kendi ön testim: README "Kırma testi" bölümü (11 deneme, sızıntı yok). Ayrıca güvenlik raporu: https://github.com/foqunty/rotago/blob/main/docs/security-audit-2026-12-17.md
+- Kendi ön testim: README "Trying to break the lock" bölümü (9 deneme, sızıntı yok). Ayrıca güvenlik raporu: https://github.com/foqunty/rotago/blob/main/docs/security-audit-2026-12-17.md
 - **[SEDAT]** Kaan'a açtığın issue linkleri, açabildin mi, sana gelen bulguyu nasıl düzelttin?
 
 ## Task 12: README, 60 sn demo, hazırlık
