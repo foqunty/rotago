@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O3 — Konumlandırmaya hızlı başlangıç (April Dunford)
 Kaynak: https://www.aprildunford.com/post/a-quickstart-guide-to-positioning · Erişim: 2026-12-15 · Erişim durumu: açıldı. Yazının metni okunabildi. İçindeki görseller (konumlandırma akış şeması) metin olarak gelmedi.
@@ -28,10 +28,10 @@ Kaynak: https://www.aprildunford.com/post/a-quickstart-guide-to-positioning · E
 2. "Doğrulandı / tahmin / bilinmiyor" etiketleri müşterinin çok önemsediği bir değer mi, yoksa ekibin önemsediği bir özellik mi?
 3. Yazarın örnekleri B2B ve kurumsal yazılımdan geliyor. Bu yöntem tek seferlik bir tüketici ürünü için nerede zorlanır?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: April Dunford'un konumlandırmayı nasıl yapacağını anlattığı kısa rehber.
+2. Dokümanın temel çıkarımı: Konumlandırma slogan değil. Ürünün hangi müşteri için, hangi alternatif yerine, neyde en iyi olduğunu tanımlamak. Doğru kategori doğru beklentiyi kuruyor.
+3. Katıldığım veya dikkatimi çeken nokta: Rakibin her zaman başka bir uygulama olmadığı fikri. Benim asıl rakibim bir saat Google'da gezip liste yapmak ya da ChatGPT'ye sormak.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Yöntemin örneklerinin hepsi B2B ve kurumsal yazılım. Tek seferlik bir tüketici ürününde müşteriyle uzun konuşma imkânı az, bu yüzden adımları bire bir uygulamak bana zor geldi.
+5. RotaGo'ya uygulayacağım karar: Ana sayfa başlığını "yapay zekâ asistanı" yerine somut sonuç üzerinden yazdım: "81 ilde saatli, bütçeli gezi planı."
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

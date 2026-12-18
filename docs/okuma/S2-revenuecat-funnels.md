@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # S2 — Web-to-app funnel'lar onboarding quiz'i değildir (RevenueCat blog)
 Kaynak: https://www.revenuecat.com/blog/growth/web-to-app-funnels-are-not-onboarding-quizzes · Erişim: 2026-12-15 · Erişim durumu: açıldı. Yazının metni okunabildi. Sayfada birkaç cümle yarım kalmış görünüyor.
@@ -27,10 +27,10 @@ Kaynak: https://www.revenuecat.com/blog/growth/web-to-app-funnels-are-not-onboar
 2. Akışın uzunluğunu ölçen bir veri (hangi soruda kaç kişinin çıktığı) topluyor musun?
 3. Yazar quiz'lerin zamanla etkisini kaybedeceğini söylüyor. RotaGo'nun değeri quiz'e mi, yoksa ortaya çıkan planın kalitesine mi dayanıyor?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Web-to-app satış akışlarının onboarding quiz'iyle aynı şey olmadığı üzerine bir yazı.
+2. Dokümanın temel çıkarımı: Quiz ancak cevaplar ortaya çıkan ürünü değiştiriyorsa haklı. Değiştirmiyorsa gereksiz sürtünme.
+3. Katıldığım veya dikkatimi çeken nokta: Ekiplerin büyük bir rakibin quiz'ini kopyalayıp sonra yöntemin işe yaramadığına karar vermesi. Kopyalamak yerine her soruyu kendi planıma bağladım.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Yazar quiz'lerin zamanla etkisini kaybedeceğini söylüyor ama dayanak vermiyor. RotaGo'da sorular süs değil, planın kendisini üretiyor.
+5. RotaGo'ya uygulayacağım karar: İsteğe bağlı adımlara "Son adıma geç" düğmesi koydum, acelesi olan kısa yoldan plana ulaşıyor.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

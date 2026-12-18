@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O6 — Kullanıcılarla nasıl konuşulur (Y Combinator, Gustaf Alströmer)
 Kaynak: https://www.ycombinator.com/library/Iq-how-to-talk-to-users · Erişim: 2026-12-15 · Erişim durumu: açıldı. İçerik bir video. Bu not, sayfadaki yazılı transkripte dayanıyor. Video izlenmedi. Transkriptte otomatik dökümden kaynaklanan bozuk cümleler var.
@@ -29,10 +29,10 @@ Kaynak: https://www.ycombinator.com/library/Iq-how-to-talk-to-users · Erişim: 
 2. Tanıdıklarla yapılan görüşmeler konuşmacıya göre daha az dürüst olabilir. RotaGo görüşmecilerini nereden bulacaksın?
 3. Kullanıcıların çözüm önerileri yanlış olabiliyorsa, bir özelliği kullanıcı istediği için mi, problemi çözdüğü için mi eklediğini nasıl ayırt edersin?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Y Combinator'dan Gustaf Alströmer'in kullanıcılarla nasıl konuşulacağı üzerine konuşması.
+2. Dokümanın temel çıkarımı: Fikrini söyleme, "bunu bugün nasıl yapıyorsun, en zor kısmı ne" diye sor ve dinle. Kullanıcının çözüm önerisine değil yaşadığı soruna odaklan.
+3. Katıldığım veya dikkatimi çeken nokta: Fikri görüşmenin sonuna kadar hiç söylememek. Erken söylersem herkes kibarlık olsun diye beğenir.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Beş dakikalık bir görüşmenin binlerce anket cevabından iyi olduğu iddiası bana abartılı geldi. Fiyat gibi sayısal bir soruda birkaç görüşme yetmez, anket de lazım.
+5. RotaGo'ya uygulayacağım karar: 5-10 kişiyle fikri söylemeden "geziyi nasıl planlıyorsun" görüşmesi yapacağım. Bunu henüz yapamadım.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

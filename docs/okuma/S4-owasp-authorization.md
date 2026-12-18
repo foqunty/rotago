@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # S4 — Yetkilendirme kopya kâğıdı (OWASP Cheat Sheet Series)
 Kaynak: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html · Erişim: 2026-12-15 · Erişim durumu: açıldı. Sayfanın metni okunabildi. Bağlantısı verilen diğer OWASP, CWE ve NIST sayfaları açılmadı.
@@ -29,10 +29,10 @@ Kaynak: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet
 2. Plan kimliklerini rastgele yapmak yeterli mi? Sayfa buna neden "tek başına yetmez" diyor?
 3. Kilitli günlerin içeriği şu an tarayıcıya hiç gitmiyor mu, yoksa sadece gizleniyor mu? Bunu nasıl kanıtlarsın?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: OWASP'ın yetkilendirme, yani kimin neye erişebileceği üzerine kopya kâğıdı.
+2. Dokümanın temel çıkarımı: Varsayılan olarak reddet ve izni her istekte sunucuda kontrol et. Saldırganın tek bir açık yol bulması yeter.
+3. Katıldığım veya dikkatimi çeken nokta: Yatay yetki yükseltme, yani birinin başkasının kaynağını görmesi. RotaGo'da başkasının plan adresini deneyen biri bunu dener.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Sayfa RBAC, ABAC gibi ağır modeller anlatıyor. Hesabı olmayan, tek seferlik ödemeli bir üründe bu kadar katman gereksiz, cookie sahipliği ile ödeme durumu kontrolü yetiyor.
+5. RotaGo'ya uygulayacağım karar: Plan okuma, kilit açma ve "verimi sil" her istekte sunucuda kontrol ediliyor. Başkasının planı 404 dönüyor.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

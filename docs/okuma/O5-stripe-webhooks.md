@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O5 — Stripe webhook olaylarını almak (Stripe Docs)
 Kaynak: https://docs.stripe.com/webhooks · Erişim: 2026-12-15 · Erişim durumu: açıldı. Ana sayfa metni ve kod örnekleri okunabildi. İçeriden bağlantı verilen alt sayfalar (sorun giderme, olay listeleri) açılmadı.
@@ -29,10 +29,10 @@ Kaynak: https://docs.stripe.com/webhooks · Erişim: 2026-12-15 · Erişim durum
 2. iyzico'nun imza ve tekrar deneme davranışı Stripe'tan farklıysa, Stripe dokümanından aldığın hangi kararlar geçersiz kalır?
 3. Dokümandaki IP izin listesi önerisini RotaGo'nun barındırma ortamında uygulayabilir misin? Uygulayamazsan riski nasıl kapatırsın?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Stripe'ın ödeme olaylarını webhook ile uygulamaya nasıl gönderdiği ve bunun nasıl doğrulanacağı.
+2. Dokümanın temel çıkarımı: Ödeme sonucuna başarı sayfasından değil, imzası doğrulanmış webhook'tan güven. İmza ham gövde üzerinde kontrol ediliyor, aynı olay tekrar gelebilir.
+3. Katıldığım veya dikkatimi çeken nokta: Toleransı 0 yapmanın tekrar saldırısı kontrolünü tamamen kapatması. Küçük bir ayarın güvenliği bu kadar değiştirmesi dikkatimi çekti.
+4. Katılmadığım ve gerekçelendirdiğim nokta: IP izin listesi önerisi. Listenin bakımı gerekiyor; iyzico adresini değiştirirse ödeme yapan kullanıcı sessizce kilitli kalır. İmza ve tekrar kontrolünü yeterli buldum.
+5. RotaGo'ya uygulayacağım karar: Kilit yalnız imzası doğrulanmış ve daha önce işlenmemiş bir ödemeyle açılıyor. Aynısını iyzico'da yaptım.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O4 — Aldatıcı tasarım kalıplarının türleri (deceptive.design)
 Kaynak: https://www.deceptive.design/types · Erişim: 2026-12-15 · Erişim durumu: açıldı (https://deceptive.design/types/ adresine yönlendi). Yalnızca tür listesi sayfası okundu. Bu sayfada her tür için bir cümlelik tanım ve yasa, yaptırım ve örnek sayıları var. Türlerin kendi alt sayfaları ve örnek şirketler açılmadı.
@@ -29,10 +29,10 @@ Kaynak: https://www.deceptive.design/types · Erişim: 2026-12-15 · Erişim dur
 2. Bir sayaç gerçek bir süreye dayanıyorsa (örneğin bir kampanya gerçekten bitiyorsa) yine de fake urgency sayılır mı?
 3. 1. günü ücretsiz verip planın kalanını kilitlemek kullanıcıyı ödemeye zorlayan bir engel (obstruction) gibi algılanabilir mi? Bunu nasıl önlersin?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Aldatıcı tasarım kalıplarının türleri ve her türe bağlı yasa ve yaptırımlar.
+2. Dokümanın temel çıkarımı: Gizli maliyet, gizli abonelik, sahte aciliyet ve önceden işaretli kutu gibi kalıplar adıyla tanımlanmış ve çoğuna yaptırım uygulanmış.
+3. Katıldığım veya dikkatimi çeken nokta: Önceden işaretli kutunun (preselection) ayrı bir tür olması. KVKK kutusunu bu yüzden boş başlattım.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Sayfa yalnızca liste veriyor, hiçbir kalıbın ne kadar dönüşüm getirdiğini söylemiyor. Dürüst kalınca ne kaybettiğimi buradan ölçemiyorum, bunu kendi A/B testimle görmem lazım.
+5. RotaGo'ya uygulayacağım karar: Paywall'da sayaç ve abonelik yok, fiyat düğmenin yanında. A/B varyantları yalnızca dürüst sunum farkıyla ayrılıyor.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

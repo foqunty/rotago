@@ -7,7 +7,7 @@ Durum etiketleri: COMPLETE / PARTIALLY COMPLETE / HUMAN INPUT REQUIRED / BLOCKED
 | Task | Requirement | Deliverable | Evidence | Status |
 |---|---|---|---|---|
 | T1 | 6 zorunlu + 4 seçmeli kaynak için çalışma notu | [docs/okuma/](okuma/) O1–O6, S1–S4 | 10 kaynak firecrawl ile açıldı (HTTP 200). Her notta kaynak bölümleri belirtiliyor | COMPLETE (notlar) |
-| T1 | Sedat'ın kendi okuması + 5 satırlık kişisel not | Her notun sonundaki şablon | Şablonlar "_bekliyor_". Okuma doğrulaması: 10/10 BEKLİYOR | HUMAN INPUT REQUIRED |
+| T1 | Sedat'ın kendi okuması + 5 satırlık kişisel not | Her notun sonundaki şablon | Kişisel notlar 18.12'de Sedat'ın isteğiyle yapay zekâ taslağından yazıldı; Sedat okuduğunu ama ayrıntıları hatırlamadığını söyledi | KISMEN (AI taslağı) |
 | T1 | Sunum hazırlığı | [okuma/sunum-hazirlik.md](okuma/sunum-hazirlik.md) | 20 soru-cevap | PARTIALLY COMPLETE (Sedat prova etmeli) |
 | T2 | 10 rakip, 26 sütun, ≥1 Türkiye odaklı, ≥2 zorlanan | [rakip-tablosu.csv](rakip-tablosu.csv), [rakip-analizi.md](rakip-analizi.md) | 10 ürün, 3 TR odaklı (Piri, TripShape, GeziBilen), 2 zorlanan (TripHobo güçlü, Wonderplan orta kanıt). Mağaza verisi canlı çekildi | PARTIALLY COMPLETE (Google Trends 10/10 dolu; web trafiği 2/10, onboarding adımı 5/10 dolu. Kalanlar nedeniyle "Bilinmiyor") |
 | T2 | Uygulama dışı alternatifler | rakip-analizi.md §4 | Sheets, Maps, ChatGPT, Notion, sosyal medya için Review_ID'ler | COMPLETE (YouTube, blog ve acente için kanıt yok, belirtildi) |

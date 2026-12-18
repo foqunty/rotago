@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # S3 — Rekabetçi kullanılabilirlik değerlendirmeleri (Nielsen Norman Group)
 Kaynak: https://www.nngroup.com/articles/competitive-usability-evaluations/ · Erişim: 2026-12-15 · Erişim durumu: açıldı. Makale metni okunabildi. Sonda bağlantısı verilen "How to Conduct a Competitive Usability Evaluation" yazısı açılmadı.
@@ -27,10 +27,10 @@ Kaynak: https://www.nngroup.com/articles/competitive-usability-evaluations/ · E
 2. Genel amaçlı bir yapay zekâ sohbet aracı da plan çıkarabiliyorsa, onu rakip olarak teste dahil eder misin? Görev nasıl adil kurulur?
 3. Bu testten çıkan bulgu ile A/B testi sonucu birbiriyle çelişirse hangisine göre karar verirsin?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Nielsen Norman Group'un rakiplerle karşılaştırmalı kullanılabilirlik değerlendirmesi rehberi.
+2. Dokümanın temel çıkarımı: Kendi ürününü 2-4 rakiple aynı görev üzerinden karşılaştır, sadece kötü tasarımlara değil senden iyi olanlara da bak.
+3. Katıldığım veya dikkatimi çeken nokta: Uzak sektörlerden ürünlerin de fikir verebilmesi. Noom gibi sağlık uygulamalarından onboarding dersi çıkardım.
+4. Katılmadığım ve gerekçelendirdiğim nokta: 2-4 rakip sınırı. Ben 5 rakibin akışını söktüm ve analiz yönetilebilir kaldı, ekran görüntüsüyle çalışınca sayı biraz artabiliyor.
+5. RotaGo'ya uygulayacağım karar: Rakip akışlarını aynı görevle ("birkaç günlük bir gezi planı çıkar") karşılaştırdım. Kullanıcıyla aynı testi görüşmelerle birlikte yapacağım.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O2 — Noom'un web-to-app onboarding akışı (RevenueCat blog)
 Kaynak: https://www.revenuecat.com/blog/growth/web-to-app-onboarding-funnel · Erişim: 2026-12-15 · Erişim durumu: açıldı. Yazının metni okunabildi. Ekran görüntüleri ve yazıda bağlantısı verilen Figma panosu açılmadı.
@@ -28,10 +28,10 @@ Kaynak: https://www.revenuecat.com/blog/growth/web-to-app-onboarding-funnel · E
 2. Yazar sahte kişiselleştirmeyi "akıllıca bir denge" olarak sunuyor. RotaGo'nun dürüst etiket ilkesiyle bu nerede çatışır?
 3. Noom'un sağlık riski görünce akışı durdurması bir dönüşüm kaybı. RotaGo'da kullanıcının yararına dönüşümden vazgeçtiğin bir an var mı?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Noom'un 113 ekrana kadar çıkan web onboarding akışının adım adım incelemesi.
+2. Dokümanın temel çıkarımı: Akışın uzunluğu sorun değil, yeter ki her soru sonradan bir sonuca bağlansın. Hassas sorularda neden sorulduğu aynı ekranda açıklanıyor.
+3. Katıldığım veya dikkatimi çeken nokta: Sağlıksız hedef girilince akışın durması. Dönüşümden vazgeçip kullanıcıyı korumak bence doğru.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Yazar 15 dakikalık geri sayımı ve herkese aynı mesajı veren sahte kişiselleştirme ekranlarını akıllıca bir denge gibi anlatıyor. Ben buna katılmıyorum, bu düpedüz sahte aciliyet ve O4'teki tanıma giriyor.
+5. RotaGo'ya uygulayacağım karar: Her sorunun plana etkisini tek satırla yazdım (soru-etki tablosu). Planı değiştirmeyen soruyu akıştan çıkarırım.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

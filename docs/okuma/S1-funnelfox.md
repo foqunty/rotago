@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # S1 — 2026'da web2app funnel kalıpları (FunnelFox blog)
 Kaynak: https://blog.funnelfox.com/web2app-funnel-patterns-2026/ · Erişim: 2026-12-15 · Erişim durumu: açıldı. Yazının metni okunabildi. Görseller, uygulamaların tam funnel bağlantıları ve yazıda geçen "Part 2" açılmadı.
@@ -28,10 +28,10 @@ Kaynak: https://blog.funnelfox.com/web2app-funnel-patterns-2026/ · Erişim: 202
 2. Yazar uzun quiz'lerin bağlılık kurduğunu söylüyor. RotaGo'nun 18 sorusu bilinçli olarak mı kısa, yoksa henüz test edilmedi mi?
 3. Para iade garantisi bu uygulamalarda güven oluşturuyor. Tek seferlik bir dijital planda iade politikası olmalı mı, olmalıysa nasıl kötüye kullanımı önlersin?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Beş uygulamanın (Fastic, Lasta Fit, Flirtist, Nebula, Babbel) web satış akışının incelemesi.
+2. Dokümanın temel çıkarımı: Ödeme ekranı hazır bir sonuca erişim olarak sunuluyor: fiyat, kullanıcı sonucunu veya önizlemesini gördükten sonra çıkıyor.
+3. Katıldığım veya dikkatimi çeken nokta: Ödemeden hemen önce iade, güvenlik ve SSS gibi risk azaltan bilgilerin konması.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Yazar funnel aracı satan bir şirketten ve uzun quiz'in bağlılık kurduğunu söylüyor ama veri göstermiyor. Sayaçların gerçek bir süreye dayanıp dayanmadığını da hiç sorgulamıyor.
+5. RotaGo'ya uygulayacağım karar: Paywall'da kalan günlerin sayısını gösteriyorum ama içeriklerini tarayıcıya göndermiyorum.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.

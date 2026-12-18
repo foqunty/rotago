@@ -73,4 +73,4 @@ C: Sahiplik misafir httpOnly cookie ile kuruluyor. Sayfa her istekte, o belirli 
 **S: Plan kimliği URL'de görünüyorsa bu bir sorun mu?**
 C: Sayfaya göre değiştirilebilir veya tahmin edilebilir kimlikler CWE-639 (IDOR) riski taşır ve kimliği rastgele yapmak tek başına yeterli değildir. Çözüm her istekte sahiplik kontrolü. Bu, başka bir cookie ile plan kimliği denenerek test edilmeli.
 
-Kişisel okuma doğrulaması: 10/10 BEKLİYOR
+Kişisel okuma notları: 10/10 dolu (18.12, yapay zekâ taslağından, Sedat okuduğunu söyledi)

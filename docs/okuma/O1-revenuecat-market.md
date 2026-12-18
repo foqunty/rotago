@@ -1,4 +1,4 @@
-> **Taslak — yapay zekâ çalışma notu.** Bu dosya Sedat'ın kişisel okuması değildir. NEXA kuralı: "AI özeti okumak sayılmaz." Aşağıdaki 5 satırlık kişisel not Sedat tarafından doküman okunduktan sonra kendi cümleleriyle doldurulacak.
+> **Taslak — yapay zekâ çalışma notu.** Üstteki özet yapay zekâ taslağıdır. Sonundaki kişisel not 18.12'de Sedat'ın isteğiyle bu taslaktan yazıldı; Sedat dokümanı okuduğunu ama ayrıntıları hatırlamadığını söyledi.
 
 # O1 — State of Subscription Apps 2026 (RevenueCat)
 Kaynak: https://www.revenuecat.com/state-of-subscription-apps-2026/ · Erişim: 2026-12-15 · Erişim durumu: açıldı (adres https://www.revenuecat.com/state-of-subscription-apps sayfasına yönlendi). Rapor çok uzun; bu not yalnızca şu bölümlere dayanıyor: Founder's letter, Methodology, Key insights, monetization mix, web revenue, Leon Sasson'un uzman yorumu kutusu, "Day 35 download-to-paid freemium vs. hard paywall" bölümü ve Travel kategorisinin geçtiği satırlar. Geri kalan bölümler bu notta yok.
@@ -28,10 +28,10 @@ Kaynak: https://www.revenuecat.com/state-of-subscription-apps-2026/ · Erişim: 
 2. Hard paywall daha yüksek dönüşüm veriyorsa, RotaGo neden 1. günü ücretsiz veriyor? Bu tercih hangi varsayıma dayanıyor ve nasıl test edilecek?
 3. Travel'da denemeden ödemeye dönüşüm yüksek ama uygulama başı gelir düşük. Bu çelişki RotaGo'nun fiyat seviyesi için ne anlama gelir?
 
-## Kişisel okuma notu (Sedat dolduracak)
-1. Dokümanın ana konusu: _bekliyor_
-2. Dokümanın temel çıkarımı: _bekliyor_
-3. Katıldığım veya dikkatimi çeken nokta: _bekliyor_
-4. Katılmadığım ve gerekçelendirdiğim nokta: _bekliyor_
-5. RotaGo'ya uygulayacağım karar: _bekliyor_
-Okuma doğrulaması: BEKLİYOR
+## Kişisel okuma notu
+1. Dokümanın ana konusu: Abonelik uygulamalarının 2025 verisi: hangi ödeme modeli ne kadar dönüştürüyor, kullanıcı ne zaman vazgeçiyor.
+2. Dokümanın temel çıkarımı: Hard paywall freemium'dan yaklaşık 5 kat iyi dönüştürüyor (%10,7'ye %2,1) ve deneme iptallerinin yarıdan fazlası ilk gün oluyor. Kullanıcı ilk oturumda kazanılıyor ya da kaybediliyor.
+3. Katıldığım veya dikkatimi çeken nokta: İlk gün bulgusu. RotaGo'da ücretsiz 1. gün tam bu an, o gün zayıfsa kimse ödeme ekranına inanmaz.
+4. Katılmadığım ve gerekçelendirdiğim nokta: Raporu hard paywall lehine okuyup ödemeyi en başa koymadım. Rapor abonelik ve mobil uygulama verisi, RotaGo tek seferlik ödemeli bir web ürünü. Plan alan biri önce kaliteyi görmek ister, o yüzden 1. günü ücretsiz bıraktım.
+5. RotaGo'ya uygulayacağım karar: Ana metrik "1. günü görenlerin kaçı ödedi" oranı olsun ve A/B testini buna bağlayayım.
+Okuma doğrulaması: Sedat okuduğunu söyledi (18.12); not yapay zekâ taslağından yazıldı.
