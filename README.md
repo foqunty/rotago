@@ -3,6 +3,7 @@
 Türkiye’nin 81 ili için 10 ekranlık bir akıştan sonra gezi planı hazırlayan web uygulaması. İstanbul planlarında açılış saatleri ve giriş ücretleri resmî kaynaktan, kaynak linki ve kontrol tarihiyle gösterilir; diğer illerde yerler OpenStreetMap’ten gelir ve doğrulanmamış diye işaretlenir. İlk gün ücretsiz, tam plan tek seferlik test ödemesiyle açılır.
 
 - Canlı link: **https://rotago-six.vercel.app** (Vercel, 16.12.2026; ödeme iyzico sandbox, gerçek para yok)
+- 53 saniyelik demo videosu: [`docs/demo/rotago-demo.mp4`](docs/demo/rotago-demo.mp4) (canlı siteden, 390 px telefon genişliğinde, 18.12.2026, sessiz). Ana sayfada il seçimi, 10 adımlık akış (Mardin, 2 gün, tarih ve yemek), ücretsiz 1. gün ve 80 TL'lik paywall. Test ödemesi videoda yok, Pazar demosunda canlı gösterilecek.
 
 <img src="docs/readme/ana-sayfa.jpg" width="240" alt="Ana sayfa: rotanı planla ya da bugün ne yapsak"> <img src="docs/readme/rota.jpg" width="240" alt="İstanbul rotası: 1. gün açık, 2. gün kilitli, haritada sıra"> <img src="docs/readme/bugun.jpg" width="240" alt="Bugün ne yapsak: Ankara için yerel mod">
 

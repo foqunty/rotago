@@ -2,6 +2,9 @@
 
 # 04 — Ortamlar ve ortam değişkenleri
 
+> **18.12 güncellemesi:** Bu rapor 16.12'de yazıldı. O günden sonra uygulama Vercel'de canlıya çıktı (https://rotago-six.vercel.app), repo GitHub'da ve CI (tip, lint, test, build, güvenlik taraması) her push'ta çalışıyor. Aşağıdaki "deploy yok, canlı link yok, CI koşmadı" cümleleri bu yüzden eski. Hâlâ geçerli olan: uygulamayı henüz gerçek bir kullanıcı denemedi; testleri Sedat, Codex ve agy (yapay zekâ ajanları) yaptı. Görüşmeler de yapılmadı.
+
+
 Kaynak: `.env.example` (okundu) ve `process.env` kullanımlarının kodda taranması. Gerçek `.env*` dosyaları açılmadı. Hiçbir değer bu belgede yok.
 
 ## `.env.example` içindeki değişkenler

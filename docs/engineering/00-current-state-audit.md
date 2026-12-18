@@ -2,6 +2,9 @@
 
 # 00 — Mevcut durum denetimi
 
+> **18.12 güncellemesi:** Bu rapor 16.12'de yazıldı. O günden sonra uygulama Vercel'de canlıya çıktı (https://rotago-six.vercel.app), repo GitHub'da ve CI (tip, lint, test, build, güvenlik taraması) her push'ta çalışıyor. Aşağıdaki "deploy yok, canlı link yok, CI koşmadı" cümleleri bu yüzden eski. Hâlâ geçerli olan: uygulamayı henüz gerçek bir kullanıcı denemedi; testleri Sedat, Codex ve agy (yapay zekâ ajanları) yaptı. Görüşmeler de yapılmadı.
+
+
 Tarih: 16.12.2026. Kapsam: `/Users/sedatcoban/Desktop/RotaGo/rotago`.
 Kaynak: kodun okunması + ana mühendisin bugün doğruladığı sonuçlar. "Ana mühendis" ile işaretli satırları bu belge yeniden çalıştırmadı.
 
@@ -57,7 +60,7 @@ VERIFIED WORKING · IMPLEMENTED BUT UNVERIFIED · PARTIALLY IMPLEMENTED · MISSI
 | "Bize yaz" mesaj kutusu | Resend ile sunucudan iletilir (06d4958) | `RESEND_API_KEY`, `FEEDBACK_TO` |
 | LLM / yapay zekâ üretimi | NOT APPLICABLE | Plan deterministik; model yok (README). NEXA T7 "W5 modeli" kararı Sedat'ta |
 | Performans (LCP/INP/CLS, gecikme) | MISSING (ölçülmedi) | Bkz. [07](07-performance-report.md) |
-| Gerçek kullanıcı testi / görüşmeler | BLOCKED BY EXTERNAL CONFIGURATION | Canlı link yok (nexa-compliance T9, T5) |
+| Gerçek kullanıcı testi / görüşmeler | HUMAN INPUT REQUIRED | Canlı link var (18.12), ama henüz gerçek kullanıcı denemedi ve görüşme yapılmadı; testleri Sedat, Codex ve agy yaptı (nexa-compliance T9, T5) |
 
 ## Belgeler
 
