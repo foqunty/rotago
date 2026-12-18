@@ -65,7 +65,7 @@
 | Ödemeye geçti | 17 |
 | Ödeme tamamlandı | 12 |
 
-- En çok bırakılan yer: **Ana sayfa → onboarding başlangıcı.** Dikkat: bu sayılara bizim canlı testlerimiz ve botlar da karışıyor, gerçek kullanıcıyı ayıramıyoruz.
+- En çok bırakılan yer: **Ana sayfa → onboarding başlangıcı.** Dikkat: uygulamayı henüz gerçek bir kullanıcı denemedi, bu sayıların hepsi canlı testlerimiz, otomatik testler ve botlar.
 - **[SEDAT]** Kaç gerçek kişi baştan sona geçti ve 3 soruluk anketin sonuçları ne?
 
 ## Task 10: Feedback ile optimize + 1 deney
@@ -73,7 +73,7 @@
   1. Plan hazırlanırken bekleme ekranı eklendi ("Genelde 20–40 saniye", aşamalar); önceden 20–40 saniye boyunca ekranda hiçbir şey olmuyordu.
   2. Boş gün satılmıyor: fiyat yalnız dolu günlere göre hesaplanıyor, durak bulunamayan gün uyarıyla gösteriliyor.
   3. 81 ilde plan kalitesi düzeltildi: "Çocuk Parkı", internet kafe, market gibi gezilecek yer olmayan duraklar ayıklandı; öğle yemeği ve boş öğleden sonra hataları giderildi.
-- Deney (paywall fiyat sunumu): A sürümü yalnız toplam tutarı, B sürümü toplamın altında "gün başına yaklaşık … TL" satırını da gösteriyor. Ödemeye geçme oranı A'da 7/15, B'de 10/20; ödeme sonrası kilidi açan A'da 3, B'de 10. **Bu bir ipucu, kesin sonuç değil:** örneklem çok küçük ve test trafiği karışık.
+- Deney (paywall fiyat sunumu): A sürümü yalnız toplam tutarı, B sürümü toplamın altında "gün başına yaklaşık … TL" satırını da gösteriyor. Ödemeye geçme oranı A'da 7/15, B'de 10/20; ödeme sonrası kilidi açan A'da 3, B'de 10. **Bu kullanıcı davranışı değil:** sayıların hepsi kendi test trafiğimiz, deney gerçek kullanıcıyla tekrarlanmalı.
 
 ## Task 11: Birbirinizin kilidini kırın
 - Kendi ön testim: README "Kırma testi" bölümü (11 deneme, sızıntı yok). Ayrıca güvenlik raporu: https://github.com/foqunty/rotago/blob/main/docs/security-audit-2026-12-17.md
@@ -82,7 +82,7 @@
 ## Task 12: README, 60 sn demo, hazırlık
 - README: https://github.com/foqunty/rotago/blob/main/README.md
 - **[SEDAT]** 60 saniyelik demo videosunun linki.
-- Pazar demosu planı: 2 dk pazar (asıl rakip Sheets + Maps + ChatGPT, en sık şikâyet yanlış saat ve fiyat), 3 dk canlı demo (İstanbul ya da Mardin, 2–3 gün, tarih + kültür, ilk gün ücretsiz, test kartıyla ödeme, tam plan ve takvim), 1 dk ölçüm (funnel tablosu ve A/B ipucu).
+- Pazar demosu planı: 2 dk pazar (asıl rakip Sheets + Maps + ChatGPT, en sık şikâyet yanlış saat ve fiyat), 3 dk canlı demo (İstanbul ya da Mardin, 2–3 gün, tarih + kültür, ilk gün ücretsiz, test kartıyla ödeme, tam plan ve takvim), 1 dk ölçüm (funnel tablosu ve A/B, test trafiği olduğunu söyleyerek).
 - Geride kalınan: 5 görüşme, uzman okuması, Kaan testi, video, gerçek kullanıcı anketi, notların kişisel kısmı.
 
 ## Task 13: Bu hafta nasıl çalıştın
