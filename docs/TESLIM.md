@@ -65,7 +65,7 @@
 | Ödemeye geçti | 17 |
 | Ödeme tamamlandı | 12 |
 
-- En çok bırakılan yer: **Ana sayfa → onboarding başlangıcı.** Dikkat: uygulamayı henüz gerçek bir kullanıcı denemedi, bu sayıların hepsi canlı testlerimiz, otomatik testler ve botlar.
+- En çok bırakılan yer: **Ana sayfa → onboarding başlangıcı.** Dikkat: uygulamayı henüz gerçek bir kullanıcı denemedi, bu sayıların hepsi kendi testlerim, Codex ve agy'ye (yapay zekâ ajanları) yaptırdığım testler ve botlar.
 - **[SEDAT]** Kaç gerçek kişi baştan sona geçti ve 3 soruluk anketin sonuçları ne?
 
 ## Task 10: Feedback ile optimize + 1 deney
