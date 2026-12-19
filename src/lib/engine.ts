@@ -304,7 +304,8 @@ function buildDay(ctx: Ctx, index: number, zone: Zone, base: { lat: number; lng:
     ctx.used.add(m.p.id); mealsToday.add(m.p.id); if (m.tr.mode === "walk") walked += m.tr.km; t = m.start + 60; pos = m.p;
   };
 
-  while (visits < target && candidates.length) {
+  // Past the pace target, keep adding nearby stops until 15:30: otherwise the day ended at 15:00 in Gülhane Parkı with 3+ hours empty before dinner.
+  while ((visits < target || t < 15 * 60 + 30) && candidates.length) {
     if (!lunch && t >= 12 * 60) {
       if (t <= LUNCH_UNTIL) tryLunch();
       else { lunch = true; if (t < 18 * 60) warnings.push(tx("Bu günün akışında öğle yemeğine yer kalmadı; aralarda bir şey yemeyi planla.", "No room for lunch in this day's plan; plan a snack between stops.")); }

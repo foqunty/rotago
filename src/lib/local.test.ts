@@ -119,4 +119,10 @@ describe("tonightMinutes", () => {
     expect(tonightMinutes(new Date("2026-12-16T19:45:00Z"))).toBe(15); // 22:45 Istanbul
     expect(tonightMinutes(new Date("2026-12-16T15:00:00Z"))).toBe(300); // 18:00 Istanbul
   });
+  it("prefers a known park over a nearer neighbourhood park, and falls back to it when no known park is near", () => {
+    const start = { lat: 41.0488, lng: 28.9517 };
+    const small = P("Çıksalın Parkı", "park", 41.0488, 28.9517), known = { ...P("Gülhane Parkı", "park", 41.0129, 28.9813), wikidata: "Q1" };
+    expect(planLocal({ places: [small, known], wants: ["park"], who: "couple", budget: 1, minutes: 120, start }).stops[0].place.name).toBe("Gülhane Parkı");
+    expect(planLocal({ places: [small], wants: ["park"], who: "couple", budget: 1, minutes: 120, start }).stops[0].place.name).toBe("Çıksalın Parkı");
+  });
 });

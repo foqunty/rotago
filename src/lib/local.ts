@@ -2,7 +2,7 @@
 // Pure and deterministic for a given seed, so it runs in the browser and is easy to test.
 import { category, CATEGORIES, type Who } from "./taxonomy";
 
-export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string; categories?: string[]; openingHours?: string | null; official?: { boxOffice: string | null } }
+export interface LocalPlace { id: string; name: string; lat: number; lng: number; category: string; categories?: string[]; openingHours?: string | null; wikidata?: string; website?: string | null; official?: { boxOffice: string | null } }
 export interface LocalInput {
   places: LocalPlace[];
   wants: string[];            // chosen categories; empty = surprise me
@@ -107,7 +107,10 @@ export function planLocal(i: LocalInput): LocalPlan {
         }).filter((x) => x.ok);
       // No location given: start within 12 km of the centre when an open fit is there; otherwise (beaches 40 km out) the nearest is fine.
       const near = first && !i.start && cands.some((x) => x.d <= 12) ? cands.filter((x) => x.d <= 12) : cands;
-      const pick = near.sort((a, b) => a.tr.minutes - b.tr.minutes || a.d - b.d)[0]; // equal travel (the first stop): nearest the centre
+      // A park with a Wikidata entry or website over a small neighbourhood one ("Çıksalın Parkı", friend's feedback); none known nearby: any park.
+      const known = (x: (typeof near)[number]) => !!(x.p.wikidata || x.p.website);
+      const fit = cat === "park" && near.some(known) ? near.filter(known) : near;
+      const pick = fit.sort((a, b) => a.tr.minutes - b.tr.minutes || a.d - b.d)[0]; // equal travel (the first stop): nearest the centre
       if (!pick) { idle++; continue; }
       const { tr, len } = pick, best = { p: { ...pick.p, category: cat }, d: pick.d };
       idle = 0;

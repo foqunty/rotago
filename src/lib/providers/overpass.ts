@@ -58,6 +58,7 @@ function normalize(els: { type: string; id: number; lat?: number; lon?: number; 
       phone: t.phone ?? t["contact:phone"] ?? null,
       website: safeWebsite(t.website ?? t["contact:website"]),
       openingHours: t.opening_hours ?? null,
+      wikidata: t.wikidata, // live search too: the Bugün planner prefers parks people know
       osmUrl: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
   }
