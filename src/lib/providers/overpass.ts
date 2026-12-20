@@ -5,6 +5,7 @@ import path from "node:path";
 import { CATEGORIES, category, categorize, categorizeAll, safeWebsite } from "../taxonomy";
 import { PROVINCES, isoCode, type Province } from "../provinces";
 import type { OfficialSite } from "../province-plan";
+import { haversineKm } from "../engine";
 
 // OpenStreetMap through the public Overpass API: keyless, free, ODbL (attribution "© OpenStreetMap katkıcıları" is shown).
 // Fair-use policy: few, cached queries. Public instances tried in order: the main one answers 502 at once when full,
@@ -66,21 +67,19 @@ function normalize(els: { type: string; id: number; lat?: number; lon?: number; 
 }
 
 async function run(query: string, cats: string[]): Promise<Place[]> {
-  let last: unknown;
-  const deadline = Date.now() + 50_000; // all mirrors share one budget so the route (60 s) still answers with a message
-  for (const url of ENDPOINTS) {
-    const left = deadline - Date.now();
-    if (left < 3000) break;
-    try {
-      const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "RotaGo/1.0 (trip planner)" }, signal: AbortSignal.timeout(left), cache: "no-store" });
-      if (!r.ok) { last = new Error(`overpass ${r.status}`); continue; }
-      const j = await r.json().catch(() => null); // broken mirrors answer 200 with an HTML error page
-      // A timed-out query still answers 200, with a "remark" and no elements: that is an error, not "no places".
-      if (!j?.elements || j.remark) { last = new Error(`overpass: ${j?.remark ?? "bad body"}`); continue; }
-      return normalize(j.elements, cats);
-    } catch (e) { last = e; }
-  }
-  throw last ?? new Error("overpass unavailable");
+  // All mirrors at once, first good answer wins: in turn, a 53 s overpass-api.de used up the whole budget before the 28 s mirror was tried.
+  const stop = new AbortController(), timer = AbortSignal.timeout(50_000); // the route (60 s) still answers with a message
+  const one = async (url: string) => {
+    const r = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "RotaGo/1.0 (trip planner)" }, signal: AbortSignal.any([stop.signal, timer]), cache: "no-store" });
+    if (!r.ok) throw new Error(`overpass ${r.status}`);
+    const j = await r.json().catch(() => null); // broken mirrors answer 200 with an HTML error page
+    // A timed-out query still answers 200, with a "remark" and no elements: that is an error, not "no places".
+    if (!j?.elements || j.remark) throw new Error(`overpass: ${j?.remark ?? "bad body"}`);
+    return normalize(j.elements, cats);
+  };
+  try { return await Promise.any(ENDPOINTS.map(one)); }
+  catch (e) { throw (e as AggregateError).errors?.[0] ?? new Error("overpass unavailable"); }
+  finally { stop.abort(); } // the slower mirrors are cancelled
 }
 
 /** Every place of a province's weekly snapshot, official hours merged in (Keşfet outside İstanbul). Missing file = []. */
@@ -124,5 +123,14 @@ export async function findPlaces(where: Where, cats: string[]): Promise<PlacesRe
   cache.set(query, entry);
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
   try { return { places: (await entry.data).map(withOfficial), provider: "openstreetmap", fetchedAt: new Date(entry.at).toISOString(), cached: false }; }
-  catch (e) { cache.delete(query); throw e; }
+  catch (e) {
+    cache.delete(query);
+    // Public mirrors are often full ("at capacity", 502/504): a near-me search falls back to the weekly snapshot around the point.
+    if ("lat" in where && !cats.some((k) => category(k)?.group === "stay")) {
+      const near = PROVINCES.flatMap((c) => snapshot(c, cats) ?? { places: [] as Place[], fetchedAt: "" }).flatMap((r) => r.places.map((p) => ({ p, at: r.fetchedAt })))
+        .filter(({ p }) => haversineKm(where, p) * 1000 <= where.radius);
+      if (near.length) return { places: near.map(({ p }) => p), provider: "openstreetmap", fetchedAt: near[0].at, cached: true, snapshot: true };
+    }
+    throw e;
+  }
 }
