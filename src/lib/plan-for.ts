@@ -12,8 +12,16 @@ export async function plansFor(answers: Answers, at: Date, keepZones?: Zone[]): 
   const city = answers.city ?? "İstanbul";
   if (city === "İstanbul") {
     const places = getPlaces(), fares = getFares(), fx = answers.visitor === "foreign" ? await eurTry() : null;
-    return { plan: generatePlan(places, answers, fares, "tr", keepZones, at, fx), planEn: generatePlan(places, answers, fares, "en", keepZones, at, fx) };
+    const plan = generatePlan(places, answers, fares, "tr", keepZones, at, fx);
+    // The reviewed list (~21 activities) runs out after about 5 days: a longer trip is planned from the OpenStreetMap list instead.
+    // Decided without swapped-out stops, so a "Değiştir" never flips a short trip to the other list.
+    const base = answers.skip?.length ? generatePlan(places, { ...answers, skip: [] }, fares, "tr", keepZones, at, fx) : plan;
+    if (!base.days.slice(1).some((d) => !d.items.some((i) => i.kind !== "meal"))) return { plan, planEn: generatePlan(places, answers, fares, "en", keepZones, at, fx) };
   }
+  return provincePlans(answers, city, at);
+}
+
+async function provincePlans(answers: Answers, city: NonNullable<Answers["city"]>, at: Date): Promise<{ plan: Plan; planEn: Plan }> {
   // Interests first, meals last: a place tagged both goes in as the activity.
   const found = (await findPlaces({ city }, allCats(answers))).places;
   // OSM tags some parks as amusement parks too ("Kumarlı Parkı": themepark + park): the planner skips those in winter whatever category they came in as.
